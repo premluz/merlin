@@ -37,7 +37,13 @@
      transparent, same as glass: the canvas is whatever the app supplies
      behind it, and the panes are what float on top. */
   --surface-0: transparent;
-  --surface-1: oklch(.97 .004 250 / .62);
+  /* Light-mode surface convention (2026-10-04, direct feedback): canvas
+     darker, surfaces lighter — the inverse of dark mode's ladder (Linear,
+     Shopify Polaris, ElevenLabs light). This ramp previously ran the other
+     way: panes at .97 gray over a near-white canvas, so panes read DARKER
+     than the page. --surface-1 and the pane fill are now near-white; the
+     gray moved to --canvas-backdrop below. */
+  --surface-1: oklch(.995 .002 250 / .72);
   --surface-2: oklch(.99 .003 250 / .70);
   --surface-3: oklch(1 0 0 / .78);
 
@@ -48,7 +54,7 @@
      (EntityAssetTable's sticky-column pin, since removed — the pin itself is
      gone, but the general problem this token solves is not theme-specific).
      Identical value to --surface-1 in the matte themes. */
-  --surface-1-solid: oklch(.97 .004 250);
+  --surface-1-solid: oklch(.995 .002 250);
 
   /* Fill for a full-height PAGE pane, as distinct from a card. Alpha that
      reads as crisp frosted glass at card scale reads as a barely-there wash
@@ -57,7 +63,7 @@
      behaviour change); the glass themes raise the alpha for the larger area
      while staying translucent, so the canvas backdrop still shows through
      and the material is still real. */
-  --pane-surface: oklch(.97 .004 250 / .78);
+  --pane-surface: oklch(.995 .002 250 / .86);
 
   /* Ink — the ONE thing this theme flips, and the reason the invariant had
      to be amended. Same L-spacing as glass's ramp (.93/.70/.50) mirrored
@@ -112,6 +118,10 @@
      instead. --edge-highlight stays WHITE, though, and that is deliberate,
      not an oversight: it is the specular/refraction colour, and a highlight
      is where light hits, which is white regardless of scheme. */
+  /* Row/item hover fill — semantic handle on Astryx's own overlay-hover so
+     component stylesheets (EntityAssetTable) can match Item/ListItem hover
+     without reading an Astryx variable directly (CLAUDE.md §7). */
+  --surface-hover: var(--color-overlay-hover);
   --edge: oklch(.24 .012 250 / .12);
   --edge-highlight: oklch(1 0 0 / .55);
   --surface-blur: 32px;
@@ -158,10 +168,16 @@
      lightness barely moves, since this scheme was already near-white and
      going darker risks the "dirt on light glass" failure mode noted
      elsewhere in this file. Same TASTE DIAL note — `none` removes it. */
+  /* Base field moved from near-white (.99→.965) to a cool light gray
+     (.95→.93) so white panes read as lifted surfaces, per the light-mode
+     convention noted at --surface-1. The pools darken with it to stay
+     visible as tint rather than vanish into the new base. The "dirt on
+     light glass" risk above is held off by --pane-surface's higher .86
+     alpha — the gray field reads THROUGH the panes only faintly. */
   --canvas-backdrop:
-    radial-gradient(60% 50% at 18% 0%, oklch(.94 .022 250) 0%, transparent 62%),
-    radial-gradient(52% 46% at 88% 12%, oklch(.95 .02 285) 0%, transparent 58%),
-    linear-gradient(180deg, oklch(.99 .004 250) 0%, oklch(.965 .008 250) 100%);
+    radial-gradient(60% 50% at 18% 0%, oklch(.925 .022 250) 0%, transparent 62%),
+    radial-gradient(52% 46% at 88% 12%, oklch(.93 .02 285) 0%, transparent 58%),
+    linear-gradient(180deg, oklch(.95 .006 250) 0%, oklch(.93 .008 250) 100%);
 
   /* Motion binding — identical to glass. Pacing is part of the glass
      register ("unhurried"), not part of its lighting. */
@@ -262,6 +278,22 @@
 [data-theme='glass-light'] .astryx-chat-message-bubble.filled,
 [data-theme='glass-light'] .astryx-token.default {
   background-color: var(--surface-2);
+}
+
+/* Button edge for light mode (2026-10-04, direct feedback: button top
+   edge "too light, not visible"). theme.default.css's unscoped
+   `.astryx-button:not(:disabled)` rule paints --shading-raised — a WHITE
+   top inset — which vanishes on this theme's now-white surfaces, leaving
+   only the bottom line. Light-mode convention (Shopify Polaris, Linear):
+   a uniform hairline ring all round. Ring is --edge at 75% (~9% ink) — an edge, not an
+   outline. Same selector specificity +1 attribute, so it wins here only. */
+[data-theme='glass-light'] .astryx-button:not(:disabled) {
+  /* Ring only — the earlier bottom inset stacked on the ring's own bottom
+     edge and made the top read fainter (direct feedback, same day). */
+  /* inset, not outer: an outer ring sits 1px outside the box and gets
+     clipped by any overflow container — Discover's horizontally-scrolling
+     chip row cut off every top/bottom edge, leaving only the corners. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 75%, transparent);
 }
 
 /* Same unbridged-overlay bug, TrendChart's own period selector (direct

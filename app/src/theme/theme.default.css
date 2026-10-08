@@ -116,8 +116,18 @@
   --viz-5: var(--color-icon-red);
   --viz-6: var(--color-icon-green);
 
-  /* Structure — no Astryx equivalent for these; neutral/off, not a color decision */
-  --edge: var(--color-border);
+  /* Structure — --edge authored, NOT pass-through (2026-10-04, direct
+     feedback: borders "too strong," target the hairline register of
+     Linear/ElevenLabs/Shopify). Astryx theme-neutral's own --color-border
+     is 10% white in dark mode — a visible frame on every card, tab and
+     pill. 6% white (dark) / 8% black (light) keeps a perceptible edge
+     without outlining. Second deliberate exception to this file's pass-
+     through rule (after --accent-signal); logged in astryx-bridge.md. */
+  /* Row/item hover fill — semantic handle on Astryx's own overlay-hover so
+     component stylesheets (EntityAssetTable) can match Item/ListItem hover
+     without reading an Astryx variable directly (CLAUDE.md §7). */
+  --surface-hover: var(--color-overlay-hover);
+  --edge: light-dark(oklch(0 0 0 / .08), oklch(1 0 0 / .06));
   --edge-highlight: transparent;
 
   /* Neumorphic shading (see tokens.base.css's --shading-raised/-pressed for
@@ -126,7 +136,12 @@
      visible at normal viewing distance. --shading-light needs to read as
      "lighter than the surface" against default theme's near-white body, so
      it's pure white at low alpha rather than the ink colour inverted. */
-  --shading-light: oklch(1 0 0 / .5);
+  /* Scheme-aware (2026-10-05, direct feedback: a bright white line along
+     panes' top edge, exposed when macOS overscroll pulls the sticky title
+     bar down). 50% white is right as a light-mode highlight; under the
+     dark scheme the same value painted a ~32% white line on --pane-
+     surface. 6% in dark keeps a faint lit edge without the stripe. */
+  --shading-light: light-dark(oklch(1 0 0 / .5), oklch(1 0 0 / .06));
   --shading-dark: oklch(0 0 0 / .06);
 
   /* Pass-through of Astryx's own --shadow-low default (SegmentedControlItem's
@@ -284,6 +299,23 @@
   box-shadow: var(--shading-raised);
 }
 
+/* Default theme's own buttons: hairline ring instead of the light-top
+   inset (2026-10-04, direct feedback: Discover filter chips' border
+   wrong). This file's --shading-light (50% white) is tuned for the light
+   scheme; under the dark scheme it paints a bright top-only arc with no
+   sides or bottom. A 1px --edge ring (6% white dark / 8% black light,
+   authored above) defines the button evenly in both schemes — same
+   construction as theme.glass-light.css's equivalent rule. Scoped to this theme so the
+   other themes' own shading values keep governing their buttons. */
+[data-theme='default'] .astryx-button:not(:disabled) {
+  /* Ring only — a bottom inset stacked on the ring made the top read
+     fainter than the bottom (direct feedback, same day). */
+  /* inset, not outer: an outer ring sits 1px outside the box and gets
+     clipped by any overflow container — Discover's horizontally-scrolling
+     chip row cut off every top/bottom edge, leaving only the corners. */
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
 /* Collapsible trigger row: hoverable + padded, direct feedback (2026-08-15,
    "accordion items should be hoverable ... that'd come with padding") —
    Astryx's own trigger button ships with paddingBlock: 0 and no :hover
@@ -374,6 +406,15 @@
    "direction A" reasoning as --color-overlay-hover above, not new
    Meridian colors; --edge/--color-border alone was checked first and
    rejected as too close to the popover white to read as a boundary. */
+/* Astryx's own chrome (Button outlines, tabs, inputs) reads --color-border
+   directly, not --edge — routed here so its borders soften in step with
+   ours instead of keeping the stronger stock value beside them. Scoped to
+   [data-theme='default'], not :root, so it can't leak into a theme that
+   leaves --color-border unmapped. */
+[data-theme='default'] {
+  --color-border: var(--edge);
+}
+
 [data-theme='default'] .astryx-chat-composer > div {
   background-color: var(--color-background-gray);
 }

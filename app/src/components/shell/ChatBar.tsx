@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChatComposer, ChatComposerInput } from '@astryxdesign/core/Chat';
 import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
 import { submitQuery } from '../../engine/submitQuery';
+import { ApprovalModeMenu } from './ApprovalModeMenu';
 
 // The composer only — docked at the bottom of Frame's flex column (Frame.tsx).
 // The running query log lives in Frame's scrollable content area, not here.
@@ -11,9 +12,9 @@ import { submitQuery } from '../../engine/submitQuery';
 // controlled at the ChatComposer level, input={<ChatComposerInput />} in
 // place of the bare default textarea (multi-row growth, arrow-key history
 // recall). Copy adapted only, per the work order. The template's
-// headerActions (Mention/Attach) and footerActions (Ask/Edit mode toggle)
-// are omitted — they have no corresponding Merlin behavior, and shipping
-// them as inert buttons would be dead UI.
+// headerActions (Mention/Attach) stay omitted — no Merlin behavior behind
+// them. footerActions now carries the approval-mode menu (2026-10-04,
+// direct order; see ApprovalModeMenu.tsx).
 export function ChatBar() {
   const [value, setValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,6 +36,7 @@ export function ChatBar() {
       isDisabled={isSubmitting}
       placeholder="Ask a question about the venue…"
       input={<ChatComposerInput />}
+      footerActions={<ApprovalModeMenu />}
     />
   );
 }

@@ -78,6 +78,10 @@
      glass-panel cards read as a hairline edge + subtle elevation, not a
      flat fill), but this theme's own hue (285, not glass's 250/0-hue
      white). */
+  /* Row/item hover fill — semantic handle on Astryx's own overlay-hover so
+     component stylesheets (EntityAssetTable) can match Item/ListItem hover
+     without reading an Astryx variable directly (CLAUDE.md §7). */
+  --surface-hover: var(--color-overlay-hover);
   --edge: oklch(1 0 0 / .09);
   --edge-highlight: oklch(1 0 0 / .18);
 

@@ -67,6 +67,10 @@
   --viz-6: oklch(.75 .14 115);
 
   /* Structure */
+  /* Row/item hover fill — semantic handle on Astryx's own overlay-hover so
+     component stylesheets (EntityAssetTable) can match Item/ListItem hover
+     without reading an Astryx variable directly (CLAUDE.md §7). */
+  --surface-hover: var(--color-overlay-hover);
   --edge: oklch(1 0 0 / .10);
   --edge-highlight: oklch(1 0 0 / .25); /* top edge only, 1px — refracted light */
   --surface-blur: 24px;

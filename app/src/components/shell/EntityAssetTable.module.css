@@ -6,15 +6,17 @@
    instead of being pinned to the table content's intrinsic width;
    overflow:auto then correctly takes over scrolling the table itself.
 
-   padding-inline (2026-09-02 follow-up): the gutter the rounded row-hover
-   background below insets INTO — see that rule's own comment for why a
-   <tr> background can't be inset any other way. */
+   No padding-inline (removed 2026-10-04): it existed as a gutter for the
+   rounded row hover, but Astryx's table wrapper also bleeds -16px left
+   (below), and this element's overflow clipped that bleed — cutting off
+   the hover's left rounded corners while the right ones showed. With the
+   bleed neutralized, the card's own padding is the gutter, so the hover
+   bar spans the content box exactly as Notable movers' Item hover does. */
 .root {
   width: 100%;
   max-width: 100%;
   min-width: 0;
   overflow: auto;
-  padding-inline: var(--space-8);
 }
 
 /* Astryx's own Table wrapper shrink-wraps its content width and defaults
@@ -27,6 +29,7 @@
 }
 
 .root :global(.astryx-table-scroll-wrapper) {
+  margin-inline: 0;
   min-width: 0;
   width: 100%;
 }
@@ -57,18 +60,35 @@
    the middle cells stay square, reading as one continuous rounded bar
    because they all share the identical highlight color with no visible
    seam between them. */
+/* 2026-10-04 (direct feedback: table hover should match Notable movers'
+   own rounded hover, without row dividers cutting through it): fill is
+   --surface-hover (the same overlay Item/ListItem hover paints), not
+   --surface-2, which in glass-light is near-white and vanished while the
+   row's own square Astryx hover showed through. Radius --radius-10
+   matches Item's own. The hovered row's divider and the divider of the
+   row above it are hidden, so the highlight reads as one free-standing
+   rounded bar. */
+.root :global(.astryx-table-row):hover {
+  background-color: transparent;
+}
+
 .root :global(.astryx-table-row):hover :global(.astryx-table-cell) {
-  background: var(--surface-2);
+  background: var(--surface-hover);
+  border-bottom-color: transparent;
+}
+
+.root :global(.astryx-table-row):has(+ :global(.astryx-table-row):hover) :global(.astryx-table-cell) {
+  border-bottom-color: transparent;
 }
 
 .root :global(.astryx-table-row):hover :global(.astryx-table-cell):first-child {
-  border-top-left-radius: var(--radius-8);
-  border-bottom-left-radius: var(--radius-8);
+  border-top-left-radius: var(--radius-10);
+  border-bottom-left-radius: var(--radius-10);
 }
 
 .root :global(.astryx-table-row):hover :global(.astryx-table-cell):last-child {
-  border-top-right-radius: var(--radius-8);
-  border-bottom-right-radius: var(--radius-8);
+  border-top-right-radius: var(--radius-10);
+  border-bottom-right-radius: var(--radius-10);
 }
 
 /* Table rows entrance animation: each row fades in and slides up with

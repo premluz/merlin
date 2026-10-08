@@ -35,7 +35,7 @@ A theme file uses one direction or the other, never both for the same variable.
 | `--accent-ok` | `--color-success` | `#0D8626` / `#0D8626` |
 | `--delta-up` | `--color-icon-green` | `#0D8626` / `#26A756` |
 | `--delta-down` | `--color-icon-red` | `#D31130` / `#E3193B` |
-| `--edge` | `--color-border` | `#05365919` / `#F2F4F619` |
+| `--edge` | ~~`--color-border`~~ **overridden, see below** | `#05365919` / `#F2F4F619` (stale — see note) |
 | `--viz-1` | `--color-icon-blue` | `#0064E0` / `#2694FE` |
 | `--viz-2` | `--color-icon-teal` | `#009688` / `#26A69A` |
 | `--viz-3` | `--color-icon-yellow` | `#FBC02D` / `#FFEE58` |
@@ -634,3 +634,20 @@ to change.
 `KeyIssuesCard`'s own bullish/bearish glow is UNCHANGED — still
 `--tint-strong` (the new default), since only the chart's own glow/
 gradient was reported as too strong, not that pane.
+
+## theme.default.css — `--edge` / `--color-border` override (2026-10-04)
+
+Direct feedback: borders "too strong," target the hairline register of
+Linear / ElevenLabs / Shopify. The installed `theme-neutral@0.1.4` ships
+`--color-border: light-dark(#ebebeb, #FFFFFF1A)` (read from the package's own
+`dist/theme.css`) — 10% white in dark mode, a visible frame on every card,
+tab and pill. The table row above is stale against that package.
+
+- `--edge` is now authored in `theme.default.css`'s `:root`:
+  `light-dark(oklch(0 0 0 / .08), oklch(1 0 0 / .06))`. Second deliberate
+  exception to the file's pass-through rule, after `--accent-signal`.
+- `--color-border: var(--edge)` under `[data-theme='default']` (direction B
+  for this one variable) so Astryx's own chrome — Button outlines, tabs,
+  inputs — softens in step with our panels instead of keeping the stock
+  value beside them. Scoped to the attribute selector, not `:root`, so it
+  can't leak into a theme that leaves `--color-border` unmapped.

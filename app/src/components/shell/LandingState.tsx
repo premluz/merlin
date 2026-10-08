@@ -7,6 +7,7 @@ import { Grid } from '@astryxdesign/core/Grid';
 import marketPulseJson from '../../../universe/marketPulse.json';
 import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
 import { submitQuery } from '../../engine/submitQuery';
+import { ApprovalModeMenu } from './ApprovalModeMenu';
 import styles from './LandingState.module.css';
 import viewport from './ChatViewport.module.css';
 
@@ -122,6 +123,7 @@ export function LandingState() {
               isDisabled={isSubmitting}
               placeholder="Ask a question about the venue…"
               input={<ChatComposerInput />}
+              footerActions={<ApprovalModeMenu />}
             />
           </div>
 

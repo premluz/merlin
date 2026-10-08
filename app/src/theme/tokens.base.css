@@ -14,6 +14,9 @@
   --radius-2: 2px;
   --radius-4: 4px;
   --radius-8: 8px;
+  /* Matches Astryx Item's own hover radius, so table-row hover rounds
+     identically to Notable movers/Trending rows (2026-10-04). */
+  --radius-10: 10px;
   --radius-12: 12px;
   --radius-full: 9999px;
 
