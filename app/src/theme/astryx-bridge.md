@@ -651,3 +651,45 @@ tab and pill. The table row above is stale against that package.
   inputs — softens in step with our panels instead of keeping the stock
   value beside them. Scoped to the attribute selector, not `:root`, so it
   can't leak into a theme that leaves `--color-border` unmapped.
+
+## theme.default.css — authored surface ladder (2026-10-08)
+
+Direct order: adopt the dev-tool depth register of cmux / Devin / Notion
+Calendar — very subtle surface steps, very subtle separators. Values measured
+from the reference screenshots (sRGB, of 255): recessed chrome 24–25, main
+pane 30–31, raised 32–37, inputs 42–43, separators 43–44 on 30. Astryx
+theme-neutral's stock dark ladder jumped 27 → 38 in a single step.
+
+- `--surface-0..3` authored in `:root` with `light-dark()`, achromatic OKLCH
+  derived via neutral L ≈ ∛(linear luminance): dark .213 / .235 / .252 / .281
+  (≈25 / 30 / 34 / 41), light .973 / .991 / 1 / 1. `--surface-1-solid`
+  follows `--surface-1`. Measured live after the change: dark canvas 25,
+  pane 30, raised card 34, composer 43, divider 41 on 30.
+- `--edge` softened again: `light-dark(oklch(0 0 0 / .06), oklch(1 0 0 / .05))`.
+- Direction B under `[data-theme='default']`: `--color-background-body /
+  -surface / -card / -popover` → `--surface-0..3`, and
+  `--color-background-gray` → `light-dark(oklch(.96 0 0), oklch(.29 0 0))`,
+  so Astryx's own chrome (sidenav, Card, popovers, chips) steps on the same
+  ladder. The composer uses `--surface-2` (white) in light — a recessed grey
+  input vanished on the grey canvas — and `--color-background-gray` in dark.
+- The pass-through table above is now historical for these rows; together
+  with `--accent-signal` and `--edge`, default is effectively an authored
+  neutral theme that still inherits Astryx's ink and status colours.
+
+## Functional colours toned down — all five themes (2026-10-08)
+
+Direct feedback: red/green read "almost neon." `--delta-up/-down` ran at
+OKLCH chroma .26/.29 in ops-dark, glass and safe-one — outside sRGB, so the
+browser clipped them to maximum saturation. One softened scale now applies
+everywhere (hue and lightness kept, chroma roughly halved, all in-gamut):
+
+- Dark: up `.74 .13 160`, down `.68 .15 25`, ok `.74 .11 160`,
+  alert `.66 .15 25`, warn `.76 .11 75`; `-bg` fills at 16% alpha.
+- Light: up `.52 .11 160`, down `.53 .15 25`, ok `.52 .10 160`,
+  alert `.54 .15 25`, warn `.58 .11 75`; `-bg` fills at 14% alpha.
+
+`theme.default.css` now authors these with `light-dark()` instead of passing
+through `--color-error / -warning / -success / -icon-green /
+-background-error-inverted / -background-green / -background-red`. Astryx's
+own status variables are untouched (its badges keep their own colours).
+WCAG contrast, computed: dark 5.0–8.1:1 on panes, light 5.0–5.7:1 on white.

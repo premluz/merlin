@@ -36,18 +36,19 @@
 
   /* Accents — identical values to ops-dark, plus a derived glow (signal only, never on ink) */
   --accent-signal: oklch(.78 .14 225);
-  --accent-alert: oklch(.68 .19 25);
-  --accent-warn: oklch(.78 .16 75);
-  --accent-ok: oklch(.76 .15 165);
+  /* Functional colours toned down (2026-10-08, direct feedback: "almost neon"). Chroma roughly halved and kept inside sRGB — .26/.29 was past the gamut and clipped to max saturation. Same scale across all five themes. */
+  --accent-alert: oklch(.66 .15 25);
+  --accent-warn: oklch(.76 .11 75);
+  --accent-ok: oklch(.74 .11 160);
 
   /* Delta indicators — price-table up/down with higher saturation for small-text readability */
-  --delta-up: oklch(.78 .26 165);
-  --delta-down: oklch(.72 .29 25);
+  --delta-up: oklch(.74 .13 160);
+  --delta-down: oklch(.68 .15 25);
 
   /* Muted companions for large-AREA delta fills (2026-08-16 — see
      theme.default.css's own comment for the full reasoning). */
-  --delta-up-bg: oklch(.78 .26 165 / .2);
-  --delta-down-bg: oklch(.72 .29 25 / .2);
+  --delta-up-bg: oklch(.74 .13 160 / .16);
+  --delta-down-bg: oklch(.68 .15 25 / .16);
 
   /* Tint strength — see theme.default.css's own comment for the full
      reasoning. Same values every theme uses (a structural opacity

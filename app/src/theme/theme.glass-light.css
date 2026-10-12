@@ -79,22 +79,23 @@
      so each still carries against a light surface. The dark themes' .78 L
      signal would wash out here; this is the same colour, correctly lit. */
   --accent-signal: oklch(.55 .15 225);
-  --accent-alert: oklch(.52 .21 25);
-  --accent-warn: oklch(.58 .16 75);
-  --accent-ok: oklch(.52 .14 165);
+  /* Functional colours toned down (2026-10-08, direct feedback: "almost neon") — same softened scale as the dark themes, mirrored for a light ground. */
+  --accent-alert: oklch(.54 .15 25);
+  --accent-warn: oklch(.58 .11 75);
+  --accent-ok: oklch(.52 .10 160);
 
   /* Delta indicators — same darkening treatment, saturation kept high for
      small-text readability in price tables. */
-  --delta-up: oklch(.52 .19 165);
-  --delta-down: oklch(.50 .22 25);
+  --delta-up: oklch(.52 .11 160);
+  --delta-down: oklch(.53 .15 25);
 
   /* Muted companions for large-AREA delta fills (2026-08-16 — see
      theme.default.css's own comment for the full reasoning). Alpha .2,
      same ratio as every other theme — a light-scheme background still
      needs the fill to read as tinted, not washed to invisibility, so the
      same alpha (not a lighter one) is used here too. */
-  --delta-up-bg: oklch(.52 .19 165 / .2);
-  --delta-down-bg: oklch(.50 .22 25 / .2);
+  --delta-up-bg: oklch(.52 .11 160 / .14);
+  --delta-down-bg: oklch(.53 .15 25 / .14);
 
   /* Tint strength — see theme.default.css's own comment for the full
      reasoning. Same values every theme uses (a structural opacity

@@ -3,11 +3,21 @@
    color here — that's what makes this "default" rather than a fourth ◆ theme.
    Full mapping log in astryx-bridge.md. */
 :root {
-  /* Surfaces */
-  --surface-0: var(--color-background-body);
-  --surface-1: var(--color-background-surface);
-  --surface-2: var(--color-background-card);
-  --surface-3: var(--color-background-popover);
+  /* Surfaces — authored, NOT pass-through (2026-10-08, direct order: adopt
+     the dev-tool depth register of cmux / Devin / Notion Calendar — "very
+     subtle surface steps, very subtle separators"). Values measured from
+     those references, not eyeballed: canvas 24–25, main pane 30–31, raised
+     32–37, inputs 42–43 (sRGB, of 255) — steps of ~1–3% luminance, where
+     Astryx theme-neutral's stock ladder jumped 27 → 38 in one step.
+     Converted to OKLCH via neutral L ≈ ∛(linear luminance). Light scheme
+     mirrors it: grey canvas, near-white panes, white raised surfaces.
+     Third deliberate departure from this file's pass-through rule (after
+     --accent-signal and --edge); Astryx's own background variables are
+     routed to these below so its chrome sits on the same ladder. */
+  --surface-0: light-dark(oklch(.973 0 0), oklch(.213 0 0));
+  --surface-1: light-dark(oklch(.991 0 0), oklch(.235 0 0));
+  --surface-2: light-dark(oklch(1 0 0), oklch(.252 0 0));
+  --surface-3: light-dark(oklch(1 0 0), oklch(.281 0 0));
 
   /* Opaque twin of --surface-1, for anything that must OCCLUDE rather than
      tint (e.g. content painted on top of a surface that should not show what
@@ -16,7 +26,7 @@
      (EntityAssetTable's sticky-column pin, since removed — the pin itself is
      gone, but the general problem this token solves is not theme-specific).
      Identical value to --surface-1 in the matte themes. */
-  --surface-1-solid: var(--color-background-surface);
+  --surface-1-solid: var(--surface-1);
 
   /* Fill for a full-height PAGE pane, as distinct from a card. Alpha that
      reads as crisp frosted glass at card scale reads as a barely-there wash
@@ -61,13 +71,20 @@
      (file-header comment above) — every other semantic token here stays
      Direction A. */
   --accent-signal: oklch(.78 .14 225);
-  --accent-alert: var(--color-error);
-  --accent-warn: var(--color-warning);
-  --accent-ok: var(--color-success);
+  /* Functional colours authored (2026-10-08, direct feedback: tone down
+     "almost neon" red/green across all themes). Same softened scale as
+     the four ◆ themes — dark values match ops-dark/glass/safe-one, light
+     values match glass-light — instead of Astryx neutral's own, which ran
+     pastel in dark but deep and saturated in light. Astryx's own status
+     variables (--color-error etc.) are untouched; only our semantic
+     tokens change. */
+  --accent-alert: light-dark(oklch(.54 .15 25), oklch(.66 .15 25));
+  --accent-warn: light-dark(oklch(.58 .11 75), oklch(.76 .11 75));
+  --accent-ok: light-dark(oklch(.52 .10 160), oklch(.74 .11 160));
 
-  /* Delta indicators — price-table up/down (stronger saturation for small-text readability) */
-  --delta-up: var(--color-icon-green);
-  --delta-down: var(--color-background-error-inverted);
+  /* Delta indicators — price-table up/down */
+  --delta-up: light-dark(oklch(.52 .11 160), oklch(.74 .13 160));
+  --delta-down: light-dark(oklch(.53 .15 25), oklch(.68 .15 25));
 
   /* Muted companions for large-AREA delta fills (2026-08-16: AnalystConsensus's
      bearish/bullish bar segments read "too strong contrast" at full --delta-up/
@@ -75,11 +92,10 @@
      different jobs, same distinction Astryx's own Badge already draws between
      --color-text-green (bright, for small text) and --color-background-green
      (~20% alpha, for a tinted area) — confirmed by reading Badge's own source
-     before adding these). default is a pure pass-through theme, so these
-     reference Astryx's own already-tinted background tokens directly, same as
-     every other token in this file. */
-  --delta-up-bg: var(--color-background-green);
-  --delta-down-bg: var(--color-background-red);
+     before adding these). Authored since 2026-10-08 as the delta colours
+     above at low alpha, matching the four ◆ themes. */
+  --delta-up-bg: light-dark(oklch(.52 .11 160 / .14), oklch(.74 .13 160 / .16));
+  --delta-down-bg: light-dark(oklch(.53 .15 25 / .14), oklch(.68 .15 25 / .16));
 
   /* Tint strength — how strongly ANY color washes over an area, decoupled
      from which color (2026-08-17, direct feedback: "subtler red/green
@@ -127,7 +143,7 @@
      component stylesheets (EntityAssetTable) can match Item/ListItem hover
      without reading an Astryx variable directly (CLAUDE.md §7). */
   --surface-hover: var(--color-overlay-hover);
-  --edge: light-dark(oklch(0 0 0 / .08), oklch(1 0 0 / .06));
+  --edge: light-dark(oklch(0 0 0 / .06), oklch(1 0 0 / .05));
   --edge-highlight: transparent;
 
   /* Neumorphic shading (see tokens.base.css's --shading-raised/-pressed for
@@ -413,10 +429,24 @@
    leaves --color-border unmapped. */
 [data-theme='default'] {
   --color-border: var(--edge);
+  /* Astryx's own chrome (AppShell sidenav, Card, popovers) reads these
+     directly — routed onto the authored surface ladder above so its
+     surfaces step identically to ours (2026-10-08, dev-tool depth order).
+     --color-background-gray (composer, chips, tokens, segmented track)
+     sits one notch above the pane in dark, matching the references'
+     inputs (≈42–43), and a faint recessed grey in light. */
+  --color-background-body: var(--surface-0);
+  --color-background-surface: var(--surface-1);
+  --color-background-card: var(--surface-2);
+  --color-background-popover: var(--surface-3);
+  --color-background-gray: light-dark(oklch(.96 0 0), oklch(.29 0 0));
 }
 
+/* Light: white raised input on the grey canvas (the light references'
+   own input convention) — a recessed grey composer at 242 vanished on
+   the 246 canvas. Dark: one notch above the pane, as measured (≈43). */
 [data-theme='default'] .astryx-chat-composer > div {
-  background-color: var(--color-background-gray);
+  background-color: light-dark(var(--surface-2), var(--color-background-gray));
 }
 
 /* Surface consistency (direct feedback, 2026-08-02): the user's own chat
