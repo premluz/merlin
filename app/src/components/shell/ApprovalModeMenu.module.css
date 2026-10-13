@@ -1,0 +1,5 @@
+/* Composer footer control reads as secondary — text and icon (2026-10-12,
+   direct order; Perplexity's composer chips sit at secondary ink). */
+.trigger {
+  color: var(--ink-secondary);
+}

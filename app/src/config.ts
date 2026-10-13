@@ -11,8 +11,10 @@ export const config = {
   liveChannel: {
     // mcp-server's SSE broadcast endpoint (Phase 9). Same-origin dev proxy
     // is out of scope for the prototype — the demo runs both processes on
-    // localhost.
-    url: "http://localhost:8787/events",
+    // localhost. null in a production build: a deployed page has no
+    // mcp-server beside it, and pointing it at the visitor's own localhost
+    // would only fail (and trigger the browser's local-network prompt).
+    url: import.meta.env.DEV ? "http://localhost:8787/events" : null,
   },
   sidebar: {
     // Initial expand/collapse state (Phase 8C); the user can still toggle

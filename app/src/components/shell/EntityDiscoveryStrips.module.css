@@ -61,6 +61,32 @@
   display: none;
 }
 
+/* Wider edge fade on the Carousel (2026-10-12, direct order: "side
+   gradient to smooth out the cut-off pane"). Astryx's own fade is a mask
+   ~4px wide (--spacing-1), too narrow to read. It is an alpha mask, so
+   the strips dissolve into whatever the pane's colour is — nothing here
+   names that colour. Targets Carousel's compiled fadeStart/fadeEnd/
+   fadeBoth atomic classes (@astryxdesign/core 0.1.4, same package-scoped
+   caveat as the text-weight rules in theme.default.css); !important
+   because Astryx's own rules carry a tripled :not(#\#) specificity bump. */
+.carouselWrap :global(.x1ujl4f5) {
+  mask-image: linear-gradient(to right, transparent 0%, black var(--space-48)) !important;
+}
+
+.carouselWrap :global(.xtdd0ob) {
+  mask-image: linear-gradient(to left, transparent 0%, black var(--space-48)) !important;
+}
+
+.carouselWrap :global(.x1b5cd1y) {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black var(--space-48),
+    black calc(100% - var(--space-48)),
+    transparent 100%
+  ) !important;
+}
+
 /* 1352px: three strips at their own genuine 440px minimum (matching
    .stripItem's Carousel-mode width below) plus two 16px gaps
    (3 × 440 + 2 × 16 = 1352) — the exact point below which the grid can

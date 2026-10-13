@@ -85,7 +85,7 @@
      header content scrolls UNDER exists to occlude it — translucency
      there is wrong by definition regardless of this pane's own
      (correctly translucent) --pane-surface resting background. */
-  --pane-title-bg: var(--surface-1-solid);
+  --pane-title-bg: var(--pane-surface-solid);
   /* Glass material (2026-08-06). Theme-agnostic by construction: the VALUE
      is --surface-material, which is `none` in default/ops-dark and a real
      blur+saturate in the glass themes — this rule states that a pane is a

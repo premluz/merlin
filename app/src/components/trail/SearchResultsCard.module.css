@@ -19,6 +19,9 @@
    regardless of import order. */
 .card:global(.astryx-card)[data-variant='muted'] {
   background-color: var(--search-results-surface, var(--surface-1));
+  /* Astryx's muted variant carries a transparent border; the card reads as
+     a content block like every other bordered panel (2026-10-12). */
+  border-color: var(--edge);
 }
 
 .header {

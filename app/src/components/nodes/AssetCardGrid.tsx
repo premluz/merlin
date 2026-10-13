@@ -9,7 +9,7 @@ import { config } from '../../config';
 // "one card system serves both human browsing and assistant generation"
 // (CLAUDE.md's own Phase 21 law). Renders the SAME AssetCardVisual
 // EntityAssetGrid.tsx uses for the Discover page's own card grid, so an
-// inline-in-transcript result (e.g. "what are the hottest crypto this
+// inline-in-transcript result (e.g. "what are the hottest assets this
 // week") reads as visually identical to browsing Discover directly —
 // including the RESPONSIVE column count (config.assetCardGrid, same
 // shared config both consumers read): this mounts in the transcript,

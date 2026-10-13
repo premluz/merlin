@@ -2,6 +2,7 @@ import { BoltIcon, HandRaisedIcon } from '@heroicons/react/24/outline';
 import { DropdownMenu, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu';
 import { Icon } from '@astryxdesign/core/Icon';
 import { useApprovalModeStore, type ApprovalMode } from '../../engine/stores/approvalModeStore';
+import styles from './ApprovalModeMenu.module.css';
 
 const MODES: Record<ApprovalMode, { trigger: string; label: string; description: string; icon: typeof HandRaisedIcon }> = {
   ask: {
@@ -38,6 +39,7 @@ export function ApprovalModeMenu() {
         size: 'md',
         icon: <Icon icon={active.icon} size="sm" />,
         children: active.trigger,
+        className: styles.trigger,
       }}
       menuWidth={280}
       placement="above"

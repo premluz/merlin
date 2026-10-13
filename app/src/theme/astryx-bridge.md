@@ -693,3 +693,70 @@ through `--color-error / -warning / -success / -icon-green /
 -background-error-inverted / -background-green / -background-red`. Astryx's
 own status variables are untouched (its badges keep their own colours).
 WCAG contrast, computed: dark 5.0–8.1:1 on panes, light 5.0–5.7:1 on white.
+
+## Ink, light surfaces, text roles — all themes (2026-10-12)
+
+Direct order, Perplexity Finance as the reference (measured: primary 222,
+unselected tab 182, body/secondary 154, meta 122–126, of 255).
+
+- Ink, dark (ops-dark, glass, safe-one, default-dark): primary .89 (was .93;
+  default-dark was Astryx neutral's near-white), secondary .67, muted .56.
+  Light (glass-light, default-light): primary .30, secondary .52, muted .66.
+  default now authors `--ink-*` with `light-dark()` and routes
+  `--color-text-primary / -secondary / -disabled` → `--ink-*` under
+  `[data-theme='default']` (direction B), matching the four ◆ themes.
+- Light surfaces, three tiers (Ondo-style): near-white page, grey container
+  tray (`--surface-1` / `--pane-surface`: page panes, artifact card,
+  composer), white inner cards (`--surface-2` painted on panelFlat). default
+  light (revised same day, direct feedback): page white matching the inner
+  cards, tray takes the old page value — 1 / .995 / 1. glass-light: canvas
+  .995→.985, tray .965, cards white at .92 alpha.
+- Text roles (unscoped rules in theme.default.css, all themes): regular-
+  weight body text → secondary via `--color-text-primary` re-pointing,
+  selected by Astryx's compiled default-weight class `xxovm9e` (and
+  `x1sodnla`, explicit normal) — package-scoped to @astryxdesign/core 0.1.4,
+  fails soft to primary if an upgrade renames it. Titles and key values pass
+  an explicit weight and stay primary. Inactive nav items and unselected
+  toggle tabs/chips → secondary. Composer's approval-mode trigger →
+  secondary (ApprovalModeMenu.module.css). KeyIssuesCard topic now
+  `weight="medium"` so it stays a primary title.
+
+## Composer elevation + glass-light white page (2026-10-12)
+
+- `--elevation-raised` (new semantic, all five themes): two-layer drop
+  shadow built from colourless geometry primitives `--shadow-geo-contact`
+  / `--shadow-geo-lift` (tokens.base.css), tint per theme/scheme. Applied
+  with an inset `--edge` ring to the composer body
+  (`.astryx-chat-composer > div:has([contenteditable='true'], textarea)`),
+  replacing Astryx's stock `--shadow-low` / `--shadow-med` pair that the
+  earlier blanket `box-shadow: none` removed.
+- glass-light: `--canvas-backdrop` flat white (pools dropped), equal to the
+  inner cards; tray (`--surface-1`, `--surface-1-solid`, `--pane-surface`)
+  moved to the old page tone .99 .003 250; panelFlat borderless.
+
+## Trail borders + glass-light card border restored (2026-10-12)
+
+- Sources card (`SearchResultsCard.module.css`, Astryx Card `muted`) and the
+  step-row check circles (`StepRow.module.css`) gain a `--edge` hairline —
+  the muted variant's own border is transparent, and the check had no circle.
+  Every theme (the hairline is `--edge`, theme-aware).
+- glass-light: panelFlat inner cards bordered again (`--edge`); tray
+  (`--surface-1`, `-solid`, `--pane-surface`) .99 → .972 for a stronger tint.
+
+## Default light page-pane tray (2026-10-12)
+
+- default `--pane-surface`: light `oklch(.985 0 0)` (was `--surface-1`, .995),
+  dark unchanged. Composer and other `--surface-1` users untouched.
+
+## Default light warm cream + pane tray, title fade, carousel fade (2026-10-12)
+
+- default light surfaces: page/cards (`--surface-0/2/3`) `oklch(.992 .004 85)`
+  (very faint warm stone — dark mode is achromatic, so there was no warm
+  direction to copy), composer `--surface-1` `.996 .003 85`, page-pane tray
+  `--pane-surface` `.968 .006 85`. Dark unchanged.
+- `--pane-surface-solid` (new, all five themes): opaque twin of
+  `--pane-surface`; PageShell's `--pane-title-bg` now derives from it instead
+  of `--surface-1-solid`, so the sticky title fade matches the pane. Glass
+  themes point it at their `--surface-1-solid` (no visual change there).
+- Discover strips Carousel: Astryx's ~4px mask fade widened to `--space-48`
+  via its compiled fade classes (EntityDiscoveryStrips.module.css).

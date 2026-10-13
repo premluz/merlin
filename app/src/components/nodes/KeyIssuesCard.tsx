@@ -53,7 +53,7 @@ export function KeyIssuesCard({ title, issues }: KeyIssuesCardProps) {
     <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       {issues.map((issue, index) => (
-        <Collapsible key={issue.topic} trigger={<Text type="body">{issue.topic}</Text>} defaultIsOpen={index === 0}>
+        <Collapsible key={issue.topic} trigger={<Text type="body" weight="medium">{issue.topic}</Text>} defaultIsOpen={index === 0}>
           <div className={styles.issueBody}>
             <div
               className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.topLeft} ${glowStyles.bottomWide} ${glowStyles.clipped}`}

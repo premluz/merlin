@@ -37,15 +37,15 @@
      transparent, same as glass: the canvas is whatever the app supplies
      behind it, and the panes are what float on top. */
   --surface-0: transparent;
-  /* Light-mode surface convention (2026-10-04, direct feedback): canvas
-     darker, surfaces lighter — the inverse of dark mode's ladder (Linear,
-     Shopify Polaris, ElevenLabs light). This ramp previously ran the other
-     way: panes at .97 gray over a near-white canvas, so panes read DARKER
-     than the page. --surface-1 and the pane fill are now near-white; the
-     gray moved to --canvas-backdrop below. */
-  --surface-1: oklch(.995 .002 250 / .72);
-  --surface-2: oklch(.99 .003 250 / .70);
-  --surface-3: oklch(1 0 0 / .78);
+  /* Light ladder, three tiers (2026-10-12, direct order, revised the same
+     day): white page (--canvas-backdrop) matching the white inner cards
+     (--surface-2, painted on panelFlat), with a light-grey
+     container "tray" (--surface-1 / --pane-surface — page panes, the
+     artifact card, the composer) one step off the page.
+     Supersedes the 2026-10-04 white-panes-on-grey ladder. */
+  --surface-1: oklch(.972 .004 250 / .86);
+  --surface-2: oklch(1 0 0 / .92);
+  --surface-3: oklch(1 0 0 / .96);
 
   /* Opaque twin of --surface-1, for anything that must OCCLUDE rather than
      tint (e.g. content painted on top of a surface that should not show what
@@ -54,7 +54,7 @@
      (EntityAssetTable's sticky-column pin, since removed — the pin itself is
      gone, but the general problem this token solves is not theme-specific).
      Identical value to --surface-1 in the matte themes. */
-  --surface-1-solid: oklch(.995 .002 250);
+  --surface-1-solid: oklch(.972 .004 250);
 
   /* Fill for a full-height PAGE pane, as distinct from a card. Alpha that
      reads as crisp frosted glass at card scale reads as a barely-there wash
@@ -63,16 +63,19 @@
      behaviour change); the glass themes raise the alpha for the larger area
      while staying translucent, so the canvas backdrop still shows through
      and the material is still real. */
-  --pane-surface: oklch(.995 .002 250 / .86);
+  --pane-surface: oklch(.972 .004 250 / .9);
+  /* Opaque twin of --pane-surface (sticky title-bar fade). */
+  --pane-surface-solid: var(--surface-1-solid);
 
   /* Ink — the ONE thing this theme flips, and the reason the invariant had
      to be amended. Same L-spacing as glass's ramp (.93/.70/.50) mirrored
      into the dark end of the scale, so hierarchy reads identically; primary
      lands well clear of the WCAG AA floor against the lightest surface this
      theme can produce (--surface-3 over a white canvas). */
-  --ink-primary: oklch(.24 .012 250);
-  --ink-secondary: oklch(.44 .012 250);
-  --ink-muted: oklch(.60 .010 250);
+  /* Ink lifted for lower contrast (2026-10-12, direct feedback) — light mirror of the dark scale. */
+  --ink-primary: oklch(.30 .012 250);
+  --ink-secondary: oklch(.52 .012 250);
+  --ink-muted: oklch(.66 .010 250);
 
   /* Accents — hue identity held constant with glass/ops-dark (one signal hue
      system-wide, H 225, per tokens-spec §Invariants), lightness pulled down
@@ -147,6 +150,12 @@
      needed a genuinely different, softer value (2026-08-15); unaffected here. */
   --shadow-low: oklch(0 0 0 / .1);
 
+  /* Slight lift for a surface that floats over its pane (2026-10-12,
+     direct order: the composer, in every theme and scheme). */
+  --elevation-raised:
+    var(--shadow-geo-contact) oklch(.24 .012 250 / .05),
+    var(--shadow-geo-lift) oklch(.24 .012 250 / .07);
+
   /* --edge-glow removed 2026-08-08 — see theme.glass.css's own note. */
 
   /* Glass material — heavier blur than dark glass (see the file header) and
@@ -169,16 +178,10 @@
      lightness barely moves, since this scheme was already near-white and
      going darker risks the "dirt on light glass" failure mode noted
      elsewhere in this file. Same TASTE DIAL note — `none` removes it. */
-  /* Base field moved from near-white (.99→.965) to a cool light gray
-     (.95→.93) so white panes read as lifted surfaces, per the light-mode
-     convention noted at --surface-1. The pools darken with it to stay
-     visible as tint rather than vanish into the new base. The "dirt on
-     light glass" risk above is held off by --pane-surface's higher .86
-     alpha — the gray field reads THROUGH the panes only faintly. */
-  --canvas-backdrop:
-    radial-gradient(60% 50% at 18% 0%, oklch(.925 .022 250) 0%, transparent 62%),
-    radial-gradient(52% 46% at 88% 12%, oklch(.93 .02 285) 0%, transparent 58%),
-    linear-gradient(180deg, oklch(.95 .006 250) 0%, oklch(.93 .008 250) 100%);
+  /* White page (2026-10-12, revised the same day), the same tone as the
+     inner cards in the three-tier ladder noted at --surface-1. Colour
+     pools dropped — the page is now a flat card-white field. */
+  --canvas-backdrop: linear-gradient(oklch(1 0 0), oklch(1 0 0));
 
   /* Motion binding — identical to glass. Pacing is part of the glass
      register ("unhurried"), not part of its lighting. */
@@ -236,7 +239,9 @@
    rationale (2026-08-08 direct order: every content block gets the same
    bordered treatment, no borderless tier). */
 [data-theme='glass-light'] .astryx-card.panelFlat {
-  background-color: transparent;
+  /* White inner card inside the light-grey tray, hairline-bordered again
+     (2026-10-12, direct order — the borderless pass was reversed). */
+  background-color: var(--surface-2);
   border: 1px solid var(--edge);
   box-shadow: none;
 }
@@ -270,7 +275,9 @@
    be 1 step more in surface layer than the bg it's on, on all themes") —
    same rule and reasoning as theme.glass.css's own entry. */
 [data-theme='glass-light'] .astryx-chat-composer > div {
-  background-color: var(--surface-2);
+  /* Tray tone; the shared --elevation-raised + --edge ring lifts it off
+     the white page. */
+  background-color: var(--surface-1);
 }
 
 /* Surface consistency (direct feedback, 2026-08-02) — the user's own chat

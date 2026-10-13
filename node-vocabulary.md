@@ -1043,7 +1043,9 @@ rail runs through the center of every step icon, first step to the trail's own
 terminal "Done" row (a synthetic, client-only settled step ThinkingTrail itself
 appends once complete — never persisted, never validated against a scene
 fixture). Once complete, the whole trail is still an Astryx Collapsible with
-the "N reasoning steps · X.Xs" summary, unchanged — the count excludes Done,
+the "N reasoning steps · X.Xs" summary — now collapsed by default (2026-10-13,
+direct order: expanded only while the assistant is reasoning; settled past
+turns too, the steps stay one click away) — the count excludes Done,
 which is a terminal marker, not a reasoning step.
 
 **StepRow** — one atomic reasoning action, present-continuous label, optional

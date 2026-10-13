@@ -19,9 +19,10 @@
 
   /* Ink — same trio as every other dark theme, legibility constant across
      themes (node-vocabulary.md's own cross-cutting rule). */
-  --ink-primary: oklch(84.17% 0.01249 286.023);
-  --ink-secondary: oklch(.70 .01 285);
-  --ink-muted: oklch(.50 .01 285);
+  /* Ink punched down (2026-10-12) — same scale as ops-dark/glass, measured from Perplexity Finance dark. */
+  --ink-primary: oklch(.87 .012 286);
+  --ink-secondary: oklch(.67 .01 285);
+  --ink-muted: oklch(.56 .01 285);
 
   /* Accent — purple/indigo (reference's own sparse interactive-element
      hue), hue 285 matching the surface undertone rather than the other
@@ -93,6 +94,8 @@
   /* Page-pane fill — glass's own "raise alpha for a full-height pane"
      mechanic, this theme's hue. */
   --pane-surface: oklch(.17 .02 285 / .68);
+  /* Opaque twin of --pane-surface (sticky title-bar fade). */
+  --pane-surface-solid: var(--surface-1-solid);
 
   --glow: 0 0 12px oklch(from var(--accent-signal) l c h / .35);
   --scrim: oklch(.11 .02 285 / .35);
@@ -112,6 +115,12 @@
      strong shadow" — 2026-08-15). Same restraint as --shading-light/-dark
      above: a soft, barely-there lift rather than a cast shadow. */
   --shadow-low: 0px 1px 1px oklch(0 0 0 / .12), 0px 1px 4px oklch(0 0 0 / .12);
+
+  /* Slight lift for a surface that floats over its pane (2026-10-12,
+     direct order: the composer, in every theme and scheme). */
+  --elevation-raised:
+    var(--shadow-geo-contact) oklch(0 0 0 / .24),
+    var(--shadow-geo-lift) oklch(0 0 0 / .32);
 
   /* Glass material — subtle, not glass theme's full frosted-panel
      treatment: the reference's cards read as barely-blurred dark panels

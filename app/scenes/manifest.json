@@ -107,13 +107,14 @@
       "module": "discover",
       "mount": "inline",
       "intents": [
-        "hottest crypto this week",
-        "what are the hottest crypto this week",
-        "what's hot in crypto right now",
-        "which crypto assets are moving this week",
-        "biggest crypto movers this week",
-        "top crypto assets right now",
-        "show me trending crypto"
+        "hottest assets this week",
+        "what are the hottest assets this week",
+        "what's hot right now",
+        "which assets are moving this week",
+        "biggest asset movers this week",
+        "top assets right now",
+        "what is trending this week",
+        "show me the hottest assets"
       ]
     },
     {

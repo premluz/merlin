@@ -1,26 +1,27 @@
 {
   "id": "hottest-crypto-week",
-  "title": "Hottest Crypto This Week",
+  "title": "Hottest Assets This Week",
   "intents": [
-    "hottest crypto this week",
-    "what are the hottest crypto this week",
-    "what's hot in crypto right now",
-    "which crypto assets are moving this week",
-    "biggest crypto movers this week",
-    "top crypto assets right now",
-    "show me trending crypto"
+    "hottest assets this week",
+    "what are the hottest assets this week",
+    "what's hot right now",
+    "which assets are moving this week",
+    "biggest asset movers this week",
+    "top assets right now",
+    "what is trending this week",
+    "show me the hottest assets"
   ],
   "thinking": [
     {
       "id": "plan",
       "kind": "plan",
-      "label": "Scoping the crypto category across tracked assets for this week's biggest movers",
+      "label": "Scoping tracked assets for this week's biggest movers",
       "durationMs": 900
     },
     {
       "id": "search",
       "kind": "search",
-      "label": "Scanning MarketTape for 7-day price and volume activity across crypto-tagged entities",
+      "label": "Scanning MarketTape for 7-day price and volume activity across tracked entities",
       "sources": [{ "name": "MarketTape", "ref": "crypto-week-scan" }],
       "durationMs": 1200
     },
@@ -51,7 +52,7 @@
       "kind": "entity-cards",
       "entities": [
         { "id": "zenith-protocol", "name": "Zenith Protocol", "type": "DeFi Governance Token", "value": "$4.95", "deltaPercent": 41.03 },
-        { "id": "solent-stablecoin", "name": "Solent Stablecoin", "type": "Stablecoin", "value": "$1.02", "deltaPercent": 1.81 }
+        { "id": "brightlane-dao", "name": "Brightlane DAO", "type": "DeFi Governance Token", "value": "$8.15", "deltaPercent": 10.0 }
       ]
     }
   },
@@ -65,7 +66,7 @@
         "type": "text-block",
         "reveal": 1,
         "props": {
-          "text": "Zenith Protocol leads this week's crypto movement by a wide margin — up 41.03% on real trading volume. Solent Stablecoin held its peg with a modest 1.81% drift, unremarkable for a stablecoin but worth noting."
+          "text": "Zenith Protocol leads this week's movement by a wide margin — up 41.03% on real trading volume. Brightlane DAO follows at +10%, on much deeper liquidity but a far smaller move."
         }
       },
       {

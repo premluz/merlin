@@ -36,9 +36,14 @@ interface ThinkingTrailProps {
 // `turn.trail`, per node-vocabulary.md "settled steps stay visible as the
 // record"). No behavior change for the live case.
 //
-// Once complete, the whole trail becomes an Astryx Collapsible
-// (defaultIsOpen — nothing hides by default, matching "stay visible as
-// the record") with a summary trigger, adopting the collapsible
+// Once complete, the whole trail becomes an Astryx Collapsible with a
+// summary trigger, CLOSED by default (2026-10-13, direct order: expanded
+// only while reasoning, collapsed once the assistant is done — reverses the
+// earlier defaultIsOpen; the steps stay one click away as the record, in
+// the live turn and in settled past turns alike). The live→complete flip
+// swaps the plain list for this Collapsible, a fresh mount, so it starts
+// closed with no extra state (Astryx's own default is open, so it is passed
+// explicitly). Adopting the collapsible
 // settled-group pattern from the ai-chat template's ChatToolCalls
 // (.astryx-scratch/ai-chat/page.tsx: "Group header: a wrench icon with a
 // call count, clicking toggles between the summary and the full list").
@@ -72,7 +77,7 @@ export function ThinkingTrail({ steps, activeIndex, isComplete, elapsedMs, skip 
   if (isComplete) {
     return (
       <Collapsible
-        defaultIsOpen
+        defaultIsOpen={false}
         trigger={
           <div className={styles.triggerHeader}>
             <Icon icon="wrench" color="secondary" size="sm" />

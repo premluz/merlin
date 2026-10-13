@@ -28,11 +28,14 @@
      while staying translucent, so the canvas backdrop still shows through
      and the material is still real. */
   --pane-surface: oklch(.19 .015 250 / .62);
+  /* Opaque twin of --pane-surface (sticky title-bar fade). */
+  --pane-surface-solid: var(--surface-1-solid);
 
   /* Ink — identical trio to ops-dark, legibility constant across themes */
-  --ink-primary: oklch(.93 .01 250);
-  --ink-secondary: oklch(.70 .01 250);
-  --ink-muted: oklch(.50 .01 250);
+  /* Ink punched down (2026-10-12, direct feedback: text "too bright, all in the eye") — measured from Perplexity Finance dark: primary ≈ .90, secondary ≈ .68, muted ≈ .58 (sRGB 222/154/122). */
+  --ink-primary: oklch(.89 .01 250);
+  --ink-secondary: oklch(.67 .01 250);
+  --ink-muted: oklch(.56 .01 250);
 
   /* Accents — identical values to ops-dark, plus a derived glow (signal only, never on ink) */
   --accent-signal: oklch(.78 .14 225);
@@ -96,6 +99,12 @@
      since this theme is scheme-locked dark) — added only because safe-one
      needed a genuinely different, softer value (2026-08-15); unaffected here. */
   --shadow-low: oklch(0 0 0 / .2);
+
+  /* Slight lift for a surface that floats over its pane (2026-10-12,
+     direct order: the composer, in every theme and scheme). */
+  --elevation-raised:
+    var(--shadow-geo-contact) oklch(0 0 0 / .24),
+    var(--shadow-geo-lift) oklch(0 0 0 / .32);
 
   /* --edge-glow removed 2026-08-08: reported live against a real Linear
      screenshot that the sidebar/content boundary has NO visible seam at

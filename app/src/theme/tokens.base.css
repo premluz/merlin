@@ -72,6 +72,11 @@
   --shadow-z4: 0 24px 64px oklch(0 0 0 / .55);
   --blur-z4: 40px;
 
+  /* Shadow geometry without colour, so each theme supplies its own
+     scheme-aware tint (the z-scale above bakes in a dark-only alpha). */
+  --shadow-geo-contact: 0 1px 2px;
+  --shadow-geo-lift: 0 4px 14px -2px;
+
   /* Blur scale */
   --blur-8: 8px;
   --blur-16: 16px;

@@ -10,14 +10,17 @@
      32–37, inputs 42–43 (sRGB, of 255) — steps of ~1–3% luminance, where
      Astryx theme-neutral's stock ladder jumped 27 → 38 in one step.
      Converted to OKLCH via neutral L ≈ ∛(linear luminance). Light scheme
-     mirrors it: grey canvas, near-white panes, white raised surfaces.
+     (revised 2026-10-12, direct feedback): off-white page matching the
+     inner cards, a faint warm cream (stone hue ~85, chroma .003-.004), with
+     a stronger tray (--pane-surface) around them; --surface-1 (composer) a
+     touch lighter than the page.
      Third deliberate departure from this file's pass-through rule (after
      --accent-signal and --edge); Astryx's own background variables are
      routed to these below so its chrome sits on the same ladder. */
-  --surface-0: light-dark(oklch(.973 0 0), oklch(.213 0 0));
-  --surface-1: light-dark(oklch(.991 0 0), oklch(.235 0 0));
-  --surface-2: light-dark(oklch(1 0 0), oklch(.252 0 0));
-  --surface-3: light-dark(oklch(1 0 0), oklch(.281 0 0));
+  --surface-0: light-dark(oklch(.992 .004 85), oklch(.213 0 0));
+  --surface-1: light-dark(oklch(.996 .003 85), oklch(.235 0 0));
+  --surface-2: light-dark(oklch(.992 .004 85), oklch(.252 0 0));
+  --surface-3: light-dark(oklch(.992 .004 85), oklch(.281 0 0));
 
   /* Opaque twin of --surface-1, for anything that must OCCLUDE rather than
      tint (e.g. content painted on top of a surface that should not show what
@@ -35,12 +38,21 @@
      behaviour change); the glass themes raise the alpha for the larger area
      while staying translucent, so the canvas backdrop still shows through
      and the material is still real. */
-  --pane-surface: var(--surface-1);
+  /* Light only: its own warm stone tray, stronger than --surface-1
+     (2026-10-12, direct order, twice bumped) so the page pane separates
+     from the cream page and cards; the composer and other --surface-1 users
+     stay put. Dark follows --surface-1 as before. */
+  --pane-surface: light-dark(oklch(.968 .006 85), var(--surface-1));
+  /* Opaque twin of --pane-surface, for the sticky title bar's fade (it must
+     occlude scrolled content, which an alpha pane fill would not). Same
+     value as --pane-surface here — this theme's pane is already opaque. */
+  --pane-surface-solid: var(--pane-surface);
 
   /* Ink */
-  --ink-primary: var(--color-text-primary);
-  --ink-secondary: var(--color-text-secondary);
-  --ink-muted: var(--color-text-disabled);
+  /* Ink authored (2026-10-12, direct feedback: text too bright) — Astryx neutral dark primary was near pure white (L ≈ .99). Same scale as the ◆ themes; routed back into Astryx --color-text-* below. */
+  --ink-primary: light-dark(oklch(.30 0 0), oklch(.89 0 0));
+  --ink-secondary: light-dark(oklch(.52 0 0), oklch(.67 0 0));
+  --ink-muted: light-dark(oklch(.66 0 0), oklch(.56 0 0));
 
   /* Accents */
   /* --accent-signal authored, NOT pass-through (2026-08-30, direct order —
@@ -165,6 +177,12 @@
      genuinely different, softer value (2026-08-15); this theme's own
      rendering is unaffected, same value it already inherited. */
   --shadow-low: light-dark(oklch(0 0 0 / .1), oklch(0 0 0 / .2));
+
+  /* Slight lift for a surface that floats over its pane (2026-10-12,
+     direct order: the composer, in every theme and scheme). */
+  --elevation-raised:
+    var(--shadow-geo-contact) light-dark(oklch(0 0 0 / .04), oklch(0 0 0 / .24)),
+    var(--shadow-geo-lift) light-dark(oklch(0 0 0 / .06), oklch(0 0 0 / .32));
   --surface-blur: 0px;
   --surface-opacity: 1;
   --glow: none;
@@ -393,6 +411,14 @@
   box-shadow: none;
 }
 
+/* Composer body re-raised (2026-10-12, direct order: "slight elevation and
+   border, in every mode"), replacing Astryx's stock --shadow-low/-med pair
+   removed above. Selected by its editable field so the drawer/status
+   sibling divs stay flat. */
+.astryx-chat-composer > div:has([contenteditable='true'], textarea) {
+  box-shadow: inset 0 0 0 1px var(--edge), var(--elevation-raised);
+}
+
 /* Composer surface separation, default theme only — direct feedback ("no
    bg for composer, or same as bg underneath it") in light scheme, confirmed
    live via computed styles: the composer's filled, rounded surface (this
@@ -429,6 +455,9 @@
    leaves --color-border unmapped. */
 [data-theme='default'] {
   --color-border: var(--edge);
+  --color-text-primary: var(--ink-primary);
+  --color-text-secondary: var(--ink-secondary);
+  --color-text-disabled: var(--ink-muted);
   /* Astryx's own chrome (AppShell sidenav, Card, popovers) reads these
      directly — routed onto the authored surface ladder above so its
      surfaces step identically to ours (2026-10-08, dev-tool depth order).
@@ -442,11 +471,11 @@
   --color-background-gray: light-dark(oklch(.96 0 0), oklch(.29 0 0));
 }
 
-/* Light: white raised input on the grey canvas (the light references'
-   own input convention) — a recessed grey composer at 242 vanished on
-   the 246 canvas. Dark: one notch above the pane, as measured (≈43). */
+/* Light: the grey container tray (--surface-1) on the near-white page
+   (2026-10-12) — a white composer vanishes there. Dark: one notch above
+   the pane, as measured (≈43). */
 [data-theme='default'] .astryx-chat-composer > div {
-  background-color: light-dark(var(--surface-2), var(--color-background-gray));
+  background-color: light-dark(var(--surface-1), var(--color-background-gray));
 }
 
 /* Surface consistency (direct feedback, 2026-08-02): the user's own chat
@@ -508,7 +537,9 @@
    DashboardSummaryHeader) now pass panelFlat directly. */
 
 .astryx-card.panelFlat {
-  background-color: transparent;
+  /* Light: white inner card inside the grey tray (2026-10-12). Dark keeps
+     the transparent outline-only card on the pane. */
+  background-color: light-dark(var(--surface-2), transparent);
   border: 1px solid var(--edge);
   box-shadow: none;
 }
@@ -575,4 +606,38 @@
    to --surface-1-solid so the chip's text is fully opaque in every theme. */
 .astryx-tooltip {
   color: var(--surface-1-solid);
+}
+
+/* Text-role hierarchy, all themes (2026-10-12, direct order: "body texts
+   secondary, only titles primary"; nav icons, unselected tabs secondary —
+   Perplexity Finance as the reference). Unscoped on purpose: these are
+   roles, not palette, so every theme gets them; each theme's own --ink-*
+   supplies the colour.
+
+   Body copy: regular-weight `Text type="body"`. Titles and key values are
+   body-typed too but always pass an explicit `weight` (medium/semibold) —
+   measured live: names and figures at 600, paragraphs and minor figures at
+   400. Astryx's Text exposes weight only as an atomic StyleX class; in the
+   pinned @astryxdesign/core 0.1.4 build the default body weight is the
+   fixed class `xxovm9e` (text.stylex.js, defaultWeightByTypeStyles.body)
+   and `x1sodnla` is explicit `weight="normal"` — stylex.props drops the
+   default class whenever an explicit weight is passed, so these two
+   classes select regular-weight body text exactly. Package-scoped
+   override: if Astryx is upgraded and the class names change, this rule
+   stops matching (fails soft to primary), it never breaks layout.
+   Re-pointing --color-text-primary rather than setting `color` keeps any
+   component's own explicit colour (delta up/down, accents) winning. */
+.astryx-text[data-type='body'][data-color='primary']:is(.xxovm9e, .x1sodnla) {
+  --color-text-primary: var(--ink-secondary);
+}
+
+/* Nav icons secondary; the current page's item stays primary. */
+.astryx-side-nav-item:not([aria-current='page']) {
+  color: var(--ink-secondary);
+}
+
+/* Unselected toggle tabs/chips secondary (Discover filters, view switch,
+   Entity Detail tabs); the selected one stays primary. */
+.astryx-toggle-button-group .astryx-button[aria-pressed='false'] {
+  color: var(--ink-secondary);
 }
