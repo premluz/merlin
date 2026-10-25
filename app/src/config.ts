@@ -16,6 +16,13 @@ export const config = {
     // would only fail (and trigger the browser's local-network prompt).
     url: import.meta.env.DEV ? "http://localhost:8787/events" : null,
   },
+  prototype: {
+    // Nav pages that stay live in the deployed prototype (2026-10-14,
+    // direct order: everything beyond New investigation, the composer and
+    // Discover shows a "Not available in this prototype" toast). Add a page
+    // id here to re-enable it — the page code itself is untouched.
+    livePages: ["entities"],
+  },
   sidebar: {
     // Initial expand/collapse state (Phase 8C); the user can still toggle
     // it at runtime via SideNav's own collapse control — this is a

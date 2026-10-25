@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Avatar } from '@astryxdesign/core/Avatar';
+import { UserThemeDialog } from './UserThemeDialog';
 
 interface ProfileMenuProps {
   isCollapsed: boolean;
@@ -20,7 +22,10 @@ interface ProfileMenuProps {
 // — nothing invented. `tiny` (the smallest named Avatar size) per direct
 // feedback that the default read too large for a footer row.
 export function ProfileMenu({ isCollapsed, onNewInvestigation }: ProfileMenuProps) {
+  const [isThemeOpen, setIsThemeOpen] = useState(false);
+
   return (
+    <>
     <DropdownMenu
       button={{
         label: 'Analyst',
@@ -34,9 +39,14 @@ export function ProfileMenu({ isCollapsed, onNewInvestigation }: ProfileMenuProp
         {
           type: 'section',
           title: 'Analyst',
-          items: [{ label: 'New investigation', onClick: onNewInvestigation }],
+          items: [
+            { label: 'New investigation', onClick: onNewInvestigation },
+            { label: 'Theme', onClick: () => setIsThemeOpen(true) },
+          ],
         },
       ]}
     />
+    <UserThemeDialog isOpen={isThemeOpen} onOpenChange={setIsThemeOpen} />
+    </>
   );
 }

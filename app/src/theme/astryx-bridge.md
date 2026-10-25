@@ -760,3 +760,82 @@ unselected tab 182, body/secondary 154, meta 122–126, of 255).
   themes point it at their `--surface-1-solid` (no visual change there).
 - Discover strips Carousel: Astryx's ~4px mask fade widened to `--space-48`
   via its compiled fade classes (EntityDiscoveryStrips.module.css).
+
+## Six token refinements — default theme (2026-10-14)
+
+- Recent sidebar status dots: 0.45 opacity, scoped via wrapper span
+  (`RecentSection.module.css`, Astryx's real stable class is
+  `astryx-statusdot`, not `astryx-status-dot`).
+- Artifact pane Card and its sticky title bg: `--surface-1`/`-solid` →
+  `--pane-surface`/`-solid`, same page-pane-card fill Discover's own pane
+  uses (`ArtifactStack.module.css`).
+- Unselected tab/chip color: no change — `.astryx-toggle-button-group
+  .astryx-button[aria-pressed='false']` (written 2026-10-12) already covers
+  Entity Detail's tabs; confirmed live (unselected `--ink-secondary`,
+  selected `--ink-primary`).
+- Discover card hover: `--surface-hover`, matching the table row's own
+  treatment exactly (`EntityAssetGrid.module.css`) — Astryx's `ClickableCard`
+  ships its own unbridged hover overlay, same gap class the table row fix
+  already closed.
+- Ghost icon buttons (`astryx-button[data-variant='ghost']`): default color
+  `--ink-secondary`. An icon signaling its own active state sets `Icon`'s
+  `color` prop directly (ChatPaneControl's open state, WatchToggleButton's
+  watched state), which wins by specificity — unaffected.
+- `--accent-signal`: recolored off the blue family to a muted limestone/lime
+  hue (~100° OKLCH). Softened same-day follow-up ("less strong, too dark"):
+  `light-dark(oklch(.58 .05 100), oklch(.80 .045 100))` (was L=.50/C=.06
+  light, L=.80/C=.10 dark) — light ~4.2:1 against the page/card (clears
+  AA's 3:1 graphical floor with room), dark ~9:1 against the dark surface.
+  Drives ring-chart, TrendChart, confidence-meter, bar-series.
+
+## Card hover double-dark fix + tooltip scoping (2026-10-14)
+
+- `EntityAssetGrid.module.css`: the same-day `--surface-hover` card-hover fix
+  was compositing on top of `ClickableCard`'s own `::after` hover overlay
+  (Astryx's unbridged `color-mix(in srgb, currentColor 5%, transparent)`),
+  roughly doubling the table row's single-layer darkness. The `::after`
+  overlay is now neutralized to transparent on hover, so `--surface-hover`
+  is the only paint, matching the table exactly.
+- `.astryx-tooltip` (native Astryx tooltip chip text color): `theme.default.css`
+  and `theme.glass-light.css` both carried an UNSCOPED copy of this fix
+  (every other theme file scopes its own copy under `[data-theme='X']`).
+  Two equal-specificity unscoped rules meant load order decided which one
+  won globally, across every theme — both happened to compute the same
+  value, so it was invisible in testing, but a silently order-dependent
+  duplicate is a real bug. Both now scoped (`[data-theme='default']` /
+  `[data-theme='glass-light']`), matching every sibling theme file.
+
+## User theme overlay (2026-10-20)
+
+`theme.user.css` is an overlay on the default theme, not a sixth theme file:
+`:root[data-theme='default'][data-user-theme][data-user-scheme=…]` re-points
+`--surface-0..3`, `--surface-1-solid`, `--pane-surface(-solid)`,
+`--ink-primary/-secondary/-muted`, `--accent-signal`, `--edge`, `--viz-1..6` and
+the Astryx bridge value `--color-background-gray`, all derived in OKLCH from
+`--user-hue` / `--user-chroma` (preset ids set both; `custom` sets hue inline
+from the slider). Lightness ladders are the default theme's own measured
+values per scheme, so contrast is unchanged — only hue moves. Deliberately NOT
+derived: `--accent-alert/-warn/-ok`, `--delta-*` (red/green carry meaning,
+principle 8). `lint-theme-parity.mjs` checks the overlay only overrides tokens
+default defines. Applies only while `data-theme='default'`.
+
+## Selected fill (2026-10-24)
+
+New semantic token `--surface-selected` in all five themes (default
+`light-dark(oklch(0 0 0 / .045), oklch(1 0 0 / .06))`, glass-light
+`oklch(.24 .012 250 / .05)`, the three dark themes `oklch(1 0 0 / .06)`).
+Unscoped rule in theme.default.css points the selected ToggleButton
+(`[aria-pressed='true']`) and the current SideNav row (`[aria-current='page']`)
+at it — replacing Astryx's own pressed overlay (10%) and nav-current fill
+(6% light / 10% dark). Reference: Attio's selected pill/row ≈ 4–5%.
+
+## Hover scale (2026-10-24)
+
+`--surface-hover` is now authored per theme (default `light-dark(oklch(0 0 0 /
+.025), oklch(1 0 0 / .035))`, glass-light `oklch(.24 .012 250 / .03)`, dark
+themes `oklch(1 0 0 / .035)`) and bridged INTO Astryx: `--color-overlay-hover:
+var(--surface-hover)` in every theme's own block (direction B, was Astryx's
+5%). New `--surface-selected-hover` (6.5% light / 8.5% dark) for hovering a
+selected toggle or the current nav row, with `background-image: none` so
+Astryx's background-image hover overlay can't stack on it. Resulting ladder:
+hover < selected < selected+hover, one paint layer each.

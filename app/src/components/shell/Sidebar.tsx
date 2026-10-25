@@ -20,6 +20,7 @@ import { NotificationBell } from './NotificationBell';
 import { ProfileMenu } from './ProfileMenu';
 import { RecentSection } from './RecentSection';
 import { BrandMark } from './BrandMark';
+import { useNotAvailable } from './useNotAvailable';
 import { config } from '../../config';
 import styles from './Sidebar.module.css';
 
@@ -87,17 +88,23 @@ function PlusIcon(props: SVGProps<SVGSVGElement>) {
 // sessionStore.activeThreadId — see RecentSection's own comment for why
 // this retires the earlier suppression-flag approach entirely rather
 // than adding another special case to it.
-export function Sidebar() {
+// displayedPage: the page actually on screen (Frame's useHomeToPageSequence
+// holds it back while Home fades out), so the auto-collapse below lands at
+// the swap instead of shifting Home's content sideways before it has faded.
+export function Sidebar({ displayedPage }: { displayedPage: Page }) {
   const [isCollapsed, setIsCollapsed] = useState(!config.sidebar.expanded);
 
   const turns = useSessionStore((state) => state.turns);
   const activeThreadId = useSessionStore((state) => state.activeThreadId);
   const setActiveThread = useSessionStore((state) => state.setActiveThread);
   const closeStack = useArtifactStore((state) => state.closeStack);
+  const setOpenArtifact = useArtifactStore((state) => state.setOpenArtifact);
   const isStackOpen = useArtifactStore((state) => state.isStackOpen);
   const hasArtifacts = useArtifactStore((state) => Object.keys(state.artifacts).length > 0);
   const page = usePageStore((state) => state.page);
   const setPage = usePageStore((state) => state.setPage);
+  const notAvailable = useNotAvailable();
+  const livePages: readonly Page[] = config.prototype.livePages;
 
   // Auto-collapse on a page pane or the artifact pane opening (direct
   // feedback, 2026-08-17: "when one of page panes open and when artifacts
@@ -121,7 +128,7 @@ export function Sidebar() {
   // cause). Each trigger now gets its own boolean and its own prevRef, so
   // a manual re-expand followed by EITHER trigger firing again
   // (independently) re-collapses the nav.
-  const isPagePane = page !== 'home';
+  const isPagePane = displayedPage !== 'home';
   const isArtifactPane = isStackOpen && hasArtifacts;
   const prevIsPagePane = useRef(isPagePane);
   const prevIsArtifactPane = useRef(isArtifactPane);
@@ -143,9 +150,24 @@ export function Sidebar() {
   // rejoin an existing investigation rather than starting a blank one —
   // deliberate, see sessionStore.ts's own comment. closeStack() matches:
   // a "fresh start" landing shouldn't sit beside a lingering open panel.
+  // setOpenArtifact(null) added (2026-10-14, direct feedback: "new
+  // investigation starts, title still displays old") — closeStack() alone
+  // only hides the panel (isStackOpen:false), deliberately leaving
+  // openArtifactId pointing at the prior investigation's artifact so
+  // reopening the SAME one later still works (its own comment in
+  // artifactStore.ts). WorkbenchTitleBar.tsx's Home title reads
+  // openArtifactId first, falling back to the active thread's last
+  // utterance, then "New investigation" — with the id left stale, a fresh
+  // "New investigation" click kept showing the old artifact's title until
+  // a new one was created. artifacts/viewedArtifactIds stay untouched
+  // (setOpenArtifact(null) only clears the id itself, confirmed in its own
+  // source) — history for Recent/Investigations isn't discarded, only
+  // which one is "current" is cleared, same as every other field
+  // newInvestigation() already resets.
   function newInvestigation() {
     setActiveThread(null);
     closeStack();
+    setOpenArtifact(null);
     setPage('home');
   }
 
@@ -168,6 +190,7 @@ export function Sidebar() {
       // placed manually inside `footer` below, reading context, no
       // handleRef needed since it's still inside this SideNav.
       collapsible={{ isCollapsed, onCollapsedChange: setIsCollapsed, hasButton: false }}
+      className={isCollapsed ? `${styles.nav ?? ''} ${styles.collapsed ?? ''}` : (styles.nav ?? '')}
       header={<SideNavHeading icon={<BrandMark isCollapsed={isCollapsed} />} heading="Merlin" />}
       footer={
         <div className={styles.footerStack}>
@@ -194,7 +217,7 @@ export function Sidebar() {
             label={item.label}
             icon={item.icon}
             isSelected={page === item.page}
-            onClick={() => setPage(item.page)}
+            onClick={() => (livePages.includes(item.page) ? setPage(item.page) : notAvailable())}
           />
         ))}
       </SideNavSection>
@@ -204,7 +227,6 @@ export function Sidebar() {
         threads={threads}
         page={page}
         activeThreadId={activeThreadId}
-        setPage={setPage}
         onOpenThread={openThread}
       />
     </SideNav>

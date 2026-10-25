@@ -17,3 +17,46 @@
 .cardWrapper:focus-within [data-watch-trigger] {
   opacity: 1;
 }
+
+/* Card background darkens on hover, matching the Discover table row's own
+   treatment (2026-10-14, direct order: "same gray as hover of the table
+   row"). ClickableCard ships its own overlay/hoverOnPointer atomic classes
+   but they paint Astryx's unbridged hover tint, not our own --surface-hover
+   token — same class of gap EntityAssetTable.module.css's row hover closed.
+   :global(.astryx-card) matches cardSurface1's own rendered card (passed as
+   ClickableCard's className prop, confirmed in EntityAssetGrid.tsx).
+   Fixed same-day (direct feedback, screenshot: a visible seam where the
+   chart begins) — the first version matched EVERY :global(.astryx-card)
+   under .cardWrapper, including AssetCardVisual's own NESTED Card
+   (styles.chartPane, AssetCardVisual.module.css — a CSS-module class
+   hashed in that file's own scope, so a plain `:not(.chartPane)` here
+   could never match it anyway, same-named class or not). That file
+   deliberately keeps the nested card `background-color: transparent` so
+   the chart's own gradient area-fill (AssetTrendGlyph.tsx, fades to 0
+   opacity at its own bottom edge) shows the outer card's color through
+   it; this rule landing later in cascade order overrode that
+   transparency, painting the inner pane solid gray too and creating a
+   second, slightly different tone exactly where the chart starts.
+   Re-scoped to `.cardSurface1` — the real, non-module className
+   ClickableCard is given at its call site (EntityAssetGrid.tsx), unique
+   to the OUTER card only; the nested chart Card carries no such class, so
+   it's structurally excluded rather than pattern-excluded.
+   Fixed again same-day (direct feedback: "too dark, should be same as
+   table hover") — root cause confirmed by reading ClickableCard's own
+   compiled styles: it ALREADY paints its own hover overlay via a ::after
+   pseudo-element (`color-mix(in srgb, currentColor 5%, transparent)`,
+   ClickableCard.js's own `hoverOnPointer`/`overlay` atomic classes), which
+   this rule's background-color was stacking ON TOP of — two ~5% black
+   layers compositing to roughly double the table row's single-layer
+   --surface-hover. The table has no such competing overlay (a plain
+   <tr>/<td>, not a ClickableCard), which is why the two never matched
+   despite using the identical token. Astryx's own ::after is now
+   neutralized to transparent here, so --surface-hover is the single,
+   only hover paint — the same one-layer treatment the table gets. */
+.cardWrapper:hover :global(.astryx-card.cardSurface1) {
+  background-color: var(--surface-hover);
+}
+
+.cardWrapper:hover :global(.astryx-card.cardSurface1)::after {
+  background-color: transparent !important;
+}

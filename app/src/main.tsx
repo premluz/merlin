@@ -9,6 +9,7 @@ import './theme/theme.ops-dark.css';
 import './theme/theme.glass.css';
 import './theme/theme.glass-light.css';
 import './theme/theme.safe-one.css';
+import './theme/theme.user.css';
 import { Frame } from './components/shell/Frame';
 import { isTheme, type Theme } from './components/ThemeSwitch/ThemeSwitch';
 

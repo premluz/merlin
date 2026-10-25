@@ -50,9 +50,14 @@
 
   /* Ink */
   /* Ink authored (2026-10-12, direct feedback: text too bright) — Astryx neutral dark primary was near pure white (L ≈ .99). Same scale as the ◆ themes; routed back into Astryx --color-text-* below. */
-  --ink-primary: light-dark(oklch(.30 0 0), oklch(.89 0 0));
-  --ink-secondary: light-dark(oklch(.52 0 0), oklch(.67 0 0));
-  --ink-muted: light-dark(oklch(.66 0 0), oklch(.56 0 0));
+  /* Light inks carry a hair of the surfaces' warm stone hue (85) so text and
+     page read as one chosen palette, not grey on cream (2026-10-25,
+     design-constraints review: "a pure mid-grey reads as unconsidered").
+     Lightness unchanged, so contrast is unchanged. Dark surfaces are
+     achromatic, so dark inks stay neutral to match them. */
+  --ink-primary: light-dark(oklch(.30 .006 85), oklch(.89 0 0));
+  --ink-secondary: light-dark(oklch(.52 .006 85), oklch(.67 0 0));
+  --ink-muted: light-dark(oklch(.66 .006 85), oklch(.56 0 0));
 
   /* Accents */
   /* --accent-signal authored, NOT pass-through (2026-08-30, direct order —
@@ -71,18 +76,30 @@
      actually resolving, confirmed by reading the installed theme.css
      directly rather than trusting the doc; full values logged there, not
      repeated here (this file's own hex/rgb ban applies to comments too).
-     Fix reuses ops-dark's/glass's own already-proven --accent-signal value
-     verbatim (confirmed ~7.8:1 against this theme's own --surface-1 via
-     canvas-based sRGB resolution) rather than inventing a new hue — same
-     blue-accent family the rest of the app already establishes, not a
-     fourth ad-hoc color. --color-accent ITSELF is left untouched: Astryx's
-     own components (buttons, focus rings, etc.) keep using Astryx's own
-     neutral accent unmodified — only OUR components consuming the semantic
-     --accent-signal token gain a real, legible hue. This is the one
-     deliberate exception to this file's own "pure pass-through" rule
-     (file-header comment above) — every other semantic token here stays
-     Direction A. */
-  --accent-signal: oklch(.78 .14 225);
+     --color-accent ITSELF is left untouched: Astryx's own components
+     (buttons, focus rings, etc.) keep using Astryx's own neutral accent
+     unmodified — only OUR components consuming the semantic --accent-signal
+     token gain a real, legible hue. This is the one deliberate exception to
+     this file's own "pure pass-through" rule (file-header comment above) —
+     every other semantic token here stays Direction A.
+     Recolored off the blue family (2026-10-14, direct order: "more
+     neutral, toward lime, darker limestone, same shade as the page card
+     but stronger") — a muted olive/limestone hue (~100°) instead of the
+     blue ring-chart/TrendChart/confidence-meter color. light-dark() split,
+     not a single value: light mode needs a DARKER limestone for contrast
+     against the near-white page/card (--surface-0/2, L≈.99), dark mode the
+     opposite direction, a pale lime, against the dark surface; one value
+     would fail one scheme or the other, same shape of problem this token's
+     own original fix solved for blue. Softened same-day follow-up ("less
+     strong, too dark"): lightness raised and chroma pulled down on both
+     ends — light ~4.2:1 at L=.58/C=.05 (was ~5.8:1 at L=.50/C=.06), dark
+     ~9:1 at L=.80/C=.045 (was the same L at C=.10) — light mode still
+     clears AA's 3:1 large-scale/graphical floor (chart lines/fills, not
+     body text, so that's the applicable floor, not 4.5:1) with room before
+     the next step down starts losing real legibility. Verified via the
+     same OKLCH→sRGB relative-luminance computation as the rest of this
+     file's contrast claims, not eyeballed. */
+  --accent-signal: light-dark(oklch(.58 .05 100), oklch(.80 .045 100));
   /* Functional colours authored (2026-10-08, direct feedback: tone down
      "almost neon" red/green across all themes). Same softened scale as
      the four ◆ themes — dark values match ops-dark/glass/safe-one, light
@@ -154,7 +171,18 @@
   /* Row/item hover fill — semantic handle on Astryx's own overlay-hover so
      component stylesheets (EntityAssetTable) can match Item/ListItem hover
      without reading an Astryx variable directly (CLAUDE.md §7). */
-  --surface-hover: var(--color-overlay-hover);
+  /* Hover, subtler than Astryx's own 5% overlay (2026-10-24, direct
+     feedback: "hover could be lighter, subtler"). Authored here and
+     bridged INTO Astryx's --color-overlay-hover, so every hover in the
+     app — Astryx's and ours — takes the same value. */
+  --surface-hover: light-dark(oklch(0 0 0 / .025), oklch(1 0 0 / .035));
+  /* Selected fill (chips, view switch, tabs, nav) — about half Astryx's
+     pressed overlay (2026-10-24, direct feedback: selected read too dark;
+     reference ≈ 4–5% on a light surface). */
+  --surface-selected: light-dark(oklch(0 0 0 / .045), oklch(1 0 0 / .06));
+  /* Hovering an already-selected item: a step darker than selected, so
+     the selected one still answers the pointer. */
+  --surface-selected-hover: light-dark(oklch(0 0 0 / .065), oklch(1 0 0 / .085));
   --edge: light-dark(oklch(0 0 0 / .06), oklch(1 0 0 / .05));
   --edge-highlight: transparent;
 
@@ -207,6 +235,11 @@
      until now — durations/easings still only from tokens.base.css primitives). */
   --motion-enter-duration: var(--duration-200);
   --motion-enter-ease: var(--ease-standard);
+  /* Calmer pair for a pane entering and the page shrinking to make room
+     (2026-10-14, direct feedback: the artifact pane opening read as
+     chaotic at the 200ms enter pace) — a layout event, not a fade. */
+  --motion-reflow-duration: var(--duration-480);
+  --motion-reflow-ease: var(--ease-float);
   --motion-exit-duration: var(--duration-120);
   --motion-exit-ease: var(--ease-standard);
   --motion-assembly-stagger: 60ms;
@@ -454,6 +487,7 @@
    [data-theme='default'], not :root, so it can't leak into a theme that
    leaves --color-border unmapped. */
 [data-theme='default'] {
+  --color-overlay-hover: var(--surface-hover);
   --color-border: var(--edge);
   --color-text-primary: var(--ink-primary);
   --color-text-secondary: var(--ink-secondary);
@@ -603,8 +637,22 @@
    color: oklch(.19 .015 250 / .4), which is exactly the "too pale" reported.
    Same root cause as the sticky-column bug in this same change — a consumer
    that needed an opaque surface silently inheriting a translucent one. Pinned
-   to --surface-1-solid so the chip's text is fully opaque in every theme. */
-.astryx-tooltip {
+   to --surface-1-solid so the chip's text is fully opaque in every theme.
+   Scoped to [data-theme='default'] (2026-10-14, direct feedback: "tooltip
+   text not visible... follow astryx conventions") — every sibling theme
+   file scopes its own copy of this identical fix (ops-dark/glass/safe-one
+   all do; glass-light's own copy was also unscoped, fixed in its own file
+   the same round); this file's copy was the one missing the prefix every
+   other theme already had. Two unscoped, equal-specificity copies (this
+   one and glass-light's) meant whichever loaded last in the CSS import
+   order won GLOBALLY in every theme, not just its own — the same "leaked
+   scoping" bug class this session's own card/chip-border fixes already
+   hit twice. Both copies happened to compute an identical value (both
+   read --surface-1-solid, correctly per-theme-scoped at the custom-
+   property level already), which is why this was invisible in every
+   theme/scheme reproducible live — a silently order-dependent duplicate
+   is a real correctness bug regardless, not just a style gap. */
+[data-theme='default'] .astryx-tooltip {
   color: var(--surface-1-solid);
 }
 
@@ -636,8 +684,49 @@
   color: var(--ink-secondary);
 }
 
+/* Selected fill, all themes (2026-10-24, direct feedback: "selected items
+   too dark", reference Attio's pill/row ≈ 4–5%). Astryx paints a selected
+   toggle with its pressed overlay (10%) and the current nav row at 6–10%;
+   both now take each theme's --surface-selected, about half that. */
+.astryx-toggle-button-group .astryx-button[aria-pressed='true'],
+.astryx-side-nav-item[aria-current='page'] {
+  background-color: var(--surface-selected);
+}
+
+.astryx-toggle-button-group .astryx-button[aria-pressed='true']:hover,
+.astryx-side-nav-item[aria-current='page']:hover {
+  background-color: var(--surface-selected-hover);
+  /* Astryx's button hover is a background-image overlay; on a selected
+     item it would stack on top of this fill instead of replacing it. */
+  background-image: none;
+}
+
 /* Unselected toggle tabs/chips secondary (Discover filters, view switch,
    Entity Detail tabs); the selected one stays primary. */
 .astryx-toggle-button-group .astryx-button[aria-pressed='false'] {
+  color: var(--ink-secondary);
+}
+
+/* Floating surfaces — dropdown menus and popovers (2026-10-14, direct
+   order: "popovers, dropdowns should have border and slight elevation",
+   e.g. the Recent filter menu). Astryx renders both into an unclassed
+   surface div whose only child carries the stable class, so the surface is
+   selected by that child. Same edge + lift pairing as the composer. */
+[data-theme='default'] :has(> .astryx-dropdown-menu, > .astryx-popover) {
+  border: 1px solid var(--edge);
+  box-shadow: var(--elevation-raised);
+}
+
+/* Ghost icon buttons paler by default — notification bell, collapse, pane
+   controls, watch toggle (2026-10-14, direct order: "icons across the
+   board should be paler, only the active one more active-looking"). Same
+   secondary-ink register the sidebar's own unselected rows and the
+   composer's Ask control already use. An icon that signals its own active
+   state sets Icon's `color` prop directly (ChatPaneControl's open state,
+   WatchToggleButton's watched state) — that paints its own atomic class on
+   the icon itself, which wins over this button-level color by specificity,
+   so those stay unaffected. Scoped to ghost — filled/destructive buttons
+   keep Astryx's own contrast-correct icon color. */
+.astryx-button[data-variant='ghost'] {
   color: var(--ink-secondary);
 }

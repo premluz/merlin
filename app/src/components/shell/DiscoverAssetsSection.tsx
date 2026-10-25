@@ -74,7 +74,8 @@ export function DiscoverAssetsSection({ assets, onOpenDetail }: DiscoverAssetsSe
   const storedCategory = usePageStore((state) => state.pageUiState[PAGE_UI_KEY]?.category);
   const storedView = usePageStore((state) => state.pageUiState[PAGE_UI_KEY]?.view);
   const category = typeof storedCategory === 'string' ? storedCategory : ALL_CATEGORY;
-  const view = isView(storedView) ? storedView : 'table';
+  // Cards first (2026-10-14, direct order); the table stays one toggle away.
+  const view = isView(storedView) ? storedView : 'grid';
   const setPageUiState = usePageStore((state) => state.setPageUiState);
   const setCategory = (value: string) => setPageUiState(PAGE_UI_KEY, { category: value });
   const setView = (value: View) => setPageUiState(PAGE_UI_KEY, { view: value });
@@ -82,14 +83,18 @@ export function DiscoverAssetsSection({ assets, onOpenDetail }: DiscoverAssetsSe
   const filtered = category === ALL_CATEGORY ? assets : assets.filter((asset) => asset.category === category);
 
   const viewToggle = (
-    <ToggleButtonGroup label="Switch view" type="single" value={view} onChange={(value) => setView(value === 'grid' ? 'grid' : 'table')}>
+    <ToggleButtonGroup label="Switch view" type="single" value={view} onChange={(value) => setView(value === 'table' ? 'table' : 'grid')}>
       <ToggleButton value="table" label="Table view" isIconOnly icon={<Icon icon="viewColumns" size="sm" />} />
       <ToggleButton value="grid" label="Grid view" isIconOnly icon={<Icon icon={GridViewIcon} size="sm" />} />
     </ToggleButtonGroup>
   );
 
   return (
-    <PageSection title="Discover Assets" actions={viewToggle}>
+    // Borderless section (2026-10-25, design-constraints / director review:
+    // "every section inside a rounded rectangle" — pane > box > cards was one
+    // box tier too many). The asset cards sit straight on the page pane; the
+    // title row still labels the section. Same opt-out Peers already uses.
+    <PageSection title="Discover Assets" actions={viewToggle} bordered={false}>
       <CategoryFilterScroller categories={categories} category={category} onChange={setCategory} />
 
       {view === 'table' ? (

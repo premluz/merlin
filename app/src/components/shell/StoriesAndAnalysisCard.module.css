@@ -14,7 +14,8 @@
   gap: var(--space-12);
   align-items: center;
   padding: var(--space-8);
-  border-radius: var(--radius-8);
+  /* --radius-10: same hover pill as Notable movers / table rows. */
+  border-radius: var(--radius-10);
 }
 
 .row:hover {
@@ -42,7 +43,10 @@
 .placeholder {
   width: var(--space-48);
   height: var(--space-48);
-  border-radius: var(--radius-8);
+  /* Concentric with its row (2026-10-25, design-constraints review): inner
+     radius = row radius (10) − row inset (8) = 2. It was 8 inside 8 with an
+     8px inset, which reads as a sticker laid on the row. */
+  border-radius: var(--radius-2);
   background-color: var(--placeholder-color, var(--viz-1));
   opacity: var(--tint-subtle);
 }

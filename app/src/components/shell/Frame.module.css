@@ -242,3 +242,46 @@
   height: 100%;
   min-height: 0;
 }
+
+/* Home → page sequence (useHomeToPageSequence.ts, 2026-10-14). Out: Home's
+   transcript + composer fade out drifting right, toward where the docked
+   chat will appear, so the two read as one composer moving. In: the page fades
+   up already at its final width — the docked chat pane fades in alongside it
+   at its full basis (TranscriptPaneMount's 'fade' entrance), so neither one
+   changes size while the other appears. Fill-mode forwards on the exit holds
+   it invisible across the one frame before the page swaps in. */
+.sequenceExit {
+  animation-name: sequence-fade-out;
+  animation-duration: var(--motion-exit-duration);
+  animation-timing-function: var(--motion-exit-ease);
+  animation-fill-mode: forwards;
+}
+
+.sequenceEnter {
+  animation-name: sequence-fade-up;
+  animation-duration: var(--motion-enter-duration);
+  animation-timing-function: var(--motion-enter-ease);
+  animation-fill-mode: backwards;
+}
+
+@keyframes sequence-fade-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--space-48));
+  }
+}
+
+@keyframes sequence-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

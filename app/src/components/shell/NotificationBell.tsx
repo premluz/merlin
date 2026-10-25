@@ -3,8 +3,8 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { Badge } from '@astryxdesign/core/Badge';
 import { useSessionStore } from '../../engine/stores/sessionStore';
 import { useArtifactStore } from '../../engine/stores/artifactStore';
-import { usePageStore } from '../../engine/stores/pageStore';
 import { BellIcon } from './BellIcon';
+import { useNotAvailable } from './useNotAvailable';
 import styles from './NotificationBell.module.css';
 
 // Sidebar footer control (Phase 8H, restyled to live in footerIcons).
@@ -28,7 +28,7 @@ export function NotificationBell() {
   const turns = useSessionStore((state) => state.turns);
   const artifacts = useArtifactStore((state) => state.artifacts);
   const viewedArtifactIds = useArtifactStore((state) => state.viewedArtifactIds);
-  const navigateToModule = usePageStore((state) => state.navigateToModule);
+  const notAvailable = useNotAvailable();
 
   const unseenCount = turns.filter((turn) => {
     const artifact = turn.artifactRef ? artifacts[turn.artifactRef] : undefined;
@@ -42,7 +42,7 @@ export function NotificationBell() {
         tooltip="Notifications"
         icon={<Icon icon={BellIcon} size="sm" />}
         variant="ghost"
-        onClick={() => navigateToModule('monitor')}
+        onClick={notAvailable}
       />
       {unseenCount > 0 && (
         <div className={styles.badgeWrapper}>

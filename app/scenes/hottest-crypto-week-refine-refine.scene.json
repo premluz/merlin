@@ -20,7 +20,12 @@
       "id": "search",
       "kind": "search",
       "label": "Pulling current price, liquidity, and supply figures for Aurion Governance and Brightlane DAO from MarketTape",
-      "sources": [{ "name": "MarketTape", "ref": "governance-token-peers" }],
+      "sources": [
+        {
+          "name": "MarketTape",
+          "ref": "governance-token-peers"
+        }
+      ],
       "durationMs": 1100
     },
     {
@@ -41,41 +46,138 @@
     "peer-return-volume-scatter": {
       "kind": "scatter",
       "points": [
-        { "label": "ZNTH", "x": 82, "y": 41, "entityId": "zenith-protocol" },
-        { "label": "Aurion", "x": 24, "y": 6, "entityId": "aurion-governance" },
-        { "label": "Brightlane", "x": 38, "y": 10, "entityId": "brightlane-dao" }
+        {
+          "label": "ZNTH",
+          "x": 82,
+          "y": 41,
+          "entityId": "zenith-protocol"
+        },
+        {
+          "label": "Aurion",
+          "x": 24,
+          "y": 6,
+          "entityId": "aurion-governance"
+        },
+        {
+          "label": "Brightlane",
+          "x": 38,
+          "y": 10,
+          "entityId": "brightlane-dao"
+        }
       ]
     },
     "peer-criteria-table": {
       "kind": "table",
       "columns": [
-        { "key": "dimension", "label": "Criteria", "type": "string" },
-        { "key": "zenith", "label": "Zenith Protocol", "type": "string" },
-        { "key": "aurion", "label": "Aurion Governance", "type": "string" },
-        { "key": "brightlane", "label": "Brightlane DAO", "type": "string" }
+        {
+          "key": "dimension",
+          "label": "Criteria",
+          "type": "string"
+        },
+        {
+          "key": "zenith",
+          "label": "Zenith Protocol",
+          "type": "string"
+        },
+        {
+          "key": "aurion",
+          "label": "Aurion Governance",
+          "type": "string"
+        },
+        {
+          "key": "brightlane",
+          "label": "Brightlane DAO",
+          "type": "string"
+        }
       ],
       "rows": [
-        { "dimension": "7D Momentum", "zenith": "🔥 Very High", "aurion": "Low", "brightlane": "Medium" },
-        { "dimension": "Liquidity", "zenith": "Medium", "aurion": "Low", "brightlane": "🔥 Very High" },
-        { "dimension": "Volatility", "zenith": "🔥 Very High", "aurion": "Low", "brightlane": "Medium" },
-        { "dimension": "Catalyst Risk", "zenith": "High", "aurion": "Low", "brightlane": "Low" },
-        { "dimension": "Sentiment", "zenith": "🔥 Very High", "aurion": "Medium", "brightlane": "Medium" }
+        {
+          "dimension": "7D Momentum",
+          "zenith": "\ud83d\udd25 Very High",
+          "aurion": "Low",
+          "brightlane": "Medium"
+        },
+        {
+          "dimension": "Liquidity",
+          "zenith": "Medium",
+          "aurion": "Low",
+          "brightlane": "\ud83d\udd25 Very High"
+        },
+        {
+          "dimension": "Volatility",
+          "zenith": "\ud83d\udd25 Very High",
+          "aurion": "Low",
+          "brightlane": "Medium"
+        },
+        {
+          "dimension": "Catalyst Risk",
+          "zenith": "High",
+          "aurion": "Low",
+          "brightlane": "Low"
+        },
+        {
+          "dimension": "Sentiment",
+          "zenith": "\ud83d\udd25 Very High",
+          "aurion": "Medium",
+          "brightlane": "Medium"
+        }
       ]
     },
     "peer-comparison-table": {
       "kind": "table",
       "columns": [
-        { "key": "dimension", "label": "Dimension", "type": "string" },
-        { "key": "zenith", "label": "Zenith Protocol", "type": "string" },
-        { "key": "aurion", "label": "Aurion Governance", "type": "string" },
-        { "key": "brightlane", "label": "Brightlane DAO", "type": "string" }
+        {
+          "key": "dimension",
+          "label": "Dimension",
+          "type": "string"
+        },
+        {
+          "key": "zenith",
+          "label": "Zenith Protocol",
+          "type": "string"
+        },
+        {
+          "key": "aurion",
+          "label": "Aurion Governance",
+          "type": "string"
+        },
+        {
+          "key": "brightlane",
+          "label": "Brightlane DAO",
+          "type": "string"
+        }
       ],
       "rows": [
-        { "dimension": "Price", "zenith": "$3.47", "aurion": "$1.92", "brightlane": "$8.15" },
-        { "dimension": "Market Cap", "zenith": "$185M", "aurion": "$96M", "brightlane": "$412M" },
-        { "dimension": "Liquidity", "zenith": "Moderate", "aurion": "Thin", "brightlane": "Deep" },
-        { "dimension": "Circulating Supply", "zenith": "53.2M tokens", "aurion": "50.1M tokens", "brightlane": "50.6M tokens" },
-        { "dimension": "Launch Date", "zenith": "2026-01-15", "aurion": "2025-09-03", "brightlane": "2024-11-20" }
+        {
+          "dimension": "Price",
+          "zenith": "$3.47",
+          "aurion": "$1.92",
+          "brightlane": "$8.15"
+        },
+        {
+          "dimension": "Market Cap",
+          "zenith": "$185M",
+          "aurion": "$96M",
+          "brightlane": "$412M"
+        },
+        {
+          "dimension": "Liquidity",
+          "zenith": "Moderate",
+          "aurion": "Thin",
+          "brightlane": "Deep"
+        },
+        {
+          "dimension": "Circulating Supply",
+          "zenith": "53.2M tokens",
+          "aurion": "50.1M tokens",
+          "brightlane": "50.6M tokens"
+        },
+        {
+          "dimension": "Launch Date",
+          "zenith": "2026-01-15",
+          "aurion": "2025-09-03",
+          "brightlane": "2024-11-20"
+        }
       ]
     }
   },
@@ -85,46 +187,76 @@
     "reveal": 0,
     "children": [
       {
-        "id": "hottest-crypto-week-refine-refine-scatter",
-        "type": "risk-return-scatter",
+        "id": "hottest-crypto-week-refine-refine-scatter-panel",
+        "type": "panel",
         "reveal": 1,
-        "bind": { "data": "peer-return-volume-scatter" },
         "props": {
-          "title": "7-day return vs. volume",
-          "xAxisLabel": "Volume",
-          "yAxisLabel": "7D Return",
-          "subjectEntityId": "zenith-protocol"
-        }
+          "title": "7-day return vs. volume"
+        },
+        "children": [
+          {
+            "id": "hottest-crypto-week-refine-refine-scatter",
+            "type": "risk-return-scatter",
+            "bind": {
+              "data": "peer-return-volume-scatter"
+            },
+            "props": {
+              "xAxisLabel": "Volume",
+              "yAxisLabel": "7D Return",
+              "subjectEntityId": "zenith-protocol"
+            }
+          }
+        ]
       },
       {
         "id": "hottest-crypto-week-refine-refine-standouts",
         "type": "text-block",
         "reveal": 2,
         "props": {
-          "text": "What stands out — ZNTH is the clear outperformer: +41% vs. +10% for the next-best peer over the period. But it carries more risk: ZNTH's volume and volatility are materially higher than the peer group. Catalyst matters: unlike the peers, ZNTH's move coincided with the ZIP-14 treasury buyback event."
+          "text": "What stands out \u2014 ZNTH is the clear outperformer: +41% vs. +10% for the next-best peer over the period. But it carries more risk: ZNTH's volume and volatility are materially higher than the peer group. Catalyst matters: unlike the peers, ZNTH's move coincided with the ZIP-14 treasury buyback event."
         }
       },
       {
-        "id": "hottest-crypto-week-refine-refine-criteria-table",
-        "type": "comparison",
+        "id": "hottest-crypto-week-refine-refine-criteria-panel",
+        "type": "panel",
         "reveal": 3,
-        "bind": { "data": "peer-criteria-table" },
-        "props": { "title": "Peer scorecard" }
+        "props": {
+          "title": "Peer scorecard"
+        },
+        "children": [
+          {
+            "id": "hottest-crypto-week-refine-refine-criteria-table",
+            "type": "comparison",
+            "bind": {
+              "data": "peer-criteria-table"
+            }
+          }
+        ]
       },
       {
         "id": "hottest-crypto-week-refine-refine-criteria-comment",
         "type": "text-block",
         "reveal": 4,
         "props": {
-          "text": "Zenith has the strongest momentum, but its volatility and catalyst risk both sit well above the peer group — the buyback that drove this week's move is a real, one-time event, not a settled trend."
+          "text": "Zenith has the strongest momentum, but its volatility and catalyst risk both sit well above the peer group \u2014 the buyback that drove this week's move is a real, one-time event, not a settled trend."
         }
       },
       {
-        "id": "hottest-crypto-week-refine-refine-table",
-        "type": "comparison",
+        "id": "hottest-crypto-week-refine-refine-table-panel",
+        "type": "panel",
         "reveal": 5,
-        "bind": { "data": "peer-comparison-table" },
-        "props": { "title": "Zenith vs. peers" }
+        "props": {
+          "title": "Zenith vs. peers"
+        },
+        "children": [
+          {
+            "id": "hottest-crypto-week-refine-refine-table",
+            "type": "comparison",
+            "bind": {
+              "data": "peer-comparison-table"
+            }
+          }
+        ]
       },
       {
         "id": "hottest-crypto-week-refine-refine-conclusion",

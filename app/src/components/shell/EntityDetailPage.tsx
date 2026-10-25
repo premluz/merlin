@@ -25,11 +25,10 @@ type AssetDetailTab = 'overview' | 'financials' | 'analysis' | 'earnings' | 'new
 // 19). Overview is a set of PREVIEW cards (AssetOverviewTab.tsx), each
 // deep-linking into its own tab with the referenced item pre-selected —
 // Perplexity Finance/CoinGecko's own pattern, per the order's IA law:
-// nothing on Overview is a dead end. Only entities with a TradableAsset
-// fixture render here (engine/tradableAsset.ts, two golden fixtures at
-// this proof-of-concept stage) — every other entity shows an honest "not
-// yet available" empty state rather than a dead click or a silent
-// fallback to the retired EntityDetail shape (2026-08-15 ruling). No
+// nothing on Overview is a dead end. Every universe entity renders here:
+// the two golden fixtures as authored, everything else through the
+// template fallback in engine/tradableAsset.ts (2026-10-14). The empty
+// state below is only for an id the universe doesn't know at all. No
 // SceneRenderer, no trail, no submitQuery — same static-page posture as
 // Holdings/DashboardPage. No trade/buy-sell surface anywhere.
 export function EntityDetailPage() {
@@ -58,8 +57,8 @@ export function EntityDetailPage() {
     return (
       <PageShell title="Asset">
         <EmptyState
-          title="Not yet available in the new asset view"
-          description="This entity doesn't have a TradableAsset fixture yet — South Bow Corp and Zenith Protocol are the two proof-of-concept assets currently available."
+          title="Asset not found"
+          description="This asset isn't in Merlin's universe."
         />
       </PageShell>
     );

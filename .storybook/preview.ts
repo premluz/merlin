@@ -9,6 +9,7 @@ import '../app/src/theme/theme.ops-dark.css';
 import '../app/src/theme/theme.glass.css';
 import '../app/src/theme/theme.glass-light.css';
 import '../app/src/theme/theme.safe-one.css';
+import '../app/src/theme/theme.user.css';
 
 const preview: Preview = {
   parameters: {

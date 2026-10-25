@@ -108,6 +108,8 @@
    pushed .targetGrid wider than its own track. */
 .targetCell {
   display: grid;
-  gap: var(--space-2);
+  /* 4px half-step — the 8px grid's smallest legal value (design-constraints
+     review, 2026-10-25); 2px was off-grid. */
+  gap: var(--space-4);
   min-width: 0;
 }

@@ -125,7 +125,19 @@
   /* Row/item hover fill — semantic handle on Astryx's own overlay-hover so
      component stylesheets (EntityAssetTable) can match Item/ListItem hover
      without reading an Astryx variable directly (CLAUDE.md §7). */
-  --surface-hover: var(--color-overlay-hover);
+  /* Hover, subtler than Astryx's own 5% overlay (2026-10-24, direct
+     feedback: "hover could be lighter, subtler"). Authored here and
+     bridged INTO Astryx's --color-overlay-hover, so every hover in the
+     app — Astryx's and ours — takes the same value. */
+  --surface-hover: oklch(.24 .012 250 / .03);
+  --color-overlay-hover: var(--surface-hover);
+  /* Selected fill (chips, view switch, tabs, nav) — about half Astryx's
+     pressed overlay (2026-10-24, direct feedback: selected read too dark;
+     reference ≈ 4–5% on a light surface). */
+  --surface-selected: oklch(.24 .012 250 / .05);
+  /* Hovering an already-selected item: a step darker than selected, so
+     the selected one still answers the pointer. */
+  --surface-selected-hover: oklch(.24 .012 250 / .07);
   --edge: oklch(.24 .012 250 / .12);
   --edge-highlight: oklch(1 0 0 / .55);
   --surface-blur: 32px;
@@ -187,6 +199,11 @@
      register ("unhurried"), not part of its lighting. */
   --motion-enter-duration: var(--duration-320);
   --motion-enter-ease: var(--ease-float);
+  /* Calmer pair for a pane entering and the page shrinking to make room
+     (2026-10-14, direct feedback: the artifact pane opening read as
+     chaotic at the 200ms enter pace) — a layout event, not a fade. */
+  --motion-reflow-duration: var(--duration-480);
+  --motion-reflow-ease: var(--ease-float);
   --motion-exit-duration: var(--duration-200);
   --motion-exit-ease: var(--ease-decel);
   --motion-assembly-stagger: 90ms;
@@ -326,7 +343,21 @@
    color: oklch(.19 .015 250 / .4), which is exactly the "too pale" reported.
    Same root cause as the sticky-column bug in this same change — a consumer
    that needed an opaque surface silently inheriting a translucent one. Pinned
-   to --surface-1-solid so the chip's text is fully opaque in every theme. */
-.astryx-tooltip {
+   to --surface-1-solid so the chip's text is fully opaque in every theme.
+   Scoped (2026-10-14, direct feedback: "tooltip text not visible, light mode
+   tooltip bg dark and text dark also — follow astryx conventions") — this
+   rule had no [data-theme='glass-light'] prefix, unlike every sibling theme
+   file's own copy of the identical fix, and theme.default.css's own copy
+   (same unscoped gap) was ALSO unprefixed; with equal specificity, whichever
+   of the two loaded last in the CSS import order won GLOBALLY, in every
+   theme, not just its own — the exact "leaked scoping" bug class this
+   session's own card/chip-border fixes already hit twice. The two rules
+   happened to compute an identical value (both read --surface-1-solid,
+   correctly per-theme-scoped at the custom-property level), which is why
+   this was invisible in every theme/scheme this session could reproduce —
+   but a silently-dead, order-dependent duplicate is a real correctness bug
+   regardless, not just a style gap, and the fix belongs here: scoped,
+   matching every other theme file's own convention. */
+[data-theme='glass-light'] .astryx-tooltip {
   color: var(--surface-1-solid);
 }

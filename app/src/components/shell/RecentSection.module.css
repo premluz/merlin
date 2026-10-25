@@ -29,3 +29,18 @@
 .filterTrigger {
   margin-right: calc(-1 * var(--space-8));
 }
+
+/* Row status dot, much subtler (2026-10-14, direct order: "very, very
+   subtle, much subtler than now") — same wrapper pattern as .viewAllMuted
+   above (SideNavItem's endContent accepts no className of its own, so the
+   override point is a wrapping span, display:contents to stay out of the
+   row's flex layout). Opacity keeps each StatusDot variant's own hue
+   meaningful (success/accent/etc.) while muting all of them equally,
+   rather than recoloring any one variant. Astryx's real stable class is
+   `astryx-statusdot` (confirmed live), not `astryx-status-dot`. */
+.statusDot {
+  display: contents;
+}
+.statusDot :global(.astryx-statusdot) {
+  opacity: 0.45;
+}

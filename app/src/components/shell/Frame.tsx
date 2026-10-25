@@ -21,7 +21,9 @@ import { useArtifactStore } from '../../engine/stores/artifactStore';
 import { usePageStore, connectPageHistory, type Page } from '../../engine/stores/pageStore';
 import { connectLiveChannel } from '../../engine/liveChannel';
 import { usePaneVisibility } from './usePaneVisibility';
+import { useHomeToPageSequence } from './useHomeToPageSequence';
 import { useSpecularPointer } from './useSpecularPointer';
+import { useUserTheme } from './useUserTheme';
 import layout from './Frame.module.css';
 
 // Mobile breakpoint (Phase 20, direct order overriding Phase 18 item 1's
@@ -89,6 +91,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
   // put a visual decision in application code — exactly what the token
   // cascade exists to prevent.
   useSpecularPointer();
+  useUserTheme();
 
   // Phase 9: subscribed for the app's whole lifetime, not just once a turn
   // exists — a push_scene while still on LandingState must still land (it
@@ -122,7 +125,12 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
   // budget.
   const isChatForcedOpen = useArtifactStore((state) => state.isChatForcedOpen);
   const isChatManuallyClosed = useArtifactStore((state) => state.isChatManuallyClosed);
-  const naturalShowTranscript = page !== 'home' && (hasStarted || isChatForcedOpen) && !isChatManuallyClosed && !isMaximizedStack;
+  // Home → page plays as a sequence (useHomeToPageSequence): layout reads the
+  // lagging displayedPage. Desktop only (mobile chat is a modal); not while
+  // maximized (display:none column never fires animationend).
+  const sequence = useHomeToPageSequence(page, hasStarted && !isMobile && !isMaximizedStack);
+  const shownPage = sequence.displayedPage;
+  const naturalShowTranscript = shownPage !== 'home' && (hasStarted || isChatForcedOpen) && !isChatManuallyClosed && !isMaximizedStack;
   const naturalShowStack = showStack;
   const { rowRef, showTranscript, showArtifact, collapsedPanes } = usePaneVisibility({
     naturalShowTranscript,
@@ -141,7 +149,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
       <AppShell
         height="fill"
         contentPadding={0}
-        sideNav={<Sidebar />}
+        sideNav={<Sidebar displayedPage={shownPage} />}
         {...(isMobile
           ? {
               topNav: <MobileTopNav />,
@@ -167,10 +175,12 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
                   or reason for a title bar above it. Home still waits for
                   hasStarted (LandingState has no title bar, unchanged);
                   every other page shows its bar unconditionally. */}
-              {!isMaximizedStack && (page !== 'home' || hasStarted) && <WorkbenchTitleBar page={page} />}
+              {!isMaximizedStack && (shownPage !== 'home' || hasStarted) && <WorkbenchTitleBar page={shownPage} />}
               <WorkbenchRow
                 rowRef={rowRef}
-                page={page}
+                page={shownPage}
+                sequencePhase={sequence.phase}
+                onContentAnimationEnd={sequence.onContentAnimationEnd}
                 hasStarted={hasStarted}
                 isMaximizedStack={isMaximizedStack}
                 isMobile={isMobile}

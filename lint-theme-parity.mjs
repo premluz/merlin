@@ -39,6 +39,18 @@ const EXCEPTIONS = {
   },
 };
 
+// theme.user.css is an overlay on default (it re-points a subset on purpose),
+// so it is not in FILES. It must still only override tokens that exist —
+// a typo there would silently derive nothing. --user-* are its own inputs.
+const OVERLAY = 'app/src/theme/theme.user.css';
+const defaultProps = customPropertyNames('app/src/theme/theme.default.css');
+const strayOverlayProps = [...customPropertyNames(OVERLAY)].filter(
+  (prop) => !prop.startsWith('--user-') && !defaultProps.has(prop) && !isBridgeOverride(prop),
+);
+for (const prop of strayOverlayProps) {
+  console.error(`✗ "${prop}" is overridden in ${OVERLAY} but not defined in theme.default.css`);
+}
+
 const byFile = FILES.map((file) => ({ file, props: customPropertyNames(file) }));
 const allProps = new Set(byFile.flatMap(({ props }) => [...props]));
 const checked = [...allProps].filter((prop) => !isBridgeOverride(prop));
@@ -58,6 +70,8 @@ for (const prop of checked) {
     console.error(`✗ "${prop}" missing from: ${unexplainedMisses.join(', ')}`);
   }
 }
+
+mismatches += strayOverlayProps.length;
 
 if (mismatches > 0) {
   console.error(`\nTheme parity failed — ${mismatches} token(s) not defined in every registered theme file.`);

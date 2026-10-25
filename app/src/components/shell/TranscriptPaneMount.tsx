@@ -5,6 +5,10 @@ import layout from './Frame.module.css';
 
 interface TranscriptPaneMountProps {
   show: boolean;
+  // 'reflow' grows the pane's width in (the default, e.g. a chat toggle);
+  // 'fade' appears at full width — the Home → page sequence, where the page
+  // beside it is fading in at its final width at the same moment.
+  entrance: 'reflow' | 'fade';
 }
 
 // Demo Flow #1 (Browse → Detail → Investigate, architect order) — the one
@@ -18,18 +22,22 @@ interface TranscriptPaneMountProps {
 // no new store: presentScene.ts already flips it the instant submitQuery
 // is called, before the trail even plays — exactly the "chat slides in,
 // then the trail plays" beat this order asks for.
-export function TranscriptPaneMount({ show }: TranscriptPaneMountProps) {
+export function TranscriptPaneMount({ show, entrance }: TranscriptPaneMountProps) {
   const [isMounted, setIsMounted] = useState(show);
   const [isExiting, setIsExiting] = useState(false);
+  // Latched when the pane mounts: the sequence returns to 'idle' right after,
+  // and switching animation-name mid-life would replay the width reflow.
+  const [enteredBy, setEnteredBy] = useState(entrance);
 
   useEffect(() => {
     if (show) {
+      if (!isMounted) setEnteredBy(entrance);
       setIsMounted(true);
       setIsExiting(false);
     } else if (isMounted) {
       setIsExiting(true);
     }
-  }, [show, isMounted]);
+  }, [show, isMounted, entrance]);
 
   const handleExitEnd = () => {
     setIsMounted(false);
@@ -53,7 +61,7 @@ export function TranscriptPaneMount({ show }: TranscriptPaneMountProps) {
         // round .transcriptPane's own max-width was).
         ['--merlin-pane-basis' as string]: '480px',
         ['--merlin-pane-min-width' as string]: '320px',
-        animationName: isExiting ? 'merlin-panel-reflow-out-basis' : 'merlin-panel-reflow-in-basis',
+        animationName: isExiting ? 'merlin-panel-reflow-out-basis' : enteredBy === 'fade' ? 'merlin-panel-fade-in' : 'merlin-panel-reflow-in-basis',
         animationDuration: isExiting ? 'var(--motion-exit-duration)' : 'var(--motion-enter-duration)',
         animationTimingFunction: isExiting ? 'var(--motion-exit-ease)' : 'var(--motion-enter-ease)',
         animationFillMode: 'forwards',

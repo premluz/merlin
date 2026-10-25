@@ -66,6 +66,26 @@
   }
 }
 
+/* Slide variant for the artifact pane's entrance (2026-10-14, direct
+   feedback: "page calmly shrinks making room; the pane slides left, fades
+   in"). Same live flex-grow reflow as above, plus a rightward start offset
+   that settles to 0 — the pane arrives travelling left into the space the
+   page is vacating. */
+@keyframes merlin-panel-reflow-in-grow-slide {
+  from {
+    flex-grow: 0;
+    min-width: 0;
+    opacity: 0;
+    transform: translateX(var(--space-48));
+  }
+  to {
+    flex-grow: 1;
+    min-width: var(--merlin-pane-min-width, 0);
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @keyframes merlin-panel-reflow-out-grow {
   from {
     flex-grow: 1;
@@ -128,5 +148,21 @@
   to {
     transform: translateX(-100%);
     opacity: 0;
+  }
+}
+
+/* Fixed-width pane entrance (2026-10-14): the pane appears at its final
+   flex-basis instead of growing into it, travelling rightward into place —
+   used when the page beside it is fading in at the same moment (Home → page
+   sequence), so nothing in the row resizes while it reads as the composer
+   having moved. Transform only, so layout never changes. */
+@keyframes merlin-panel-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--space-48)));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }

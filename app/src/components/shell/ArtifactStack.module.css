@@ -4,9 +4,13 @@
    this rule originally implemented; same reversal, same reasoning,
    applied to EntityDetailPage.module.css's .detailCard). Content area
    sits on --surface-0 (Frame.tsx's #astryx-app-shell-main override,
-   theme.default.css et al.), so one step up is --surface-1. Scoped to
-   this one Card instance via .artifactCard class selector; other
-   default-variant Cards elsewhere use the correct card-level surface.
+   theme.default.css et al.) — fill now --pane-surface, the same page-
+   pane-card token Discover's own pane uses (2026-10-14, direct order:
+   "same background as for Discover"), not --surface-1 directly; the two
+   are equal in every theme except default, where --pane-surface is the
+   stronger tray tone. Scoped to this one Card instance via .artifactCard
+   class selector; other default-variant Cards elsewhere use the correct
+   card-level surface.
    Specificity matches Astryx's own `.astryx-card[data-variant="default"]`
    rule exactly so this reliably wins regardless of import order.
    Astryx's own `default` variant ships a real, non-transparent border
@@ -18,7 +22,7 @@
    real again below, but --edge (this codebase's own outline token,
    tuned per-theme already), never Astryx's own unbridged border colour. */
 .artifactCard:global(.astryx-card)[data-variant='default'] {
-  background-color: var(--surface-1);
+  background-color: var(--pane-surface);
   border: 0 solid var(--edge);
   /* Overrides PaneTitleBar.module.css's own defaults (direct feedback,
      2026-08-04: "artifacts pane header should also have gradient like
@@ -38,7 +42,7 @@
      sticky element that content scrolls UNDER exists specifically to
      occlude it, so translucency there is wrong by definition, regardless
      of how translucent the pane's own resting body is elsewhere. */
-  --pane-title-bg: var(--surface-1-solid);
+  --pane-title-bg: var(--pane-surface-solid);
   --pane-title-padding-inline: var(--space-16);
   /* Glass material (2026-08-06) — same construction and reasoning as
      PageShell.module.css's .pane: the rule says "this is a surface that can

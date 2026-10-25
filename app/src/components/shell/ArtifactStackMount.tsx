@@ -65,9 +65,9 @@ export function ArtifactStackMount({ show, isMobile = false }: ArtifactStackMoun
         // 0 on exit / up to this floor on enter, since the class's own
         // min-width would otherwise clamp the shrink before it completes.
         ['--merlin-pane-min-width' as string]: '420px',
-        animationName: isExiting ? 'merlin-panel-reflow-out-grow' : 'merlin-panel-reflow-in-grow',
-        animationDuration: isExiting ? 'var(--motion-exit-duration)' : 'var(--motion-enter-duration)',
-        animationTimingFunction: isExiting ? 'var(--motion-exit-ease)' : 'var(--motion-enter-ease)',
+        animationName: isExiting ? 'merlin-panel-reflow-out-grow' : 'merlin-panel-reflow-in-grow-slide',
+        animationDuration: isExiting ? 'var(--motion-exit-duration)' : 'var(--motion-reflow-duration)',
+        animationTimingFunction: isExiting ? 'var(--motion-exit-ease)' : 'var(--motion-reflow-ease)',
         animationFillMode: 'forwards',
       }}
       onAnimationEnd={isExiting ? handleExitEnd : undefined}

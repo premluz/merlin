@@ -64,3 +64,31 @@
   align-items: center;
   gap: var(--space-8);
 }
+/* Nav side padding + collapse motion (2026-10-25, direct feedback: "more
+   generous side padding"; then "collapsed and expanded should have the same
+   padding so the menu doesn't move; we need a collapse animation").
+   Astryx's SideNav gives its header/list/footer blocks padding-inline:
+   var(--spacing-2) (8px), a 260px expanded width and a 48px collapsed rail —
+   all atomic classes inflated with :not(#\#), so the same inflation here
+   (one class more) outranks them without !important.
+   Same 16px inset in BOTH states, and a rail widened to fit it (16 + 32px
+   icon button + 16 = 64px), so icons and the logo stay exactly where they
+   are while the width animates; the width transition uses the reflow motion
+   pair, the same calm pace as panes opening. */
+.nav:global(.astryx-side-nav) > div:not(#\#):not(#\#) {
+  padding-inline: var(--space-16);
+}
+
+.nav:global(.astryx-side-nav):not(#\#):not(#\#):not(#\#):not(#\#) {
+  transition: width var(--motion-reflow-duration) var(--motion-reflow-ease);
+}
+
+.nav.collapsed:global(.astryx-side-nav):not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: var(--space-64);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav:global(.astryx-side-nav):not(#\#):not(#\#):not(#\#):not(#\#) {
+    transition: none;
+  }
+}

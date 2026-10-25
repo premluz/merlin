@@ -1,0 +1,111 @@
+/* User theme — a live-derived overlay on the `default` theme (2026-10-20,
+   direct order: "mathematically calculated derived theme from colour",
+   Analyst menu → Theme). NOT a sixth theme file: it re-points the default
+   theme's semantic tokens, so every component, every Astryx bridge rule and
+   every themed state keeps working with zero component changes — the
+   customization-ready guarantee of CLAUDE.md §7, taken to its limit. Not in
+   lint-theme-parity's FILES for that reason (it defines a subset on purpose);
+   the script instead checks this file only overrides tokens that exist.
+
+   Inputs, all set on <html> by useUserTheme.ts:
+     data-user-theme            presence = overlay active
+     data-user-scheme           dark | light
+     data-user-preset           a preset id below, or `custom`
+     --user-hue / --user-chroma a preset id sets both (below); `custom` sets
+                                --user-hue inline from the slider
+   Everything else is arithmetic on those two numbers: one hue, one chroma,
+   lightness ladders per scheme. Lightness values are the default theme's own
+   measured ladders (surface steps of ~1–3%, ink .89/.67/.56 dark and
+   .30/.52/.66 light), so a user theme keeps the same depth register and the
+   same contrast as the hand-authored one — only the hue moves.
+
+   Not derived, deliberately: --accent-alert/-warn/-ok, --delta-*. Red/green
+   carry meaning (CLAUDE.md principle 8), so they must not drift with brand. */
+
+/* Presets own hue + chroma ONLY — the single source. Swatches in the theme
+   dialog carry the same data-user-preset attribute, so they read their colour
+   from these same rules instead of duplicating the numbers in TypeScript. */
+[data-user-preset] {
+  --user-seed: oklch(.72 var(--user-chroma, .1) var(--user-hue, 250));
+}
+[data-user-preset='arctic'] { --user-hue: 235; --user-chroma: .11; }
+[data-user-preset='astro'] { --user-hue: 285; --user-chroma: .13; }
+[data-user-preset='dawn'] { --user-hue: 20; --user-chroma: .12; }
+[data-user-preset='gold'] { --user-hue: 85; --user-chroma: .12; }
+[data-user-preset='moss'] { --user-hue: 140; --user-chroma: .10; }
+[data-user-preset='lagoon'] { --user-hue: 195; --user-chroma: .10; }
+[data-user-preset='cranberry'] { --user-hue: 355; --user-chroma: .13; }
+[data-user-preset='custom'] { --user-chroma: .12; }
+
+:root[data-theme='default'][data-user-theme] {
+  /* Neutral tint: a fixed fraction of the seed chroma, so surfaces read as
+     "this hue, quietly" instead of coloured. Dark takes a larger fraction —
+     the same chroma is far less visible at L≈.2 than at L≈.99. */
+  --user-tint: calc(var(--user-chroma, .1) * .1);
+
+  /* Chart palette: six hues evenly around the wheel from the seed (60° apart),
+     one lightness/chroma per scheme — equal perceived weight, which is what
+     OKLCH buys over rotating HSL. */
+  --viz-1: oklch(var(--user-viz-l) var(--user-chroma) var(--user-hue));
+  --viz-2: oklch(var(--user-viz-l) var(--user-chroma) calc(var(--user-hue) + 60));
+  --viz-3: oklch(var(--user-viz-l) var(--user-chroma) calc(var(--user-hue) + 120));
+  --viz-4: oklch(var(--user-viz-l) var(--user-chroma) calc(var(--user-hue) + 180));
+  --viz-5: oklch(var(--user-viz-l) var(--user-chroma) calc(var(--user-hue) + 240));
+  --viz-6: oklch(var(--user-viz-l) var(--user-chroma) calc(var(--user-hue) + 300));
+}
+
+:root[data-theme='default'][data-user-theme][data-user-scheme='dark'] {
+  color-scheme: dark;
+  --user-viz-l: .74;
+  --user-tint: calc(var(--user-chroma, .1) * .17);
+
+  --surface-0: oklch(.213 var(--user-tint) var(--user-hue));
+  --surface-1: oklch(.235 var(--user-tint) var(--user-hue));
+  --surface-2: oklch(.252 var(--user-tint) var(--user-hue));
+  --surface-3: oklch(.281 var(--user-tint) var(--user-hue));
+  --surface-1-solid: var(--surface-1);
+  --pane-surface: var(--surface-1);
+  --pane-surface-solid: var(--pane-surface);
+
+  --ink-primary: oklch(.89 calc(var(--user-tint) * .5) var(--user-hue));
+  --ink-secondary: oklch(.67 calc(var(--user-tint) * .5) var(--user-hue));
+  --ink-muted: oklch(.56 calc(var(--user-tint) * .5) var(--user-hue));
+
+  --accent-signal: oklch(.80 var(--user-chroma) var(--user-hue));
+  --edge: oklch(.9 var(--user-tint) var(--user-hue) / .07);
+
+  --color-background-gray: oklch(.29 var(--user-tint) var(--user-hue));
+}
+
+/* Light mirrors dark's structure (2026-10-20, reworked after direct
+   feedback: "light doesn't have card panes affected; dark blends"). Measured
+   cause: the first light ladder gave cards ~1/3 of the tray's chroma and a
+   lightness step 3× dark's (contrast 1.15 vs 1.05), so cards read as white
+   stickers on a tinted tray. Now: one tint on EVERY layer, dark's ordering
+   (page lowest, tray, then raised cards/popovers lightest) and dark's step
+   size (≈1.04 contrast per step). Light's tint is a larger fraction of the
+   seed chroma than dark's because the same chroma reads paler at L≈.97.
+   Muted ink nudged .66 → .62 so it keeps ≥3:1 on the tinted page, matching
+   what the default theme's own muted ink gets on its white page. */
+:root[data-theme='default'][data-user-theme][data-user-scheme='light'] {
+  color-scheme: light;
+  --user-viz-l: .55;
+  --user-tint: calc(var(--user-chroma, .1) * .22);
+
+  --surface-0: oklch(.952 var(--user-tint) var(--user-hue));
+  --surface-1: oklch(.985 var(--user-tint) var(--user-hue));
+  --surface-2: oklch(.982 var(--user-tint) var(--user-hue));
+  --surface-3: oklch(.99 var(--user-tint) var(--user-hue));
+  --surface-1-solid: var(--surface-1);
+  --pane-surface: oklch(.966 var(--user-tint) var(--user-hue));
+  --pane-surface-solid: var(--pane-surface);
+
+  --ink-primary: oklch(.30 calc(var(--user-tint) * .5) var(--user-hue));
+  --ink-secondary: oklch(.52 calc(var(--user-tint) * .5) var(--user-hue));
+  --ink-muted: oklch(.62 calc(var(--user-tint) * .5) var(--user-hue));
+
+  --accent-signal: oklch(.52 var(--user-chroma) var(--user-hue));
+  --edge: oklch(.25 var(--user-tint) var(--user-hue) / .09);
+
+  --color-background-gray: oklch(.935 var(--user-tint) var(--user-hue));
+}

@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { AnimationEvent, RefObject } from 'react';
 import { LandingState } from './LandingState';
 import { TranscriptAndComposer } from './TranscriptAndComposer';
 import { TranscriptPaneMount } from './TranscriptPaneMount';
@@ -6,11 +6,14 @@ import { ArtifactStackMount } from './ArtifactStackMount';
 import { CollapsedPaneChip } from './CollapsedPaneChip';
 import { MobilePaneModals } from './MobilePaneModals';
 import type { Page } from '../../engine/stores/pageStore';
+import type { PageSequencePhase } from './useHomeToPageSequence';
 import layout from './Frame.module.css';
 
 interface WorkbenchRowProps {
   rowRef: RefObject<HTMLDivElement | null>;
   page: Page;
+  sequencePhase: PageSequencePhase;
+  onContentAnimationEnd: (event: AnimationEvent<HTMLDivElement>) => void;
   hasStarted: boolean;
   isMaximizedStack: boolean;
   isMobile: boolean;
@@ -30,6 +33,8 @@ interface WorkbenchRowProps {
 export function WorkbenchRow({
   rowRef,
   page,
+  sequencePhase,
+  onContentAnimationEnd,
   hasStarted,
   isMaximizedStack,
   isMobile,
@@ -70,7 +75,11 @@ export function WorkbenchRow({
             IDE-style workbenches): one pane goes full-width, its sibling
             steps aside entirely rather than sharing a now-meaningless
             split. */}
-        <div className={layout.contentColumn} style={{ display: isMaximizedStack ? 'none' : 'flex' }}>
+        <div
+          className={`${layout.contentColumn}${sequencePhase === 'exiting' ? ` ${layout.sequenceExit}` : ''}${sequencePhase === 'entering' ? ` ${layout.sequenceEnter}` : ''}`}
+          style={{ display: isMaximizedStack ? 'none' : 'flex' }}
+          onAnimationEnd={onContentAnimationEnd}
+        >
           {page === 'home' ? hasStarted ? <TranscriptAndComposer /> : <LandingState /> : renderPage(page)}
         </div>
         {/* Right side: Artifacts is the ONLY pane, global across every
@@ -92,7 +101,7 @@ export function WorkbenchRow({
             content column below) and while maximized. Phase 18:
             `showTranscript` already folds in the collapse trigger —
             collapsed reuses this mount's own slide-out. */}
-        {!isMobile && <TranscriptPaneMount show={showTranscript} />}
+        {!isMobile && <TranscriptPaneMount show={showTranscript} entrance={sequencePhase === 'entering' ? 'fade' : 'reflow'} />}
         {!isMobile && collapsedPanes.includes('transcript') && <CollapsedPaneChip pane="transcript" />}
       </div>
       {/* Mobile modals (Phase 20 WO-3, 2026-08-21 — direct order: "the

@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { Icon } from '@astryxdesign/core/Icon';
 import type { ThreadSummary } from '../../engine/threads';
 import type { Page } from '../../engine/stores/pageStore';
+import { useNotAvailable } from './useNotAvailable';
 import styles from './RecentSection.module.css';
 
 function truncate(text: string, max: number): string {
@@ -20,14 +21,13 @@ function truncate(text: string, max: number): string {
 // data yet. Unrelated to the recent list itself, which stays inline and
 // unfiltered — confirmed directly: "you see the recent turns all the
 // time on expanded... they have nothing to do with the filter icon."
-const FILTER_MENU_ITEMS = [{ label: 'Type' }, { label: 'Status' }, { label: 'Class' }, { label: 'Activity' }, { label: 'Group by' }];
+const FILTER_MENU_LABELS = ['Type', 'Status', 'Class', 'Activity', 'Group by'];
 
 interface RecentSectionProps {
   isCollapsed: boolean;
   threads: ThreadSummary[];
   page: Page;
   activeThreadId: string | null;
-  setPage: (page: Page) => void;
   onOpenThread: (thread: ThreadSummary) => void;
 }
 
@@ -52,7 +52,9 @@ interface RecentSectionProps {
 // in full expanded form — not custom-built, confirmed by reading
 // SideNavItem's own source. "funnel" reads as filter/recent, distinct
 // from Investigations' own "clock" icon.
-export function RecentSection({ isCollapsed, threads, page, activeThreadId, setPage, onOpenThread }: RecentSectionProps) {
+export function RecentSection({ isCollapsed, threads, page, activeThreadId, onOpenThread }: RecentSectionProps) {
+  const notAvailable = useNotAvailable();
+  const filterMenuItems = FILTER_MENU_LABELS.map((label) => ({ label, onClick: notAvailable }));
   // Shared between the expanded inline list and the collapsed popover's
   // contents — same row, same rules, two containers.
   function renderThreadRow(thread: ThreadSummary) {
@@ -81,7 +83,11 @@ export function RecentSection({ isCollapsed, threads, page, activeThreadId, setP
         key={thread.threadId}
         label={truncate(thread.title, 36)}
         isSelected={page === 'home' && activeThreadId === thread.threadId}
-        endContent={<StatusDot variant={status.variant} label={status.label} isPulsing={isThinking} />}
+        endContent={
+          <span className={styles.statusDot}>
+            <StatusDot variant={status.variant} label={status.label} isPulsing={isThinking} />
+          </span>
+        }
         onClick={() => onOpenThread(thread)}
       />
     );
@@ -89,7 +95,7 @@ export function RecentSection({ isCollapsed, threads, page, activeThreadId, setP
 
   const viewAllItem = (
     <div key="view-all" className={styles.viewAllMuted}>
-      <SideNavItem label="View all" onClick={() => setPage('investigations')} isSelected={false} />
+      <SideNavItem label="View all" onClick={notAvailable} isSelected={false} />
     </div>
   );
   const emptyState = (
@@ -115,7 +121,7 @@ export function RecentSection({ isCollapsed, threads, page, activeThreadId, setP
           <DropdownMenu
             button={{ label: 'Filter recent', icon: <Icon icon="funnel" size="sm" />, variant: 'ghost', isIconOnly: true }}
             hasChevron={false}
-            items={FILTER_MENU_ITEMS}
+            items={filterMenuItems}
           />
         </div>
       }

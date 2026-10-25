@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { ContributionBarsProps } from '../../contracts/props/contribution-bars';
@@ -36,6 +36,11 @@ export function ContributionBars({ title, valueSuffix, data }: ContributionBarsP
   }
 
   const rows = series.points.map((point) => ({ x: point.x, y: point.y }));
+  // Accent as syntax (2026-10-25, design-constraints review): only the
+  // biggest driver — the answer to "what drove the move?" — takes the accent;
+  // the rest go neutral. Was every bar in the accent, so nothing stood out.
+  // Same "emphasis is earned" pattern as ConcentrationMap's highlighted cell.
+  const leadIndex = rows.reduce((best, row, index) => (Math.abs(row.y) > Math.abs(rows[best]?.y ?? 0) ? index : best), 0);
   const suffix = valueSuffix ?? '%';
   // 44px/row, not bar-series's own denser packing — this axis carries a
   // real text label per row (bar-series's own x-axis is a compact tick),
@@ -64,11 +69,14 @@ export function ContributionBars({ title, valueSuffix, data }: ContributionBarsP
           <Bar
             dataKey="y"
             name={series.label}
-            fill="var(--accent-signal)"
             isAnimationActive
             animationDuration={reveal.animationDuration}
             animationEasing={reveal.animationEasing}
-          />
+          >
+            {rows.map((row, index) => (
+              <Cell key={row.x} fill={index === leadIndex ? 'var(--accent-signal)' : 'var(--ink-muted)'} />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>
