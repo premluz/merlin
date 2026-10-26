@@ -839,3 +839,88 @@ var(--surface-hover)` in every theme's own block (direction B, was Astryx's
 selected toggle or the current nav row, with `background-image: none` so
 Astryx's background-image hover overlay can't stack on it. Resulting ladder:
 hover < selected < selected+hover, one paint layer each.
+
+## theme.default.css owns its palette — direction B complete (2026-10-25)
+
+Direct order: default stops being a pass-through theme; Astryx theme-neutral
+keeps supplying structure (type, spacing, radii), default supplies every
+colour. Supersedes this file's "theme.default.css (pass-through, direction A)"
+table, which was already historical row by row (surfaces 2026-10-08, ink
+2026-10-12, edge 2026-10-04, accent-signal 2026-08-30). Default is now
+direction B like the four owned themes.
+
+Inventory method: live, in the Frame story — every stylesheet rule reading a
+`--color-*` variable whose selector matches a rendered element, across every
+nav page and ⌘K, light and dark (script kept out of the repo, one-off).
+
+Added to default's `[data-theme='default']` block (stock theme-neutral values
+light / dark, hex as published by Astryx — logged here, never in CSS):
+
+| Astryx variable | Now | Stock (light / dark) |
+| --- | --- | --- |
+| `--color-icon-primary` | `--ink-primary` | `#171717` / `#fafafa` |
+| `--color-icon-secondary` | `--ink-secondary` | `#737373` / `#a3a3a3` |
+| `--color-icon-disabled` | `--ink-muted` | `#a3a3a3` / `#525252` |
+| `--color-accent` | `--ink-primary` | `#262626` / `#ebebeb` |
+| `--color-text-accent` | `--ink-primary` | `#262626` / `#ebebeb` |
+| `--color-icon-accent` | `--ink-primary` | `#262626` / `#ebebeb` |
+| `--color-on-accent` | `--surface-0` | `#ffffff` / `#171717` |
+| `--color-text-gray` | `--ink-primary` | `#262626` / `#e5e5e5` |
+| `--color-border-emphasized` | `oklch(0 0 0 / .16)` / `oklch(1 0 0 / .16)` | `#d4d4d4` / `#525252` |
+| `--color-accent-muted` (input focus-within ring, muted fill) | `--surface-selected` | `#f1f1f1` / `#262626` |
+| `--color-track` (Switch/Slider/progress track) | `--color-border-emphasized` | core default `#CCD3DB` / `#5A5E66` (cold blue-grey) |
+| `--color-skeleton` | `oklch(0 0 0 / .08)` / `oklch(1 0 0 / .1)` | `#ebebeb` / `#525252` |
+| `--color-error`, `--color-icon-red` | `--accent-alert` | `#a50c25` / `#ffc6c1`; `#89001a` / `#ff9e97` |
+| `--color-warning` | `--accent-warn` | `#745b00` / `#fdcf4f` |
+| `--color-success` | `--accent-ok` | `#007004` / `#9fe59b` |
+| `--color-shadow` | `oklch(0 0 0 / .1)` / `oklch(0 0 0 / .3)` | `#0000001A` / `#0000004D` (same value, now owned) |
+
+Accent differs from the owned themes on purpose: they route `--color-accent`
+to `--accent-signal`; default's signal is the olive chart hue, so its
+buttons/focus rings stay monochrome, on `--ink-primary`. Left stock on
+purpose: `--color-neutral`, `--color-overlay-pressed` (hueless alpha, already
+scheme-correct) and the categorical `--color-*-{red..pink}` set (Badge
+colour variants and `--viz-*`'s source, a separate open palette question).
+
+## UI face: Inter, body weight 450 (2026-10-25)
+
+Direct order, reference: Attio's product UI (Inter, 400–600, tight tracking).
+Finding first: Astryx theme-neutral names Figtree for `--font-family-body` /
+`--font-family-heading`, but no `@font-face` or link ever loaded it, so the UI
+rendered in the OS system font (verified live: computed family began
+`Figtree, -apple-system`, no Figtree face loaded). Now: Inter (variable,
+`wght 400..700`) loaded by the same Google Fonts link as Merriweather
+(`app/index.html`, `.storybook/preview-head.html`); in `tokens.base.css`
+`--font-ui` is the Inter stack and Astryx's `--font-family-body/-heading` are
+re-pointed at it (unlayered, so it outranks Astryx's `@layer astryx-theme`
+value — confirmed live). `--font-weight-normal: 450` (Astryx stock 400; takes
+effect on Astryx text — measured body 400 → 450), new primitive `--tracking-ui:
+-0.01em` applied on `html, body`. All five themes (type face is not a
+per-theme register). Not changed: `--font-family-code`, the data/mono face, the
+Merriweather voice face. Open: the data face inherits the -0.01em tracking.
+
+## Shell nav fill + hairlines: `--nav-surface`, `--shell-divider` (2026-10-25)
+
+Two new semantic tokens, all five themes plus the user overlay. Reference:
+ElevenLabs Agents. Default: `--nav-surface` takes the old page-tray colour
+(`light-dark(oklch(.968 .006 85), var(--surface-1))`), `--pane-surface` drops
+to `--surface-0` (page pane no longer reads as a tray), `--shell-divider:
+var(--edge)` draws the nav's right hairline (Sidebar.module.css) and the top
+bar's bottom hairline (WorkbenchTitleBar.module.css). ops-dark / glass /
+glass-light / safe-one: `--nav-surface: var(--surface-0)`, `--shell-divider:
+transparent`, so they're unchanged. User overlay: dark mirrors default; light
+sets nav and pane to `--surface-0` (its ladder puts the page below the tray).
+No Astryx variable involved; the nav is painted on our own `.nav` class.
+
+## `--page-aligned` — page content aligns with the top bar (2026-10-26)
+
+New flag token, all five themes: `1` in default, `0` in ops-dark / glass /
+glass-light / safe-one. Direct order: page content was 40px right of the top
+bar's text (row margin 24 + `.margin` 24 + `.paneBody` 16 vs the bar's 24).
+When `1`, PageShell drops its own start margin and its pane padding
+(`.margin`, `.paneBody`, the title row's inline padding, and `--pane-inset`,
+which bleed.module.css cancels) so content takes the bar's inset; the end side
+keeps `.margin`'s 24, which equals the bar's right inset. Only default has an
+invisible pane (`--pane-surface` = page colour, no divider), so only default
+can drop the inset; themes with a visible pane keep it. Mobile is unchanged
+(its own media query already zeroes both).

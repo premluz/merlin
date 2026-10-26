@@ -1,0 +1,7 @@
+/* Top bar's bottom hairline (2026-10-25, shell refinement, reference:
+   ElevenLabs). Lives on a wrapper rather than PaneTitleBar itself, which is
+   shared with every page's and the artifact pane's own title, and those
+   don't get a line. Transparent in themes that opt out via --shell-divider. */
+.root {
+  border-block-end: 1px solid var(--shell-divider);
+}

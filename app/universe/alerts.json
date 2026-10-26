@@ -1,0 +1,47 @@
+{
+  "aldergate-audit-lapsed": {
+    "id": "aldergate-audit-lapsed",
+    "date": "2026-07-01",
+    "entityId": "aldergate-estates",
+    "label": "Aldergate Estates",
+    "headline": "Audit renewal lapsed",
+    "detail": "IssuerRegistry never received the filing — the one open risk on an otherwise investment-grade profile.",
+    "severity": "high"
+  },
+  "kestrel-float-accumulation": {
+    "id": "kestrel-float-accumulation",
+    "date": "2026-06-30",
+    "entityId": "kestrel-holdings",
+    "label": "Kestrel Holdings",
+    "headline": "Float accumulation crossed 11%",
+    "detail": "Kestrel-linked wallets have accumulated 11% of the NordBond float over six weeks.",
+    "severity": "high"
+  },
+  "nordbond-failed-settlements": {
+    "id": "nordbond-failed-settlements",
+    "date": "2026-06-29",
+    "entityId": "nordbond-2029",
+    "label": "NordBond 2029",
+    "headline": "Two settlements failed this week",
+    "detail": "Both failures traced to Kestrel-linked wallets.",
+    "severity": "medium"
+  },
+  "eurusd-escalation": {
+    "id": "eurusd-escalation",
+    "date": "2026-06-26",
+    "entityId": "eurusd-3m-risk-reversal",
+    "label": "EUR/USD 3M Risk Reversal",
+    "headline": "Unrated counterparty flagged for escalation review",
+    "detail": "Counterparty is Kestrel-linked; open escalation, no limit breach.",
+    "severity": "medium"
+  },
+  "yield-spread-widened": {
+    "id": "yield-spread-widened",
+    "date": "2026-06-24",
+    "entityId": "helios-yield-fund",
+    "label": "Helios Yield Fund",
+    "headline": "Spread to EU-regulated peer widened to 190bps",
+    "detail": "The yield gap between the two EU-regulated candidates has widened.",
+    "severity": "low"
+  }
+}

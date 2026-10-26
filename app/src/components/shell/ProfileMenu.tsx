@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
 import { Avatar } from '@astryxdesign/core/Avatar';
+import { useSettingsStore } from '../../engine/stores/settingsStore';
 import { UserThemeDialog } from './UserThemeDialog';
 
 interface ProfileMenuProps {
@@ -23,13 +24,14 @@ interface ProfileMenuProps {
 // feedback that the default read too large for a footer row.
 export function ProfileMenu({ isCollapsed, onNewInvestigation }: ProfileMenuProps) {
   const [isThemeOpen, setIsThemeOpen] = useState(false);
+  const displayName = useSettingsStore((state) => state.displayName);
 
   return (
     <>
     <DropdownMenu
       button={{
-        label: 'Analyst',
-        icon: <Avatar name="Analyst" size="tiny" />,
+        label: displayName,
+        icon: <Avatar name={displayName} size="tiny" />,
         variant: 'ghost',
         ...(isCollapsed ? { isIconOnly: true } : {}),
       }}
@@ -38,7 +40,7 @@ export function ProfileMenu({ isCollapsed, onNewInvestigation }: ProfileMenuProp
       items={[
         {
           type: 'section',
-          title: 'Analyst',
+          title: displayName,
           items: [
             { label: 'New investigation', onClick: onNewInvestigation },
             { label: 'Theme', onClick: () => setIsThemeOpen(true) },

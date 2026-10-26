@@ -2,7 +2,6 @@ import { createRoot } from 'react-dom/client';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/theme.css';
-import '@astryxdesign/theme-stone/theme.css';
 import './theme/tokens.base.css';
 import './theme/theme.default.css';
 import './theme/theme.ops-dark.css';

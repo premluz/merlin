@@ -70,6 +70,28 @@
    same" — chat is the one exception now, see .transcriptPane's own
    comment for why its floor diverges). Kept in sync by hand with
    paneFloors.ts (CSS can't import the JS constant). */
+/* Keylines between the workbench panes (2026-10-26, direct order: separate
+   the chat and artifact panes "like the main nav has"). One rule for every
+   pair: a pane with a pane to its left draws a hairline in the middle of the
+   gap, full height. The gap is .row's 16px, plus the 8px content↔artifact
+   delta (see .contentColumn's margin-right), so the half-gap is computed
+   from the same two tokens. --shell-divider is transparent in themes that
+   opt out, so only default shows it. */
+.row > * + * {
+  position: relative;
+}
+
+.row > * + *::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-0.5 * (var(--space-16) + (var(--space-24) - var(--space-16)) * var(--content-artifact-gap, 0)));
+  width: 1px;
+  background-color: var(--shell-divider);
+  pointer-events: none;
+}
+
 .contentColumn {
   display: flex;
   flex-direction: column;
@@ -264,6 +286,31 @@
   animation-fill-mode: backwards;
 }
 
+/* Entity Detail exit (motion-brief.md §5): the whole page recedes — scales
+   to --motion-recede and settles down by --motion-rise while fading. The
+   content column doesn't scroll (its pane does), so its centre IS the
+   centre of what's on screen, wherever the page was scrolled to. Fast and
+   accelerating: leaving is not an event. Reduced motion zeroes the scale and
+   rise tokens, leaving a plain fade. */
+.sequenceRecede {
+  animation-name: sequence-recede;
+  animation-duration: var(--motion-exit-duration);
+  animation-timing-function: var(--motion-exit-ease);
+  animation-fill-mode: forwards;
+  transform-origin: 50% 50%;
+}
+
+@keyframes sequence-recede {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--motion-rise)) scale(var(--motion-recede));
+  }
+}
+
 @keyframes sequence-fade-out {
   from {
     opacity: 1;
@@ -271,14 +318,14 @@
   }
   to {
     opacity: 0;
-    transform: translateX(var(--space-48));
+    transform: translateX(var(--motion-drift));
   }
 }
 
 @keyframes sequence-fade-up {
   from {
     opacity: 0;
-    transform: translateY(var(--space-8));
+    transform: translateY(var(--motion-rise));
   }
   to {
     opacity: 1;

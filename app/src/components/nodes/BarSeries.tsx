@@ -12,7 +12,7 @@ const SERIES_COLORS = ['var(--accent-signal)', 'var(--viz-2)', 'var(--viz-3)'];
 // Entity-linked bar (Portfolio wiring order, 2026-07-25) — same purity
 // rule as EntityLink.tsx: a plain `data-entity-id` on the rendered shape,
 // no onClick prop, no store access. A shell-level delegated listener
-// higher up the tree is what actually navigates (Canvas.tsx / DashboardPage
+// higher up the tree is what actually navigates (Canvas.tsx / DashboardView
 // .tsx, both reuse entityLinkClick.ts's shared DOM lookup) — this stays a
 // registry node, renderer-layer only. Hover-only stroke, same "emphasis is
 // earned" rule EntityLink's own underline follows. `payload` isn't typed

@@ -4,6 +4,11 @@
   padding: var(--space-16);
 }
 
+.controls {
+  display: grid;
+  gap: var(--space-16);
+}
+
 .section {
   display: grid;
   gap: var(--space-8);

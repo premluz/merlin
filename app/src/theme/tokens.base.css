@@ -20,8 +20,21 @@
   --radius-12: 12px;
   --radius-full: 9999px;
 
-  /* Type — UI face bridges to Astryx's default sans (see astryx-bridge.md); data face is its own stack */
-  --font-ui: var(--font-family-body, system-ui, sans-serif);
+  /* Type — UI face is Inter (2026-10-25, direct order, reference: Attio's
+     product UI). Astryx's own stock face, Figtree, was never loaded anywhere,
+     so the UI had been falling through to the system font. Inter is a
+     variable web font (index.html / .storybook/preview-head.html), so
+     intermediate weights like 450 are real. Astryx's body/heading variables
+     are re-pointed here, unlayered, which outranks its @layer astryx-theme
+     declaration — so its own components follow the same face. Logged in
+     astryx-bridge.md. Data face is its own stack. */
+  --font-ui: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-family-body: var(--font-ui);
+  --font-family-heading: var(--font-ui);
+  /* "Slightly thicker" than Astryx's 400 (same order): Inter's variable axis
+     makes 450 real, so body text gains presence without reading as medium. */
+  --font-weight-normal: 450;
+  --tracking-ui: -0.01em;
   --font-data: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
   --font-variant-data: tabular-nums;
   /* Voice face (Phase 8E typography audit, Prem's ◆ ruling: three-voice
@@ -59,6 +72,21 @@
   --ease-standard: cubic-bezier(.2, 0, 0, 1);
   --ease-decel: cubic-bezier(0, 0, .2, 1);
   --ease-float: cubic-bezier(.16, 1, .3, 1);
+  /* Exits accelerate away (motion-brief.md §3): leaving should speed up, not
+     settle — ease-standard/decel both decelerate into the end. */
+  --ease-accel: cubic-bezier(.4, 0, 1, 1);
+  /* Critically damped spring as a timing curve (motion-brief.md §3, "spring
+     feel without a library"): x(t) = 1 − e^(−ωt)·(1 + (ω − v0)·t) with
+     ω = 8.901, v0 = 0.7ω, so x(1) ≈ .9995, it never overshoots, and it opens
+     at the same speed as --ease-float (slope ≈ 6.2) with a more physical
+     tail. Regenerate from the formula; don't hand-tune the points. */
+  --ease-settle: linear(0 0%, .225 4%, .405 8%, .546 12%, .656 16%, .741 20%, .82 25%, .875 30%, .914 35%, .941 40%, .973 50%, .988 60%, .994 70%, .997 80%, 1 100%);
+
+  /* Motion distances (motion-brief.md §3) — one value per kind of travel,
+     replacing three hardcoded versions. */
+  --motion-rise: var(--space-4);   /* content settling in */
+  --motion-drift: var(--space-48); /* a whole surface travelling */
+  --motion-recede: .98;            /* a whole page leaving (scale) */
 
   /* Z-depth: shadow paired with blur step */
   --shadow-z0: none;
@@ -155,4 +183,16 @@
      authored value sets eventually would. */
   --shading-pop-raised: inset 0 1px 0 0 color-mix(in srgb, var(--shading-light) 65%, transparent),
     inset 0 -1px 0 0 color-mix(in srgb, var(--shading-dark) 65%, transparent);
+}
+
+/* Reduced motion (motion-brief.md principle 9): nothing travels or scales —
+   every rise/drift/recede is a distance token, so zeroing them here turns
+   every movement in the app into a plain fade without touching each file.
+   Fades keep their durations; opacity is not motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-rise: 0px;
+    --motion-drift: 0px;
+    --motion-recede: 1;
+  }
 }

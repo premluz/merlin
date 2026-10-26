@@ -33,7 +33,25 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  padding: 0 calc(var(--space-24) * (1 - var(--content-has-sibling-pane, 0))) var(--space-32);
+  /* --page-aligned (2026-10-26, direct order: "page content should be
+     aligned with the page header"): 1 = the pane draws nothing of its own,
+     so content takes the header's inset instead of stacking pane margin +
+     pane padding on top of it (that was 40px more than the header text).
+     Themes whose pane is a visible surface set it 0 and keep the inset.
+     Start side only: .row's own margin-left already supplies the 24px. */
+  /* Bottom: aligned = content runs to the screen's bottom edge (the pane is
+     invisible, so a 32px strip only cut scrolling content off short). */
+  padding-block: 0 calc(var(--space-32) * (1 - var(--page-aligned, 0)));
+  padding-inline-start: calc(var(--space-24) * (1 - var(--content-has-sibling-pane, 0)) * (1 - var(--page-aligned, 0)));
+  /* End: with a pane beside it the keyline sits half a gap past this column's
+     edge, so content needs the REST of 24px to mirror the nav-side gap
+     (direct feedback, 2026-10-26: right gap too small next to the left).
+     Half gap = 8px (chat) or 12px (artifact, see .contentColumn). */
+  padding-inline-end: calc(
+    var(--space-24) * (1 - var(--content-has-sibling-pane, 0)) +
+      (var(--space-24) - 0.5 * (var(--space-16) + (var(--space-24) - var(--space-16)) * var(--content-artifact-gap, 0))) *
+      var(--content-has-sibling-pane, 0)
+  );
 }
 
 /* The pane every page's content now lives inside (direct feedback,
@@ -54,7 +72,8 @@
      barely-there wash across a 1460px pane — measured, not eyeballed. This
      also makes the pinned column's fill agree with the pane it sits on. */
   background-color: var(--pane-surface);
-  border-radius: var(--radius-12);
+  /* Square when aligned: content runs to the screen edge, a corner clip would nick it. */
+  border-radius: calc(var(--radius-12) * (1 - var(--page-aligned, 0)));
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -77,7 +96,7 @@
      of the app-wide one. Both cascade down to PaneTitleBar.tsx's root
      fine despite it now sitting one level deeper, inside .paneScroll —
      custom properties inherit through every descendant level. */
-  --pane-title-padding-inline: var(--space-16);
+  --pane-title-padding-inline: calc(var(--space-16) * (1 - var(--page-aligned, 0)));
   /* --surface-1-solid, not --surface-1 (direct feedback, 2026-08-09:
      scrolled content visibly bleeding through the sticky title bar —
      reproduced live on ArtifactStack.module.css's own instance of the
@@ -154,14 +173,20 @@
   z-index: 1;
 }
 
+/* No heading row above the content any more (2026-10-26): give the first
+   block the breathing room the row's own padding used to provide. */
+.paneBody.paneBodyNoTitleRow {
+  padding-block-start: var(--space-24);
+}
+
 .paneBody {
-  padding: var(--space-16);
+  padding: var(--space-16) calc(var(--space-16) * (1 - var(--page-aligned, 0)));
   /* Publishes this pane's own inset for bleed.module.css's sake (see that
      file's contract) — a child applying bleed's .inline/.blockEnd cancels
      exactly this padding without hardcoding the token itself, so the two
      can never drift apart. Kept adjacent to the padding it mirrors, on
      purpose: changing one without the other is the bug this prevents. */
-  --pane-inset: var(--space-16);
+  --pane-inset: calc(var(--space-16) * (1 - var(--page-aligned, 0)));
   display: grid;
   /* grid-template-columns: minmax(0, 1fr) (2026-08-18 fix — same-day
      report: "cant see reflow of 3 panes on discover"). With no

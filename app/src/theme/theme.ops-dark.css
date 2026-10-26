@@ -25,7 +25,7 @@
   --accent-ok: oklch(.74 .11 160);
 
   /* Delta indicators — price-table up/down with higher saturation for small-text readability */
-  --delta-up: oklch(.74 .13 160);
+  --delta-up: oklch(.76 .17 148);
   --delta-down: oklch(.68 .15 25);
 
   /* Muted companions for large-AREA delta fills (2026-08-16 — see
@@ -33,7 +33,7 @@
      hue/chroma/lightness as --delta-up/-down, alpha dropped to .2 —
      matching Astryx's own --color-background-green/-red pairing ratio
      (their base hue at ~20% alpha) against their brighter text variant. */
-  --delta-up-bg: oklch(.74 .13 160 / .16);
+  --delta-up-bg: oklch(.76 .17 148 / .16);
   --delta-down-bg: oklch(.68 .15 25 / .16);
 
   /* Tint strength — see theme.default.css's own comment for the full
@@ -112,6 +112,11 @@
      while staying translucent, so the canvas backdrop still shows through
      and the material is still real. */
   --pane-surface: var(--surface-1);
+  /* Shell nav + hairlines (2026-10-25): default-theme refinement only;
+     here the nav keeps the page colour and there are no dividers. */
+  --nav-surface: var(--surface-0);
+  --page-aligned: 0;
+  --shell-divider: transparent;
   /* Opaque twin of --pane-surface (sticky title-bar fade). */
   --pane-surface-solid: var(--surface-1-solid);
 
@@ -133,9 +138,9 @@
      (2026-10-14, direct feedback: the artifact pane opening read as
      chaotic at the 200ms enter pace) — a layout event, not a fade. */
   --motion-reflow-duration: var(--duration-480);
-  --motion-reflow-ease: var(--ease-float);
+  --motion-reflow-ease: var(--ease-settle);
   --motion-exit-duration: var(--duration-120);
-  --motion-exit-ease: var(--ease-standard);
+  --motion-exit-ease: var(--ease-accel);
   --motion-assembly-stagger: 60ms;
   --motion-table-stagger: 30ms;
   /* Chart line/area reveal — see theme.default.css's own comment for the

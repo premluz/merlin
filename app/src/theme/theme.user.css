@@ -64,7 +64,10 @@
   --surface-2: oklch(.252 var(--user-tint) var(--user-hue));
   --surface-3: oklch(.281 var(--user-tint) var(--user-hue));
   --surface-1-solid: var(--surface-1);
-  --pane-surface: var(--surface-1);
+  /* Shell refinement (2026-10-25): tray colour moves to the nav, page pane
+     takes the page colour — same as default dark. */
+  --pane-surface: var(--surface-0);
+  --nav-surface: var(--surface-1);
   --pane-surface-solid: var(--pane-surface);
 
   --ink-primary: oklch(.89 calc(var(--user-tint) * .5) var(--user-hue));
@@ -97,7 +100,13 @@
   --surface-2: oklch(.982 var(--user-tint) var(--user-hue));
   --surface-3: oklch(.99 var(--user-tint) var(--user-hue));
   --surface-1-solid: var(--surface-1);
-  --pane-surface: oklch(.966 var(--user-tint) var(--user-hue));
+  /* Shell refinement (2026-10-25): this ladder puts the page BELOW the tray,
+     so moving the tray colour to the nav would make content darker than the
+     nav. Instead nav and content share the page colour, split by the
+     --shell-divider hairline (the dark reference's own arrangement); cards
+     stay the lightest layer. */
+  --pane-surface: var(--surface-0);
+  --nav-surface: var(--surface-0);
   --pane-surface-solid: var(--pane-surface);
 
   --ink-primary: oklch(.30 calc(var(--user-tint) * .5) var(--user-hue));

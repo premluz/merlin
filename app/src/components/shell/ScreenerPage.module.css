@@ -1,0 +1,16 @@
+/* Screener criteria: a 12-column-feel grid of labelled controls. Category,
+   market cap and jurisdiction are chip rows (full width); the two sliders sit
+   side by side when there is room and stack below it. */
+.criteria {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-16) var(--space-24);
+  margin-bottom: var(--space-16);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-8);
+  grid-column: 1 / -1;
+  min-width: 0;
+}

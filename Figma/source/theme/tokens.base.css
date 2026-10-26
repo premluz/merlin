@@ -1,0 +1,198 @@
+:root {
+  /* Spacing */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* Radii */
+  --radius-2: 2px;
+  --radius-4: 4px;
+  --radius-8: 8px;
+  /* Matches Astryx Item's own hover radius, so table-row hover rounds
+     identically to Notable movers/Trending rows (2026-10-04). */
+  --radius-10: 10px;
+  --radius-12: 12px;
+  --radius-full: 9999px;
+
+  /* Type — UI face is Inter (2026-10-25, direct order, reference: Attio's
+     product UI). Astryx's own stock face, Figtree, was never loaded anywhere,
+     so the UI had been falling through to the system font. Inter is a
+     variable web font (index.html / .storybook/preview-head.html), so
+     intermediate weights like 450 are real. Astryx's body/heading variables
+     are re-pointed here, unlayered, which outranks its @layer astryx-theme
+     declaration — so its own components follow the same face. Logged in
+     astryx-bridge.md. Data face is its own stack. */
+  --font-ui: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-family-body: var(--font-ui);
+  --font-family-heading: var(--font-ui);
+  /* "Slightly thicker" than Astryx's 400 (same order): Inter's variable axis
+     makes 450 real, so body text gains presence without reading as medium. */
+  --font-weight-normal: 450;
+  --tracking-ui: -0.01em;
+  --font-data: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  --font-variant-data: tabular-nums;
+  /* Voice face (Phase 8E typography audit, Prem's ◆ ruling: three-voice
+     system; Merriweather per direct feedback, superseding the original
+     Crimson choice) — reserved for the agent's interpretive prose only
+     (findings, recommendations); never numerals, never labels, never data.
+     Actually loaded as a web font now (.storybook/preview-head.html) —
+     Crimson never was, so this stack's fallback tail is kept as a
+     genuine safety net (a blocked/slow font request), not the only
+     thing actually rendering. */
+  --font-voice: "Merriweather", Georgia, "Times New Roman", serif;
+
+  /* Type ramp — dense-data bias, 13 is body */
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-16: 16px;
+  --text-20: 20px;
+  --text-24: 24px;
+  --text-32: 32px;
+
+  /* Motion */
+  --duration-120: 120ms;
+  --duration-200: 200ms;
+  --duration-320: 320ms;
+  --duration-480: 480ms;
+  /* 1600 added 2026-09-06 — every existing step covers a UI transition
+     (enter/exit/stagger/chart-reveal), none long enough for a genuinely
+     continuous ambient loop. ThinkingIndicator's new shimmer variant
+     (a moving highlight sweeping across "Thinking…", not a UI reaction
+     to an event) needed a real ~1.5-2.5s pace, not a borrowed 480ms
+     reused past its own intended job. */
+  --duration-1600: 1600ms;
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-decel: cubic-bezier(0, 0, .2, 1);
+  --ease-float: cubic-bezier(.16, 1, .3, 1);
+  /* Exits accelerate away (motion-brief.md §3): leaving should speed up, not
+     settle — ease-standard/decel both decelerate into the end. */
+  --ease-accel: cubic-bezier(.4, 0, 1, 1);
+  /* Critically damped spring as a timing curve (motion-brief.md §3, "spring
+     feel without a library"): x(t) = 1 − e^(−ωt)·(1 + (ω − v0)·t) with
+     ω = 8.901, v0 = 0.7ω, so x(1) ≈ .9995, it never overshoots, and it opens
+     at the same speed as --ease-float (slope ≈ 6.2) with a more physical
+     tail. Regenerate from the formula; don't hand-tune the points. */
+  --ease-settle: linear(0 0%, .225 4%, .405 8%, .546 12%, .656 16%, .741 20%, .82 25%, .875 30%, .914 35%, .941 40%, .973 50%, .988 60%, .994 70%, .997 80%, 1 100%);
+
+  /* Motion distances (motion-brief.md §3) — one value per kind of travel,
+     replacing three hardcoded versions. */
+  --motion-rise: var(--space-4);   /* content settling in */
+  --motion-drift: var(--space-48); /* a whole surface travelling */
+  --motion-recede: .98;            /* a whole page leaving (scale) */
+
+  /* Z-depth: shadow paired with blur step */
+  --shadow-z0: none;
+  --blur-z0: 0px;
+  --shadow-z1: 0 1px 2px oklch(0 0 0 / .4);
+  --blur-z1: 8px;
+  --shadow-z2: 0 4px 12px oklch(0 0 0 / .45);
+  --blur-z2: 16px;
+  --shadow-z3: 0 12px 32px oklch(0 0 0 / .5);
+  --blur-z3: 24px;
+  --shadow-z4: 0 24px 64px oklch(0 0 0 / .55);
+  --blur-z4: 40px;
+
+  /* Shadow geometry without colour, so each theme supplies its own
+     scheme-aware tint (the z-scale above bakes in a dark-only alpha). */
+  --shadow-geo-contact: 0 1px 2px;
+  --shadow-geo-lift: 0 4px 14px -2px;
+
+  /* Blur scale */
+  --blur-8: 8px;
+  --blur-16: 16px;
+  --blur-24: 24px;
+  --blur-40: 40px;
+
+  /* Opacity scale */
+  --opacity-04: .04;
+  --opacity-08: .08;
+  --opacity-12: .12;
+  /* .20 added 2026-08-17 — the scale jumped .12 -> .40 with no real
+     half-step, and the new --tint-subtle semantic token (theme files)
+     needed a genuine ~50% cut from --opacity-40, not a borrowed
+     neighbor. Direct feedback: "subtler red/green (chart gradient and
+     glow)... should be a token, strength alpha % of any color." */
+  --opacity-20: .20;
+  /* .18 added 2026-09-05 — a three-step tint scale (subtle/medium/strong)
+     replaced the two-step one: --tint-subtle moved to the existing
+     --opacity-12 step (was --opacity-20) and the new --tint-medium
+     needed its own real value between .12 and .40, not a borrowed
+     neighbor — same reasoning --opacity-20 itself was added under. */
+  --opacity-18: .18;
+  --opacity-40: .40;
+  --opacity-55: .55;
+  --opacity-70: .70;
+
+  /* Saturation scale — multipliers for backdrop-filter's saturate(), paired
+     with the blur scale above. A blurred backdrop loses apparent chroma
+     (averaging neighbouring pixels pulls the result toward grey), so real
+     frosted-glass materials pair blur with a saturation boost; without it
+     the surface reads as a grey smear rather than glass. Standard practice
+     across Fluent's Acrylic and every credible glassmorphism implementation.
+     Theme-agnostic — which step a theme uses is that theme's decision. */
+  --saturate-100: 1;
+  --saturate-140: 1.4;
+  --saturate-180: 1.8;
+
+  /* Specular sweep radius — the size of the pointer-tracked highlight that
+     travels across a glass surface. Two steps only: md for dense/compact
+     surfaces, lg for full panes. The highlight's COLOUR is --edge-highlight
+     (the same refracted-light token the top edge uses) and its intensity is
+     --spec-alpha, both per-theme; these are geometry, not light. */
+  --spec-radius-md: 320px;
+  --spec-radius-lg: 520px;
+
+  /* Neumorphic shading — a directional light cue on OPAQUE surfaces (list
+     rows, buttons, panes), added 2026-08-07 per direct reference (Linear's
+     own UI): a whisper-soft inset highlight along the top edge and shadow
+     along the bottom, so a surface reads as gently lit rather than flat —
+     distinct from glass's blur+specular vocabulary, which is about
+     translucency, not surface texture. This is geometry only (light comes
+     from above, always) — colour and intensity are per-theme semantic
+     tokens (--shading-light/--shading-dark) so it can register at a
+     different strength per surface class without a second primitive scale.
+     Two paired shapes, not a single shadow: --shading-raised (content
+     sitting slightly above its surroundings — the default resting state)
+     and --shading-pressed (content sitting slightly into it — active/
+     selected rows), inset so they never extend a surface's own box beyond
+     its border-radius the way a drop-shadow would. */
+  --shading-raised: inset 0 1px 0 0 var(--shading-light), inset 0 -1px 0 0 var(--shading-dark);
+  --shading-pressed: inset 0 -1px 0 0 var(--shading-light), inset 0 1px 0 0 var(--shading-dark);
+
+  /* "Pop" register (direct order, 2026-08-10) — the shadow half of a
+     two-variant panel system: "pop" panes get this weaker inset PLUS a
+     thin --edge outline (applied per-consumer, not here — see each
+     consumer's own comment); "no-pop" panes are panelFlat's existing
+     outline-only, zero-shadow treatment, unchanged. Weaker than
+     --shading-raised on purpose ("slightly stronger [outline], inner
+     weaker [shading]," confirmed live) — once an outline is doing the
+     job of defining the pane's edge, the inset no longer has to carry
+     that weight alone and can recede to a softer interior cue. Derived
+     via color-mix from --shading-light/--shading-dark themselves, not a
+     second set of raw per-theme values — any future retune of the base
+     pair propagates here automatically, and the two registers can never
+     drift out of relation to each other the way two independently-
+     authored value sets eventually would. */
+  --shading-pop-raised: inset 0 1px 0 0 color-mix(in srgb, var(--shading-light) 65%, transparent),
+    inset 0 -1px 0 0 color-mix(in srgb, var(--shading-dark) 65%, transparent);
+}
+
+/* Reduced motion (motion-brief.md principle 9): nothing travels or scales —
+   every rise/drift/recede is a distance token, so zeroing them here turns
+   every movement in the app into a plain fade without touching each file.
+   Fades keep their durations; opacity is not motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-rise: 0px;
+    --motion-drift: 0px;
+    --motion-recede: 1;
+  }
+}

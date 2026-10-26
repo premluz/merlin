@@ -28,6 +28,11 @@
      while staying translucent, so the canvas backdrop still shows through
      and the material is still real. */
   --pane-surface: oklch(.19 .015 250 / .62);
+  /* Shell nav + hairlines (2026-10-25): default-theme refinement only;
+     here the nav keeps the page colour and there are no dividers. */
+  --nav-surface: var(--surface-0);
+  --page-aligned: 0;
+  --shell-divider: transparent;
   /* Opaque twin of --pane-surface (sticky title-bar fade). */
   --pane-surface-solid: var(--surface-1-solid);
 
@@ -45,12 +50,12 @@
   --accent-ok: oklch(.74 .11 160);
 
   /* Delta indicators — price-table up/down with higher saturation for small-text readability */
-  --delta-up: oklch(.74 .13 160);
+  --delta-up: oklch(.76 .17 148);
   --delta-down: oklch(.68 .15 25);
 
   /* Muted companions for large-AREA delta fills (2026-08-16 — see
      theme.default.css's own comment for the full reasoning). */
-  --delta-up-bg: oklch(.74 .13 160 / .16);
+  --delta-up-bg: oklch(.76 .17 148 / .16);
   --delta-down-bg: oklch(.68 .15 25 / .16);
 
   /* Tint strength — see theme.default.css's own comment for the full
@@ -164,9 +169,9 @@
      (2026-10-14, direct feedback: the artifact pane opening read as
      chaotic at the 200ms enter pace) — a layout event, not a fade. */
   --motion-reflow-duration: var(--duration-480);
-  --motion-reflow-ease: var(--ease-float);
+  --motion-reflow-ease: var(--ease-settle);
   --motion-exit-duration: var(--duration-200);
-  --motion-exit-ease: var(--ease-decel);
+  --motion-exit-ease: var(--ease-accel);
   --motion-assembly-stagger: 90ms;
   --motion-table-stagger: 45ms;
   /* Chart line/area reveal — see theme.default.css's own comment for the
@@ -300,4 +305,14 @@
    to --surface-1-solid so the chip's text is fully opaque in every theme. */
 [data-theme='glass'] .astryx-tooltip {
   color: var(--surface-1-solid);
+}
+
+/* Dialogs take the glass material (2026-10-25). Astryx paints .astryx-dialog
+   with this theme's translucent surface but no backdrop filter, so whatever
+   sits behind a dialog (the ⌘K menu over the landing page, the Theme and
+   Connect dialogs) read straight through it. Same pairing every glass pane
+   already uses: translucent fill + --surface-material blur. */
+[data-theme='glass'] .astryx-dialog {
+  backdrop-filter: var(--surface-material);
+  -webkit-backdrop-filter: var(--surface-material);
 }

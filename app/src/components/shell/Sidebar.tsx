@@ -1,16 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type SVGProps } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection, SideNavCollapseButton } from '@astryxdesign/core/SideNav';
-import { type ReactNode } from 'react';
-import {
-  MagnifyingGlassIcon,
-  BookmarkIcon,
-  SignalIcon,
-  FolderIcon,
-  BriefcaseIcon,
-  ShieldExclamationIcon,
-  ServerStackIcon,
-  WalletIcon,
-} from '@heroicons/react/24/outline';
 import { useSessionStore } from '../../engine/stores/sessionStore';
 import { useArtifactStore } from '../../engine/stores/artifactStore';
 import { usePageStore, type Page } from '../../engine/stores/pageStore';
@@ -22,53 +11,14 @@ import { RecentSection } from './RecentSection';
 import { BrandMark } from './BrandMark';
 import { useNotAvailable } from './useNotAvailable';
 import { config } from '../../config';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { Kbd } from '@astryxdesign/core/Kbd';
+import { NAV_ITEMS, PlusIcon, SETTINGS_ITEM } from './sidebarNavItems';
+import { useCommandMenuStore } from '../../engine/stores/commandMenuStore';
+import { startNewInvestigation } from '../../engine/newInvestigation';
 import styles from './Sidebar.module.css';
 
-const NAV_ITEMS: { page: Page; label: string; icon: ReactNode }[] = [
-  // Phase 14: relabeled from "Entities" — same page/route (id stays
-  // 'entities', only its nav label and PageShell title change), now
-  // fronted by the asset-discovery grid rather than a plain list. Kept
-  // as one nav entry rather than adding a second, separate "Discover"
-  // page: it's the same content upgraded in place, and a second entry
-  // pointing at overlapping content would be dead-nav-adjacent (no
-  // ordering instruction was given for a split that doesn't exist).
-  { page: 'entities', label: 'Discover', icon: <MagnifyingGlassIcon width={16} height={16} /> },
-  //{ page: 'investigations', label: 'Investigations', icon: <FolderIcon width={16} height={16} /> },
-  { page: 'watchlist', label: 'Watchlist', icon: <BookmarkIcon width={16} height={16} /> },
-  // Holdings (Phase 15) sits right after Watchlist — groups the two
-  // personal/session-tracked pages together, ahead of the market-wide
-  // pages below (per the phase order's own nav-position ruling).
-  { page: 'holdings', label: 'Holdings', icon: <WalletIcon width={16} height={16} /> },
-  // Market Pulse (Phase 8I) sits between Data Sources and Investigations
-  // deliberately — surfaced-but-unactioned observations read as a step
-  // before the investigated record, not alongside the other index pages.
-  { page: 'market-pulse', label: 'Market Pulse', icon: <SignalIcon width={16} height={16} /> },
-  { page: 'portfolio-dashboard', label: 'Portfolio', icon: <BriefcaseIcon width={16} height={16} /> },
-  { page: 'risk-dashboard', label: 'Risk', icon: <ShieldExclamationIcon width={16} height={16} /> },
-  // Portfolio/Risk (Phase 13): pinned, always-available static dashboard
-  // pages, appended after the existing index pages rather than
-  // interleaved — no ordering instruction was given, flagged for review.
 
-    { page: 'data-sources', label: 'Data Sources', icon: <ServerStackIcon width={16} height={16} /> },
-];
-
-// No "add/new/plus" icon exists in Astryx's closed set (exhibit 11 —
-// joins exhibit 8's missing bell, exhibit 9's missing diagonal-expand,
-// exhibit 10's missing pulse/activity glyph). A collapsed "New
-// investigation" is otherwise unreachable at all: SideNavItem hides
-// itself in collapsed mode when given no icon (its own source, not
-// guessed), which is why the control was invisible whenever the rail
-// was collapsed. Built as a real IconType component (not a raw inline
-// SVG) so it flows through Icon's own size/color plumbing exactly like
-// every registered icon, matching Astryx's own default-icon convention
-// (defaultIcons.tsx: 24x24 viewBox, currentColor, 1.5 stroke, round caps).
-function PlusIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  );
-}
 
 // Primary app navigation (Phase 8H — supersedes Phase 8C's turn-history
 // sidebar; Phase 8I adds Market Pulse). Names PLACES, not turns: New
@@ -96,13 +46,11 @@ export function Sidebar({ displayedPage }: { displayedPage: Page }) {
 
   const turns = useSessionStore((state) => state.turns);
   const activeThreadId = useSessionStore((state) => state.activeThreadId);
-  const setActiveThread = useSessionStore((state) => state.setActiveThread);
-  const closeStack = useArtifactStore((state) => state.closeStack);
-  const setOpenArtifact = useArtifactStore((state) => state.setOpenArtifact);
   const isStackOpen = useArtifactStore((state) => state.isStackOpen);
   const hasArtifacts = useArtifactStore((state) => Object.keys(state.artifacts).length > 0);
   const page = usePageStore((state) => state.page);
   const setPage = usePageStore((state) => state.setPage);
+  const setCommandMenuOpen = useCommandMenuStore((state) => state.setOpen);
   const notAvailable = useNotAvailable();
   const livePages: readonly Page[] = config.prototype.livePages;
 
@@ -142,34 +90,8 @@ export function Sidebar({ displayedPage }: { displayedPage: Page }) {
 
   const threads = useMemo(() => buildThreads(turns).slice(0, config.recent.count), [turns]);
 
-  // Shows the blank composer landing, same as it did before turns/
-  // artifacts existed — but no longer discards them (reported live:
-  // clearing history read as real data loss). Clearing activeThreadId to
-  // null is what actually shows LandingState (Frame.tsx); the next typed
-  // query re-threads itself via addTurn's own lineage rule, which may
-  // rejoin an existing investigation rather than starting a blank one —
-  // deliberate, see sessionStore.ts's own comment. closeStack() matches:
-  // a "fresh start" landing shouldn't sit beside a lingering open panel.
-  // setOpenArtifact(null) added (2026-10-14, direct feedback: "new
-  // investigation starts, title still displays old") — closeStack() alone
-  // only hides the panel (isStackOpen:false), deliberately leaving
-  // openArtifactId pointing at the prior investigation's artifact so
-  // reopening the SAME one later still works (its own comment in
-  // artifactStore.ts). WorkbenchTitleBar.tsx's Home title reads
-  // openArtifactId first, falling back to the active thread's last
-  // utterance, then "New investigation" — with the id left stale, a fresh
-  // "New investigation" click kept showing the old artifact's title until
-  // a new one was created. artifacts/viewedArtifactIds stay untouched
-  // (setOpenArtifact(null) only clears the id itself, confirmed in its own
-  // source) — history for Recent/Investigations isn't discarded, only
-  // which one is "current" is cleared, same as every other field
-  // newInvestigation() already resets.
-  function newInvestigation() {
-    setActiveThread(null);
-    closeStack();
-    setOpenArtifact(null);
-    setPage('home');
-  }
+  // Shared with the command menu — see engine/newInvestigation.ts.
+  const newInvestigation = startNewInvestigation;
 
   // A Recent row is a link to the investigation, not just its artifact —
   // opening one must land back on Home; reopenThread (shared with
@@ -197,6 +119,12 @@ export function Sidebar({ displayedPage }: { displayedPage: Page }) {
           <div className={styles.collapseSection}>
             <SideNavCollapseButton />
           </div>
+          <SideNavItem
+            label={SETTINGS_ITEM.label}
+            icon={SETTINGS_ITEM.icon}
+            isSelected={page === SETTINGS_ITEM.page}
+            onClick={() => setPage(SETTINGS_ITEM.page)}
+          />
           <div className={isCollapsed ? styles.footerRowCollapsed : styles.footerRow}>
             <ProfileMenu isCollapsed={isCollapsed} onNewInvestigation={newInvestigation} />
             <NotificationBell />
@@ -205,6 +133,13 @@ export function Sidebar({ displayedPage }: { displayedPage: Page }) {
       }
     >
       <SideNavSection title="Places" isHeaderHidden>
+        <SideNavItem
+          label="Search"
+          icon={<MagnifyingGlassIcon width={16} height={16} />}
+          endContent={<Kbd keys="mod+k" />}
+          onClick={() => setCommandMenuOpen(true)}
+          isSelected={false}
+        />
         <SideNavItem
           label="New investigation"
           icon={<PlusIcon width={16} height={16} />}

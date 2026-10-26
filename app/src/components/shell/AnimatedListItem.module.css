@@ -10,13 +10,15 @@
   animation-duration: var(--motion-enter-duration);
   animation-timing-function: var(--motion-enter-ease);
   animation-fill-mode: backwards;
-  animation-delay: calc(var(--item-index, 0) * var(--motion-table-stagger));
+  /* Capped at 6 steps (motion-brief.md §3): a stagger shows order, it
+     shouldn't make a long list wait — item 7 onward arrives with item 6. */
+  animation-delay: calc(min(var(--item-index, 0), 5) * var(--motion-table-stagger));
 }
 
 @keyframes merlin-item-fade-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--motion-rise));
   }
   to {
     opacity: 1;

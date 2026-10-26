@@ -124,34 +124,15 @@
   animation-delay: calc(4 * var(--motion-table-stagger));
 }
 
-.animatedTable tbody tr:nth-child(6) {
+/* Capped at 6 steps (motion-brief.md §3): row 7 onward arrives with row 6. */
+.animatedTable tbody tr:nth-child(n+6) {
   animation-delay: calc(5 * var(--motion-table-stagger));
-}
-
-.animatedTable tbody tr:nth-child(7) {
-  animation-delay: calc(6 * var(--motion-table-stagger));
-}
-
-.animatedTable tbody tr:nth-child(8) {
-  animation-delay: calc(7 * var(--motion-table-stagger));
-}
-
-.animatedTable tbody tr:nth-child(9) {
-  animation-delay: calc(8 * var(--motion-table-stagger));
-}
-
-.animatedTable tbody tr:nth-child(10) {
-  animation-delay: calc(9 * var(--motion-table-stagger));
-}
-
-.animatedTable tbody tr:nth-child(n+11) {
-  animation-delay: calc(10 * var(--motion-table-stagger));
 }
 
 @keyframes merlin-table-row-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--motion-rise));
   }
   to {
     opacity: 1;

@@ -1,0 +1,31 @@
+/* Market Pulse card, after ElevenLabs' template cards (2026-10-25): rounder
+   than panelFlat's default. Hover is ClickableCard's own ::after tint (5%,
+   measured); a second fill here stacked on it and read too grey. The
+   :not(#\#) chain matches the codebase's way of outranking Astryx's
+   ID-inflated atomic classes without !important. */
+.card:not(#\#):not(#\#):not(#\#) {
+  border-radius: var(--radius-12);
+}
+
+.moduleIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  /* Optically centres the 16px glyph on the title's first line. */
+  padding-block-start: var(--space-2);
+  color: var(--ink-secondary);
+}
+
+/* Surfaced stake keeps the voice face (register law, see MarketPulseCard.tsx). */
+.voice {
+  font-family: var(--face-voice);
+}
+
+/* Outlined pill, as in the reference. Overrides the global square-cornered
+   .astryx-token rule (source chips) and default's grey token fill for this
+   chip only. */
+.chip:not(#\#):not(#\#) {
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  border: 1px solid var(--edge);
+  color: var(--ink-primary);
+}

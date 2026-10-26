@@ -9,11 +9,11 @@ import { MobileTopNav } from './MobileTopNav';
 import { InvestigationsPage } from './InvestigationsPage';
 import { EntitiesPage } from './EntitiesPage';
 import { WatchlistPage } from './WatchlistPage';
-import { HoldingsPage } from './HoldingsPage';
-import { DataSourcesPage } from './DataSourcesPage';
 import { MarketPulsePage } from './MarketPulsePage';
-import { PortfolioDashboardPage } from './PortfolioDashboardPage';
-import { RiskDashboardPage } from './RiskDashboardPage';
+import { PortfolioPage } from './PortfolioPage';
+import { AlertsPage } from './AlertsPage';
+import { ScreenerPage } from './ScreenerPage';
+import { SettingsPage } from './SettingsPage';
 import { EntityDetailPage } from './EntityDetailPage';
 import { Sidebar } from './Sidebar';
 import { useSessionStore } from '../../engine/stores/sessionStore';
@@ -24,6 +24,7 @@ import { usePaneVisibility } from './usePaneVisibility';
 import { useHomeToPageSequence } from './useHomeToPageSequence';
 import { useSpecularPointer } from './useSpecularPointer';
 import { useUserTheme } from './useUserTheme';
+import { CommandMenu } from './CommandMenu';
 import layout from './Frame.module.css';
 
 // Mobile breakpoint (Phase 20, direct order overriding Phase 18 item 1's
@@ -53,16 +54,16 @@ function renderPage(page: Page): ReactNode {
       return <EntitiesPage />;
     case 'watchlist':
       return <WatchlistPage />;
-    case 'holdings':
-      return <HoldingsPage />;
-    case 'data-sources':
-      return <DataSourcesPage />;
+    case 'portfolio':
+      return <PortfolioPage />;
+    case 'alerts':
+      return <AlertsPage />;
+    case 'screener':
+      return <ScreenerPage />;
+    case 'settings':
+      return <SettingsPage />;
     case 'market-pulse':
       return <MarketPulsePage />;
-    case 'portfolio-dashboard':
-      return <PortfolioDashboardPage />;
-    case 'risk-dashboard':
-      return <RiskDashboardPage />;
     case 'entity-detail':
       return <EntityDetailPage />;
     case 'home':
@@ -85,11 +86,9 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Pointer-tracked specular for glass surfaces. Deliberately unconditional
-  // on theme: the hook only writes coordinates, and every matte theme sets
-  // --spec-alpha: 0, so nothing renders there. Gating it on theme here would
-  // put a visual decision in application code — exactly what the token
-  // cascade exists to prevent.
+  // Pointer-tracked glass specular. Unconditional on theme: matte themes set
+  // --spec-alpha: 0, so nothing renders; gating it here would put a visual
+  // decision in application code instead of the token cascade.
   useSpecularPointer();
   useUserTheme();
 
@@ -125,10 +124,9 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
   // budget.
   const isChatForcedOpen = useArtifactStore((state) => state.isChatForcedOpen);
   const isChatManuallyClosed = useArtifactStore((state) => state.isChatManuallyClosed);
-  // Home → page plays as a sequence (useHomeToPageSequence): layout reads the
-  // lagging displayedPage. Desktop only (mobile chat is a modal); not while
-  // maximized (display:none column never fires animationend).
-  const sequence = useHomeToPageSequence(page, hasStarted && !isMobile && !isMaximizedStack);
+  // Page transitions are sequenced (useHomeToPageSequence): layout reads the
+  // lagging displayedPage; see the hook for when it animates.
+  const sequence = useHomeToPageSequence(page, { canAnimate: !isMobile && !isMaximizedStack, hasStartedChat: hasStarted });
   const shownPage = sequence.displayedPage;
   const naturalShowTranscript = shownPage !== 'home' && (hasStarted || isChatForcedOpen) && !isChatManuallyClosed && !isMaximizedStack;
   const naturalShowStack = showStack;
@@ -195,6 +193,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
           }
         />
       </AppShell>
+      <CommandMenu />
     </div>
   );
 }

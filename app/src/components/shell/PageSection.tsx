@@ -36,6 +36,11 @@ const contentStyle: CSSProperties = {
   ['--pane-inset' as string]: 'var(--space-16)',
 };
 
+// A borderless section draws no box, so it takes no padding either (2026-10-26,
+// direct feedback: Discover Assets sat 16px further in than the page header).
+// The inset it publishes follows, so bleeding children still cancel exactly it.
+const borderlessContentStyle: CSSProperties = { ...contentStyle, ['--pane-inset' as string]: '0px' };
+
 interface PageSectionProps {
   title?: ReactNode;
   source?: ReactNode;
@@ -64,7 +69,7 @@ interface PageSectionProps {
 
 export function PageSection({ title, source, actions, bordered = true, children }: PageSectionProps) {
   return (
-    <Card variant="default" padding={4} className={bordered ? 'panelFlat' : 'panelFlatNoBorder'}>
+    <Card variant="default" padding={bordered ? 4 : 0} className={bordered ? 'panelFlat' : 'panelFlatNoBorder'}>
       {(title ?? source ?? actions) && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-12)' }}>
           {title && <Text type="label">{title}</Text>}
@@ -72,7 +77,7 @@ export function PageSection({ title, source, actions, bordered = true, children 
           {actions}
         </div>
       )}
-      <div style={contentStyle}>{children}</div>
+      <div style={bordered ? contentStyle : borderlessContentStyle}>{children}</div>
     </Card>
   );
 }

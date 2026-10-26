@@ -1,6 +1,6 @@
 # Merlin — Motion Brief
 
-Status: proposal for ratification (2026-10-25). Same standing as `tokens-spec.md` once Prem signs it off.
+Status: proposal for ratification (2026-10-25); §6 backlog built the same day. Same standing as `tokens-spec.md` once Prem signs it off.
 
 Merlin's motion is already mostly right: the trail, panes opening, the nav collapsing all feel calm. This brief doesn't reinvent that. It names the language we already speak, closes the gaps, and sets the rules for anything new — starting with the Entity Detail exit.
 
@@ -119,6 +119,8 @@ Not doing: a shared-element "card morphs back into the Discover card." It's the 
 ---
 
 ## 6. Gaps to close (backlog, in priority order)
+
+> **Status 2026-10-25: all six built** — reduced motion via distance-token zeroing in `tokens.base.css`; `--ease-accel` on every exit (`--motion-exit-ease` in all five themes); `--motion-rise/-drift/-recede` replacing the hardcoded distances; 6-step stagger cap in `AnimatedListItem` and the asset table; the two left-edge keyframes deleted; Entity Detail exit as the `receding` phase of `useHomeToPageSequence`. Also built: `--ease-settle` (the `linear()` spring) as the reflow ease. Kept as written below for the record.
 
 1. **Reduced motion coverage.** Only 4 of ~23 animated files have a `prefers-reduced-motion` path (`AssetTrendGlyph`, `Sidebar`, `LabelReveal`, `ThinkingTrail`). Principle 9 needs all of them. Cheapest fix: one global rule in `tokens.base.css` that sets every `--duration-*` used for travel to near-zero and drops `--motion-rise/-drift` to 0 under reduced motion — opacity still fades, nothing moves.
 2. **`--ease-accel` for every exit** (scene exit, pane out, Home→page out, detail exit).

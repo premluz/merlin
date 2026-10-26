@@ -6,11 +6,11 @@ export const PAGES = [
   "investigations",
   "entities",
   "watchlist",
-  "holdings",
-  "data-sources",
   "market-pulse",
-  "portfolio-dashboard",
-  "risk-dashboard",
+  "portfolio",
+  "alerts",
+  "screener",
+  "settings",
   "entity-detail",
 ] as const;
 export type Page = (typeof PAGES)[number];
@@ -69,7 +69,7 @@ interface PageState {
   // without the other. Optional `target` (Phase 20 WO-1): an Overview
   // preview card deep-linking into its own tab with a specific item
   // pre-selected — additive, every existing single-arg call site
-  // (EntitiesPage, HoldingsPage, DashboardPage) stays unaffected.
+  // (EntitiesPage, PortfolioPage) stays unaffected.
   openEntityDetail: (entityId: string, target?: { tab: string; itemId?: string }) => void;
   clearEntityDetailTarget: () => void;
 }

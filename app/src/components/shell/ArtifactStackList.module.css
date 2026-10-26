@@ -1,0 +1,36 @@
+/* Rows sit apart rather than ruled off; ListItem's own hover/selected fills
+   (theme files, --surface-hover / --surface-selected) carry the state. */
+.list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.row:not(#\#):not(#\#) {
+  border-radius: var(--radius-10);
+  padding-block: var(--space-8);
+}
+
+/* Icon tile, as in the reference's avatar squares: a quiet raised square
+   so the eye finds the start of each row. */
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-32);
+  height: var(--space-32);
+  border-radius: var(--radius-8);
+  background-color: var(--surface-selected);
+}
+
+.detail {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}

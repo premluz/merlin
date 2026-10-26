@@ -1,7 +1,9 @@
-/* default — pure pass-through. Semantic tokens resolve TO Astryx's own cascade
-   variables, inheriting Astryx's own light-dark() behavior. No Meridian-authored
-   color here — that's what makes this "default" rather than a fourth ◆ theme.
-   Full mapping log in astryx-bridge.md. */
+/* default — Merlin-owned palette (2026-10-25; was "pure pass-through", which
+   had drifted untrue one authored token at a time). This file authors every
+   colour the theme renders, light and dark via light-dark(), and routes
+   Astryx's --color-* variables onto it (the [data-theme='default'] block
+   below). Astryx theme-neutral still supplies everything that isn't colour:
+   type, spacing, radii, structure. Full mapping log in astryx-bridge.md. */
 :root {
   /* Surfaces — authored, NOT pass-through (2026-10-08, direct order: adopt
      the dev-tool depth register of cmux / Devin / Notion Calendar — "very
@@ -38,11 +40,18 @@
      behaviour change); the glass themes raise the alpha for the larger area
      while staying translucent, so the canvas backdrop still shows through
      and the material is still real. */
-  /* Light only: its own warm stone tray, stronger than --surface-1
-     (2026-10-12, direct order, twice bumped) so the page pane separates
-     from the cream page and cards; the composer and other --surface-1 users
-     stay put. Dark follows --surface-1 as before. */
-  --pane-surface: light-dark(oklch(.968 .006 85), var(--surface-1));
+  /* The warm stone tray (2026-10-12, light only; dark used --surface-1)
+     now lives on --nav-surface. */
+  /* Shell refinement (2026-10-25, direct order, reference: ElevenLabs
+     Agents): the tray's colour moves to the nav, and the page pane takes the
+     page's own colour, so content reads full-bleed and near-white.
+     Separation now comes from hairlines instead of fills: --shell-divider on
+     the nav's right edge and under the top bar. The other themes set the
+     divider transparent and the nav to their page colour, so they're unchanged. */
+  --pane-surface: var(--surface-0);
+  --nav-surface: light-dark(oklch(.968 .006 85), var(--surface-1));
+  --page-aligned: 1;
+  --shell-divider: var(--edge);
   /* Opaque twin of --pane-surface, for the sticky title bar's fade (it must
      occlude scrolled content, which an alpha pane fill would not). Same
      value as --pane-surface here — this theme's pane is already opaque. */
@@ -76,12 +85,11 @@
      actually resolving, confirmed by reading the installed theme.css
      directly rather than trusting the doc; full values logged there, not
      repeated here (this file's own hex/rgb ban applies to comments too).
-     --color-accent ITSELF is left untouched: Astryx's own components
-     (buttons, focus rings, etc.) keep using Astryx's own neutral accent
-     unmodified — only OUR components consuming the semantic --accent-signal
-     token gain a real, legible hue. This is the one deliberate exception to
-     this file's own "pure pass-through" rule (file-header comment above) —
-     every other semantic token here stays Direction A.
+     --color-accent is NOT routed to this token: Astryx's own components
+     (buttons, focus rings, etc.) keep a monochrome accent — since
+     2026-10-25 on --ink-primary rather than stock (see the bridge block
+     below) — and only OUR components consuming the semantic
+     --accent-signal token gain a real, legible hue.
      Recolored off the blue family (2026-10-14, direct order: "more
      neutral, toward lime, darker limestone, same shade as the page card
      but stronger") — a muted olive/limestone hue (~100°) instead of the
@@ -105,14 +113,19 @@
      the four ◆ themes — dark values match ops-dark/glass/safe-one, light
      values match glass-light — instead of Astryx neutral's own, which ran
      pastel in dark but deep and saturated in light. Astryx's own status
-     variables (--color-error etc.) are untouched; only our semantic
-     tokens change. */
+     variables (--color-error etc.) are routed onto these since 2026-10-25
+     (bridge block below), as the four owned themes already did. */
   --accent-alert: light-dark(oklch(.54 .15 25), oklch(.66 .15 25));
   --accent-warn: light-dark(oklch(.58 .11 75), oklch(.76 .11 75));
   --accent-ok: light-dark(oklch(.52 .10 160), oklch(.74 .11 160));
 
   /* Delta indicators — price-table up/down */
-  --delta-up: light-dark(oklch(.52 .11 160), oklch(.74 .13 160));
+  /* Up green pulled to a truer green (2026-10-25, direct feedback: "can't
+     tell green from red", reference: Ondo). Was hue 160 (teal-leaning) at low
+     chroma and almost the same lightness as the red, so the pair read alike.
+     Now hue 145/148 with more chroma: light .54 keeps 4.6:1 on the card for
+     the small delta text; dark .76 keeps ~7.8:1. Red unchanged. All themes. */
+  --delta-up: light-dark(oklch(.54 .15 145), oklch(.76 .17 148));
   --delta-down: light-dark(oklch(.53 .15 25), oklch(.68 .15 25));
 
   /* Muted companions for large-AREA delta fills (2026-08-16: AnalystConsensus's
@@ -123,7 +136,7 @@
      (~20% alpha, for a tinted area) — confirmed by reading Badge's own source
      before adding these). Authored since 2026-10-08 as the delta colours
      above at low alpha, matching the four ◆ themes. */
-  --delta-up-bg: light-dark(oklch(.52 .11 160 / .14), oklch(.74 .13 160 / .16));
+  --delta-up-bg: light-dark(oklch(.54 .15 145 / .14), oklch(.76 .17 148 / .16));
   --delta-down-bg: light-dark(oklch(.53 .15 25 / .14), oklch(.68 .15 25 / .16));
 
   /* Tint strength — how strongly ANY color washes over an area, decoupled
@@ -239,9 +252,9 @@
      (2026-10-14, direct feedback: the artifact pane opening read as
      chaotic at the 200ms enter pace) — a layout event, not a fade. */
   --motion-reflow-duration: var(--duration-480);
-  --motion-reflow-ease: var(--ease-float);
+  --motion-reflow-ease: var(--ease-settle);
   --motion-exit-duration: var(--duration-120);
-  --motion-exit-ease: var(--ease-standard);
+  --motion-exit-ease: var(--ease-accel);
   --motion-assembly-stagger: 60ms;
   --motion-table-stagger: 30ms;
   /* Chart line/area reveal (2026-08-31 follow-up, direct feedback: charts
@@ -295,6 +308,7 @@
   background-image: var(--canvas-backdrop);
   color: var(--ink-primary);
   font-family: var(--face-ui);
+  letter-spacing: var(--tracking-ui);
   /* height + overflow:hidden, not min-height:100% (direct feedback,
      2026-08-03: "there is no general body scroll bar... wherever mouse
      over, that pane scrolls"). min-height:100% only ever guaranteed the
@@ -503,6 +517,33 @@
   --color-background-card: var(--surface-2);
   --color-background-popover: var(--surface-3);
   --color-background-gray: light-dark(oklch(.96 0 0), oklch(.29 0 0));
+  /* Every remaining Astryx colour its chrome renders, routed onto our ladder
+     (2026-10-25, direct order: default owns its palette, Astryx owns
+     structure). Inventoried live, not guessed: rules matching rendered
+     elements on every nav page + ⌘K, light and dark. Before this, icons,
+     focus rings, primary buttons, status colours and neutral badges kept
+     stock neutral greys beside our warm inks. Same set as the four owned
+     themes, except accent: theirs is --accent-signal, but here that is the
+     olive chart hue — default's buttons and focus rings stay monochrome,
+     just on our ink instead of stock's. --color-neutral/-overlay-pressed
+     stay stock on purpose: hueless alpha that already follows the scheme. */
+  --color-icon-primary: var(--ink-primary);
+  --color-icon-secondary: var(--ink-secondary);
+  --color-icon-disabled: var(--ink-muted);
+  --color-accent: var(--ink-primary);
+  --color-text-accent: var(--ink-primary);
+  --color-icon-accent: var(--ink-primary);
+  --color-on-accent: var(--surface-0);
+  --color-text-gray: var(--ink-primary);
+  --color-border-emphasized: light-dark(oklch(0 0 0 / .16), oklch(1 0 0 / .16));
+  --color-accent-muted: var(--surface-selected);
+  --color-track: var(--color-border-emphasized);
+  --color-skeleton: light-dark(oklch(0 0 0 / .08), oklch(1 0 0 / .1));
+  --color-error: var(--accent-alert);
+  --color-icon-red: var(--accent-alert);
+  --color-warning: var(--accent-warn);
+  --color-success: var(--accent-ok);
+  --color-shadow: light-dark(oklch(0 0 0 / .1), oklch(0 0 0 / .3));
 }
 
 /* Light: the grey container tray (--surface-1) on the near-white page

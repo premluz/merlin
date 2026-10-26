@@ -138,8 +138,30 @@
   overflow-x: auto;
 }
 
-.cardMetaRow {
-  display: flex;
-  gap: var(--space-8);
-  align-items: center;
+/* List ↔ detail push/pop (2026-10-25). Travel is --motion-drift, the
+   "whole surface travelling" distance, settled on --ease-settle (the
+   critically damped spring, no overshoot — motion-brief.md). Reduced
+   motion zeroes --motion-drift globally, leaving a plain fade. */
+.viewPush,
+.viewPop {
+  animation: merlin-view-in var(--motion-enter-duration) var(--motion-reflow-ease) both;
+}
+
+.viewPush {
+  --view-from: var(--motion-drift);
+}
+
+.viewPop {
+  --view-from: calc(-1 * var(--motion-drift));
+}
+
+@keyframes merlin-view-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--view-from));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

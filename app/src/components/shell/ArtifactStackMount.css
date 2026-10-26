@@ -76,7 +76,7 @@
     flex-grow: 0;
     min-width: 0;
     opacity: 0;
-    transform: translateX(var(--space-48));
+    transform: translateX(var(--motion-drift));
   }
   to {
     flex-grow: 1;
@@ -125,32 +125,6 @@
   }
 }
 
-/* Leading-edge variants (deprecated, 2026-07-30) — chat pane moved to
-   rightmost position per Frame.tsx's new render order, now using the
-   trailing-edge animations above. Keeping these keyframes for reference
-   and in case the pane order reverts. */
-@keyframes merlin-panel-slide-in-left {
-  from {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes merlin-panel-slide-out-left {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-}
-
 /* Fixed-width pane entrance (2026-10-14): the pane appears at its final
    flex-basis instead of growing into it, travelling rightward into place —
    used when the page beside it is fading in at the same moment (Home → page
@@ -159,7 +133,7 @@
 @keyframes merlin-panel-fade-in {
   from {
     opacity: 0;
-    transform: translateX(calc(-1 * var(--space-48)));
+    transform: translateX(calc(-1 * var(--motion-drift)));
   }
   to {
     opacity: 1;

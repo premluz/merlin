@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type AnimationEvent } from 'react';
 import type { Page } from '../../engine/stores/pageStore';
 
-export type PageSequencePhase = 'idle' | 'exiting' | 'entering';
+export type PageSequencePhase = 'idle' | 'exiting' | 'receding' | 'entering';
 
 interface PageSequence {
   displayedPage: Page;
@@ -17,7 +17,20 @@ interface PageSequence {
 // faded out, then lets the page and the docked chat appear together at
 // their final widths. Phases advance on the content column's own
 // animationend, so timing comes from the motion tokens, not a JS clock.
-export function useHomeToPageSequence(page: Page, isSequenced: boolean): PageSequence {
+//
+// Leaving Entity Detail (2026-10-25, motion-brief.md §5) uses the same hold:
+// 'receding' shrinks and fades the whole page as one surface — it may be
+// scrolled anywhere, so a header-led exit would play to nobody — and only
+// then does the destination swap in and enter.
+interface SequenceOptions {
+  // Desktop and not maximized — a display:none column never fires
+  // animationend, and mobile has no shared row to choreograph.
+  canAnimate: boolean;
+  // The Home hand-off also needs an active chat to hand off.
+  hasStartedChat: boolean;
+}
+
+export function useHomeToPageSequence(page: Page, { canAnimate, hasStartedChat }: SequenceOptions): PageSequence {
   const [displayedPage, setDisplayedPage] = useState<Page>(page);
   const [phase, setPhase] = useState<PageSequencePhase>('idle');
   const latestPage = useRef(page);
@@ -25,19 +38,23 @@ export function useHomeToPageSequence(page: Page, isSequenced: boolean): PageSeq
 
   useEffect(() => {
     if (page === displayedPage) return;
-    if (displayedPage === 'home' && page !== 'home' && isSequenced) {
+    if (displayedPage === 'home' && page !== 'home' && canAnimate && hasStartedChat) {
       setPhase('exiting');
+      return;
+    }
+    if (displayedPage === 'entity-detail' && canAnimate) {
+      setPhase('receding');
       return;
     }
     setDisplayedPage(page);
     setPhase('idle');
-  }, [page, displayedPage, isSequenced]);
+  }, [page, displayedPage, canAnimate, hasStartedChat]);
 
   // Only the column's own fade counts — page content (staggered list
   // items, chart reveals) fires animationend events that bubble up here.
   function onContentAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
-    if (phase === 'exiting') {
+    if (phase === 'exiting' || phase === 'receding') {
       setDisplayedPage(latestPage.current);
       setPhase(latestPage.current === 'home' ? 'idle' : 'entering');
     } else if (phase === 'entering') {

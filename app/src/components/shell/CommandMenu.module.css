@@ -1,0 +1,48 @@
+/* Search & create (⌘K) — layout for the Astryx CommandPalette slots. */
+.scopes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16) var(--space-12);
+  border-bottom: 1px solid var(--edge);
+}
+
+/* One row: icon tile · label · secondary meta. The label may truncate; the
+   meta never pushes the label off-row. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  width: 100%;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-32);
+  height: var(--space-32);
+  border-radius: var(--radius-8);
+  background-color: var(--surface-hover);
+  color: var(--ink-secondary);
+}
+
+/* The label takes the slack and truncates; the meta (type, "Market Pulse")
+   never does — it's short and it's what tells rows apart. */
+.label {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.meta {
+  flex: 0 0 auto;
+}
+
+.hints {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}

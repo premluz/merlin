@@ -81,6 +81,11 @@
 
 .nav:global(.astryx-side-nav):not(#\#):not(#\#):not(#\#):not(#\#) {
   transition: width var(--motion-reflow-duration) var(--motion-reflow-ease);
+  /* Shell refinement (2026-10-25, reference: ElevenLabs): the nav carries its
+     own fill and a right hairline. Both are theme tokens; themes that don't
+     want them set the page colour and a transparent divider. */
+  background-color: var(--nav-surface);
+  border-inline-end: 1px solid var(--shell-divider);
 }
 
 .nav.collapsed:global(.astryx-side-nav):not(#\#):not(#\#):not(#\#):not(#\#) {

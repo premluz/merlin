@@ -1,0 +1,8 @@
+/* A long investigation title truncates on one line instead of wrapping the
+   top bar to two rows. */
+.root {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

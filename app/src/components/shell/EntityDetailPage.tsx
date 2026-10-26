@@ -30,7 +30,7 @@ type AssetDetailTab = 'overview' | 'financials' | 'analysis' | 'earnings' | 'new
 // template fallback in engine/tradableAsset.ts (2026-10-14). The empty
 // state below is only for an id the universe doesn't know at all. No
 // SceneRenderer, no trail, no submitQuery — same static-page posture as
-// Holdings/DashboardPage. No trade/buy-sell surface anywhere.
+// Holdings/DashboardView. No trade/buy-sell surface anywhere.
 export function EntityDetailPage() {
   const selectedEntityId = usePageStore((state) => state.selectedEntityId);
   const entityDetailTarget = usePageStore((state) => state.entityDetailTarget);

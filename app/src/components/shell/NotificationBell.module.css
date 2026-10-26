@@ -5,7 +5,7 @@
 
 .badgeWrapper {
   /* Same phantom-line-height / translucent-badge fix as
-     ArtifactStackControl.module.css — identical root causes, identical
+     ArtifactStackControl.module.css (deleted 2026-10-25) — identical root causes, identical
      fix, not re-derived. */
   display: inline-flex;
   align-items: center;

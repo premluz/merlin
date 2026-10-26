@@ -18,6 +18,9 @@ interface PaneTitleBarProps {
      its own typography and truncation. Mutually exclusive with `title`;
      `titleContent` wins if both are somehow passed. */
   titleContent?: ReactNode;
+  /* 'body' for a pane whose title is a label for its content, not a page
+     heading — the artifact pane (2026-10-25, direct order). Default 'large'. */
+  titleSize?: 'large' | 'body';
   startContent?: ReactNode;
   endContent?: ReactNode;
 }
@@ -40,7 +43,7 @@ interface PaneTitleBarProps {
 // rather than rendering an empty one. See WorkbenchTitleBar.tsx for the
 // icon-only composition, PageShell.tsx for the per-page title
 // composition, and ArtifactStack.tsx for the back-button composition.
-export function PaneTitleBar({ title, titleContent, startContent, endContent }: PaneTitleBarProps) {
+export function PaneTitleBar({ title, titleContent, titleSize = 'large', startContent, endContent }: PaneTitleBarProps) {
   return (
     <div className={styles.root}>
       <div className={styles.startGroup}>
@@ -53,7 +56,12 @@ export function PaneTitleBar({ title, titleContent, startContent, endContent }: 
               // large is the next distinct size in Astryx's built-in Text
               // scale, 17px. display:block + .title's own overflow rules are
               // what make truncation possible; Text alone doesn't clip.
-              <Text type="large" weight="semibold" display="block" className={styles.title}>
+              <Text
+                type={titleSize}
+                weight={titleSize === 'large' ? 'semibold' : 'medium'}
+                display="block"
+                className={styles.title}
+              >
                 {title}
               </Text>
             )}

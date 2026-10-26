@@ -64,7 +64,7 @@ export function Transcript() {
   const threadTurns = useMemo(() => turns.filter((turn) => turn.threadId === activeThreadId), [turns, activeThreadId]);
 
   // Entity-link delegated listener (Phase 21, 2026-08-30, CLAUDE.md §3's
-  // own inline-mount law) — same mechanism as Canvas.tsx's/DashboardPage.tsx's
+  // own inline-mount law) — same mechanism as Canvas.tsx's/DashboardView.tsx's
   // own (data-entity-id + resolveClickedEntityId from entityLinkClick.ts),
   // routed to openEntityDetail: an inline result is browse-shaped by
   // construction (the three-way routing split's own first bucket), so a

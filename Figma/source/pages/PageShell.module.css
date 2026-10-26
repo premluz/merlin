@@ -1,0 +1,281 @@
+/* Outer flex column (PageShell.tsx's root) — height:100%/minHeight:0 lets
+   .pane shrink to Frame.module.css's .contentColumn instead of growing
+   past the viewport to fit tall content (min-height:auto is the default
+   fighting it otherwise; see .margin below for the fuller history). */
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Page-margin wrapper around .pane. Bottom (--space-32) matches the
+   composer dock's own bottom padding (direct feedback, 2026-08-03:
+   "content panes should have same margin-bottom as composer") —
+   PanePadding.module.css's .padded, shared by the composer dock and the
+   artifact pane's content, uses --space-32 vertical; this was --space-24,
+   a mismatch, fixed here to match.
+   padding-right is the one side that varies: --space-24 is a real outer
+   page margin (mirrors the sidebar's own margin on the left) that only
+   makes sense when .pane has no neighbour pane of its own — once a side
+   pane (artifact/transcript) sits next to it, Frame.module.css's own row
+   gap (--space-16) already separates them, and stacking this margin on
+   top of that gap made content↔artifact read as visibly wider than
+   artifact↔transcript's plain row gap (confirmed live, direct feedback,
+   2026-08-10: "gap between page pane and artifacts... too big... should
+   be same as between artifacts and chat" — traced to exactly this double-
+   spacing, not a flex-ratio bug this time). --content-has-sibling-pane is
+   written by Frame.tsx onto .row (1/0, not a boolean, so it plugs directly
+   into this calc) whenever showArtifact || showTranscript is true. */
+.margin {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  /* --page-aligned (2026-10-26, direct order: "page content should be
+     aligned with the page header"): 1 = the pane draws nothing of its own,
+     so content takes the header's inset instead of stacking pane margin +
+     pane padding on top of it (that was 40px more than the header text).
+     Themes whose pane is a visible surface set it 0 and keep the inset.
+     Start side only: .row's own margin-left already supplies the 24px. */
+  /* Bottom: aligned = content runs to the screen's bottom edge (the pane is
+     invisible, so a 32px strip only cut scrolling content off short). */
+  padding-block: 0 calc(var(--space-32) * (1 - var(--page-aligned, 0)));
+  padding-inline-start: calc(var(--space-24) * (1 - var(--content-has-sibling-pane, 0)) * (1 - var(--page-aligned, 0)));
+  /* End: with a pane beside it the keyline sits half a gap past this column's
+     edge, so content needs the REST of 24px to mirror the nav-side gap
+     (direct feedback, 2026-10-26: right gap too small next to the left).
+     Half gap = 8px (chat) or 12px (artifact, see .contentColumn). */
+  padding-inline-end: calc(
+    var(--space-24) * (1 - var(--content-has-sibling-pane, 0)) +
+      (var(--space-24) - 0.5 * (var(--space-16) + (var(--space-24) - var(--space-16)) * var(--content-artifact-gap, 0))) *
+      var(--content-has-sibling-pane, 0)
+  );
+}
+
+/* The pane every page's content now lives inside (direct feedback,
+   2026-08-02: "each page would be in the same pane as entity") — raised
+   one surface level above the content area's own background
+   (#astryx-app-shell-main, --surface-0, theme files) instead of an
+   outline, same reversal and reasoning as ArtifactStack.module.css's
+   .artifactCard and this pattern's own origin, EntityDetailPage.module.css
+   (now deleted, generalized here). No border: real background contrast
+   is what defines the pane, matching the artifact pane's own treatment. */
+.pane {
+  /* --pane-surface, not --surface-1 directly (direct feedback, 2026-08-07:
+     "page panes e.g. discover has not got bg like artifacts"). Each theme
+     decides what a full-height pane's fill should be: the matte themes point
+     it straight at --surface-1 (no change), and the glass themes point it at
+     a dedicated value tuned for a pane-sized area rather than a small card.
+     A .40 alpha that reads as a crisp frosted chip at card scale reads as
+     barely-there wash across a 1460px pane — measured, not eyeballed. This
+     also makes the pinned column's fill agree with the pane it sits on. */
+  background-color: var(--pane-surface);
+  /* Square when aligned: content runs to the screen edge, a corner clip would nick it. */
+  border-radius: calc(var(--radius-12) * (1 - var(--page-aligned, 0)));
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  /* Makes the rounded corners real (direct feedback, 2026-08-03: "page
+     content pane not rounded as artifact pane") — without this, a
+     child's own background could render straight past the corner instead
+     of clipping to it. Also required for .paneScroll below to be the one
+     thing that scrolls: overflow:hidden here is what keeps .pane itself
+     visually still while its content moves underneath. */
+  overflow: hidden;
+  /* Overrides PaneTitleBar.module.css's --pane-title-padding-inline
+     default so the title lines up flush-left with .paneBody's own
+     padding below it (direct feedback, 2026-08-02), instead of the
+     wider inset that matches the outer page margin in every other
+     PaneTitleBar context (WorkbenchTitleBar's icon-only top bar).
+     --pane-title-bg (direct feedback, 2026-08-03: title bar's fade
+     gradient) overrides PaneTitleBar.module.css's own --surface-0
+     default so the fade matches this pane's actual background instead
+     of the app-wide one. Both cascade down to PaneTitleBar.tsx's root
+     fine despite it now sitting one level deeper, inside .paneScroll —
+     custom properties inherit through every descendant level. */
+  --pane-title-padding-inline: calc(var(--space-16) * (1 - var(--page-aligned, 0)));
+  /* --surface-1-solid, not --surface-1 (direct feedback, 2026-08-09:
+     scrolled content visibly bleeding through the sticky title bar —
+     reproduced live on ArtifactStack.module.css's own instance of the
+     identical bug; see its comment for the full root cause). A sticky
+     header content scrolls UNDER exists to occlude it — translucency
+     there is wrong by definition regardless of this pane's own
+     (correctly translucent) --pane-surface resting background. */
+  --pane-title-bg: var(--pane-surface-solid);
+  /* Glass material (2026-08-06). Theme-agnostic by construction: the VALUE
+     is --surface-material, which is `none` in default/ops-dark and a real
+     blur+saturate in the glass themes — this rule states that a pane is a
+     surface that CAN carry a material, never which material. Same posture
+     as --surface-1 above: the token decides, not the component.
+     position:relative anchors the ::before specular layer below. */
+  position: relative;
+  backdrop-filter: var(--surface-material);
+  -webkit-backdrop-filter: var(--surface-material);
+  /* "Pop" panel register (direct order, 2026-08-10: page panes are one of
+     the named "pop" panes — see tokens.base.css's own note on the two-
+     variant system this belongs to). Border reuses --edge, the SAME token
+     panelFlat's inner-panel outline already uses (explicitly kept as the
+     "no-pop" register's own treatment, unchanged) — one edge language at
+     two strengths, not a second colour. box-shadow was --shading-raised
+     until this order weakened it to --shading-pop-raised now that the new
+     outline is doing the edge-definition work the inset used to carry
+     alone. Near-zero in the glass themes by design (see theme.glass.css)
+     so the pane doesn't carry two competing "softness" cues (blur +
+     neumorphism) at once — the outline still applies there, at --edge's
+     own already-tuned glass alpha. */
+  border: 0 solid var(--edge);
+  box-shadow: var(--shading-pop-raised);
+}
+
+/* Pointer-tracked specular sweep — the highlight that makes glass read as a
+   lit material rather than a blurred rectangle. --spec-x/--spec-y are written
+   by useSpecularPointer (shell-level, element-relative, rAF-throttled) onto
+   whichever surface the pointer is over; the 50%/-20% fallback is a static
+   top-lit position for surfaces that have never been hovered, so this never
+   renders as an unlit dead patch. opacity:0 in matte themes switches it off
+   entirely. Fades rather than snapping when the pointer leaves, via the
+   theme's own exit motion binding — motion is data, not decoration. */
+.pane::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+  opacity: var(--spec-alpha);
+  transition: opacity var(--motion-exit-duration) var(--motion-exit-ease);
+  background: radial-gradient(
+    var(--spec-radius) circle at var(--spec-x, 50%) var(--spec-y, -20%),
+    var(--edge-highlight),
+    transparent 70%
+  );
+}
+
+
+/* The one thing that scrolls (direct feedback, 2026-08-03: "scrollbar
+   should be inner on page content pane... so the actual panes are not
+   scrolling"). PaneTitleBar now lives INSIDE this div, sticky to its top
+   (direct feedback, same day: "gradient... to imitate smooth fadeout of
+   content scrolling underneath") — .paneBody scrolls past underneath it,
+   same box, not a separate one. .pane (above) stays visually fixed;
+   only this scrolls. */
+.paneScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Keeps content above .pane::before's specular layer — that pseudo-element
+     is inset:0 across the whole pane, so without its own stacking position
+     the highlight would wash over the text instead of sitting behind it. */
+  position: relative;
+  z-index: 1;
+}
+
+/* No heading row above the content any more (2026-10-26): give the first
+   block the breathing room the row's own padding used to provide. */
+.paneBody.paneBodyNoTitleRow {
+  padding-block-start: var(--space-24);
+}
+
+.paneBody {
+  padding: var(--space-16) calc(var(--space-16) * (1 - var(--page-aligned, 0)));
+  /* Publishes this pane's own inset for bleed.module.css's sake (see that
+     file's contract) — a child applying bleed's .inline/.blockEnd cancels
+     exactly this padding without hardcoding the token itself, so the two
+     can never drift apart. Kept adjacent to the padding it mirrors, on
+     purpose: changing one without the other is the bug this prevents. */
+  --pane-inset: calc(var(--space-16) * (1 - var(--page-aligned, 0)));
+  display: grid;
+  /* grid-template-columns: minmax(0, 1fr) (2026-08-18 fix — same-day
+     report: "cant see reflow of 3 panes on discover"). With no
+     grid-template-columns at all, this container's one implicit auto
+     column sizes to the MAX-CONTENT width of its widest child (CSS
+     Grid's own default min-width:auto-on-items behavior, the Grid
+     equivalent of flexbox's well-known min-width:0 trap) — confirmed
+     live: .paneBody's own resolved grid-template-columns computed to
+     734px on a box whose real available width was 418px, meaning every
+     child (including EntityDiscoveryStrips' own new container-query
+     wrapper) was silently handed a WIDTH WIDER than the pane itself
+     could ever actually be, so no @container breakpoint below that
+     phantom width could ever fire. minmax(0, 1fr) forces the track to
+     genuinely fill (and never exceed) the container's real available
+     space, letting a wide child (Discover Assets' own table, min-width
+     900px) overflow into its own horizontal scroll instead of inflating
+     this shared track for every sibling section on the page. */
+  grid-template-columns: minmax(0, 1fr);
+  /* Page-section gap, standardized to --space-16 (direct feedback,
+     2026-08-10: "gap between pains [sections]... needs to be the same
+     as... Portfolio... global system wide gap size which needs to be
+     documented"). Was --space-24 — an independently-authored value that
+     had drifted from DashboardLayout.tsx's own Astryx Grid `gap={4}`
+     (Astryx's own spacing scale step 4 = 16px), the two never compared
+     side by side until this report. 16px is now the one documented
+     page-section gap for the whole system (tokens-spec.md's own layout
+     section) — DashboardLayout's Grid already matches it by construction,
+     nothing to change there. */
+  gap: var(--space-16);
+}
+
+/* Mobile: drop the nested-pane pattern entirely (direct feedback,
+   2026-08-22 — see Frame.module.css's .contentColumn mobile query for
+   the matching other half of this fix, which is where scroll ownership
+   moves to). Only one page-content column is ever visible on mobile
+   (transcript/artifact are fullscreen Dialogs, not row siblings), so the
+   card-surface-with-its-own-scrollbar treatment that exists to visually
+   separate this pane from sibling panes in the desktop row has no
+   sibling to separate from — .pane's card chrome (background/border/
+   radius/shadow/glass material) is removed and .paneScroll stops being
+   an overflow boundary, becoming plain block flow; .contentColumn (one
+   level up) is the new scroll container instead. PaneTitleBar stays
+   sticky (unchanged) — position:sticky just resolves against
+   .contentColumn's scroll box now instead of .paneScroll's. */
+@media (max-width: 768px) {
+  .pane {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    /* No longer needed for corner-clipping (radius is gone) and must not
+       clip content now that .paneScroll below stops being the scroll
+       boundary — .contentColumn (Frame.module.css) is, and content taller
+       than .pane's own flex-computed height must be free to grow past it
+       rather than being cut off. */
+    overflow: visible;
+  }
+
+  .pane::before {
+    display: none;
+  }
+
+  .paneScroll {
+    overflow-y: visible;
+  }
+
+  /* Single root padding (2026-08-22 — see Frame.module.css's own
+     .contentColumn mobile query for the matching other half, which is
+     now the ONE mobile padding source page panes rely on). Without this,
+     .margin's own padding (0 / conditional 24px right / 32px bottom) and
+     .paneBody's own 16px-all-around stacked on top of .contentColumn's
+     new padding, and on top of .row's own margin-left before that —
+     three independently-applying insets summing into visibly excessive
+     left padding, confirmed live. */
+  .margin {
+    padding: 0;
+  }
+
+  .paneBody {
+    padding: 0;
+    /* --pane-inset MUST track this pane's real padding (bleed.module.css's
+       own contract: "whatever that pane's padding actually is, it says
+       so") — left at --space-16 here, a bleeding child (TrendChart's
+       .chartBleed etc.) would cancel a padding that no longer exists on
+       this element, pulling it 16px past the pane's TRUE edge, which is
+       now .contentColumn's own padding one level up, not this element's.
+       0px is correct: this element itself contributes no inset anymore. */
+    --pane-inset: 0px;
+  }
+}

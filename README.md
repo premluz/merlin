@@ -40,7 +40,7 @@ nothing else.
   palette and light/dark switching flow through unmodified; `ops-dark`/
   `glass` are Meridian's fixed dark registers and ignore the viewer's
   OS/browser scheme entirely.
-- `data-astryx-theme`: `neutral \| stone` — which Astryx stock preset loads.
+- `data-astryx-theme`: `neutral` — the one Astryx stock preset loaded (structure only; colour is ours).
 - Storybook toolbar only: `astryxScheme` (dark\|light) exercises Astryx's
   own scheme switching — meaningful only under `theme=default`; ops-dark/
   glass are scheme-locked and ignore it.

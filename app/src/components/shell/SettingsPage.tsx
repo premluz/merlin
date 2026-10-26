@@ -1,0 +1,41 @@
+import { Switch } from '@astryxdesign/core/Switch';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { Text } from '@astryxdesign/core/Text';
+import { useSettingsStore } from '../../engine/stores/settingsStore';
+import { PageShell } from './PageShell';
+import { PageSection } from './PageSection';
+import { ThemeControls } from './ThemeControls';
+import { DataSourcesView } from './DataSourcesView';
+
+// Settings (2026-10-25, nav consolidation order): the one place for what
+// used to be scattered — profile (display name), appearance (the same theme
+// controls as Analyst → Theme), notifications, and Data Sources, relocated
+// unchanged from its old nav entry. All session-scoped, nothing persists
+// after a reset — stated on the page, not in a modal.
+export function SettingsPage() {
+  const displayName = useSettingsStore((state) => state.displayName);
+  const setDisplayName = useSettingsStore((state) => state.setDisplayName);
+  const notificationsEnabled = useSettingsStore((state) => state.notificationsEnabled);
+  const setNotificationsEnabled = useSettingsStore((state) => state.setNotificationsEnabled);
+
+  return (
+    <PageShell title="Settings" scrollRestoreKey="settings">
+      <PageSection title="Profile" source="Session only">
+        <TextInput label="Display name" description="Shown on your account chip in the sidebar." value={displayName} onChange={setDisplayName} />
+      </PageSection>
+      <PageSection title="Appearance" source="Session only">
+        <ThemeControls />
+      </PageSection>
+      <PageSection title="Notifications" source="Session only">
+        <Switch
+          label="Show an unseen-alert badge on the bell"
+          description="Alerts are always listed under Alerts — this only controls the badge."
+          value={notificationsEnabled}
+          onChange={setNotificationsEnabled}
+        />
+      </PageSection>
+      <Text type="label">Data Sources</Text>
+      <DataSourcesView />
+    </PageShell>
+  );
+}

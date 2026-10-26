@@ -4,8 +4,14 @@ import { PaneTitleBar } from './PaneTitleBar';
 import styles from './PageShell.module.css';
 
 interface PageShellProps {
-  title: ReactNode;
+  // Accessible name for the pane only — the visible heading is the top bar's
+  // breadcrumb (2026-10-26, direct order: "hide page headings, since we have
+  // them in the page header"). Use titleContent for an identity block that
+  // carries more than a name (Entity Detail's logo + ticker).
+  title: string;
   titleContent?: ReactNode;
+  /* Controls that lead the title row, e.g. Portfolio's view tabs. */
+  titleStartContent?: ReactNode;
   titleEndContent?: ReactNode;
   children: ReactNode;
   // scrollRestoreKey (2026-08-30, direct feedback: browser back from
@@ -38,7 +44,8 @@ interface PageShellProps {
 // .pane itself stays the fixed-size, overflow:hidden box (so its radius
 // actually clips its children, and .paneScroll — not .pane — is the only
 // thing whose height varies with content).
-export function PageShell({ title, titleContent, titleEndContent, children, scrollRestoreKey }: PageShellProps) {
+export function PageShell({ title, titleContent, titleStartContent, titleEndContent, children, scrollRestoreKey }: PageShellProps) {
+  const hasTitleRow = titleContent != null || titleStartContent != null || titleEndContent != null;
   const scrollRef = useRef<HTMLDivElement>(null);
   const setPageUiState = usePageStore((state) => state.setPageUiState);
 
@@ -68,10 +75,16 @@ export function PageShell({ title, titleContent, titleEndContent, children, scro
             PageShell.module.css). Same posture as EntityLink's data
             attributes: the shell reaches DOM through attributes, never
             through callbacks reaching into components. */}
-        <div className={styles.pane} data-glass-surface>
+        <div className={styles.pane} role="region" aria-label={title} data-glass-surface>
           <div className={styles.paneScroll} ref={scrollRef} onScroll={handleScroll}>
-            <PaneTitleBar title={title} titleContent={titleContent} endContent={titleEndContent} />
-            <div className={styles.paneBody}>{children}</div>
+            {hasTitleRow && (
+              <PaneTitleBar
+                {...(titleContent != null ? { titleContent } : {})}
+                {...(titleStartContent != null ? { startContent: titleStartContent } : {})}
+                {...(titleEndContent != null ? { endContent: titleEndContent } : {})}
+              />
+            )}
+            <div className={hasTitleRow ? styles.paneBody : `${styles.paneBody} ${styles.paneBodyNoTitleRow}`}>{children}</div>
           </div>
         </div>
       </div>

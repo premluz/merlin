@@ -2,31 +2,18 @@ import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Card } from '@astryxdesign/core/Card';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
-import { List, ListItem } from '@astryxdesign/core/List';
-import { Token } from '@astryxdesign/core/Token';
 import { useResizable } from '@astryxdesign/core/Resizable';
 import { useArtifactStore, type Artifact } from '../../engine/stores/artifactStore';
 import { useSessionStore, type Turn } from '../../engine/stores/sessionStore';
 import { useWatchlistStore } from '../../engine/stores/watchlistStore';
 import { sceneFamily } from '../../engine/sceneFamily';
 import { PANE_FLOOR } from './paneFloors';
-import { StatusTag } from '../nodes/StatusTag';
 import { Canvas } from './Canvas';
 import { PaneTitleBar } from './PaneTitleBar';
 import { ArtifactStackControls } from './ArtifactStackControls';
+import { ArtifactStackList, type StackRow } from './ArtifactStackList';
 import pane from './PanePadding.module.css';
 import styles from './ArtifactStack.module.css';
-
-function truncate(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
-}
-
-interface StackRow {
-  artifactId: string;
-  artifact: Artifact;
-  turn: Turn;
-  version: number;
-}
 
 function buildStackRows(artifacts: Record<string, Artifact>, turns: Turn[]): StackRow[] {
   const withTurn = Object.entries(artifacts).flatMap(([artifactId, artifact]) => {
@@ -145,6 +132,7 @@ export function ArtifactStack({ isMobile = false }: ArtifactStackProps) {
         <div className={styles.scrollRegion}>
           <PaneTitleBar
             title={view === 'detail' && activeArtifact ? activeArtifact.scene.title : 'Artifacts'}
+            titleSize="body"
             startContent={
               view === 'detail' && activeArtifact ? (
                 <IconButton
@@ -164,32 +152,29 @@ export function ArtifactStack({ isMobile = false }: ArtifactStackProps) {
               )
             }
           />
+          {/* Push/pop inside one pane (2026-10-25, direct order: the mobile
+              navigation-stack pattern). Keyed on the view so each switch
+              remounts and plays its entrance: detail arrives from the
+              right (push), the list from the left (pop). The outgoing view
+              leaves instantly — exits are faster than enters, and a click
+              mid-slide simply restarts the entrance (interruptible). */}
           {view === 'detail' && activeArtifact ? (
-            <div className={pane.padded} onClick={handleWatchClick}>
+            <div key="detail" className={`${pane.padded} ${styles.viewPush}`} onClick={handleWatchClick}>
               <Canvas />
             </div>
           ) : (
-            <div className={pane.padded}>
-              <List hasDividers density="compact">
-                {rows.map(({ artifactId, artifact, turn, version }) => {
-                  const isMonitor = artifact.module === 'monitor';
-                  return (
-                    <ListItem
-                      key={artifactId}
-                      label={artifact.scene.title}
-                      description={truncate(turn.utterance, 60)}
-                      isSelected={artifactId === openArtifactId}
-                      onClick={() => setOpenArtifact(artifactId)}
-                      endContent={
-                        <div className={styles.cardMetaRow}>
-                          <Token label={`v${version}`} />
-                          <StatusTag label={isMonitor ? 'Alert' : 'Ready'} tone={isMonitor ? 'alert' : 'ok'} />
-                        </div>
-                      }
-                    />
-                  );
-                })}
-              </List>
+            <div key="list" className={`${pane.padded} ${styles.viewPop}`}>
+              {/* setView too: re-opening the artifact that's already open
+                  doesn't change openArtifactId, so the effect above alone
+                  would leave you stuck on the list. */}
+              <ArtifactStackList
+                rows={rows}
+                openArtifactId={openArtifactId}
+                onOpen={(artifactId) => {
+                  setOpenArtifact(artifactId);
+                  setView('detail');
+                }}
+              />
             </div>
           )}
         </div>

@@ -2,7 +2,6 @@ import type { Preview } from '@storybook/react-vite';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import '@astryxdesign/theme-neutral/theme.css';
-import '@astryxdesign/theme-stone/theme.css';
 import '../app/src/theme/tokens.base.css';
 import '../app/src/theme/theme.default.css';
 import '../app/src/theme/theme.ops-dark.css';
@@ -31,18 +30,6 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    astryxTheme: {
-      description: 'Astryx stock theme',
-      toolbar: {
-        title: 'Astryx theme',
-        icon: 'component',
-        items: [
-          { value: 'neutral', title: 'neutral' },
-          { value: 'stone', title: 'stone' },
-        ],
-        dynamicTitle: true,
-      },
-    },
     astryxScheme: {
       description: "Astryx's own light-dark() color-scheme (unmapped variables only — Meridian's bridge always stays dark)",
       toolbar: {
@@ -58,14 +45,14 @@ const preview: Preview = {
   },
   initialGlobals: {
     theme: 'default',
-    astryxTheme: 'neutral',
     astryxScheme: 'dark',
   },
   decorators: [
     (Story, context) => {
       const theme = String(context.globals.theme ?? 'default');
       document.documentElement.setAttribute('data-theme', theme);
-      document.documentElement.setAttribute('data-astryx-theme', String(context.globals.astryxTheme ?? 'neutral'));
+      // Neutral is the only Astryx stock preset loaded (stone dropped 2026-10-25).
+      document.documentElement.setAttribute('data-astryx-theme', 'neutral');
       // ops-dark/glass/glass-light are scheme-locked in their own CSS
       // (dark, dark, and light respectively) —
       // the astryxScheme toggle only has meaning under theme=default. Clearing

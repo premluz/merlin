@@ -17,11 +17,13 @@ export const config = {
     url: import.meta.env.DEV ? "http://localhost:8787/events" : null,
   },
   prototype: {
-    // Nav pages that stay live in the deployed prototype (2026-10-14,
-    // direct order: everything beyond New investigation, the composer and
-    // Discover shows a "Not available in this prototype" toast). Add a page
-    // id here to re-enable it — the page code itself is untouched.
-    livePages: ["entities"],
+    // Nav pages that are live in the deployed prototype. 2026-10-14: only
+    // Discover; every other nav page showed a "Not available in this
+    // prototype" toast. 2026-10-25: all unlocked, then consolidated to the
+    // current seven (Portfolio hosts Holdings/Dashboard/Risk; Data Sources
+    // lives in Settings). To gate one, remove its id here — the page code
+    // itself is untouched.
+    livePages: ["entities", "portfolio", "watchlist", "market-pulse", "alerts", "screener", "settings"],
   },
   sidebar: {
     // Initial expand/collapse state (Phase 8C); the user can still toggle
@@ -82,8 +84,13 @@ export const config = {
     // 'fill') is what lets tracks actually COLLAPSE to fewer columns
     // instead of just shrinking every card equally, so a narrow-enough
     // container genuinely stacks to a single column.
+    // No `max` (2026-10-26, direct feedback: "cards should go full width"):
+    // a max makes each track's ceiling (100% - gaps) / max, and when that is
+    // under minWidth — e.g. a 904px column with chat open, a quarter is 214 —
+    // the tracks pin at minWidth and the leftover width sits empty. Without
+    // it tracks are minmax(minWidth, 1fr): as many columns as fit, stretched
+    // to fill the row.
     minWidth: 240,
-    max: 4,
     repeat: "fit",
   },
 } as const;

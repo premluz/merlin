@@ -1,0 +1,773 @@
+/* default — Merlin-owned palette (2026-10-25; was "pure pass-through", which
+   had drifted untrue one authored token at a time). This file authors every
+   colour the theme renders, light and dark via light-dark(), and routes
+   Astryx's --color-* variables onto it (the [data-theme='default'] block
+   below). Astryx theme-neutral still supplies everything that isn't colour:
+   type, spacing, radii, structure. Full mapping log in astryx-bridge.md. */
+:root {
+  /* Surfaces — authored, NOT pass-through (2026-10-08, direct order: adopt
+     the dev-tool depth register of cmux / Devin / Notion Calendar — "very
+     subtle surface steps, very subtle separators"). Values measured from
+     those references, not eyeballed: canvas 24–25, main pane 30–31, raised
+     32–37, inputs 42–43 (sRGB, of 255) — steps of ~1–3% luminance, where
+     Astryx theme-neutral's stock ladder jumped 27 → 38 in one step.
+     Converted to OKLCH via neutral L ≈ ∛(linear luminance). Light scheme
+     (revised 2026-10-12, direct feedback): off-white page matching the
+     inner cards, a faint warm cream (stone hue ~85, chroma .003-.004), with
+     a stronger tray (--pane-surface) around them; --surface-1 (composer) a
+     touch lighter than the page.
+     Third deliberate departure from this file's pass-through rule (after
+     --accent-signal and --edge); Astryx's own background variables are
+     routed to these below so its chrome sits on the same ladder. */
+  --surface-0: light-dark(oklch(.992 .004 85), oklch(.213 0 0));
+  --surface-1: light-dark(oklch(.996 .003 85), oklch(.235 0 0));
+  --surface-2: light-dark(oklch(.992 .004 85), oklch(.252 0 0));
+  --surface-3: light-dark(oklch(.992 .004 85), oklch(.281 0 0));
+
+  /* Opaque twin of --surface-1, for anything that must OCCLUDE rather than
+     tint (e.g. content painted on top of a surface that should not show what
+     is behind it). Added 2026-08-07 when the glass themes gave --surface-1
+     alpha and silently broke a consumer relying on it being opaque
+     (EntityAssetTable's sticky-column pin, since removed — the pin itself is
+     gone, but the general problem this token solves is not theme-specific).
+     Identical value to --surface-1 in the matte themes. */
+  --surface-1-solid: var(--surface-1);
+
+  /* Fill for a full-height PAGE pane, as distinct from a card. Alpha that
+     reads as crisp frosted glass at card scale reads as a barely-there wash
+     across a ~1460px pane, which is what "page panes have not got bg like
+     artifacts" was describing. Matte themes just point at --surface-1 (no
+     behaviour change); the glass themes raise the alpha for the larger area
+     while staying translucent, so the canvas backdrop still shows through
+     and the material is still real. */
+  /* The warm stone tray (2026-10-12, light only; dark used --surface-1)
+     now lives on --nav-surface. */
+  /* Shell refinement (2026-10-25, direct order, reference: ElevenLabs
+     Agents): the tray's colour moves to the nav, and the page pane takes the
+     page's own colour, so content reads full-bleed and near-white.
+     Separation now comes from hairlines instead of fills: --shell-divider on
+     the nav's right edge and under the top bar. The other themes set the
+     divider transparent and the nav to their page colour, so they're unchanged. */
+  --pane-surface: var(--surface-0);
+  --nav-surface: light-dark(oklch(.968 .006 85), var(--surface-1));
+  --page-aligned: 1;
+  --shell-divider: var(--edge);
+  /* Opaque twin of --pane-surface, for the sticky title bar's fade (it must
+     occlude scrolled content, which an alpha pane fill would not). Same
+     value as --pane-surface here — this theme's pane is already opaque. */
+  --pane-surface-solid: var(--pane-surface);
+
+  /* Ink */
+  /* Ink authored (2026-10-12, direct feedback: text too bright) — Astryx neutral dark primary was near pure white (L ≈ .99). Same scale as the ◆ themes; routed back into Astryx --color-text-* below. */
+  /* Light inks carry a hair of the surfaces' warm stone hue (85) so text and
+     page read as one chosen palette, not grey on cream (2026-10-25,
+     design-constraints review: "a pure mid-grey reads as unconsidered").
+     Lightness unchanged, so contrast is unchanged. Dark surfaces are
+     achromatic, so dark inks stay neutral to match them. */
+  --ink-primary: light-dark(oklch(.30 .006 85), oklch(.89 0 0));
+  --ink-secondary: light-dark(oklch(.52 .006 85), oklch(.67 0 0));
+  --ink-muted: light-dark(oklch(.66 .006 85), oklch(.56 0 0));
+
+  /* Accents */
+  /* --accent-signal authored, NOT pass-through (2026-08-30, direct order —
+     escalated after the third confirmed occurrence: ring-chart, TrendChart,
+     EarningsHistoryChart all read --accent-signal as illegible in this
+     theme). Root cause, confirmed live via getComputedStyle, not assumed
+     from astryx-bridge.md's own (stale) documented values: Astryx's
+     installed theme-neutral/theme-stone (0.1.4) both ship a genuinely
+     MONOCHROME --color-accent by design (near-black in light mode, near-
+     white in dark mode) — correct for Astryx's own UI chrome (buttons,
+     focus rings), where a neutral accent is the point, but illegible as a
+     chart-line hue against this theme's own dark-mode surfaces (measured:
+     well under a 2:1 ratio against --surface-1, nowhere near WCAG AA's
+     4.5:1 floor). astryx-bridge.md's own documented pass-through values are
+     themselves stale against the currently installed package — not what's
+     actually resolving, confirmed by reading the installed theme.css
+     directly rather than trusting the doc; full values logged there, not
+     repeated here (this file's own hex/rgb ban applies to comments too).
+     --color-accent is NOT routed to this token: Astryx's own components
+     (buttons, focus rings, etc.) keep a monochrome accent — since
+     2026-10-25 on --ink-primary rather than stock (see the bridge block
+     below) — and only OUR components consuming the semantic
+     --accent-signal token gain a real, legible hue.
+     Recolored off the blue family (2026-10-14, direct order: "more
+     neutral, toward lime, darker limestone, same shade as the page card
+     but stronger") — a muted olive/limestone hue (~100°) instead of the
+     blue ring-chart/TrendChart/confidence-meter color. light-dark() split,
+     not a single value: light mode needs a DARKER limestone for contrast
+     against the near-white page/card (--surface-0/2, L≈.99), dark mode the
+     opposite direction, a pale lime, against the dark surface; one value
+     would fail one scheme or the other, same shape of problem this token's
+     own original fix solved for blue. Softened same-day follow-up ("less
+     strong, too dark"): lightness raised and chroma pulled down on both
+     ends — light ~4.2:1 at L=.58/C=.05 (was ~5.8:1 at L=.50/C=.06), dark
+     ~9:1 at L=.80/C=.045 (was the same L at C=.10) — light mode still
+     clears AA's 3:1 large-scale/graphical floor (chart lines/fills, not
+     body text, so that's the applicable floor, not 4.5:1) with room before
+     the next step down starts losing real legibility. Verified via the
+     same OKLCH→sRGB relative-luminance computation as the rest of this
+     file's contrast claims, not eyeballed. */
+  --accent-signal: light-dark(oklch(.58 .05 100), oklch(.80 .045 100));
+  /* Functional colours authored (2026-10-08, direct feedback: tone down
+     "almost neon" red/green across all themes). Same softened scale as
+     the four ◆ themes — dark values match ops-dark/glass/safe-one, light
+     values match glass-light — instead of Astryx neutral's own, which ran
+     pastel in dark but deep and saturated in light. Astryx's own status
+     variables (--color-error etc.) are routed onto these since 2026-10-25
+     (bridge block below), as the four owned themes already did. */
+  --accent-alert: light-dark(oklch(.54 .15 25), oklch(.66 .15 25));
+  --accent-warn: light-dark(oklch(.58 .11 75), oklch(.76 .11 75));
+  --accent-ok: light-dark(oklch(.52 .10 160), oklch(.74 .11 160));
+
+  /* Delta indicators — price-table up/down */
+  /* Up green pulled to a truer green (2026-10-25, direct feedback: "can't
+     tell green from red", reference: Ondo). Was hue 160 (teal-leaning) at low
+     chroma and almost the same lightness as the red, so the pair read alike.
+     Now hue 145/148 with more chroma: light .54 keeps 4.6:1 on the card for
+     the small delta text; dark .76 keeps ~7.8:1. Red unchanged. All themes. */
+  --delta-up: light-dark(oklch(.54 .15 145), oklch(.76 .17 148));
+  --delta-down: light-dark(oklch(.53 .15 25), oklch(.68 .15 25));
+
+  /* Muted companions for large-AREA delta fills (2026-08-16: AnalystConsensus's
+     bearish/bullish bar segments read "too strong contrast" at full --delta-up/
+     -down opacity — a small text/line color and a large opaque fill are
+     different jobs, same distinction Astryx's own Badge already draws between
+     --color-text-green (bright, for small text) and --color-background-green
+     (~20% alpha, for a tinted area) — confirmed by reading Badge's own source
+     before adding these). Authored since 2026-10-08 as the delta colours
+     above at low alpha, matching the four ◆ themes. */
+  --delta-up-bg: light-dark(oklch(.54 .15 145 / .14), oklch(.76 .17 148 / .16));
+  --delta-down-bg: light-dark(oklch(.53 .15 25 / .14), oklch(.68 .15 25 / .16));
+
+  /* Tint strength — how strongly ANY color washes over an area, decoupled
+     from which color (2026-08-17, direct feedback: "subtler red/green
+     [chart gradient and glow]... should be a token, strength alpha % of
+     any color that we use... could combine with any color in palette
+     green/red/theme accent"). Consumed as stopOpacity/opacity by
+     TrendChart's own area-fill gradient and glow.module.css's glow —
+     both jobs are "how much does this color tint the surface," the same
+     relationship regardless of which --accent-signal/--delta-up/-down
+     hue is plugged in. --tint-strong keeps the prior single hardcoded
+     value (--opacity-40, the gradient's own stopOpacity was a raw 0.35
+     before this token existed — a real magic-value fix along the way,
+     not just a rename).
+     Three-step scale (2026-09-05, direct order: "subtle should be 12
+     and make new one regular... 18") — --tint-subtle moved from the
+     original --opacity-20 to --opacity-12 (a genuinely lighter wash than
+     the 2026-08-17 round's own "~50% cut," since that round's --tint-
+     subtle is now this round's --tint-medium instead); --tint-medium is
+     the new middle step, backed by the new --opacity-18 primitive. Every
+     existing --tint-subtle consumer (TrendChart's area-fill/glow,
+     KeyIssuesCard's bullish/bearish panes, Sparkline, AssetTrendGlyph,
+     Panel/PanelWithAction) reads lighter as a result — reviewed live
+     against this file's own token-sheet story before shipping, not
+     assumed safe from the number alone. */
+  --tint-subtle: var(--opacity-12);
+  --tint-medium: var(--opacity-18);
+  --tint-strong: var(--opacity-40);
+
+  /* Data-viz series palette — provisional starting values, pending Prem's ◆ tuning */
+  --viz-1: var(--color-icon-blue);
+  --viz-2: var(--color-icon-teal);
+  --viz-3: var(--color-icon-yellow);
+  --viz-4: var(--color-icon-purple);
+  --viz-5: var(--color-icon-red);
+  --viz-6: var(--color-icon-green);
+
+  /* Structure — --edge authored, NOT pass-through (2026-10-04, direct
+     feedback: borders "too strong," target the hairline register of
+     Linear/ElevenLabs/Shopify). Astryx theme-neutral's own --color-border
+     is 10% white in dark mode — a visible frame on every card, tab and
+     pill. 6% white (dark) / 8% black (light) keeps a perceptible edge
+     without outlining. Second deliberate exception to this file's pass-
+     through rule (after --accent-signal); logged in astryx-bridge.md. */
+  /* Row/item hover fill — semantic handle on Astryx's own overlay-hover so
+     component stylesheets (EntityAssetTable) can match Item/ListItem hover
+     without reading an Astryx variable directly (CLAUDE.md §7). */
+  /* Hover, subtler than Astryx's own 5% overlay (2026-10-24, direct
+     feedback: "hover could be lighter, subtler"). Authored here and
+     bridged INTO Astryx's --color-overlay-hover, so every hover in the
+     app — Astryx's and ours — takes the same value. */
+  --surface-hover: light-dark(oklch(0 0 0 / .025), oklch(1 0 0 / .035));
+  /* Selected fill (chips, view switch, tabs, nav) — about half Astryx's
+     pressed overlay (2026-10-24, direct feedback: selected read too dark;
+     reference ≈ 4–5% on a light surface). */
+  --surface-selected: light-dark(oklch(0 0 0 / .045), oklch(1 0 0 / .06));
+  /* Hovering an already-selected item: a step darker than selected, so
+     the selected one still answers the pointer. */
+  --surface-selected-hover: light-dark(oklch(0 0 0 / .065), oklch(1 0 0 / .085));
+  --edge: light-dark(oklch(0 0 0 / .06), oklch(1 0 0 / .05));
+  --edge-highlight: transparent;
+
+  /* Neumorphic shading (see tokens.base.css's --shading-raised/-pressed for
+     the geometry) — whisper-soft on a light matte surface, since Linear's
+     own light-mode reference (the source of this pattern) is itself barely
+     visible at normal viewing distance. --shading-light needs to read as
+     "lighter than the surface" against default theme's near-white body, so
+     it's pure white at low alpha rather than the ink colour inverted. */
+  /* Scheme-aware (2026-10-05, direct feedback: a bright white line along
+     panes' top edge, exposed when macOS overscroll pulls the sticky title
+     bar down). 50% white is right as a light-mode highlight; under the
+     dark scheme the same value painted a ~32% white line on --pane-
+     surface. 6% in dark keeps a faint lit edge without the stripe. */
+  --shading-light: light-dark(oklch(1 0 0 / .5), oklch(1 0 0 / .06));
+  --shading-dark: oklch(0 0 0 / .06);
+
+  /* Pass-through of Astryx's own --shadow-low default (SegmentedControlItem's
+     selected-state drop-shadow) — added only because safe-one needed a
+     genuinely different, softer value (2026-08-15); this theme's own
+     rendering is unaffected, same value it already inherited. */
+  --shadow-low: light-dark(oklch(0 0 0 / .1), oklch(0 0 0 / .2));
+
+  /* Slight lift for a surface that floats over its pane (2026-10-12,
+     direct order: the composer, in every theme and scheme). */
+  --elevation-raised:
+    var(--shadow-geo-contact) light-dark(oklch(0 0 0 / .04), oklch(0 0 0 / .24)),
+    var(--shadow-geo-lift) light-dark(oklch(0 0 0 / .06), oklch(0 0 0 / .32));
+  --surface-blur: 0px;
+  --surface-opacity: 1;
+  --glow: none;
+  --scrim: transparent;
+
+  /* Glass material — the backdrop-filter value panes actually consume, and
+     the pointer-specular intensity/geometry. `none` (not `blur(0px)`) is
+     deliberate: a zero-radius filter still spins up the filter pipeline and
+     makes the element a containing block for fixed descendants, which would
+     silently change layout behaviour in a theme that wants no material at
+     all. --spec-alpha: 0 switches the specular layer off outright — the
+     shell hook still tracks the pointer (one rAF-throttled listener, theme
+     -agnostic by design), but nothing renders. This theme is matte. */
+  --canvas-backdrop: none;
+  --surface-material: none;
+  --spec-alpha: 0;
+  --spec-radius: var(--spec-radius-lg);
+
+  /* Motion binding — default has no bespoke ◆ register to dictate its own
+     pacing, so this mirrors ops-dark's values exactly (Phase 4 gap: the
+     renderer's assembly stagger had no binding to read under this theme
+     until now — durations/easings still only from tokens.base.css primitives). */
+  --motion-enter-duration: var(--duration-200);
+  --motion-enter-ease: var(--ease-standard);
+  /* Calmer pair for a pane entering and the page shrinking to make room
+     (2026-10-14, direct feedback: the artifact pane opening read as
+     chaotic at the 200ms enter pace) — a layout event, not a fade. */
+  --motion-reflow-duration: var(--duration-480);
+  --motion-reflow-ease: var(--ease-settle);
+  --motion-exit-duration: var(--duration-120);
+  --motion-exit-ease: var(--ease-accel);
+  --motion-assembly-stagger: 60ms;
+  --motion-table-stagger: 30ms;
+  /* Chart line/area reveal (2026-08-31 follow-up, direct feedback: charts
+     should draw themselves in left-to-right, not appear instantly) —
+     recharts' own native line-draw animation, re-enabled with token-driven
+     timing (TimeSeries.tsx's own chartReveal.ts reads this, plus
+     --motion-enter-ease, via getComputedStyle since recharts consumes
+     animationDuration/animationEasing as JS values, not live CSS). Named
+     exception to CLAUDE.md rule 15 ("no per-component mount animation") —
+     scoped to a chart's own line/area draw specifically, not the scene-
+     assembly stagger every other node type still uses unchanged. */
+  --motion-chart-reveal-duration: var(--duration-480);
+  /* ThinkingIndicator's shimmer variant (2026-09-06) — see
+     tokens.base.css's own --duration-1600 comment for why this needed a
+     new primitive rather than reusing chart-reveal's 480ms. */
+  --motion-shimmer-duration: var(--duration-1600);
+
+  /* Type faces (Phase 8E typography audit) — identical across all three
+     registered themes, since typeface choice isn't a ◆ per-theme register
+     the way color/motion are; bridging the primitives here is what makes
+     them semantic tokens components are allowed to reference. */
+  --face-ui: var(--font-ui);
+  --face-data: var(--font-data);
+  --face-voice: var(--font-voice);
+}
+
+/* Canvas — surface-0/ink-primary paint the page itself; nothing else in the
+   stack does. Lives here (unconditional) rather than per-theme, since var()
+   resolves late: whichever theme is active supplies the actual color.
+   font-family added here for the same reason (Phase 8E): Astryx applies
+   --font-family-body only via its own scoped .astryx-text/.astryx-heading
+   classes, never as a page-level default — anything Astryx doesn't wrap in
+   one of those classes (Badge's label, MetadataList's <dt>, Blockquote's
+   own text, ConfidenceMeter's spans), plus every hand-rolled SVG <text>
+   this project writes, was falling through to the browser's raw default
+   (Times) with nothing in the cascade to catch it. One rule here fixes
+   every non-SVG leak for free; SVG text still needs its own explicit
+   face per element regardless — this root rule only supplies one default
+   (UI), but SVG text needs the UI/data split per element (labels vs.
+   numerals), which one inherited value can't express — see
+   ConcentrationMap.tsx/chartCraft.tsx. */
+:where(html, body) {
+  /* Split from the `background` shorthand (2026-08-06) so a theme can supply
+     a canvas backdrop without the shorthand resetting it. --canvas-backdrop
+     is the deep field the glass themes' backdrop-filter actually refracts:
+     tokens-spec.md's glass ◆ has always said "canvas shows through — app
+     supplies deep backdrop," and until now the app never supplied one, so
+     the blur had nothing but flat page behind it and glass read as tinted
+     rectangles. `none` in every matte theme, so this changes nothing there. */
+  background-color: var(--surface-0);
+  background-image: var(--canvas-backdrop);
+  color: var(--ink-primary);
+  font-family: var(--face-ui);
+  letter-spacing: var(--tracking-ui);
+  /* height + overflow:hidden, not min-height:100% (direct feedback,
+     2026-08-03: "there is no general body scroll bar... wherever mouse
+     over, that pane scrolls"). min-height:100% only ever guaranteed the
+     background painted the full viewport on short pages — it never
+     capped growth, so any descendant taller than the viewport (even one
+     whose own purpose-built scroll container, like PageShell's
+     .paneScroll or Astryx's own .astryx-layout-content, was already
+     correctly capped and internally scrollable) still pushed html/body
+     themselves taller, and the browser's native document-level scroll
+     caught that overflow — a second, redundant scrollbar racing the
+     correct internal one. Hard-capping here forces every overflow to
+     resolve at the internal container that's supposed to own it. */
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Astryx's ListItem only applies its own :hover treatment when the row is
+   genuinely interactive (onClick/href present) — confirmed in Astryx's own
+   source, not guessed. Every list in this app should read as hoverable
+   regardless of whether a given row happens to carry an action, so this
+   targets astryx-list-item, the stable class List's own docs name as its
+   theming hook, unconditional/resolves-late like the canvas rule above —
+   one rule covers every theme, since --color-overlay-hover is Astryx's own
+   variable, never bridged or reassigned here, only consumed as-is.
+   Excludes selected rows (aria-selected) so hovering the currently-open
+   investigation doesn't replace its accent background with a plain one;
+   disabled rows (aria-disabled) are already unreachable by :hover since
+   Astryx's own disabled state sets pointer-events: none, excluded here too
+   for a rule that documents that guarantee rather than silently relying on it. */
+.astryx-list-item:hover:not([aria-selected='true']):not([aria-disabled='true']) {
+  background-color: var(--color-overlay-hover);
+}
+
+/* Neumorphic shading on the selected row (direct order, 2026-08-07: "very
+   subtle shadows on buttons and main pane," Linear's own active-row
+   reference) — a soft light-top/dark-bottom inset, distinct from the hover
+   rule above (a flat color wash) and from --edge (a border). Reads as
+   "this row sits very slightly differently than its neighbours," which is
+   what Linear's own active-row screenshot shows: not a background color
+   change alone, a directional light cue. Scoped to :not(:hover) so hover's
+   own background-color change is the dominant cue in that state — shading
+   this same rest-state token underneath a hover fill would be invisible
+   anyway (box-shadow paints under an opaque background), so this is a
+   readability note, not a functional guard. */
+.astryx-list-item[aria-selected='true']:not(:hover) {
+  box-shadow: var(--shading-raised);
+}
+
+/* Same rule, same reasoning, extended to Item (direct feedback,
+   2026-07-20: "all should have hover even if no source to click," the
+   Discover page's discovery-strip rows) — astryx-item is Item's own
+   stable class, confirmed in Astryx's source the same way astryx-list-item
+   was above. Astryx's Item only applies :hover styling when given
+   onClick/href, same gap ListItem had; this closes it the identical way. */
+.astryx-item:hover:not([aria-disabled='true']) {
+  background-color: var(--color-overlay-hover);
+}
+
+/* Neumorphic shading on buttons (direct order, 2026-08-07, same reference as
+   the selected-row rule above) — every Astryx button variant gets a resting-
+   state light-top/dark-bottom cue, `:not(:disabled)` since a disabled
+   control shouldn't read as "gently lit," that would contradict its own
+   disabled affordance. Unconditional across variant (ghost/primary/
+   secondary/destructive all get it) rather than variant-specific: the cue
+   is about surface texture, not about which action a button represents, so
+   scoping it to one variant would be an arbitrary distinction the reference
+   doesn't draw either. */
+.astryx-button:not(:disabled) {
+  box-shadow: var(--shading-raised);
+}
+
+/* Default theme's own buttons: hairline ring instead of the light-top
+   inset (2026-10-04, direct feedback: Discover filter chips' border
+   wrong). This file's --shading-light (50% white) is tuned for the light
+   scheme; under the dark scheme it paints a bright top-only arc with no
+   sides or bottom. A 1px --edge ring (6% white dark / 8% black light,
+   authored above) defines the button evenly in both schemes — same
+   construction as theme.glass-light.css's equivalent rule. Scoped to this theme so the
+   other themes' own shading values keep governing their buttons. */
+[data-theme='default'] .astryx-button:not(:disabled) {
+  /* Ring only — a bottom inset stacked on the ring made the top read
+     fainter than the bottom (direct feedback, same day). */
+  /* inset, not outer: an outer ring sits 1px outside the box and gets
+     clipped by any overflow container — Discover's horizontally-scrolling
+     chip row cut off every top/bottom edge, leaving only the corners. */
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+/* Collapsible trigger row: hoverable + padded, direct feedback (2026-08-15,
+   "accordion items should be hoverable ... that'd come with padding") —
+   Astryx's own trigger button ships with paddingBlock: 0 and no :hover
+   treatment (confirmed in Collapsible.tsx's own source), same "not every
+   row reads as interactive by default" gap ListItem/Item had above.
+   astryx-collapsible is the stable class Collapsible's own themeProps('collapsible')
+   call emits on its root (confirmed in source); the trigger itself is an
+   unstyled <button>, the only button as a direct child, addressed via a
+   plain child combinator rather than an unstable StyleX class. Padding
+   raised from --space-8/--space-4 to --space-12/--space-16 (2026-08-15
+   follow-up: "more left right padding and slightly more padding") — the
+   horizontal figure now matches KeyIssuesCard's own 16px content inset
+   for visual consistency between the trigger row and the panes it opens
+   onto, vertical bumped one step, still well short of a full Panel's
+   own height. */
+.astryx-collapsible > button {
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-8);
+}
+
+.astryx-collapsible > button:hover {
+  background-color: var(--color-overlay-hover);
+}
+
+/* Source/citation chips (Token, SourceChip's own wrapper) squared off, not
+   pill-rounded — direct feedback (2026-08-15: "tag should not be rounded
+   but square, still rounded though" — a follow-up on a prior attempt that
+   didn't fully land). Astryx's own Token base uses --radius-inner (4px),
+   but its small-size variant (SourceChip's own size="sm") overrides that to
+   6px, confirmed live via getComputedStyle before this rule — a plain
+   base-token override wouldn't have been enough on its own, hence
+   targeting the stable astryx-token class directly rather than a token
+   value only Token's OWN base rule reads. 0 = a true square corner. */
+.astryx-token {
+  border-radius: 0;
+}
+
+/* Composer shadow removed, direct feedback ("the composer should not have
+   shadow") — confirmed live via computed styles before touching anything:
+   ChatComposer's own root carries a 3-layer box-shadow unconditionally
+   (themeProps('chat-composer', {...}), astryx-chat-composer the stable
+   class its own source applies, not guessed) on every instance (landing
+   composer, chat-mode ChatBar dock) and every density. Unconditional/
+   resolves-late here too, same reasoning as the two rules above — no
+   token needed for "none," this is a removal, not a themed value.
+   A second, real shadow found live on the SAME element tree: the
+   composer's own inner "body" wrapper (bodyRef in ChatComposer's source)
+   carries its own separate box-shadow via a direct stylex.props() call,
+   not themeProps — no stable class of its own (only atomic StyleX
+   classes), so it's unreachable by name and is instead targeted as the
+   root's own direct child div, confirmed live to be exactly this
+   element and harmless as a no-op on any sibling (drawer/status slots)
+   that carries no shadow of its own. */
+.astryx-chat-composer {
+  box-shadow: none;
+}
+
+.astryx-chat-composer > div {
+  box-shadow: none;
+}
+
+/* Composer body re-raised (2026-10-12, direct order: "slight elevation and
+   border, in every mode"), replacing Astryx's stock --shadow-low/-med pair
+   removed above. Selected by its editable field so the drawer/status
+   sibling divs stay flat. */
+.astryx-chat-composer > div:has([contenteditable='true'], textarea) {
+  box-shadow: inset 0 0 0 1px var(--edge), var(--elevation-raised);
+}
+
+/* Composer surface separation, default theme only — direct feedback ("no
+   bg for composer, or same as bg underneath it") in light scheme, confirmed
+   live via computed styles: the composer's filled, rounded surface (this
+   same "> div" child targeted above) resolves to Astryx's own
+   --color-background-popover, theme-neutral's stock light-dark() pair,
+   painted directly against :where(html,body)'s --color-background-body
+   with no intervening surface. Light scheme has only a small lightness
+   gap between the two; dark scheme the two values are literally identical
+   (exact values logged in astryx-bridge.md, not repeated here — this file
+   is lint:tokens-scanned for raw color literals). Previously masked by the
+   composer's own box-shadow, removed above per earlier direct feedback —
+   the shadow was the only separation this pairing ever had. Scoped to
+   [data-theme='default'] only: ops-dark/glass don't have this gap, since
+   their own --surface-0..3 scale (this file's neighbors, not Astryx
+   pass-through) already gives every level real tonal distance.
+   Follow-up direct feedback: a border alone read as an outline, not a
+   surface — every --color-background-* level Astryx exposes for a
+   "raised" surface (surface/card/popover) collapses to the identical
+   white in this theme's light scheme, so no pass-through swap could ever
+   give the fill itself more separation. --color-background-gray is the
+   one Astryx neutral fill token that isn't pinned to that same white
+   (theme-neutral's own badge/tag-family neutral — exact light/dark
+   values logged in astryx-bridge.md, not repeated here — genuinely
+   distinct from both the popover white and the body gray in light
+   scheme, and a visible tint over body in dark).
+   Both consumed as-is, unbridged — Astryx's own variables, same
+   "direction A" reasoning as --color-overlay-hover above, not new
+   Meridian colors; --edge/--color-border alone was checked first and
+   rejected as too close to the popover white to read as a boundary. */
+/* Astryx's own chrome (Button outlines, tabs, inputs) reads --color-border
+   directly, not --edge — routed here so its borders soften in step with
+   ours instead of keeping the stronger stock value beside them. Scoped to
+   [data-theme='default'], not :root, so it can't leak into a theme that
+   leaves --color-border unmapped. */
+[data-theme='default'] {
+  --color-overlay-hover: var(--surface-hover);
+  --color-border: var(--edge);
+  --color-text-primary: var(--ink-primary);
+  --color-text-secondary: var(--ink-secondary);
+  --color-text-disabled: var(--ink-muted);
+  /* Astryx's own chrome (AppShell sidenav, Card, popovers) reads these
+     directly — routed onto the authored surface ladder above so its
+     surfaces step identically to ours (2026-10-08, dev-tool depth order).
+     --color-background-gray (composer, chips, tokens, segmented track)
+     sits one notch above the pane in dark, matching the references'
+     inputs (≈42–43), and a faint recessed grey in light. */
+  --color-background-body: var(--surface-0);
+  --color-background-surface: var(--surface-1);
+  --color-background-card: var(--surface-2);
+  --color-background-popover: var(--surface-3);
+  --color-background-gray: light-dark(oklch(.96 0 0), oklch(.29 0 0));
+  /* Every remaining Astryx colour its chrome renders, routed onto our ladder
+     (2026-10-25, direct order: default owns its palette, Astryx owns
+     structure). Inventoried live, not guessed: rules matching rendered
+     elements on every nav page + ⌘K, light and dark. Before this, icons,
+     focus rings, primary buttons, status colours and neutral badges kept
+     stock neutral greys beside our warm inks. Same set as the four owned
+     themes, except accent: theirs is --accent-signal, but here that is the
+     olive chart hue — default's buttons and focus rings stay monochrome,
+     just on our ink instead of stock's. --color-neutral/-overlay-pressed
+     stay stock on purpose: hueless alpha that already follows the scheme. */
+  --color-icon-primary: var(--ink-primary);
+  --color-icon-secondary: var(--ink-secondary);
+  --color-icon-disabled: var(--ink-muted);
+  --color-accent: var(--ink-primary);
+  --color-text-accent: var(--ink-primary);
+  --color-icon-accent: var(--ink-primary);
+  --color-on-accent: var(--surface-0);
+  --color-text-gray: var(--ink-primary);
+  --color-border-emphasized: light-dark(oklch(0 0 0 / .16), oklch(1 0 0 / .16));
+  --color-accent-muted: var(--surface-selected);
+  --color-track: var(--color-border-emphasized);
+  --color-skeleton: light-dark(oklch(0 0 0 / .08), oklch(1 0 0 / .1));
+  --color-error: var(--accent-alert);
+  --color-icon-red: var(--accent-alert);
+  --color-warning: var(--accent-warn);
+  --color-success: var(--accent-ok);
+  --color-shadow: light-dark(oklch(0 0 0 / .1), oklch(0 0 0 / .3));
+}
+
+/* Light: the grey container tray (--surface-1) on the near-white page
+   (2026-10-12) — a white composer vanishes there. Dark: one notch above
+   the pane, as measured (≈43). */
+[data-theme='default'] .astryx-chat-composer > div {
+  background-color: light-dark(var(--surface-1), var(--color-background-gray));
+}
+
+/* Surface consistency (direct feedback, 2026-08-02): the user's own chat
+   bubble and source badges/tokens (Astryx's `.astryx-chat-message-bubble`
+   and `.astryx-token`) were rendering Astryx's own unbridged overlay
+   (white at ~10% alpha in dark scheme, a flat overlay tint, not a
+   themed value) while the composer beside them correctly used a real
+   Merlin surface step — three different-looking "elevated" fills on the
+   same page. Matched to whatever the composer itself uses in THIS theme
+   (--color-background-gray here, since default's literal --surface-2
+   collapses to the same white as --surface-1 — see the composer rule's
+   own comment above), not a single hardcoded token name across themes;
+   ops-dark/glass mirror this same intent with --surface-2, their own
+   composer value (theme.ops-dark.css / theme.glass.css). */
+[data-theme='default'] .astryx-chat-message-bubble.filled,
+[data-theme='default'] .astryx-token.default {
+  background-color: var(--color-background-gray);
+}
+
+/* Same unbridged-overlay bug, TrendChart's own period selector (direct
+   feedback, 2026-08-23) — see theme.ops-dark.css's equivalent rule for
+   the full root-cause explanation. Container matches the composer/token
+   convention here (--color-background-gray, this theme's own off-scale
+   fix — see that rule's own comment for why --surface-2 can't be used).
+   The selected pill is left WITHOUT a second background override here,
+   unlike the other 4 themes' --surface-3 step: --color-background-gray
+   is the one distinct off-scale neutral fill this theme exposes
+   (confirmed — every other "raised surface" level Astryx offers
+   collapses to the same white, astryx-bridge.md's own note on this
+   theme's composer fix) — no second, further-elevated value exists to
+   reach for honestly. Astryx's own selected-state affordance (border/
+   weight, not investigated further here since it isn't the reported bug)
+   is what distinguishes the selected pill in this theme instead.
+   Selector shape (:not(#\#) chained 3x) matches Astryx's own compiled
+   stylex specificity-inflation trick, AND !important is required on top
+   of it — matched specificity alone was confirmed live to still lose to
+   Astryx's own @layer-wrapped rule (see theme.ops-dark.css's equivalent
+   rule for the full investigation). */
+[data-theme='default'] .astryx-segmented-control:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--color-background-gray) !important;
+}
+
+/* Panel treatment per node-vocabulary.md principle 2: facts (permanent
+   register) and reasoning (provisional register) both render with zero
+   elevation (outline only, no background). Visual distinction is typography
+   (voice face for reasoning) + kicker label, NOT border differences.
+
+   panelProvisional RETIRED (direct order, 2026-08-08: "reasoning and
+   recommended panes should be in pane with border, no content should be
+   without pane with border in artifacts... that's a ruling each section
+   must go with that pane that is using same class so we can ensure
+   consistency"). This reverses the 2026-07-29 "permanent facts bordered,
+   provisional reasoning borderless" two-tier design and its 2026-08-08
+   same-day reaffirmation — both superseded by direct order, not a drift
+   this time. Every content block (fact or reasoning) now gets the identical
+   bordered treatment below; the fact/reasoning register distinction lives in
+   typography (voice face, kicker label) only, never in chrome. All former
+   panelProvisional consumers (SceneSummary's Summary/Recommendation panes,
+   DashboardSummaryHeader) now pass panelFlat directly. */
+
+.astryx-card.panelFlat {
+  /* Light: white inner card inside the grey tray (2026-10-12). Dark keeps
+     the transparent outline-only card on the pane. */
+  background-color: light-dark(var(--surface-2), transparent);
+  border: 1px solid var(--edge);
+  box-shadow: none;
+}
+
+/* panelFlatNoBorder (2026-08-19, direct feedback: "should have config for
+   no border") — Panel.tsx's own opt-out `bordered={false}` prop, same
+   transparent background as panelFlat, border removed. First real
+   consumer: Peers on Entity Detail, nested inside its own pairRow next
+   to Stories & Analysis (a bordered card) — the two don't need matching
+   chrome, and Peers reads as a plain list rather than a second nested
+   card. Not a reversal of the 2026-08-08 "every content block gets the
+   identical bordered treatment" order (see panelFlat's own comment
+   above) — that order stands as the default; this is a per-instance
+   opt-out a caller reaches for deliberately, not a new default. */
+.astryx-card.panelFlatNoBorder {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* cardSurface1 (2026-08-30, direct feedback, latest round: outer card
+   should have a subtle border — reverses this class's own prior
+   "no border" choice from earlier the same day; --edge is the same
+   subtle-border token panelFlat's own outline already uses, one edge
+   language, not a second one invented for this card). The chart+price
+   pane nested inside stays genuinely borderless/full-bleed via its OWN
+   scoped class (chartPane, EntityAssetGrid.module.css), not panelFlat —
+   so this card's border and that pane's lack of one don't fight each
+   other, and removing a border from one never silently removes it from
+   every other panelFlat consumer app-wide. EntityAssetGrid.tsx's own
+   ClickableCard is the first consumer. */
+.astryx-card.cardSurface1 {
+  background-color: var(--surface-1);
+  border: 1px solid var(--edge);
+  box-shadow: none;
+}
+
+/* Content area matches the sidenav's own background (direct feedback,
+   2026-08-02: "content bg same as nav bg"). AppShell's default 'elevated'
+   variant (Frame.tsx never overrides it) gives the sidenav
+   --color-background-body/--surface-0 but the main content area
+   --color-background-surface/--surface-1 — confirmed via AppShell's own
+   source (navAreaWash vs contentBgSurface, gated on variant/hasTopNav;
+   Frame.tsx passes no topNav, so content always resolves to
+   contentBgSurface here, never the transparent+backdrop combo). No
+   topNav also means AppShell's "elevated corner" treatment
+   (shouldElevateWithCorner) never activates in this app, so there's no
+   rounded-corner backdrop to preserve — a flat override is safe.
+   #astryx-app-shell-main is AppShell's own stable id (MAIN_CONTENT_ID in
+   its source), high enough specificity to beat the atomic StyleX class
+   unconditionally. */
+#astryx-app-shell-main {
+  background-color: var(--surface-0);
+}
+
+/* Tooltip legibility (direct feedback, 2026-08-07: "tooltip on dark mode text
+   too pale"). Astryx's Tooltip inverts — it paints its chip in --ink-primary
+   and its text in the surface colour, which is correct while surfaces are
+   opaque. The glass themes gave --surface-1 a .40 alpha, so the tooltip's own
+   TEXT became 40%-transparent dark ink on a light chip: measured live at
+   color: oklch(.19 .015 250 / .4), which is exactly the "too pale" reported.
+   Same root cause as the sticky-column bug in this same change — a consumer
+   that needed an opaque surface silently inheriting a translucent one. Pinned
+   to --surface-1-solid so the chip's text is fully opaque in every theme.
+   Scoped to [data-theme='default'] (2026-10-14, direct feedback: "tooltip
+   text not visible... follow astryx conventions") — every sibling theme
+   file scopes its own copy of this identical fix (ops-dark/glass/safe-one
+   all do; glass-light's own copy was also unscoped, fixed in its own file
+   the same round); this file's copy was the one missing the prefix every
+   other theme already had. Two unscoped, equal-specificity copies (this
+   one and glass-light's) meant whichever loaded last in the CSS import
+   order won GLOBALLY in every theme, not just its own — the same "leaked
+   scoping" bug class this session's own card/chip-border fixes already
+   hit twice. Both copies happened to compute an identical value (both
+   read --surface-1-solid, correctly per-theme-scoped at the custom-
+   property level already), which is why this was invisible in every
+   theme/scheme reproducible live — a silently order-dependent duplicate
+   is a real correctness bug regardless, not just a style gap. */
+[data-theme='default'] .astryx-tooltip {
+  color: var(--surface-1-solid);
+}
+
+/* Text-role hierarchy, all themes (2026-10-12, direct order: "body texts
+   secondary, only titles primary"; nav icons, unselected tabs secondary —
+   Perplexity Finance as the reference). Unscoped on purpose: these are
+   roles, not palette, so every theme gets them; each theme's own --ink-*
+   supplies the colour.
+
+   Body copy: regular-weight `Text type="body"`. Titles and key values are
+   body-typed too but always pass an explicit `weight` (medium/semibold) —
+   measured live: names and figures at 600, paragraphs and minor figures at
+   400. Astryx's Text exposes weight only as an atomic StyleX class; in the
+   pinned @astryxdesign/core 0.1.4 build the default body weight is the
+   fixed class `xxovm9e` (text.stylex.js, defaultWeightByTypeStyles.body)
+   and `x1sodnla` is explicit `weight="normal"` — stylex.props drops the
+   default class whenever an explicit weight is passed, so these two
+   classes select regular-weight body text exactly. Package-scoped
+   override: if Astryx is upgraded and the class names change, this rule
+   stops matching (fails soft to primary), it never breaks layout.
+   Re-pointing --color-text-primary rather than setting `color` keeps any
+   component's own explicit colour (delta up/down, accents) winning. */
+.astryx-text[data-type='body'][data-color='primary']:is(.xxovm9e, .x1sodnla) {
+  --color-text-primary: var(--ink-secondary);
+}
+
+/* Nav icons secondary; the current page's item stays primary. */
+.astryx-side-nav-item:not([aria-current='page']) {
+  color: var(--ink-secondary);
+}
+
+/* Selected fill, all themes (2026-10-24, direct feedback: "selected items
+   too dark", reference Attio's pill/row ≈ 4–5%). Astryx paints a selected
+   toggle with its pressed overlay (10%) and the current nav row at 6–10%;
+   both now take each theme's --surface-selected, about half that. */
+.astryx-toggle-button-group .astryx-button[aria-pressed='true'],
+.astryx-side-nav-item[aria-current='page'] {
+  background-color: var(--surface-selected);
+}
+
+.astryx-toggle-button-group .astryx-button[aria-pressed='true']:hover,
+.astryx-side-nav-item[aria-current='page']:hover {
+  background-color: var(--surface-selected-hover);
+  /* Astryx's button hover is a background-image overlay; on a selected
+     item it would stack on top of this fill instead of replacing it. */
+  background-image: none;
+}
+
+/* Unselected toggle tabs/chips secondary (Discover filters, view switch,
+   Entity Detail tabs); the selected one stays primary. */
+.astryx-toggle-button-group .astryx-button[aria-pressed='false'] {
+  color: var(--ink-secondary);
+}
+
+/* Floating surfaces — dropdown menus and popovers (2026-10-14, direct
+   order: "popovers, dropdowns should have border and slight elevation",
+   e.g. the Recent filter menu). Astryx renders both into an unclassed
+   surface div whose only child carries the stable class, so the surface is
+   selected by that child. Same edge + lift pairing as the composer. */
+[data-theme='default'] :has(> .astryx-dropdown-menu, > .astryx-popover) {
+  border: 1px solid var(--edge);
+  box-shadow: var(--elevation-raised);
+}
+
+/* Ghost icon buttons paler by default — notification bell, collapse, pane
+   controls, watch toggle (2026-10-14, direct order: "icons across the
+   board should be paler, only the active one more active-looking"). Same
+   secondary-ink register the sidebar's own unselected rows and the
+   composer's Ask control already use. An icon that signals its own active
+   state sets Icon's `color` prop directly (ChatPaneControl's open state,
+   WatchToggleButton's watched state) — that paints its own atomic class on
+   the icon itself, which wins over this button-level color by specificity,
+   so those stay unaffected. Scoped to ghost — filled/destructive buttons
+   keep Astryx's own contrast-correct icon color. */
+.astryx-button[data-variant='ghost'] {
+  color: var(--ink-secondary);
+}

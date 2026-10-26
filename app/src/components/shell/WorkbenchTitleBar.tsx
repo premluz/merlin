@@ -5,6 +5,8 @@ import { type Page } from '../../engine/stores/pageStore';
 import { PaneTitleBar } from './PaneTitleBar';
 import { ArtifactStackControl } from './ArtifactStackControl';
 import { ChatPaneControl } from './ChatPaneControl';
+import { TopBarBreadcrumb } from './TopBarBreadcrumb';
+import styles from './WorkbenchTitleBar.module.css';
 
 // Rendered once in Frame.tsx as the full-row-width sibling above the pane
 // row, for every page. Icon-only for every place page (direct feedback,
@@ -30,20 +32,29 @@ export function WorkbenchTitleBar({ page }: { page: Page }) {
       (openArtifactId && artifacts[openArtifactId]?.scene.title) ??
       activeThreadTurns[activeThreadTurns.length - 1]?.utterance ??
       'New investigation';
-    return <PaneTitleBar title={activeTitle} endContent={<ArtifactStackControl />} />;
+    return (
+      <div className={styles.root}>
+        <PaneTitleBar
+          titleContent={<TopBarBreadcrumb page={page} homeTitle={activeTitle} />}
+          endContent={<ArtifactStackControl />}
+        />
+      </div>
+    );
   }
 
-  // Every other page (including entity-detail, whose title/Watch button
-  // now live in EntityDetailPage.tsx's own pane) gets the same icon-only
-  // bar — no per-page branching needed once the title is gone.
+  // Every other page carries a breadcrumb of where you are (2026-10-25,
+  // direct order) — page titles still live large in each page's own pane.
   return (
-    <PaneTitleBar
-      endContent={
-        <>
-          <ChatPaneControl />
-          <ArtifactStackControl />
-        </>
-      }
-    />
+    <div className={styles.root}>
+      <PaneTitleBar
+        titleContent={<TopBarBreadcrumb page={page} homeTitle="" />}
+        endContent={
+          <>
+            <ChatPaneControl />
+            <ArtifactStackControl />
+          </>
+        }
+      />
+    </div>
   );
 }
