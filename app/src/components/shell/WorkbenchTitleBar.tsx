@@ -50,8 +50,8 @@ export function WorkbenchTitleBar({ page }: { page: Page }) {
         titleContent={<TopBarBreadcrumb page={page} homeTitle="" />}
         endContent={
           <>
-            <ChatPaneControl />
             <ArtifactStackControl />
+            <ChatPaneControl />
           </>
         }
       />

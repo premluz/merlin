@@ -1,12 +1,11 @@
 import type { ReactNode, SVGProps } from 'react';
 import {
   AdjustmentsHorizontalIcon,
-  BellIcon,
   BookmarkIcon,
   BriefcaseIcon,
   Cog6ToothIcon,
+  GlobeAltIcon,
   SignalIcon,
-  Squares2X2Icon,
 } from '@heroicons/react/24/outline';
 import type { Page } from '../../engine/stores/pageStore';
 
@@ -15,18 +14,26 @@ import type { Page } from '../../engine/stores/pageStore';
 // (2026-10-25, nav consolidation order); Settings is pinned in the footer
 // (SETTINGS_ITEM), so with it the nav is seven coherent items. Holdings,
 // Portfolio and Risk are views of the one Portfolio page; Data Sources lives
-// under Settings. Discover is the grid glyph so the collapsed rail never
-// shows two magnifying glasses (the Search row owns that one). All icons are heroicons outline (24px box, 1.5 stroke, the
-// same family as Astryx's own defaultIcons and the PlusIcon below).
+// under Settings. Screener follows Discover as a regular top-level item.
+// Discover uses the globe-grid glyph. Heroicons use the outline family;
+// local glyphs follow the same 24px/currentColor/1.5-stroke convention.
 //
 // 'entities' is Discover: same page id as before, relabeled in Phase 14.
-export const NAV_ITEMS: { page: Page; label: string; icon: ReactNode }[] = [
-  { page: 'entities', label: 'Discover', icon: <Squares2X2Icon width={16} height={16} /> },
-  { page: 'portfolio', label: 'Portfolio', icon: <BriefcaseIcon width={16} height={16} /> },
-  { page: 'watchlist', label: 'Watchlist', icon: <BookmarkIcon width={16} height={16} /> },
+export type NavItem = { page: Page; label: string; icon: ReactNode };
+
+export const SCREENER_ITEM: NavItem = {
+  page: 'screener',
+  label: 'Screener',
+  icon: <AdjustmentsHorizontalIcon width={16} height={16} />,
+};
+
+export const NAV_ITEMS: NavItem[] = [
   { page: 'market-pulse', label: 'Market Pulse', icon: <SignalIcon width={16} height={16} /> },
-  { page: 'alerts', label: 'Alerts', icon: <BellIcon width={16} height={16} /> },
-  { page: 'screener', label: 'Screener', icon: <AdjustmentsHorizontalIcon width={16} height={16} /> },
+  { page: 'entities', label: 'Discover', icon: <GlobeAltIcon width={16} height={16} /> },
+  SCREENER_ITEM,
+  { page: 'watchlist', label: 'Watchlist', icon: <BookmarkIcon width={16} height={16} /> },
+  { page: 'portfolio', label: 'Portfolio', icon: <BriefcaseIcon width={16} height={16} /> },
+  { page: 'alerts', label: 'Alerts', icon: <ThresholdAlertIcon width={16} height={16} /> },
 ];
 
 export const SETTINGS_ITEM: { page: Page; label: string; icon: ReactNode } = {
@@ -49,6 +56,17 @@ export function PlusIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" {...props}>
       <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function ThresholdAlertIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...props}>
+      <path d="M5 4.5v15h15" />
+      <path d="M6.5 10h12.5" strokeDasharray="1.5 2.5" />
+      <path d="m7 16 3-3 2.5 1.5 3.5-4.5 2.5-1.5" />
+      <circle cx="16" cy="10" r="1.8" fill="currentColor" stroke="none" />
     </svg>
   );
 }

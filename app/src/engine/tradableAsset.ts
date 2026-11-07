@@ -31,6 +31,17 @@ function deriveSymbol(name: string): string {
   return symbol.slice(0, 4).toUpperCase();
 }
 
+const FIXTURE_SYMBOLS: Record<string, string> = {
+  [equityJson.id]: equityJson.symbol,
+  [cryptoJson.id]: cryptoJson.symbol,
+};
+
+// The ticker Entity Detail shows for an entity, without resolving the whole
+// asset: authored symbol for the two fixtures, derived for everything else.
+export function assetSymbol(id: string, name: string): string {
+  return FIXTURE_SYMBOLS[id] ?? deriveSymbol(name);
+}
+
 // Literal (not regex) replace inside a JSON string; both sides escaped the
 // same way JSON escapes them, so a name can never break the document.
 function replaceInJson(json: string, from: string, to: string): string {

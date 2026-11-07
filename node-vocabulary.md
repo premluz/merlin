@@ -529,6 +529,84 @@ absent for crypto-native/tokenized-rwa, never a forced empty state.
 Deep-links from Overview's Earnings preview card to the Earnings tab, per
 the order's own "nothing on Overview is a dead end" IA law.
 
+**earnings-history-chart, `surprise` variant** (2026-11-06, direct order;
+Analysis tab) — additive prop, not a new node (same precedent as
+`time-series`'s Phase 12 WO-2 overlay): one column per quarter, the estimate
+a hollow dot and the actual a filled one, labelled beat / met / missed above,
+the latest quarter outlined and headlined. Beat/missed take the status tones
+(`--accent-ok` / `--accent-alert`), NOT the market-direction colours — an
+earnings outcome is a status, not a price move, so principle 8's
+accent-only rule for chart nodes is untouched. "Met" is a 1% band around the
+estimate (`earningsMath.ts`, shared with `earnings-report-list` so the two
+can't disagree). Default `variant: 'trend'` renders exactly as before.
+
+**valuation-comparison** — node-addition test: What single question does it
+answer? "How does this asset's valuation compare with its sector's and its
+industry's?" Why can't an existing node answer it? `bar-series` and
+`contribution-bars` are bound to a SeriesDataSet and draw chart bars; this is
+three authored literals (the asset's P/E, two benchmarks) read as a ranked
+comparison with the asset's own row emphasised. `comparison` is a multi-
+column table-shaped node, wrong for three numbers. `metric` shows one value,
+no peer context. Why is prose insufficient? "15.6x vs 12.9x and 14.1x" loses
+the at-a-glance "above both" read. Literal-prop, facts register, permanent.
+Benchmarks are optional; with none, the asset's multiple stands alone with an
+honest note. Equity-token only (`TradableAssetSchema.valuation?`).
+
+**price-target-chart** — node-addition test: What single question does it
+answer? "Where does the price sit against what analysts expect?" Why can't
+`analyst-consensus` answer it? That node is the compact Overview preview — a
+three-bucket bar and a horizontal low/average/high axis read together. This
+is the Analysis tab's full-size view of the second fact only: a vertical
+range with the average target and the current price joined by a stem, and the
+gap stated as a percentage sentence. Third-party opinion, facts register,
+never Merlin's recommendation. Applies to equities and crypto alike.
+
+**sentiment-radar** — node-addition test: What single question does it
+answer? "How are analysts' ratings spread across the five steps (Strong Sell
+… Strong Buy)?" Why can't `analyst-consensus` answer it? Its bar collapses
+five steps into bearish/neutral/bullish. A radar keeps all five axes and shows
+the SHAPE of the opinion — polarised, clustered, lopsided. `ring-chart` is a
+share-of-whole donut, wrong for five ordered ratings. The stance headline
+(Bullish / Neutral / Bearish) is a computation over the counts, not an
+opinion. `AnalystConsensusSchema.ratings?` is optional and must agree with
+`distribution` (schema refinement) — two sources for one fact never disagree.
+Facts register, third-party opinion.
+
+**earnings-report-list** — node-addition test: What single question does it
+answer? "When does it report next, and how did each past report land?" Why
+can't an existing node answer it? `data-table` is a generic grid with no
+date badge, paired expected/previous figures or beat/met/missed margin;
+`earnings-history-chart` is a chart of the same quarters, not a ledger.
+Rows: the scheduled report first (expected revenue and EPS with the previous
+quarter beside them), then every reported quarter newest-first. Facts
+register. Informational only — no calendar, alert or Buy/Sell action, per
+this page's standing non-goal. Equity-token only (`nextEarnings?`,
+`earningsHistory?`).
+
+**financial-statement-chart** — node-addition test (2026-11-06, Financials
+tab): What single question does it answer? "How have this statement's
+headline lines moved, year by year, and what ratio do they imply?" — one or
+two bars per fiscal year (amounts, left axis) with a ratio line laid over
+them (percent, right axis). Why can't an existing node answer it? `bar-series`
+draws grouped bars on ONE axis with no overlay; `time-series`' combo variant
+puts volume bars UNDER a price line on a date axis, not paired per period with
+a second percent axis; `earnings-history-chart` is EPS-only. Forcing the ratio
+into a second `bar-series` would plot a 21% margin on a billions axis. Why is
+prose insufficient? Five years of two amounts and a margin is a shape, not a
+sentence. Literal-prop, facts register, permanent; every series must carry
+exactly one value per period (schema refinement). The ratio is computed from
+the raw statement lines (`engine/financials.ts`), never authored beside them.
+Equity-token only (`TradableAssetSchema.financials?`).
+
+**financial-summary** — node-addition test: What single question does it
+answer? "What is the headline change, and what are the latest figures?" — the
+companion to a `financial-statement-chart`: one headline number, then a legend
+of the latest period's values whose markers repeat the chart's own colours,
+then the fiscal year. Why can't `metric-grid` answer it? It has no legend
+semantics tying each value to a plotted series (filled dot per bar, ring for
+the line) and no centred headline-plus-footnote shape; `metric` is one value.
+Literal-prop, pre-formatted strings like `metric`; facts register, permanent.
+
 **price-movement-timeline** — node-addition test against signal-feed AND
 news-feed (this node sits close to both, requires an explicit test against
 each, not just one): What single question does it answer? "What

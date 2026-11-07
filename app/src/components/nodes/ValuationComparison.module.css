@@ -1,0 +1,51 @@
+.root {
+  display: grid;
+  gap: var(--space-24);
+}
+
+.headline {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  text-align: center;
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(var(--space-64), auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.track {
+  width: 100%;
+  height: var(--space-4);
+  overflow: visible;
+}
+
+.rail,
+.bar,
+.barAsset {
+  vector-effect: non-scaling-stroke;
+  stroke-width: var(--space-4);
+  stroke-linecap: round;
+}
+
+.rail {
+  stroke: var(--edge);
+  stroke-width: 1px;
+  stroke-dasharray: var(--space-4) var(--space-4);
+}
+
+.bar {
+  stroke: var(--ink-muted);
+}
+
+.barAsset {
+  stroke: var(--accent-signal);
+}

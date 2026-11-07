@@ -1,0 +1,24 @@
+/* One panelFlat pane per day: surface + --edge outline from the shared
+   class, hairlines in the same --edge inside (one edge language).
+   overflow:hidden keeps row hover tints inside the rounded corners.
+   Gap between panes is the ratified page-section gap (--space-16). */
+.feed {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.pane {
+  overflow: hidden;
+}
+
+.groupHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--edge);
+}
+
+.item + .item {
+  border-top: 1px solid var(--edge);
+}

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { Grid } from '@astryxdesign/core/Grid';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { MarketPulseCard, type MarketPulseItem } from './MarketPulseCard';
+import type { MarketPulseItem } from './MarketPulseCard';
+import { MarketPulseFeed } from './MarketPulseFeed';
 import marketPulseJson from '../../../universe/marketPulse.json';
 import { useSessionStore } from '../../engine/stores/sessionStore';
 import { useArtifactStore } from '../../engine/stores/artifactStore';
@@ -50,7 +50,7 @@ export function MarketPulsePage() {
   // same event as submitting a query from Home or LandingState — it must
   // land on Home so the user actually sees the turn appear and the trail
   // play, not just an artifact silently landing in the global stack while
-  // they're still looking at this page's card grid. Re-opening an
+  // they're still looking at this page's feed. Re-opening an
   // already-investigated card's own result doesn't need to leave Market
   // Pulse — the stack is global, it's already visible from here.
   function handleClick(card: MarketPulseItem) {
@@ -68,22 +68,13 @@ export function MarketPulsePage() {
       {cards.length === 0 ? (
         <EmptyState title="Nothing surfaced yet" description="The agent hasn't flagged anything new this session." />
       ) : (
-        // gap={4} (16px): ratified page-section/card-grid gap
-        // (node-vocabulary.md Shell section, 2026-08-10) — found via
-        // merlin-layout-law's sweep (2026-08-13); was gap={3}/12px,
-        // never compared against Discover's sibling card grid.
-        // Two columns at most (2026-10-25, reference: ElevenLabs' template
-        // grid) — headlines are full sentences and read better wider.
-        <Grid columns={{ minWidth: 280, max: 2 }} gap={4}>
-          {cards.map((card) => (
-            <MarketPulseCard
-              key={card.id}
-              item={card}
-              isInvestigated={artifactRefByIntent.has(card.intent)}
-              onSelect={() => handleClick(card)}
-            />
-          ))}
-        </Grid>
+        // Vertical feed in one date-grouped pane (2026-11-06, direct order —
+        // was a 2-column card grid); see MarketPulseFeed.tsx.
+        <MarketPulseFeed
+          items={cards}
+          isInvestigated={(card) => artifactRefByIntent.has(card.intent)}
+          onSelect={handleClick}
+        />
       )}
     </PageShell>
   );

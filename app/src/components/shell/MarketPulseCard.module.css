@@ -1,18 +1,64 @@
-/* Market Pulse card, after ElevenLabs' template cards (2026-10-25): rounder
-   than panelFlat's default. Hover is ClickableCard's own ::after tint (5%,
-   measured); a second fill here stacked on it and read too grey. The
-   :not(#\#) chain matches the codebase's way of outranking Astryx's
-   ID-inflated atomic classes without !important. */
-.card:not(#\#):not(#\#):not(#\#) {
-  border-radius: var(--radius-12);
+/* Market Pulse feed row (2026-11-06; was a grid card after ElevenLabs'
+   template cards, 2026-10-25). Chrome-free: the pane's own surface and the
+   hairlines between rows (MarketPulseFeed.module.css) carry the structure.
+   Hover is ClickableCard's own ::after tint. The :not(#\#) chain matches
+   the codebase's way of outranking Astryx's ID-inflated atomic classes
+   without !important. */
+.row:not(#\#):not(#\#):not(#\#) {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.moduleIcon {
-  display: inline-flex;
-  flex-shrink: 0;
-  /* Optically centres the 16px glyph on the title's first line. */
+/* Ticker column | time | text | deltas. The 120px and 48px columns are raw: no
+   layout-width token exists, same posture as glow.module.css's rail width.
+   Collapses on mobile (same 768px break as PageShell). */
+.grid {
+  display: grid;
+  grid-template-columns: 120px 48px minmax(0, 1fr) auto;
+  gap: var(--space-24);
+  align-items: start;
+}
+
+.gridPlain {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: var(--space-24);
+  align-items: start;
+}
+
+.time {
   padding-block-start: var(--space-2);
-  color: var(--ink-secondary);
+}
+
+.entities,
+.body {
+  min-width: 0;
+}
+
+/* The logo marks are transparent SVGs; on their own they read as loose
+   glyphs, not stacked circles. Each avatar gets an opaque disc, a hairline
+   and a ring in the pane colour so the overlap reads as separate circles
+   (the AI-chat sources-stack look). Targets Astryx's own stable
+   .astryx-avatar class; the marks are inset so wide wordmarks aren't cropped
+   by the circle. */
+.stack :global(.astryx-avatar) {
+  background-color: var(--surface-1);
+  box-shadow: 0 0 0 var(--space-2) var(--surface-1), inset 0 0 0 1px var(--edge);
+}
+
+.stack :global(.astryx-avatar) img {
+  box-sizing: border-box;
+  padding: var(--space-8);
+  object-fit: contain;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
 }
 
 /* Surfaced stake keeps the voice face (register law, see MarketPulseCard.tsx). */
@@ -20,12 +66,29 @@
   font-family: var(--face-voice);
 }
 
-/* Outlined pill, as in the reference. Overrides the global square-cornered
-   .astryx-token rule (source chips) and default's grey token fill for this
-   chip only. */
-.chip:not(#\#):not(#\#) {
-  border-radius: var(--radius-full);
-  background-color: transparent;
-  border: 1px solid var(--edge);
-  color: var(--ink-primary);
+.deltas {
+  display: grid;
+  gap: var(--space-8);
+  justify-items: end;
+}
+
+.delta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+@media (max-width: 768px) {
+  .grid,
+  .gridPlain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+
+  .deltas {
+    grid-auto-flow: column;
+    justify-content: start;
+    justify-items: start;
+    gap: var(--space-16);
+  }
 }

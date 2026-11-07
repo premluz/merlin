@@ -1,33 +1,58 @@
-/* Selected/active state for the pane toggle controls (ArtifactStackControl,
-   ChatPaneControl) — direct feedback, 2026-08-04: Astryx's own `primary`
-   variant (a full solid --color-accent fill) was too heavy for "this pane
-   is open," which reads better as a soft accent layer, same weight class
-   as a hover overlay rather than a solid button. Base on `ghost` (see the
-   two control components), add this class only when selected.
-
-   color-mix(in srgb, var(--accent-signal) N%, transparent) is the same
-   technique Astryx's own ClickableCard hover overlay already uses
-   (`color-mix(in srgb, currentColor 5%, transparent)`) — a derivation
-   from an existing token, not a new raw color; scales correctly with
-   whichever theme's --accent-signal is active, no per-theme value needed.
-
-   Explicit :hover/:active progression, not relying on Astryx's own ghost
-   hover to layer on top: Astryx's variant hover/active sets `background:
-   linear-gradient(...)` (the shorthand), which resets background-color
-   to transparent for anything it doesn't specify — verified against
-   Button.tsx's own source, not assumed. Left to itself, hovering a
-   selected button would silently drop this tint back to nothing instead
-   of adding to it (the exact "hover on pressed also should be there" gap
-   reported). Explicit states here are what keep it visible and
-   progressive as the interaction gets more active. */
-.selected {
-  background-color: color-mix(in srgb, var(--accent-signal) 16%, transparent);
+/* Match tab selection tokens; the theme supplies the resting outline.
+   Suppress Astryx's overlay so selected hover uses the same single fill. */
+.control:global(.astryx-button)[aria-pressed='true'] {
+  color: var(--ink-primary);
+  background-color: var(--surface-selected);
+  background-image: none;
 }
 
-.selected:hover {
-  background-color: color-mix(in srgb, var(--accent-signal) 24%, transparent);
+.control:global(.astryx-button)[aria-pressed='true']:hover {
+  background-color: var(--surface-selected-hover);
 }
 
-.selected:active {
-  background-color: color-mix(in srgb, var(--accent-signal) 32%, transparent);
+.ask:global(.astryx-button) {
+  position: relative;
+  isolation: isolate;
+}
+
+.ask:global(.astryx-button)::before,
+.ask:global(.astryx-button)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.ask:global(.astryx-button)::before {
+  inset-inline: 25%;
+  height: var(--space-12);
+  background: radial-gradient(ellipse at center bottom, var(--accent-signal), transparent 72%);
+  filter: blur(var(--blur-8));
+  opacity: var(--opacity-18);
+}
+
+.ask:global(.astryx-button)::after {
+  inset-inline: var(--space-8);
+  height: var(--space-2);
+  background: linear-gradient(to right, transparent, var(--accent-signal), transparent);
+  opacity: var(--opacity-20);
+}
+
+.ask:global(.astryx-button):hover::before,
+.ask:global(.astryx-button):focus-visible::before {
+  animation: askBeamTravel var(--duration-1600) var(--ease-standard) infinite;
+}
+
+@keyframes askBeamTravel {
+  0%, 100% { transform: translateX(-40%); }
+  50% { transform: translateX(40%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask:global(.astryx-button):hover::before,
+  .ask:global(.astryx-button):focus-visible::before {
+    animation: none;
+  }
 }

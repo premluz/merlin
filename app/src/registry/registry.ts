@@ -29,6 +29,12 @@ import { NewsFeedPropsSchema } from '../contracts/props/news-feed';
 import { AnalystConsensusPropsSchema } from '../contracts/props/analyst-consensus';
 import { AssetPriceHeaderPropsSchema } from '../contracts/props/asset-price-header';
 import { EarningsHistoryChartPropsSchema } from '../contracts/props/earnings-history-chart';
+import { FinancialStatementChartPropsSchema } from '../contracts/props/financial-statement-chart';
+import { FinancialSummaryPropsSchema } from '../contracts/props/financial-summary';
+import { ValuationComparisonPropsSchema } from '../contracts/props/valuation-comparison';
+import { PriceTargetChartPropsSchema } from '../contracts/props/price-target-chart';
+import { SentimentRadarPropsSchema } from '../contracts/props/sentiment-radar';
+import { EarningsReportListPropsSchema } from '../contracts/props/earnings-report-list';
 import { PriceMovementTimelinePropsSchema } from '../contracts/props/price-movement-timeline';
 import { AiRationaleRailPropsSchema } from '../contracts/props/ai-rationale-rail';
 import { TrendChartPropsSchema } from '../contracts/props/trend-chart';
@@ -155,6 +161,30 @@ export const registry: Record<string, RegistryEntry> = {
   'earnings-history-chart': {
     component: lazy(() => import('../components/nodes/EarningsHistoryChart').then((m) => ({ default: m.EarningsHistoryChart }))),
     propSchema: EarningsHistoryChartPropsSchema,
+  },
+  'financial-statement-chart': {
+    component: lazy(() => import('../components/nodes/FinancialStatementChart').then((m) => ({ default: m.FinancialStatementChart }))),
+    propSchema: FinancialStatementChartPropsSchema,
+  },
+  'financial-summary': {
+    component: lazy(() => import('../components/nodes/FinancialSummary').then((m) => ({ default: m.FinancialSummary }))),
+    propSchema: FinancialSummaryPropsSchema,
+  },
+  'valuation-comparison': {
+    component: lazy(() => import('../components/nodes/ValuationComparison').then((m) => ({ default: m.ValuationComparison }))),
+    propSchema: ValuationComparisonPropsSchema,
+  },
+  'price-target-chart': {
+    component: lazy(() => import('../components/nodes/PriceTargetChart').then((m) => ({ default: m.PriceTargetChart }))),
+    propSchema: PriceTargetChartPropsSchema,
+  },
+  'sentiment-radar': {
+    component: lazy(() => import('../components/nodes/SentimentRadar').then((m) => ({ default: m.SentimentRadar }))),
+    propSchema: SentimentRadarPropsSchema,
+  },
+  'earnings-report-list': {
+    component: lazy(() => import('../components/nodes/EarningsReportList').then((m) => ({ default: m.EarningsReportList }))),
+    propSchema: EarningsReportListPropsSchema,
   },
   'price-movement-timeline': {
     component: lazy(() => import('../components/nodes/PriceMovementTimeline').then((m) => ({ default: m.PriceMovementTimeline }))),

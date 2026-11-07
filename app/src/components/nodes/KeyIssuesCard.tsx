@@ -29,16 +29,9 @@ import styles from './KeyIssuesCard.module.css';
 // with the "Bullish"/"Bearish" label as one unit. Each pane also gets its
 // own subtle top-left glow matching its badge color — glow.module.css's
 // existing primitive, reused (its own gate required proving reuse
-// outside TradableAsset's TrendChart, its first consumer) — PLUS a
-// bottom glow (2026-08-16 follow-up), the same primitive's .bottomWide
-// variant combined on the same element (glow.module.css splits
-// .topLeft/.topRight onto ::before and .bottom*/::after onto ::after so
-// both can stack), same --glow-color driving both. .bottomWide, not
-// .bottom: KeyIssuesCard's own wider/lower-set sizing, supplied directly
-// against its live-inspected output — kept as its own class rather than
-// editing .bottom, which stays TrendChart's own already-confirmed
-// "flush, no overflow" values (a shared class edit here would have
-// silently changed TrendChart's glow too). --glow-strength set to
+// outside TradableAsset's TrendChart, its first consumer). The bottom
+// glow (.bottomWide, added 2026-08-16) was removed 2026-11-06, direct
+// feedback: "bullish bearish remove glow bottom". --glow-strength set to
 // --tint-subtle on both panes (2026-08-18 sweep, direct feedback: "all
 // gradients... key issues, bullish, bearish... should be subtle, we
 // added that scale") — this file was cited by name as still on
@@ -56,7 +49,7 @@ export function KeyIssuesCard({ title, issues }: KeyIssuesCardProps) {
         <Collapsible key={issue.topic} trigger={<Text type="body" weight="medium">{issue.topic}</Text>} defaultIsOpen={index === 0}>
           <div className={styles.issueBody}>
             <div
-              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.topLeft} ${glowStyles.bottomWide} ${glowStyles.clipped}`}
+              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.topLeft} ${glowStyles.clipped}`}
               style={{ '--glow-color': 'var(--delta-up)', '--glow-strength': 'var(--tint-subtle)' } as React.CSSProperties}
             >
               <div className={glowStyles.content}>
@@ -70,7 +63,7 @@ export function KeyIssuesCard({ title, issues }: KeyIssuesCardProps) {
               </div>
             </div>
             <div
-              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.topLeft} ${glowStyles.bottomWide} ${glowStyles.clipped}`}
+              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.topLeft} ${glowStyles.clipped}`}
               style={{ '--glow-color': 'var(--delta-down)', '--glow-strength': 'var(--tint-subtle)' } as React.CSSProperties}
             >
               <div className={glowStyles.content}>

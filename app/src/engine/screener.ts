@@ -1,6 +1,8 @@
 import entitiesJson from "../../universe/entities.json";
 import { getMarketAssets, type MarketAsset } from "./assetDiscovery";
-import { getMockFilledAssets } from "./assetDiscoveryMock";
+import { CATEGORY_LABELS, getMockFilledAssets } from "./assetDiscoveryMock";
+import { assetSymbol } from "./tradableAsset";
+import fundamentalsJson from "../../universe/equityFundamentals.json";
 
 interface UniverseAttribute {
   label: string;
@@ -9,9 +11,25 @@ interface UniverseAttribute {
 
 interface UniverseEntityRecord {
   entity?: { attributes?: UniverseAttribute[] };
+  venue?: string;
+}
+
+// Authored fictional fundamentals (universe/equityFundamentals.json) exist
+// only for equities; bonds, funds, commodities and crypto have none, and
+// none is invented for them — their cells render empty.
+export interface EquityFundamentals {
+  sector: string;
+  fy1GrowthPct: number;
+  earningsDate: string | null;
+  earningsIsEstimate: boolean;
+  ebitda: number;
+  pe: number;
+  evSales: number;
+  avgVolume: number;
 }
 
 const entities = entitiesJson as Record<string, UniverseEntityRecord>;
+const fundamentals = fundamentalsJson as Record<string, EquityFundamentals>;
 
 // Matches Discover's own fill, so every card you can browse can be screened.
 const CARDS_PER_CATEGORY = 12;
@@ -51,6 +69,11 @@ export interface ScreenerAsset {
   marketCap: number | undefined;
   riskScore: number | undefined;
   jurisdiction: string | undefined;
+  ticker: string;
+  currency: 'USD' | 'EUR';
+  sector: string;
+  exchange: string | undefined;
+  equity: EquityFundamentals | undefined;
 }
 
 const MAGNITUDE: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
@@ -82,7 +105,15 @@ function parseRiskScore(value: string | number | undefined): number | undefined 
 export function getScreenerAssets(): ScreenerAsset[] {
   return getMockFilledAssets(getMarketAssets(), CARDS_PER_CATEGORY).map((asset) => {
     const jurisdiction = attribute(asset.id, 'Jurisdiction');
+    const equity = fundamentals[asset.id];
+    const exchange = attribute(asset.id, 'Exchange') ?? entities[asset.id]?.venue;
     return {
+      ticker: assetSymbol(asset.id, asset.name),
+      // Euro-denominated paper is the only non-USD quote in the universe.
+      currency: String(asset.outstanding ?? attribute(asset.id, 'Outstanding') ?? '').startsWith('€') ? 'EUR' : 'USD',
+      sector: equity?.sector ?? CATEGORY_LABELS[asset.category] ?? asset.type,
+      exchange: exchange === undefined ? undefined : String(exchange),
+      equity,
       asset,
       marketCap: asset.marketCap ?? (() => {
         const raw = attribute(asset.id, 'Market cap', 'Market Cap');

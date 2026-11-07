@@ -70,6 +70,12 @@ const SIZES = {
   large: { box: 'var(--space-48)', mark: 'var(--space-32)' },
 } as const;
 
+// Exported so other logo surfaces (the stacked Avatar group on Market Pulse)
+// show the same mark an entity has everywhere else.
+export function assetLogoSrc(id: string): string {
+  return `/logos/${LOGO_FILES[hashToIndex(id, LOGO_FILES.length)]}`;
+}
+
 export function AssetLogo({ id, size = 'default' }: { id: string; size?: keyof typeof SIZES }) {
   const [failed, setFailed] = useState(false);
   const { box, mark } = SIZES[size];
@@ -89,8 +95,6 @@ export function AssetLogo({ id, size = 'default' }: { id: string; size?: keyof t
     );
   }
 
-  const file = LOGO_FILES[hashToIndex(id, LOGO_FILES.length)];
-
   // Outer box stays the same 32x32 slot the swatch fallback uses (layout
   // consistency across grid/table/strip rows); the mark itself renders at
   // 24x24, centered inside it — these are generic external SVGs of
@@ -109,7 +113,7 @@ export function AssetLogo({ id, size = 'default' }: { id: string; size?: keyof t
       }}
     >
       <img
-        src={`/logos/${file}`}
+        src={assetLogoSrc(id)}
         alt=""
         style={{
           width: mark,

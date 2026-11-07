@@ -8,6 +8,7 @@ import marketPulseJson from '../../../universe/marketPulse.json';
 import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
 import { submitQuery } from '../../engine/submitQuery';
 import { ApprovalModeMenu } from './ApprovalModeMenu';
+import { useComposerBeam } from './useComposerBeam';
 import styles from './LandingState.module.css';
 import viewport from './ChatViewport.module.css';
 
@@ -59,6 +60,7 @@ function readMs(varName: string): number {
 export function LandingState() {
   const [value, setValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const beam = useComposerBeam(isSubmitting);
   const [isCollapsing, setIsCollapsing] = useState(false);
   const resolver = useMemo(() => createKeywordResolver(), []);
   const upperRef = useRef<HTMLDivElement>(null);
@@ -117,6 +119,7 @@ export function LandingState() {
 
           <div className={viewport.viewport}>
             <ChatComposer
+              {...beam}
               value={value}
               onChange={setValue}
               onSubmit={beginTransition}
@@ -165,8 +168,10 @@ export function LandingState() {
                           face, same as Market Pulse's own un-investigated cards.
                           A card is a signal (headline + stake), never an action
                           description — the correction that renamed heading/body
-                          to headline/stake. */}
-                      <Text type="supporting" color="secondary" style={{ fontFamily: 'var(--face-voice)' }}>
+                          to headline/stake. Body size, not supporting: the
+                          serif voice face doesn't hold up below 14px
+                          (2026-11-07 typography review). */}
+                      <Text type="body" color="secondary" style={{ fontFamily: 'var(--face-voice)' }}>
                         {suggestion.stake}
                       </Text>
                     </VStack>

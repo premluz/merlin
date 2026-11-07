@@ -1,0 +1,45 @@
+.root {
+  display: grid;
+  gap: var(--space-16);
+  justify-items: center;
+  text-align: center;
+}
+
+.headline {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.chart {
+  width: 100%;
+  max-width: calc(var(--space-64) * 5);
+  height: auto;
+  overflow: visible;
+}
+
+.ring,
+.spoke {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1px;
+}
+
+.shape {
+  fill: var(--accent-signal);
+  fill-opacity: var(--tint-medium);
+  stroke: var(--accent-signal);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+
+.label {
+  fill: var(--ink-secondary);
+  font-size: var(--text-12);
+  letter-spacing: var(--tracking-12);
+}
+
+.count {
+  fill: var(--ink-primary);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}

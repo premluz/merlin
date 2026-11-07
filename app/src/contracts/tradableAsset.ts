@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { ThinkingStepSourceSchema } from "./thinking";
 import { AnalystConsensusSchema } from "./props/analyst-consensus";
+import { FinancialsSchema } from "./financials";
+import { ValuationSchema } from "./props/valuation-comparison";
+import { NextEarningsSchema } from "./props/earnings-report-list";
 
 // Phase 20 WO-1: replaces EntityDetail (engine/entityDetail.ts, Phase 16/
 // 19). Equities, tokenized RWAs, and native crypto share this one shape —
@@ -221,6 +224,12 @@ export const TradableAssetSchema = z.object({
   // equity-token only — absent means genuinely none, never a forced
   // empty Earnings tab.
   earningsHistory: z.array(EarningsPointSchema).optional(),
+  // equity-token only, like earningsHistory: the P/E set against sector and
+  // industry, and the next scheduled report.
+  valuation: ValuationSchema.optional(),
+  // equity-token only: five fiscal years behind the Financials tab's charts.
+  financials: FinancialsSchema.optional(),
+  nextEarnings: NextEarningsSchema.optional(),
   priceMovementTimeline: z.array(TimelineEntrySchema),
   aiRationale: AiRationaleSchema,
   related: z.array(RelatedAssetSchema),

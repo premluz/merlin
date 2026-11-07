@@ -215,6 +215,13 @@ function trimToCompareCoverage<T extends { t: string }>(primary: T[], compare: T
 // SeriesDataSet payload time-series already knows how to render. Period
 // toggle uses SegmentedControl ("controls a value, not a view" — its own
 // doc comment — not TabList, which is page navigation).
+// Display label for a period key: the keys stay the contract's literals
+// (1H, 24H, MAX…), but "MAX" reads as a word, not an acronym, so it's
+// title-cased on screen only.
+export function periodLabel(period: TrendChartProps['periods'][number]): string {
+  return period === 'MAX' ? 'Max' : period;
+}
+
 const DEFAULT_PERIOD: TrendChartProps['periods'][number] = 'MAX';
 
 // Principle 8 exception, named and scoped (Phase 21, 2026-08-15 ruling,
@@ -357,9 +364,9 @@ export function TrendChart({
             <div className={styles.headerRow}>
               {title && <Text type="label">{title}</Text>}
               {!hidePeriodSelector && (
-                <SegmentedControl label="Period" value={activePeriod} onChange={(value) => setActivePeriod(value as TrendChartProps['periods'][number])}>
+                <SegmentedControl label="Period" size="sm" value={activePeriod} onChange={(value) => setActivePeriod(value as TrendChartProps['periods'][number])}>
                   {periods.map((period) => (
-                    <SegmentedControlItem key={period} value={period} label={period} />
+                    <SegmentedControlItem key={period} value={period} label={periodLabel(period)} />
                   ))}
                 </SegmentedControl>
               )}

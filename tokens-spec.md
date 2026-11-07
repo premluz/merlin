@@ -8,6 +8,11 @@ Sonnet: implement verbatim. All color authored in `oklch()` — hex is banned ev
 - Interactive/derived states use **relative color syntax**, never hand-authored second values:
   hover `oklch(from var(--x) calc(l + .05) c h)` · pressed `calc(l - .04)` · disabled `l calc(c * .3) h / .5`
 - Chroma discipline: neutrals ≤ .02, accents ≤ .19. Data UI, not a poster. Chroma increase request = report, don't apply.
+- Scoped exception, approved 2026-10-29: the decorative composer beam may use the Libraries.dev Voice `colorful` palette in `--voice-beam-color-1..7` only. These are not general signal, brand, or data hues; the source's higher chroma is intentionally retained for the glow.
+
+Voice beam palette (source sRGB values converted to OKLCH; colors map center-first, then left/right pairs):
+- Dark: `oklch(.67468 .22087 9.68)`, `oklch(.75996 .14361 235.53)`, `oklch(.62405 .25932 305.95)`, `oklch(.79247 .18235 153.56)`, `oklch(.76804 .16778 60.26)`, `oklch(.58717 .22631 274.22)`, `oklch(.75388 .12411 188.23)`.
+- Light: `oklch(.85971 .17278 88.56)`, `oklch(.79667 .11004 245.22)`, `oklch(.58861 .26597 314.55)`, `oklch(.68749 .17719 355.02)`, `oklch(.82153 .11595 54.73)`, `oklch(.73985 .13656 279.75)`, `oklch(.83647 .09102 214.46)`.
 
 ## Primitives (`tokens.base.css`)
 
@@ -16,7 +21,8 @@ Radii: 2 · 4 · 8 · 12 · full
 
 Type ◆
 - UI face: bridge to Astryx's default sans (log in astryx-bridge.md)
-- Data face: monospace stack for numerals, ids, coordinates, timestamps
+- Data face: monospace stack for machine identifiers and raw timestamps only (ids, hashes, coordinates). **Amended 2026-11-07, Prem's ruling F (typography review):** numerals — prices, deltas, table figures, chart axes — are set in the UI face with tabular figures (`font-variant-numeric: tabular-nums`), which every number outside the charts already was; mono on axes alone made charts read as a different system. Inter's tabular figures keep columns aligned without a second family.
+- Tracking and leading are per size step (`--tracking-*`, `--leading-*` in tokens.base.css), never one value for all sizes. Tracking follows Inter's dynamic-metrics curve (small text opens slightly, large text closes); leading tightens as size grows. Legibility floor: 11px. The voice face never below 14px.
 - Voice face (Phase 8E typography audit ruling — three-voice system): serif,
   Crimson (`"Crimson Text", "Crimson Pro", Crimson, Georgia, "Times New Roman",
   serif`) — reserved for the agent's interpretive prose only (text-block,
@@ -25,8 +31,8 @@ Type ◆
 - Tabular numerals on all data faces (`font-variant-numeric: tabular-nums`)
 
 Motion
-- Durations: 120 · 200 · 320 · 480 ms
-- Easings: `standard` cubic-bezier(.2,0,0,1) · `decel` cubic-bezier(0,0,.2,1) · `float` cubic-bezier(.16,1,.3,1)
+- Durations: 120 · 200 · 320 · 480 · 5250 ms
+- Easings: `standard` cubic-bezier(.2,0,0,1) · `decel` cubic-bezier(0,0,.2,1) · `float` cubic-bezier(.16,1,.3,1) · `linear` (constant-speed travel)
 
 Z-depth (shadow ∥ paired blur step) — shadow color oklch(0 0 0 / a)
 - z0: none ∥ 0

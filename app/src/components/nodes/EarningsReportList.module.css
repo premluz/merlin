@@ -1,0 +1,112 @@
+.root {
+  display: grid;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: var(--space-24);
+  padding-block: var(--space-12);
+}
+
+.row + .row {
+  border-top: 1px solid var(--edge);
+}
+
+.upcoming {
+  padding-block-end: var(--space-16);
+}
+
+.badge {
+  display: grid;
+  justify-items: center;
+  min-width: var(--space-48);
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-8);
+  background-color: var(--surface-hover);
+  line-height: 1.1;
+}
+
+.badgeMonth {
+  color: var(--accent-alert);
+  font-size: var(--text-11);
+  letter-spacing: var(--tracking-11);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+}
+
+.badgeDay {
+  color: var(--ink-primary);
+  font-size: var(--text-16);
+  letter-spacing: var(--tracking-16);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.period {
+  font-weight: var(--font-weight-semibold);
+}
+
+.title {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.figure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.chips {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: end;
+}
+
+.chip {
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-hover);
+  color: var(--ink-primary);
+  font-size: var(--text-12);
+  letter-spacing: var(--tracking-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.chipMuted {
+  color: var(--ink-secondary);
+}
+
+.labels {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.outcome {
+  text-align: end;
+}
+
+.beat .percent {
+  color: var(--accent-ok);
+}
+
+.missed .percent {
+  color: var(--accent-alert);
+}
+
+@media (max-width: 768px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+
+  .outcome {
+    grid-column: 2;
+    text-align: start;
+  }
+}

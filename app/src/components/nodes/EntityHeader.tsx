@@ -57,6 +57,7 @@ export function EntityHeader({ data, status }: EntityHeaderProps) {
             padding: 0,
             color: 'var(--ink-secondary)',
             fontSize: 'var(--text-13)',
+            letterSpacing: 'var(--tracking-13)',
             cursor: 'pointer',
           }}
         >

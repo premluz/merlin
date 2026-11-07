@@ -1,0 +1,76 @@
+/* Screener results table cells. Hover rounding, scroll containment and the
+   watch-trigger reveal come from EntityAssetTable.module.css (the same
+   classes are applied to this table's wrapper), so this file only styles
+   what is new here. */
+.companyButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.companyText {
+  min-width: 0;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccy {
+  display: inline-block;
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-4);
+  background-color: var(--surface-hover);
+  color: var(--ink-secondary);
+  font-size: var(--text-11);
+  letter-spacing: var(--tracking-11);
+}
+
+.growth {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.up {
+  color: var(--delta-up);
+}
+
+.down {
+  color: var(--delta-down);
+}
+
+.perf {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-12);
+}
+
+.pill {
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-4);
+  font-size: var(--text-12);
+  letter-spacing: var(--tracking-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.pillUp {
+  background-color: var(--delta-up-bg);
+  color: var(--delta-up);
+}
+
+.pillDown {
+  background-color: var(--delta-down-bg);
+  color: var(--delta-down);
+}

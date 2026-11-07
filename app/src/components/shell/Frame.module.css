@@ -286,6 +286,18 @@
   animation-fill-mode: backwards;
 }
 
+/* Entity Detail arrival (2026-11-06): the exit's mirror — the page scales up
+   from --motion-recede, settles up from --motion-rise and fades in, on the
+   enter tokens. Same distance tokens as .sequenceRecede, so the two can't
+   drift apart, and reduced motion zeroes both to a plain fade. */
+.sequenceArrive {
+  animation-name: sequence-arrive;
+  animation-duration: var(--motion-enter-duration);
+  animation-timing-function: var(--motion-enter-ease);
+  animation-fill-mode: backwards;
+  transform-origin: 50% 50%;
+}
+
 /* Entity Detail exit (motion-brief.md §5): the whole page recedes — scales
    to --motion-recede and settles down by --motion-rise while fading. The
    content column doesn't scroll (its pane does), so its centre IS the
@@ -308,6 +320,17 @@
   to {
     opacity: 0;
     transform: translateY(var(--motion-rise)) scale(var(--motion-recede));
+  }
+}
+
+@keyframes sequence-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise)) scale(var(--motion-recede));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 

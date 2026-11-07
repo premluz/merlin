@@ -18,7 +18,7 @@ import { CATEGORY_LABELS } from '../../engine/assetDiscoveryMock';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { PageShell } from './PageShell';
 import { PageSection } from './PageSection';
-import { EntityAssetTable } from './EntityAssetTable';
+import { ScreenerTable } from './ScreenerTable';
 import styles from './ScreenerPage.module.css';
 
 const PAGE_UI_KEY = 'screener';
@@ -51,7 +51,7 @@ const labelFor = (category: string) => CATEGORY_LABELS[category] ?? category;
 // Screener (2026-10-25, nav consolidation order): Discover's category filter
 // generalized — yield range, market cap, risk score, category, jurisdiction —
 // over the same assets Discover shows, results in the same category-aware
-// table (EntityAssetTable). No new architecture: the criteria and filtering
+// table (ScreenerTable, the reference's flat cross-asset columns). No new architecture: the criteria and filtering
 // live in engine/screener.ts, this page is controls + a table. Criteria
 // persist in pageUiState so coming back from an asset's detail page keeps the
 // screen. A row without a value for an active criterion never matches it —
@@ -66,7 +66,6 @@ export function ScreenerPage() {
 
   const results = useMemo(() => applyCriteria(allAssets, criteria), [criteria]);
   const isDefault = JSON.stringify(criteria) === JSON.stringify(DEFAULT_CRITERIA);
-  const [onlyCategory] = criteria.categories.length === 1 ? criteria.categories : [];
 
   return (
     <PageShell title="Screener" scrollRestoreKey={PAGE_UI_KEY}>
@@ -135,7 +134,7 @@ export function ScreenerPage() {
         </Text>
       </PageSection>
       <PageSection title="Results" source={`${results.length} of ${allAssets.length} assets`}>
-        <EntityAssetTable assets={results.map((row) => row.asset)} onOpenDetail={openEntityDetail} {...(onlyCategory !== undefined ? { category: onlyCategory } : {})} />
+        <ScreenerTable rows={results} onOpenDetail={openEntityDetail} />
       </PageSection>
     </PageShell>
   );

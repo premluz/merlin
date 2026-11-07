@@ -1,0 +1,24 @@
+/* Each statement is a chart (wide) with its summary (narrow) beside it, two
+   rows. Same container-query posture as AssetAnalysisTab.module.css: the
+   pane's own width decides when it folds to one column; the 860px break is a
+   raw value for the reason documented in AssetOverviewTab.module.css. */
+.container {
+  container-type: inline-size;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-16);
+}
+
+.grid > * {
+  display: grid;
+  height: 100%;
+}
+
+@container (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

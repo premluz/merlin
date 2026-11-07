@@ -3,6 +3,7 @@ import { ChatComposer, ChatComposerInput } from '@astryxdesign/core/Chat';
 import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
 import { submitQuery } from '../../engine/submitQuery';
 import { ApprovalModeMenu } from './ApprovalModeMenu';
+import { useComposerBeam } from './useComposerBeam';
 
 // The composer only — docked at the bottom of Frame's flex column (Frame.tsx).
 // The running query log lives in Frame's scrollable content area, not here.
@@ -18,6 +19,7 @@ import { ApprovalModeMenu } from './ApprovalModeMenu';
 export function ChatBar() {
   const [value, setValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const beam = useComposerBeam(isSubmitting);
   const resolver = useMemo(() => createKeywordResolver(), []);
 
   const handleSubmit = async (submittedValue: string) => {
@@ -30,6 +32,7 @@ export function ChatBar() {
 
   return (
     <ChatComposer
+      {...beam}
       value={value}
       onChange={setValue}
       onSubmit={handleSubmit}

@@ -1,0 +1,52 @@
+.root {
+  display: grid;
+  gap: var(--space-32);
+  align-content: space-between;
+  height: 100%;
+}
+
+.header {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  text-align: center;
+}
+
+.rows {
+  display: grid;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding-block: var(--space-12);
+}
+
+.row + .row {
+  border-top: 1px solid var(--edge);
+}
+
+.marker {
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+}
+
+.barA {
+  background-color: var(--accent-signal);
+}
+
+.barB {
+  background-color: var(--viz-2);
+}
+
+.line {
+  border: 2px solid var(--ink-secondary);
+}
+
+.footnote {
+  text-align: center;
+}

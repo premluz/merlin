@@ -44,3 +44,18 @@ export const Empty: Story = {
     points: [],
   },
 };
+
+// Surprise variant (Analysis tab): dots per quarter labelled beat/met/missed.
+export const Surprise: Story = {
+  decorators: [(Story) => <div style={{ width: '520px' }}><Story /></div>],
+  args: {
+    variant: 'surprise',
+    title: 'EPS vs estimate',
+    points: [
+      { period: 'Q4 2025', epsActual: 0.64, epsEstimate: 0.63, revenue: 634000000, reportedAt: '2026-02-10' },
+      { period: 'Q1 2026', epsActual: 0.52, epsEstimate: 0.65, revenue: 590000000, reportedAt: '2026-05-05' },
+      { period: 'Q2 2026', epsActual: 0.64, epsEstimate: 0.64, revenue: 661000000, reportedAt: '2026-07-28' },
+      { period: 'Q3 2026', epsActual: 0.7, epsEstimate: 0.66, revenue: 671000000, reportedAt: '2026-10-27' },
+    ],
+  },
+};

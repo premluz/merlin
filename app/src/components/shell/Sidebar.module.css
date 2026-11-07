@@ -64,6 +64,30 @@
   align-items: center;
   gap: var(--space-8);
 }
+
+.searchShortcut {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+}
+
+.searchShortcutGhost kbd {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Keep the existing ghost variant flat here without changing tab/chip rings. */
+.nav :global(.astryx-button[data-variant='ghost']:not(:disabled)) {
+  box-shadow: none;
+}
+
+:global(button[data-testid='sidebar-search-item']:hover) .searchShortcut {
+  visibility: visible;
+  opacity: 1;
+}
+
 /* Nav side padding + collapse motion (2026-10-25, direct feedback: "more
    generous side padding"; then "collapsed and expanded should have the same
    padding so the menu doesn't move; we need a collapse animation").
@@ -94,6 +118,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nav:global(.astryx-side-nav):not(#\#):not(#\#):not(#\#):not(#\#) {
+    transition: none;
+  }
+
+  .searchShortcut {
     transition: none;
   }
 }

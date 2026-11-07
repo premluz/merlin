@@ -20,7 +20,8 @@
   justify-content: center;
   font-family: var(--face-ui);
   font-size: var(--text-13);
-  font-weight: 600;
+  letter-spacing: var(--tracking-13);
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
   color: var(--ink-primary);
 }

@@ -3,8 +3,6 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { ToggleButtonGroup, ToggleButton } from '@astryxdesign/core/ToggleButton';
-import { AnalystConsensus } from '../nodes/AnalystConsensus';
-import { EarningsHistoryChart } from '../nodes/EarningsHistoryChart';
 import { PriceMovementTimeline } from '../nodes/PriceMovementTimeline';
 import { AiRationaleRail } from '../nodes/AiRationaleRail';
 import { TrendChart } from '../nodes/TrendChart';
@@ -15,9 +13,10 @@ import { usePageStore } from '../../engine/stores/pageStore';
 import { PageShell } from './PageShell';
 import { EntityPaneTitle } from './EntityPaneTitle';
 import { AssetOverviewTab } from './AssetOverviewTab';
-import { AssetKeyStatsTable } from './AssetKeyStatsTable';
-import { AssetSnippetCard } from './AssetSnippetCard';
 import { AnimatedListItem } from './AnimatedListItem';
+import { AssetFinancialsTab } from './AssetFinancialsTab';
+import { AssetAnalysisTab } from './AssetAnalysisTab';
+import { AssetEarningsTab } from './AssetEarningsTab';
 
 type AssetDetailTab = 'overview' | 'financials' | 'analysis' | 'earnings' | 'news' | 'historical-data';
 
@@ -120,30 +119,11 @@ export function EntityDetailPage() {
         <AssetOverviewTab asset={asset} onOpenTab={setActiveTab} onOpenRelated={openEntityDetail} />
       )}
 
-      {activeTab === 'financials' && (
-        <>
-          <AnimatedListItem index={0}>
-            <AssetKeyStatsTable title="Key statistics" stats={asset.keyStatsTable} />
-          </AnimatedListItem>
-          <AnimatedListItem index={1}>
-            <AssetSnippetCard snippet={asset.snippet} />
-          </AnimatedListItem>
-        </>
-      )}
+      {activeTab === 'financials' && <AssetFinancialsTab asset={asset} />}
 
-      {activeTab === 'analysis' && asset.analystConsensus && (
-        <AnimatedListItem index={0}>
-          <Panel title="Analyst consensus">
-            <AnalystConsensus consensus={asset.analystConsensus} />
-          </Panel>
-        </AnimatedListItem>
-      )}
+      {activeTab === 'analysis' && asset.analystConsensus && <AssetAnalysisTab asset={asset} />}
 
-      {activeTab === 'earnings' && asset.earningsHistory && (
-        <AnimatedListItem index={0}>
-          <EarningsHistoryChart title="Earnings history" points={asset.earningsHistory} />
-        </AnimatedListItem>
-      )}
+      {activeTab === 'earnings' && asset.earningsHistory && <AssetEarningsTab asset={asset} />}
 
       {activeTab === 'news' && (
         <>

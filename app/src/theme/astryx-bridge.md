@@ -484,20 +484,24 @@ than assumed.
 
 ## Neumorphic shading on `.astryx-list-item`/`.astryx-item`/`.astryx-button` — 2026-08-07
 
-New cross-theme addition, direct order ("very subtle shadows on buttons and
+Cross-theme addition, direct order ("very subtle shadows on buttons and
 main pane," Linear reference). `--shading-raised` (tokens.base.css: paired
 inset box-shadows, light-top/dark-bottom) applied via `box-shadow` on:
 - `.astryx-list-item[aria-selected='true']:not(:hover)` — selected-row cue,
   distinct from the existing hover rule (a flat `background-color` wash).
-- `.astryx-button:not(:disabled)` — every variant, unconditional; the cue is
-  about surface texture, not which action a button represents.
+- `.astryx-button:not(:disabled)` — all enabled buttons, including tab/chip
+  controls. Sidebar ghost controls opt out through `Sidebar.module.css`;
+  their existing Astryx ghost variant supplies the hover treatment.
 
 Neither class carries its own `box-shadow` today (confirmed live via
 `getComputedStyle` before adding — `box-shadow: none` on both prior to this
 change), so this is additive, not an override of an existing Astryx value.
-Original value: none. New value: `var(--shading-raised)`, themed per-file
-(near-zero in the glass themes deliberately — see theme.glass.css's own
-comment for why stacking this on an already-translucent surface reads as mud).
+Original value: none. New value: `var(--shading-raised)` on enabled buttons,
+themed per-file (near-zero in the glass themes deliberately — see
+theme.glass.css's own comment for why stacking this on an already-translucent
+surface reads as mud). The default and glass-light hairline-ring overrides
+retain the same enabled-button scope. The sidebar's more specific ghost
+selector removes only its utility-button shadows (2026-10-29 correction).
 
 ## `#astryx-app-shell-main` side-edge glow — shipped 2026-08-07, removed 2026-08-08
 
@@ -924,3 +928,20 @@ keeps `.margin`'s 24, which equals the bar's right inset. Only default has an
 invisible pane (`--pane-surface` = page colour, no divider), so only default
 can drop the inset; themes with a visible pane keep it. Mobile is unchanged
 (its own media query already zeroes both).
+
+## Type scale and tracking (2026-11-07, typography review, direct order)
+
+Re-pointed in `tokens.base.css`, unlayered (outranks Astryx's `@layer astryx-theme`, same mechanism as `--font-family-body`):
+
+| Astryx variable | Was | Now |
+|---|---|---|
+| `--text-large-size` / `-leading` | 17px / 24px | `--text-16` / `--leading-16` (24px) |
+| `--text-supporting-leading` | 20px (1.67 at 12px) | `--leading-12` (16px) |
+| `--text-heading-1-leading` | 32px | `--leading-24` (28px) |
+| `--text-heading-2-leading` | 28px | `--leading-20` (24px) |
+| `--text-heading-3-size` / `-leading` | 17px / 24px | `--text-16` / `--leading-16` |
+| `--text-heading-6-size` / `-leading` | 10px / 16px | `--text-11` / `--leading-11` |
+| `--text-display-2-size` / `-leading` | 35px / 44px | `--text-32` / `--leading-32` (36px) |
+
+Rules in `theme.default.css` (unconditional section): `:where(*)` carries `--tracking-14`; `.astryx-text[data-type]` and `.astryx-heading[data-level]` select their exact `--tracking-*` step; `:where(svg text)` sets the UI face with tabular figures; `html` sets `font-weight: var(--font-weight-normal)` so non-Astryx text matches Astryx's 450; the tiny avatar's initial is raised from 8px to `--text-11`. Replaces the single `--tracking-ui: -0.01em` on `html`, which inherited as a fixed -0.16px at every size.
+

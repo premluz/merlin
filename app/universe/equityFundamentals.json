@@ -1,0 +1,9 @@
+{
+  "south-bow-corp": { "sector": "Energy", "fy1GrowthPct": 6.4, "earningsDate": "2026-11-03", "earningsIsEstimate": true, "ebitda": 1170000000, "pe": 15.6, "evSales": 4.5, "avgVolume": 900000 },
+  "meridian-logistics": { "sector": "Industrials", "fy1GrowthPct": 4.1, "earningsDate": "2026-10-29", "earningsIsEstimate": true, "ebitda": 410000000, "pe": 17.8, "evSales": 1.6, "avgVolume": 1100000 },
+  "kynthia-renewables": { "sector": "Utilities", "fy1GrowthPct": 18.7, "earningsDate": "2026-11-05", "earningsIsEstimate": true, "ebitda": 330000000, "pe": 41.2, "evSales": 5.9, "avgVolume": 2400000 },
+  "valiant-pharma": { "sector": "Healthcare", "fy1GrowthPct": 3.2, "earningsDate": "2026-11-06", "earningsIsEstimate": false, "ebitda": 1540000000, "pe": 13.8, "evSales": 3.2, "avgVolume": 3800000 },
+  "nexus-tech": { "sector": "Technology", "fy1GrowthPct": 22.6, "earningsDate": "2026-11-12", "earningsIsEstimate": true, "ebitda": 1050000000, "pe": 38.5, "evSales": 7.4, "avgVolume": 5200000 },
+  "beacon-retail": { "sector": "Consumer Cyclical", "fy1GrowthPct": -2.3, "earningsDate": null, "earningsIsEstimate": false, "ebitda": 280000000, "pe": 9.4, "evSales": 0.62, "avgVolume": 640000 },
+  "forge-mining": { "sector": "Basic Materials", "fy1GrowthPct": 11.8, "earningsDate": "2026-11-04", "earningsIsEstimate": true, "ebitda": 980000000, "pe": 11.2, "evSales": 2.4, "avgVolume": 1900000 }
+}

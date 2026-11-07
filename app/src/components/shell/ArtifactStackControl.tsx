@@ -20,16 +20,13 @@ export function ArtifactStackControl() {
   const toggleStack = useArtifactStore((state) => state.toggleStack);
 
   return (
-    // Selected state: a soft accent-tinted layer (PaneControlButton.module.css's
-    // .selected + accent icon), not a variant switch — direct feedback,
-    // 2026-08-04: "some layer state of theme accent color not full accent
-    // color solid bg."
     <Button
       label="Artifacts"
       size="sm"
-      icon={<Icon icon={DocumentIcon} size="sm" {...(isStackOpen ? { color: 'accent' as const } : {})} />}
-      variant="secondary"
-      className={isStackOpen ? controlStyles.selected : undefined}
+      icon={<Icon icon={DocumentIcon} size="sm" />}
+      variant="ghost"
+      className={controlStyles.control}
+      aria-pressed={isStackOpen}
       isDisabled={count === 0}
       onClick={toggleStack}
       {...(count > 0 ? { endContent: <Badge variant="neutral" label={String(count)} /> } : {})}

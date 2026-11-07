@@ -44,4 +44,24 @@ describe("screener", () => {
     const rows = applyCriteria(all, { ...DEFAULT_CRITERIA, categories: ["covered-bond"], riskMax: 30 });
     expect(ids(rows)).toEqual(["nordbond-2029"]);
   });
+
+  it("carries fundamentals for equities only, never for other asset types", () => {
+    const withFundamentals = all.filter((row) => row.equity !== undefined);
+    expect(withFundamentals.length).toBeGreaterThan(0);
+    for (const row of withFundamentals) expect(row.asset.type).toMatch(/^Equity/);
+    const bond = all.find((row) => row.asset.category === "covered-bond");
+    expect(bond?.equity).toBeUndefined();
+  });
+
+  it("uses the authored ticker for fixtures and a derived one elsewhere", () => {
+    const byId = new Map(all.map((row) => [row.asset.id, row]));
+    expect(byId.get("south-bow-corp")?.ticker).toBe("SBOW");
+    expect(byId.get("zenith-protocol")?.ticker).toBe("ZNTH");
+    for (const row of all) expect(row.ticker.length).toBeGreaterThan(0);
+  });
+
+  it("quotes euro-denominated paper in EUR and everything else in USD", () => {
+    expect(all.find((row) => row.asset.id === "nordbond-2029")?.currency).toBe("EUR");
+    expect(all.find((row) => row.asset.id === "south-bow-corp")?.currency).toBe("USD");
+  });
 });

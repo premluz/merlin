@@ -4677,6 +4677,13 @@
       "average": 3.9,
       "high": 5.25,
       "current": 3.47
+    },
+    "ratings": {
+      "strongSell": 1,
+      "sell": 1,
+      "neutral": 3,
+      "buy": 3,
+      "strongBuy": 1
     }
   },
   "priceMovementTimeline": [

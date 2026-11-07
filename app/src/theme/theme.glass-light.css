@@ -121,6 +121,16 @@
   --viz-5: oklch(.55 .15 25);
   --viz-6: oklch(.55 .15 115);
 
+  /* Voice beam palette — source colors converted to OKLCH; scoped to the
+     decorative composer glow. */
+  --voice-beam-color-1: oklch(.85971 .17278 88.56);
+  --voice-beam-color-2: oklch(.79667 .11004 245.22);
+  --voice-beam-color-3: oklch(.58861 .26597 314.55);
+  --voice-beam-color-4: oklch(.68749 .17719 355.02);
+  --voice-beam-color-5: oklch(.82153 .11595 54.73);
+  --voice-beam-color-6: oklch(.73985 .13656 279.75);
+  --voice-beam-color-7: oklch(.83647 .09102 214.46);
+
   /* Structure — edges invert with the scheme. On dark glass the edge is
      white-at-low-alpha (light catching a raised lip); on light glass a
      white edge is invisible, so containment comes from a dark hairline
@@ -312,11 +322,11 @@
 
 /* Button edge for light mode (2026-10-04, direct feedback: button top
    edge "too light, not visible"). theme.default.css's unscoped
-   `.astryx-button:not(:disabled)` rule paints --shading-raised — a WHITE
-   top inset — which vanishes on this theme's now-white surfaces, leaving
-   only the bottom line. Light-mode convention (Shopify Polaris, Linear):
-   a uniform hairline ring all round. Ring is --edge at 75% (~9% ink) — an edge, not an
-   outline. Same selector specificity +1 attribute, so it wins here only. */
+   `.astryx-button:not(:disabled)` rule paints
+   --shading-raised — a WHITE top inset — which vanishes on this theme's
+   now-white surfaces, leaving only the bottom line. Light-mode convention
+   (Shopify Polaris, Linear): a uniform hairline ring all round. Ring is
+   --edge at 75% (~9% ink). Sidebar ghost controls opt out locally. */
 [data-theme='glass-light'] .astryx-button:not(:disabled) {
   /* Ring only — the earlier bottom inset stacked on the ring's own bottom
      edge and made the top read fainter (direct feedback, same day). */

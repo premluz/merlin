@@ -1,0 +1,24 @@
+/* Same container-query posture as AssetOverviewTab.module.css: the pane's own
+   width, not the window's, decides when the two columns fold to one. The
+   860px break is a raw value for the same reason documented there (container
+   queries can't take var()). Cards in a row stretch to the taller one. */
+.container {
+  container-type: inline-size;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+}
+
+.grid > * {
+  display: grid;
+  height: 100%;
+}
+
+@container (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

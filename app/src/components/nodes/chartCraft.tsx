@@ -56,7 +56,6 @@ export function TabularTick({
       y={(y ?? 0) + dy}
       fill={fill ?? 'var(--ink-muted)'}
       fontSize={11}
-      fontFamily="var(--face-data)"
       textAnchor={textAnchor}
       style={{ fontVariantNumeric: 'tabular-nums' }}
     >
@@ -190,7 +189,7 @@ export function ChartReferenceLines({
           ifOverflow="extendDomain"
           stroke="var(--ink-muted)"
           strokeDasharray="3 3"
-          {...(ref.label ? { label: { value: ref.label, position: 'insideTopRight', fill: 'var(--ink-muted)', fontSize: 10 } } : {})}
+          {...(ref.label ? { label: { value: ref.label, position: 'insideTopRight', fill: 'var(--ink-muted)', fontSize: 11 } } : {})}
         />
       ))}
       {annotations?.map((annotation) => (
@@ -200,7 +199,7 @@ export function ChartReferenceLines({
           x={annotation.x}
           stroke="var(--accent-alert)"
           strokeDasharray="2 2"
-          label={{ value: annotation.label, position: 'top', fill: 'var(--accent-alert)', fontSize: 10 }}
+          label={{ value: annotation.label, position: 'top', fill: 'var(--accent-alert)', fontSize: 11 }}
         />
       ))}
     </Fragment>

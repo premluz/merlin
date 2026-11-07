@@ -1,0 +1,97 @@
+import { Panel } from '../nodes/Panel';
+import { FinancialStatementChart } from '../nodes/FinancialStatementChart';
+import { FinancialSummary } from '../nodes/FinancialSummary';
+import { formatRevenue } from '../nodes/earningsMath';
+import { AssetKeyStatsTable } from './AssetKeyStatsTable';
+import { AssetSnippetCard } from './AssetSnippetCard';
+import { AnimatedListItem } from './AnimatedListItem';
+import { debtToAssetsPercent, profitMarginPercent, summarizeFinancials } from '../../engine/financials';
+import type { TradableAsset } from '../../contracts/tradableAsset';
+import styles from './AssetFinancialsTab.module.css';
+
+const signed = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
+
+// Financials tab (2026-11-06, direct order; reference: an income-statement and
+// balance-sheet dashboard): each statement is a chart with its summary beside
+// it. Equity-only — an asset without statements keeps the key statistics and
+// snippet it always had, which stay below the statements.
+export function AssetFinancialsTab({ asset }: { asset: TradableAsset }) {
+  const financials = asset.financials;
+  const summary = financials ? summarizeFinancials(financials) : undefined;
+  const years = financials?.years ?? [];
+  const latest = years[years.length - 1];
+  const periods = years.map((year) => String(year.fiscalYear));
+  const subtitle = financials ? `Currency in ${financials.currency}` : undefined;
+  let index = 0;
+
+  return (
+    <>
+      {financials && summary && latest && (
+        <div className={styles.container}>
+          <div className={styles.grid}>
+            <AnimatedListItem index={index++}>
+              <Panel>
+                <FinancialStatementChart
+                  title="Income statement"
+                  {...(subtitle ? { subtitle } : {})}
+                  periods={periods}
+                  bars={[
+                    { label: 'Revenue', values: years.map((year) => year.revenue) },
+                    { label: 'Net income', values: years.map((year) => year.netIncome) },
+                  ]}
+                  line={{ label: 'Profit margin', values: years.map(profitMarginPercent) }}
+                />
+              </Panel>
+            </AnimatedListItem>
+            <AnimatedListItem index={index++}>
+              <Panel>
+                <FinancialSummary
+                  headline={{ value: signed(summary.revenueGrowth), label: 'Revenue growth Y/Y' }}
+                  rows={[
+                    { label: 'Revenue', value: formatRevenue(latest.revenue), marker: 'barA' },
+                    { label: 'Net income', value: formatRevenue(latest.netIncome), marker: 'barB' },
+                    { label: 'Profit margin', value: `${profitMarginPercent(latest).toFixed(2)}%`, marker: 'line' },
+                  ]}
+                  footnote={`Latest fiscal year, ${summary.latestYear}`}
+                />
+              </Panel>
+            </AnimatedListItem>
+            <AnimatedListItem index={index++}>
+              <Panel>
+                <FinancialStatementChart
+                  title="Balance sheet"
+                  {...(subtitle ? { subtitle } : {})}
+                  periods={periods}
+                  bars={[
+                    { label: 'Total assets', values: years.map((year) => year.totalAssets) },
+                    { label: 'Total liabilities', values: years.map((year) => year.totalLiabilities) },
+                  ]}
+                  line={{ label: 'Debt to assets', values: years.map(debtToAssetsPercent) }}
+                />
+              </Panel>
+            </AnimatedListItem>
+            <AnimatedListItem index={index++}>
+              <Panel>
+                <FinancialSummary
+                  headline={{ value: signed(summary.debtToAssetsChange), label: 'Debt to assets change Y/Y' }}
+                  rows={[
+                    { label: 'Total assets', value: formatRevenue(latest.totalAssets), marker: 'barA' },
+                    { label: 'Total liabilities', value: formatRevenue(latest.totalLiabilities), marker: 'barB' },
+                    { label: 'Debt to assets', value: `${debtToAssetsPercent(latest).toFixed(2)}%`, marker: 'line' },
+                  ]}
+                  footnote={`Latest fiscal year, ${summary.latestYear}`}
+                />
+              </Panel>
+            </AnimatedListItem>
+          </div>
+        </div>
+      )}
+      <AnimatedListItem index={index++}>
+        <AssetKeyStatsTable title="Key statistics" stats={asset.keyStatsTable} />
+      </AnimatedListItem>
+      <AnimatedListItem index={index}>
+        <AssetSnippetCard snippet={asset.snippet} />
+      </AnimatedListItem>
+    </>
+  );
+}

@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
-import { VStack, HStack, StackItem } from '@astryxdesign/core/Layout';
+import { Avatar } from '@astryxdesign/core/Avatar';
+import { AvatarGroup } from '@astryxdesign/core/AvatarGroup';
+import { VStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
-import { Token } from '@astryxdesign/core/Token';
-import { Squares2X2Icon, DocumentTextIcon, MagnifyingGlassIcon, UserIcon } from '@heroicons/react/24/outline';
 import { StatusTag } from '../nodes/StatusTag';
+import { assetLogoSrc } from '../nodes/AssetLogo';
+import { TrendDelta } from '../nodes/TrendDelta';
+import { findMarketAsset } from '../../engine/assetDiscovery';
 import styles from './MarketPulseCard.module.css';
 
 export interface MarketPulseItem {
@@ -14,14 +16,16 @@ export interface MarketPulseItem {
   intent: string;
   module: string;
   persona?: 'analyst' | 'risk-officer';
+  entities?: { id: string; ticker: string }[];
+  daysAgo: number;
+  time: string;
 }
 
-// Module glyphs match the sidebar's own (Discover = Squares2X2); research and
-// investigate have no nav entry, so they take the nearest heroicons outline.
-const MODULE_META: Record<string, { label: string; icon: ReactNode }> = {
-  discover: { label: 'Discover', icon: <Squares2X2Icon width={16} height={16} /> },
-  research: { label: 'Research', icon: <DocumentTextIcon width={16} height={16} /> },
-  investigate: { label: 'Investigate', icon: <MagnifyingGlassIcon width={16} height={16} /> },
+const MODULE_LABEL: Record<string, string> = {
+  discover: 'Discover',
+  research: 'Research',
+  investigate: 'Investigate',
+  portfolio: 'Portfolio',
 };
 
 const PERSONA_LABEL: Record<NonNullable<MarketPulseItem['persona']>, string> = {
@@ -29,12 +33,19 @@ const PERSONA_LABEL: Record<NonNullable<MarketPulseItem['persona']>, string> = {
   'risk-officer': 'Risk officer',
 };
 
-// Card anatomy after ElevenLabs' template cards (direct order, 2026-10-25):
-// icon + title row, two-line description, then a row of outlined chips.
+// Feed row (2026-11-06, direct order; reference: a "What's happening" event
+// feed, layout only). Deliberately quiet: no card chrome of its own (the
+// pane and hairlines live in MarketPulseFeed), no title icon, a plain
+// meta line instead of chips. Left: the related entities' marks as a
+// stacked Avatar group (Astryx's AvatarGroup — the same overlapping-circle
+// shape as an AI chat's sources stack) over their tickers; middle:
+// time between the two (logo | time | title, direct order 2026-11-07);
+// headline + stake + meta; right: each ticker's recent delta. Tickers are
+// authored in marketPulse.json (no symbol exists on these entities).
 // Register law still holds (node-vocabulary.md Shell section: Surfaced and
-// Investigated never share a row style): a surfaced card's stake keeps the
+// Investigated never share a row style): a surfaced row's stake keeps the
 // voice face; an investigated one drops to the UI face and gains the
-// "Investigated" tag in its chip row.
+// "Investigated" tag.
 export function MarketPulseCard({
   item,
   isInvestigated,
@@ -44,45 +55,65 @@ export function MarketPulseCard({
   isInvestigated: boolean;
   onSelect: () => void;
 }) {
-  const module = MODULE_META[item.module];
+  const entities = item.entities ?? [];
+  const deltas = entities.flatMap((entity) => {
+    const asset = findMarketAsset(entity.id);
+    return asset ? [{ ticker: entity.ticker, value: asset.deltaRecent }] : [];
+  });
+  const meta = [MODULE_LABEL[item.module], item.persona ? PERSONA_LABEL[item.persona] : undefined]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <ClickableCard
       label={isInvestigated ? `Open ${item.headline}` : item.headline}
       variant="default"
-      className={`panelFlat ${styles.card}`}
+      className={styles.row ?? ''}
       padding={4}
       onClick={onSelect}
     >
-      <VStack gap={3}>
-        <HStack gap={2} vAlign="start">
-          {module && <span className={styles.moduleIcon}>{module.icon}</span>}
-          <StackItem size="fill">
-            <Text type="body" weight="medium">
-              {item.headline}
+      <div className={entities.length > 0 ? styles.grid : styles.gridPlain}>
+        {entities.length > 0 && (
+          <VStack gap={2} className={styles.entities}>
+            <AvatarGroup size="small" aria-label="Related assets" className={styles.stack ?? ''}>
+              {entities.map((entity) => (
+                <Avatar key={entity.id} src={assetLogoSrc(entity.id)} name={entity.ticker} />
+              ))}
+            </AvatarGroup>
+            <Text type="supporting" color="secondary">
+              {entities.map((entity) => entity.ticker).join(' · ')}
             </Text>
-          </StackItem>
-        </HStack>
-        <Text
-          type="body"
-          color="secondary"
-          maxLines={2}
-          className={isInvestigated ? undefined : styles.voice}
-        >
-          {item.stake}
+          </VStack>
+        )}
+        <Text type="supporting" color="secondary" hasTabularNumbers className={styles.time}>
+          {item.time}
         </Text>
-        <HStack gap={2} vAlign="center" wrap="wrap">
-          {module && <Token label={module.label} icon={module.icon} size="sm" className={styles.chip} />}
-          {item.persona && (
-            <Token
-              label={PERSONA_LABEL[item.persona]}
-              icon={<UserIcon width={16} height={16} />}
-              size="sm"
-              className={styles.chip}
-            />
-          )}
-          {isInvestigated && <StatusTag label="Investigated" tone="ok" />}
-        </HStack>
-      </VStack>
+        <VStack gap={2} className={styles.body}>
+          <Text type="body" weight="medium">
+            {item.headline}
+          </Text>
+          <Text type="body" color="secondary" className={isInvestigated ? undefined : styles.voice}>
+            {item.stake}
+          </Text>
+          <div className={styles.meta}>
+            <Text type="supporting" color="secondary">
+              {meta}
+            </Text>
+            {isInvestigated && <StatusTag label="Investigated" tone="ok" />}
+          </div>
+        </VStack>
+        {deltas.length > 0 && (
+          <div className={styles.deltas}>
+            {deltas.map((delta) => (
+              <div key={delta.ticker} className={styles.delta}>
+                <Text type="supporting" color="secondary">
+                  {delta.ticker}
+                </Text>
+                <TrendDelta value={delta.value} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </ClickableCard>
   );
 }

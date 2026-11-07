@@ -1,0 +1,91 @@
+.composerBeam {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  --beam-edge-fade: 12%;
+  --beam-fade-stop: 70%;
+  --beam-center-width: 22cqw;
+  --beam-near-width: 16cqw;
+  --beam-middle-width: 14cqw;
+  --beam-outer-width: 12cqw;
+  --beam-near-offset: 11cqw;
+  --beam-middle-offset: 22cqw;
+  --beam-outer-offset: 33cqw;
+  --beam-color-1: var(--voice-beam-color-1);
+  --beam-color-2: var(--voice-beam-color-2);
+  --beam-color-3: var(--voice-beam-color-3);
+  --beam-color-4: var(--voice-beam-color-4);
+  --beam-color-5: var(--voice-beam-color-5);
+  --beam-color-6: var(--voice-beam-color-6);
+  --beam-color-7: var(--voice-beam-color-7);
+  --beam-lobes:
+    radial-gradient(ellipse var(--beam-center-width) calc(var(--space-32) + var(--space-12) + var(--space-2)) at 50% 100%, var(--beam-color-1) 0%, transparent var(--beam-fade-stop)),
+    radial-gradient(ellipse var(--beam-near-width) calc(var(--space-32) + var(--space-8)) at calc(50% - var(--beam-near-offset)) 100%, var(--beam-color-2) 0%, transparent var(--beam-fade-stop)),
+    radial-gradient(ellipse var(--beam-near-width) calc(var(--space-32) + var(--space-8)) at calc(50% + var(--beam-near-offset)) 100%, var(--beam-color-3) 0%, transparent var(--beam-fade-stop)),
+    radial-gradient(ellipse var(--beam-middle-width) var(--space-32) at calc(50% - var(--beam-middle-offset)) 100%, var(--beam-color-4) 0%, transparent var(--beam-fade-stop)),
+    radial-gradient(ellipse var(--beam-middle-width) var(--space-32) at calc(50% + var(--beam-middle-offset)) 100%, var(--beam-color-5) 0%, transparent var(--beam-fade-stop)),
+    radial-gradient(ellipse var(--beam-outer-width) calc(var(--space-24) + var(--space-2)) at calc(50% - var(--beam-outer-offset)) 100%, var(--beam-color-6) 0%, transparent var(--beam-fade-stop)),
+    radial-gradient(ellipse var(--beam-outer-width) calc(var(--space-24) + var(--space-2)) at calc(50% + var(--beam-outer-offset)) 100%, var(--beam-color-7) 0%, transparent var(--beam-fade-stop));
+}
+
+.composerBeam > div:has([contenteditable='true'], textarea) {
+  isolation: isolate;
+}
+
+.composerBeam > div:has([contenteditable='true'], textarea)::before,
+.composerBeam > div:has([contenteditable='true'], textarea)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  background-image: var(--beam-lobes);
+  background-size: 100cqw 100%;
+  background-repeat: repeat-x;
+  background-position: 0 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--ink-primary) var(--beam-edge-fade), var(--ink-primary) calc(100% - var(--beam-edge-fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, var(--ink-primary) var(--beam-edge-fade), var(--ink-primary) calc(100% - var(--beam-edge-fade)), transparent);
+  animation: composerBeamFlow var(--duration-5250) var(--ease-linear) infinite;
+}
+
+.composerBeam[data-beam-motion='rest'] > div:has([contenteditable='true'], textarea)::before,
+.composerBeam[data-beam-motion='rest'] > div:has([contenteditable='true'], textarea)::after {
+  animation-name: composerBeamPulse;
+  animation-timing-function: var(--ease-standard);
+}
+
+.composerBeam > div:has([contenteditable='true'], textarea)::before {
+  --beam-opacity: var(--opacity-20);
+  height: var(--space-2);
+  filter: blur(var(--blur-16));
+  opacity: var(--beam-opacity);
+}
+
+.composerBeam > div:has([contenteditable='true'], textarea)::after {
+  --beam-opacity: var(--opacity-55);
+  height: var(--space-64);
+  filter: blur(var(--blur-24));
+  opacity: var(--beam-opacity);
+}
+
+@keyframes composerBeamPulse {
+  0%, 100% { opacity: calc(var(--beam-opacity) * (1 - var(--opacity-18))); }
+  50% { opacity: var(--beam-opacity); }
+}
+
+@keyframes composerBeamFlow {
+  from { background-position: 0 0; }
+  to { background-position: -100cqw 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composerBeam > div:has([contenteditable='true'], textarea)::before,
+  .composerBeam > div:has([contenteditable='true'], textarea)::after,
+  .composerBeam[data-beam-motion='rest'] > div:has([contenteditable='true'], textarea)::before,
+  .composerBeam[data-beam-motion='rest'] > div:has([contenteditable='true'], textarea)::after {
+    animation: none;
+  }
+}

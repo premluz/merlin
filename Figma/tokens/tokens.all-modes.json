@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-26T20:42:42.916Z",
+  "generated": "2026-11-07T08:02:02.156Z",
   "modes": {
     "light": {
       "label": "Default — Light",
@@ -319,6 +319,10 @@
         "raw": "480ms",
         "type": "raw"
       },
+      "--duration-5250": {
+        "raw": "5250ms",
+        "type": "raw"
+      },
       "--ease-accel": {
         "raw": "cubic-bezier(.4, 0, 1, 1)",
         "type": "raw"
@@ -329,6 +333,10 @@
       },
       "--ease-float": {
         "raw": "cubic-bezier(.16, 1, .3, 1)",
+        "type": "raw"
+      },
+      "--ease-linear": {
+        "raw": "linear",
         "type": "raw"
       },
       "--ease-settle": {
@@ -425,6 +433,38 @@
         "hex": "#6a6965",
         "alpha": 1,
         "rgba": "rgb(106, 105, 101)"
+      },
+      "--leading-11": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--leading-12": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--leading-13": {
+        "raw": "20px",
+        "type": "raw"
+      },
+      "--leading-14": {
+        "raw": "20px",
+        "type": "raw"
+      },
+      "--leading-16": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--leading-20": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--leading-24": {
+        "raw": "28px",
+        "type": "raw"
+      },
+      "--leading-32": {
+        "raw": "36px",
+        "type": "raw"
       },
       "--motion-assembly-stagger": {
         "raw": "60ms",
@@ -817,6 +857,50 @@
         "raw": "32px",
         "type": "raw"
       },
+      "--text-display-2-leading": {
+        "raw": "36px",
+        "type": "raw"
+      },
+      "--text-display-2-size": {
+        "raw": "32px",
+        "type": "raw"
+      },
+      "--text-heading-1-leading": {
+        "raw": "28px",
+        "type": "raw"
+      },
+      "--text-heading-2-leading": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--text-heading-3-leading": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--text-heading-3-size": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--text-heading-6-leading": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--text-heading-6-size": {
+        "raw": "11px",
+        "type": "raw"
+      },
+      "--text-large-leading": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--text-large-size": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--text-supporting-leading": {
+        "raw": "16px",
+        "type": "raw"
+      },
       "--tint-medium": {
         "raw": ".18",
         "type": "raw"
@@ -829,8 +913,36 @@
         "raw": ".12",
         "type": "raw"
       },
-      "--tracking-ui": {
-        "raw": "-0.01em",
+      "--tracking-11": {
+        "raw": "0.005em",
+        "type": "raw"
+      },
+      "--tracking-12": {
+        "raw": "0em",
+        "type": "raw"
+      },
+      "--tracking-13": {
+        "raw": "-0.003em",
+        "type": "raw"
+      },
+      "--tracking-14": {
+        "raw": "-0.006em",
+        "type": "raw"
+      },
+      "--tracking-16": {
+        "raw": "-0.011em",
+        "type": "raw"
+      },
+      "--tracking-20": {
+        "raw": "-0.017em",
+        "type": "raw"
+      },
+      "--tracking-24": {
+        "raw": "-0.019em",
+        "type": "raw"
+      },
+      "--tracking-32": {
+        "raw": "-0.022em",
         "type": "raw"
       },
       "--viz-5": {
@@ -839,6 +951,55 @@
         "hex": "#b64340",
         "alpha": 1,
         "rgba": "rgb(182, 67, 64)"
+      },
+      "--voice-beam-color-1": {
+        "raw": "light-dark(oklch(.85971 .17278 88.56), oklch(.67468 .22087 9.68))",
+        "type": "color",
+        "hex": "#ffc915",
+        "alpha": 1,
+        "rgba": "rgb(255, 201, 21)"
+      },
+      "--voice-beam-color-2": {
+        "raw": "light-dark(oklch(.79667 .11004 245.22), oklch(.75996 .14361 235.53))",
+        "type": "color",
+        "hex": "#7ec4ff",
+        "alpha": 1,
+        "rgba": "rgb(126, 196, 255)"
+      },
+      "--voice-beam-color-3": {
+        "raw": "light-dark(oklch(.58861 .26597 314.55), oklch(.62405 .25932 305.95))",
+        "type": "color",
+        "hex": "#b428e6",
+        "alpha": 1,
+        "rgba": "rgb(180, 40, 230)"
+      },
+      "--voice-beam-color-4": {
+        "raw": "light-dark(oklch(.68749 .17719 355.02), oklch(.79247 .18235 153.56))",
+        "type": "color",
+        "hex": "#eb64a0",
+        "alpha": 1,
+        "rgba": "rgb(235, 100, 160)"
+      },
+      "--voice-beam-color-5": {
+        "raw": "light-dark(oklch(.82153 .11595 54.73), oklch(.76804 .16778 60.26))",
+        "type": "color",
+        "hex": "#ffb07a",
+        "alpha": 1,
+        "rgba": "rgb(255, 176, 122)"
+      },
+      "--voice-beam-color-6": {
+        "raw": "light-dark(oklch(.73985 .13656 279.75), oklch(.58717 .22631 274.22))",
+        "type": "color",
+        "hex": "#9aa0ff",
+        "alpha": 1,
+        "rgba": "rgb(154, 160, 255)"
+      },
+      "--voice-beam-color-7": {
+        "raw": "light-dark(oklch(.83647 .09102 214.46), oklch(.75388 .12411 188.23))",
+        "type": "color",
+        "hex": "#7fd9ee",
+        "alpha": 1,
+        "rgba": "rgb(127, 217, 238)"
       }
     },
     "dark": {
@@ -1147,6 +1308,10 @@
         "raw": "480ms",
         "type": "raw"
       },
+      "--duration-5250": {
+        "raw": "5250ms",
+        "type": "raw"
+      },
       "--ease-accel": {
         "raw": "cubic-bezier(.4, 0, 1, 1)",
         "type": "raw"
@@ -1157,6 +1322,10 @@
       },
       "--ease-float": {
         "raw": "cubic-bezier(.16, 1, .3, 1)",
+        "type": "raw"
+      },
+      "--ease-linear": {
+        "raw": "linear",
         "type": "raw"
       },
       "--ease-settle": {
@@ -1253,6 +1422,38 @@
         "hex": "#959595",
         "alpha": 1,
         "rgba": "rgb(149, 149, 149)"
+      },
+      "--leading-11": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--leading-12": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--leading-13": {
+        "raw": "20px",
+        "type": "raw"
+      },
+      "--leading-14": {
+        "raw": "20px",
+        "type": "raw"
+      },
+      "--leading-16": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--leading-20": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--leading-24": {
+        "raw": "28px",
+        "type": "raw"
+      },
+      "--leading-32": {
+        "raw": "36px",
+        "type": "raw"
       },
       "--motion-assembly-stagger": {
         "raw": "60ms",
@@ -1645,6 +1846,50 @@
         "raw": "32px",
         "type": "raw"
       },
+      "--text-display-2-leading": {
+        "raw": "36px",
+        "type": "raw"
+      },
+      "--text-display-2-size": {
+        "raw": "32px",
+        "type": "raw"
+      },
+      "--text-heading-1-leading": {
+        "raw": "28px",
+        "type": "raw"
+      },
+      "--text-heading-2-leading": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--text-heading-3-leading": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--text-heading-3-size": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--text-heading-6-leading": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--text-heading-6-size": {
+        "raw": "11px",
+        "type": "raw"
+      },
+      "--text-large-leading": {
+        "raw": "24px",
+        "type": "raw"
+      },
+      "--text-large-size": {
+        "raw": "16px",
+        "type": "raw"
+      },
+      "--text-supporting-leading": {
+        "raw": "16px",
+        "type": "raw"
+      },
       "--tint-medium": {
         "raw": ".18",
         "type": "raw"
@@ -1657,8 +1902,36 @@
         "raw": ".12",
         "type": "raw"
       },
-      "--tracking-ui": {
-        "raw": "-0.01em",
+      "--tracking-11": {
+        "raw": "0.005em",
+        "type": "raw"
+      },
+      "--tracking-12": {
+        "raw": "0em",
+        "type": "raw"
+      },
+      "--tracking-13": {
+        "raw": "-0.003em",
+        "type": "raw"
+      },
+      "--tracking-14": {
+        "raw": "-0.006em",
+        "type": "raw"
+      },
+      "--tracking-16": {
+        "raw": "-0.011em",
+        "type": "raw"
+      },
+      "--tracking-20": {
+        "raw": "-0.017em",
+        "type": "raw"
+      },
+      "--tracking-24": {
+        "raw": "-0.019em",
+        "type": "raw"
+      },
+      "--tracking-32": {
+        "raw": "-0.022em",
         "type": "raw"
       },
       "--viz-5": {
@@ -1667,6 +1940,55 @@
         "hex": "#df6862",
         "alpha": 1,
         "rgba": "rgb(223, 104, 98)"
+      },
+      "--voice-beam-color-1": {
+        "raw": "light-dark(oklch(.85971 .17278 88.56), oklch(.67468 .22087 9.68))",
+        "type": "color",
+        "hex": "#ff4678",
+        "alpha": 1,
+        "rgba": "rgb(255, 70, 120)"
+      },
+      "--voice-beam-color-2": {
+        "raw": "light-dark(oklch(.79667 .11004 245.22), oklch(.75996 .14361 235.53))",
+        "type": "color",
+        "hex": "#3cbeff",
+        "alpha": 1,
+        "rgba": "rgb(60, 190, 255)"
+      },
+      "--voice-beam-color-3": {
+        "raw": "light-dark(oklch(.58861 .26597 314.55), oklch(.62405 .25932 305.95))",
+        "type": "color",
+        "hex": "#af46ff",
+        "alpha": 1,
+        "rgba": "rgb(175, 70, 255)"
+      },
+      "--voice-beam-color-4": {
+        "raw": "light-dark(oklch(.68749 .17719 355.02), oklch(.79247 .18235 153.56))",
+        "type": "color",
+        "hex": "#3cdc82",
+        "alpha": 1,
+        "rgba": "rgb(60, 220, 130)"
+      },
+      "--voice-beam-color-5": {
+        "raw": "light-dark(oklch(.82153 .11595 54.73), oklch(.76804 .16778 60.26))",
+        "type": "color",
+        "hex": "#ff9628",
+        "alpha": 1,
+        "rgba": "rgb(255, 150, 40)"
+      },
+      "--voice-beam-color-6": {
+        "raw": "light-dark(oklch(.73985 .13656 279.75), oklch(.58717 .22631 274.22))",
+        "type": "color",
+        "hex": "#5a64ff",
+        "alpha": 1,
+        "rgba": "rgb(90, 100, 255)"
+      },
+      "--voice-beam-color-7": {
+        "raw": "light-dark(oklch(.83647 .09102 214.46), oklch(.75388 .12411 188.23))",
+        "type": "color",
+        "hex": "#28c8be",
+        "alpha": 1,
+        "rgba": "rgb(40, 200, 190)"
       }
     }
   }

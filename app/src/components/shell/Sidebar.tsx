@@ -136,7 +136,8 @@ export function Sidebar({ displayedPage }: { displayedPage: Page }) {
         <SideNavItem
           label="Search"
           icon={<MagnifyingGlassIcon width={16} height={16} />}
-          endContent={<Kbd keys="mod+k" />}
+          endContent={<Kbd keys="mod+k" className={`${styles.searchShortcut} ${styles.searchShortcutGhost}`} />}
+          data-testid="sidebar-search-item"
           onClick={() => setCommandMenuOpen(true)}
           isSelected={false}
         />

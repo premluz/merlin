@@ -1,0 +1,72 @@
+.root {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.headline {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-24);
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.stat {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.chart {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--edge);
+  stroke-width: 1px;
+  stroke-dasharray: var(--space-4) var(--space-4);
+}
+
+.axisLabel,
+.period,
+.outcome {
+  font-size: var(--text-11);
+  letter-spacing: var(--tracking-11);
+  font-variant-numeric: tabular-nums;
+}
+
+.axisLabel,
+.period {
+  fill: var(--ink-muted);
+}
+
+.outcome {
+  fill: var(--ink-secondary);
+}
+
+.estimate {
+  fill: var(--surface-1);
+  stroke: var(--ink-muted);
+  stroke-width: 1.5px;
+}
+
+.actual {
+  fill: var(--ink-secondary);
+}
+
+/* Declared after the base classes so the status tone wins on equal specificity. */
+.beat.actual,
+.beat.outcome {
+  fill: var(--accent-ok);
+}
+
+.missed.actual,
+.missed.outcome {
+  fill: var(--accent-alert);
+}
+
+.highlight {
+  fill: none;
+  stroke: var(--accent-signal);
+  stroke-width: 1.5px;
+}

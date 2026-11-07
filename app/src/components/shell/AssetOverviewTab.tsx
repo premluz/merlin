@@ -7,7 +7,7 @@ import { EarningsHistoryChart } from '../nodes/EarningsHistoryChart';
 import { PriceMovementTimeline } from '../nodes/PriceMovementTimeline';
 import { KeyIssuesCard } from '../nodes/KeyIssuesCard';
 import { AiRationaleRail } from '../nodes/AiRationaleRail';
-import { TrendChart } from '../nodes/TrendChart';
+import { TrendChart, periodLabel } from '../nodes/TrendChart';
 import { Panel } from '../nodes/Panel';
 import { PanelWithAction } from './PanelWithAction';
 import { RelatedEntitiesStrip } from './RelatedEntitiesStrip';
@@ -85,7 +85,14 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
               not the one below tabs") — the entity's name/logo/ticker
               now render exactly once, in EntityDetailPage.tsx's own pane
               title bar (EntityPaneTitle.tsx), not duplicated here. */}
-          <AnimatedListItem index={0}>
+          {/* The page itself zooms in (Frame.module.css .sequenceArrive) and the
+              header and tabs ride that; every card below, the main chart
+              included, cascades in halfway through it (2026-11-06, direct
+              order: "include chart as part of stagger so all panes"). One
+              cascade across both columns: chart, the card under it, the
+              top card of the right column, then both columns continue
+              together (the shared index is the order). */}
+          <AnimatedListItem index={0} pageEnterOffset="mid">
             <Panel>
               <AssetPriceHeader
                 lastPrice={asset.priceHeader.lastPrice}
@@ -95,9 +102,9 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
                 dayRange={asset.priceHeader.dayRange}
                 {...(asset.priceHeader.afterHours ? { afterHours: asset.priceHeader.afterHours } : {})}
                 periodSelector={
-                  <SegmentedControl label="Period" value={activePeriod} onChange={(value) => setActivePeriod((value ?? periods.at(-1) ?? 'MAX') as typeof activePeriod)}>
+                  <SegmentedControl label="Period" size="sm" value={activePeriod} onChange={(value) => setActivePeriod((value ?? periods.at(-1) ?? 'MAX') as typeof activePeriod)}>
                     {periods.map((period) => (
-                      <SegmentedControlItem key={period} value={period} label={period} />
+                      <SegmentedControlItem key={period} value={period} label={periodLabel(period)} />
                     ))}
                   </SegmentedControl>
                 }
@@ -113,12 +120,12 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
             </Panel>
           </AnimatedListItem>
 
-          <AnimatedListItem index={1}>
+          <AnimatedListItem index={1} pageEnterOffset="mid">
             <AssetKeyStatsTable title="Key statistics" stats={asset.keyStatsTable} />
           </AnimatedListItem>
 
           {asset.keyIssues && asset.keyIssues.length > 0 && (
-            <AnimatedListItem index={2}>
+            <AnimatedListItem index={3} pageEnterOffset="mid">
               <Panel title="Key issues">
                 <KeyIssuesCard issues={asset.keyIssues} />
               </Panel>
@@ -135,7 +142,7 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
               the outer left/right split (that one stays independent-
               height on purpose, per its own 2026-08-15 comment). */}
           {asset.priceMovementTimeline.length > 0 && (
-            <AnimatedListItem index={3}>
+            <AnimatedListItem index={4} pageEnterOffset="mid">
               <div className={styles.pairRow}>
                 <StoriesAndAnalysisCard entries={asset.priceMovementTimeline.slice(0, 4)} />
                 <Panel title="Peers">
@@ -148,7 +155,7 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
 
         <div className={styles.column}>
           {asset.analystConsensus && (
-            <AnimatedListItem index={0}>
+            <AnimatedListItem index={2} pageEnterOffset="mid">
               <PanelWithAction title="Analyst consensus" actionLabel="See all" onAction={() => onOpenTab('analysis')}>
                 <AnalystConsensus consensus={asset.analystConsensus} />
               </PanelWithAction>
@@ -156,14 +163,14 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
           )}
 
           {asset.earningsHistory && asset.earningsHistory.length > 0 && (
-            <AnimatedListItem index={1}>
+            <AnimatedListItem index={3} pageEnterOffset="mid">
               <PanelWithAction title="Earnings" actionLabel="See all" onAction={() => onOpenTab('earnings')} glow>
                 <EarningsHistoryChart points={asset.earningsHistory.slice(-4)} />
               </PanelWithAction>
             </AnimatedListItem>
           )}
 
-          <AnimatedListItem index={2}>
+          <AnimatedListItem index={4} pageEnterOffset="mid">
             <PanelWithAction title="Why is this moving?" actionLabel="See all" onAction={() => onOpenTab('news')}>
               <AiRationaleRail summary={asset.aiRationale.summary} sources={asset.aiRationale.sources} asOf={asset.aiRationale.asOf} />
             </PanelWithAction>
@@ -176,7 +183,7 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
               feedback: "the bottom gradient should be applied to pane
               (card) rather than component of timeline itself"). */}
           {asset.priceMovementTimeline.length > 0 && (
-            <AnimatedListItem index={3}>
+            <AnimatedListItem index={5} pageEnterOffset="mid">
               <PanelWithAction title="Notable price movement" actionLabel="See all" onAction={() => onOpenTab('news')} glow>
                 <PriceMovementTimeline entries={asset.priceMovementTimeline.slice(0, 3)} />
               </PanelWithAction>

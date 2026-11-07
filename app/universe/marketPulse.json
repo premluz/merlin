@@ -6,7 +6,15 @@
     "intent": "show me tokenized assets yielding above 6%",
     "module": "discover",
     "persona": "analyst",
-    "featured": true
+    "featured": true,
+    "entities": [
+      {
+        "id": "helios-yield-fund",
+        "ticker": "HYF"
+      }
+    ],
+    "daysAgo": 0,
+    "time": "09:40"
   },
   "research-an-issuer": {
     "id": "research-an-issuer",
@@ -15,7 +23,15 @@
     "intent": "give me the full picture on aldergate estates",
     "module": "research",
     "persona": "risk-officer",
-    "featured": true
+    "featured": true,
+    "entities": [
+      {
+        "id": "aldergate-estates",
+        "ticker": "ALDG"
+      }
+    ],
+    "daysAgo": 0,
+    "time": "08:15"
   },
   "investigate-an-anomaly": {
     "id": "investigate-an-anomaly",
@@ -24,7 +40,19 @@
     "intent": "why did two nordbond settlements fail this week",
     "module": "investigate",
     "persona": "risk-officer",
-    "featured": true
+    "featured": true,
+    "entities": [
+      {
+        "id": "nordbond-2029",
+        "ticker": "NB29"
+      },
+      {
+        "id": "kestrel-holdings",
+        "ticker": "KSTR"
+      }
+    ],
+    "daysAgo": 1,
+    "time": "17:05"
   },
   "yield-spread-widening": {
     "id": "yield-spread-widening",
@@ -33,6 +61,128 @@
     "intent": "only eu regulated minimum 50 million",
     "module": "discover",
     "persona": "analyst",
-    "featured": false
+    "featured": false,
+    "entities": [
+      {
+        "id": "nordbond-2029",
+        "ticker": "NB29"
+      },
+      {
+        "id": "helios-yield-fund",
+        "ticker": "HYF"
+      }
+    ],
+    "daysAgo": 2,
+    "time": "11:30"
+  },
+  "zenith-leads-movers": {
+    "id": "zenith-leads-movers",
+    "headline": "Zenith Protocol leads this week's movers at +41%, well clear of the rest of the field.",
+    "stake": "The ZIP-14 treasury buyback is the single largest driver.",
+    "intent": "hottest assets this week",
+    "module": "discover",
+    "persona": "analyst",
+    "featured": false,
+    "entities": [
+      {
+        "id": "zenith-protocol",
+        "ticker": "ZNTH"
+      }
+    ],
+    "daysAgo": 0,
+    "time": "07:50"
+  },
+  "south-bow-gave-back": {
+    "id": "south-bow-gave-back",
+    "headline": "South Bow Corp has given back roughly half its filing-day gain.",
+    "stake": "The capacity-expansion filing still backs the rally; RiskLens scores the position 27/100.",
+    "intent": "why did south bow corp move on the capacity expansion filing",
+    "module": "investigate",
+    "persona": "analyst",
+    "featured": false,
+    "entities": [
+      {
+        "id": "south-bow-corp",
+        "ticker": "SBOW"
+      }
+    ],
+    "daysAgo": 1,
+    "time": "14:20"
+  },
+  "risk-limit-utilization": {
+    "id": "risk-limit-utilization",
+    "headline": "Derivatives exposure has reached €21M against a €25M limit — 84% utilized.",
+    "stake": "No breach, but nearly a third of it sits with an unrated counterparty.",
+    "intent": "show me the risk desk dashboard",
+    "module": "portfolio",
+    "persona": "risk-officer",
+    "featured": false,
+    "entities": [
+      {
+        "id": "kestrel-holdings",
+        "ticker": "KSTR"
+      }
+    ],
+    "daysAgo": 1,
+    "time": "09:10"
+  },
+  "zenith-weekly-drivers": {
+    "id": "zenith-weekly-drivers",
+    "headline": "ZIP-14 drove 18 points of Zenith's 41% weekly move.",
+    "stake": "Volume expansion and new staking inflows added another 19 points combined.",
+    "intent": "what drove zenith's 41% weekly move",
+    "module": "investigate",
+    "persona": "analyst",
+    "featured": false,
+    "entities": [
+      {
+        "id": "zenith-protocol",
+        "ticker": "ZNTH"
+      }
+    ],
+    "daysAgo": 2,
+    "time": "16:30"
+  },
+  "eurusd-delta-drift": {
+    "id": "eurusd-delta-drift",
+    "headline": "The EUR/USD 3M risk reversal's delta-adjusted exposure has drifted above its mark-to-market.",
+    "stake": "Its counterparty, Kestrel Holdings, remains unrated.",
+    "intent": "drill into the eur/usd risk reversal",
+    "module": "portfolio",
+    "persona": "risk-officer",
+    "featured": false,
+    "entities": [
+      {
+        "id": "eurusd-3m-risk-reversal",
+        "ticker": "EURUSD"
+      },
+      {
+        "id": "kestrel-holdings",
+        "ticker": "KSTR"
+      }
+    ],
+    "daysAgo": 3,
+    "time": "10:05"
+  },
+  "zenith-vs-peers": {
+    "id": "zenith-vs-peers",
+    "headline": "Zenith is the clear outperformer among governance tokens: +41% against +10% for the next best.",
+    "stake": "It also carries materially higher volatility and catalyst risk than the group.",
+    "intent": "compare zenith protocol with peers",
+    "module": "investigate",
+    "persona": "analyst",
+    "featured": false,
+    "entities": [
+      {
+        "id": "zenith-protocol",
+        "ticker": "ZNTH"
+      },
+      {
+        "id": "brightlane-dao",
+        "ticker": "BRLN"
+      }
+    ],
+    "daysAgo": 4,
+    "time": "15:45"
   }
 }

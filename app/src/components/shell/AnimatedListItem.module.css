@@ -25,3 +25,14 @@
     transform: translateY(0);
   }
 }
+
+/* Same stagger, offset against Frame.module.css's .sequenceArrive (which runs
+   on the same enter-duration token): halfway through it, or after it has
+   finished. Fill-mode backwards keeps the item invisible through the wait. */
+.pageEnterMid {
+  animation-delay: calc(var(--motion-enter-duration) / 2 + min(var(--item-index, 0), 5) * var(--motion-table-stagger));
+}
+
+.pageEnterEnd {
+  animation-delay: calc(var(--motion-enter-duration) + min(var(--item-index, 0), 5) * var(--motion-table-stagger));
+}

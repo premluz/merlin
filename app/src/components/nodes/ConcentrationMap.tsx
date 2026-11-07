@@ -157,7 +157,6 @@ export function ConcentrationMap({ title, data, labelColumn, valueColumn, valueS
                       x={cell.x + 2}
                       y={cell.y + 10}
                       fontSize={VALUE_FONT_SIZE}
-                      fontFamily="var(--face-data)"
                       style={{ fontVariantNumeric: 'tabular-nums' }}
                       fill="var(--ink-secondary)"
                     >

@@ -2,6 +2,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer } from 'recharts';
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { EarningsHistoryChartProps } from '../../contracts/props/earnings-history-chart';
+import { EarningsSurpriseDots } from './EarningsSurpriseDots';
 import styles from './EarningsHistoryChart.module.css';
 
 function formatDelta(value: number): string {
@@ -26,10 +27,12 @@ function formatDelta(value: number): string {
 // a chart's primary series reads as the subject, not a verdict on it) —
 // beat/miss is still a fact, just relocated to the footer's delta text
 // rather than encoded as line/segment color.
-export function EarningsHistoryChart({ title, points }: EarningsHistoryChartProps) {
+export function EarningsHistoryChart({ title, points, variant }: EarningsHistoryChartProps) {
   if (points.length === 0) {
     return <EmptyState title="No earnings history" description="No reported quarters available for this asset." />;
   }
+
+  if (variant === 'surprise') return <EarningsSurpriseDots points={points} {...(title !== undefined ? { title } : {})} />;
 
   const rows = points.map((point) => ({
     period: point.period,

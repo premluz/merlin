@@ -5,7 +5,7 @@ import { z } from "zod";
 // native/tokenized-rwa at the TradableAsset level, never a forced empty
 // state on this component itself — it renders whatever entries it's
 // given, scoping happens at the call site).
-const EarningsPointSchema = z.object({
+export const EarningsPointSchema = z.object({
   period: z.string().min(1),
   epsActual: z.number(),
   epsEstimate: z.number(),
@@ -15,6 +15,10 @@ const EarningsPointSchema = z.object({
 
 export const EarningsHistoryChartPropsSchema = z.object({
   title: z.string().min(1).optional(),
+  // 'trend' (default) = the original estimate/actual lines; 'surprise' = one
+  // column per quarter with the estimate and the actual as dots, labelled
+  // beat / met / missed (Analysis tab).
+  variant: z.enum(["trend", "surprise"]).optional(),
   points: z.array(EarningsPointSchema),
 });
 export type EarningsHistoryChartProps = z.infer<typeof EarningsHistoryChartPropsSchema>;

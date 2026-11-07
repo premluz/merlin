@@ -1,0 +1,55 @@
+.root {
+  display: grid;
+  gap: var(--space-12);
+  justify-items: center;
+  text-align: center;
+}
+
+.chart {
+  width: 100%;
+  max-width: calc(var(--space-64) * 5);
+  height: auto;
+  overflow: visible;
+}
+
+.axis {
+  stroke: var(--edge);
+  stroke-width: 1px;
+  stroke-dasharray: var(--space-4) var(--space-4);
+}
+
+.stem {
+  stroke: var(--accent-signal);
+  stroke-width: 2px;
+}
+
+.target {
+  fill: var(--accent-signal);
+}
+
+.current {
+  fill: var(--surface-1);
+  stroke: var(--accent-signal);
+  stroke-width: 2px;
+}
+
+.rangeLabel,
+.currentLabel,
+.targetLabel {
+  font-size: var(--text-12);
+  letter-spacing: var(--tracking-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.rangeLabel {
+  fill: var(--ink-muted);
+}
+
+.currentLabel {
+  fill: var(--ink-secondary);
+}
+
+.targetLabel {
+  fill: var(--ink-primary);
+  font-weight: var(--font-weight-semibold);
+}

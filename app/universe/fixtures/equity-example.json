@@ -4722,6 +4722,13 @@
       "average": 44.8,
       "high": 52,
       "current": 40.34
+    },
+    "ratings": {
+      "strongSell": 0,
+      "sell": 1,
+      "neutral": 4,
+      "buy": 4,
+      "strongBuy": 3
     }
   },
   "earningsHistory": [
@@ -4902,5 +4909,61 @@
         ]
       }
     }
-  ]
+  ],
+  "valuation": {
+    "pe": 15.6,
+    "sectorPe": 12.9,
+    "industryPe": 14.1
+  },
+  "nextEarnings": {
+    "date": "2026-11-03",
+    "time": "7:00 AM",
+    "expectedRevenue": 674000000,
+    "expectedEps": 0.69
+  },
+  "financials": {
+    "currency": "USD",
+    "years": [
+      {
+        "fiscalYear": 2021,
+        "revenue": 2050000000,
+        "netIncome": 395000000,
+        "totalAssets": 9100000000,
+        "totalLiabilities": 6200000000,
+        "totalDebt": 3900000000
+      },
+      {
+        "fiscalYear": 2022,
+        "revenue": 2310000000,
+        "netIncome": 470000000,
+        "totalAssets": 9400000000,
+        "totalLiabilities": 6300000000,
+        "totalDebt": 3900000000
+      },
+      {
+        "fiscalYear": 2023,
+        "revenue": 2280000000,
+        "netIncome": 455000000,
+        "totalAssets": 9800000000,
+        "totalLiabilities": 6500000000,
+        "totalDebt": 3800000000
+      },
+      {
+        "fiscalYear": 2024,
+        "revenue": 2340000000,
+        "netIncome": 500000000,
+        "totalAssets": 10100000000,
+        "totalLiabilities": 6600000000,
+        "totalDebt": 3700000000
+      },
+      {
+        "fiscalYear": 2025,
+        "revenue": 2460000000,
+        "netIncome": 535000000,
+        "totalAssets": 10400000000,
+        "totalLiabilities": 6700000000,
+        "totalDebt": 3600000000
+      }
+    ]
+  }
 }

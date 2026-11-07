@@ -71,7 +71,6 @@ export function ConfidenceMeter({ label, value, hideCaption }: ConfidenceMeterPr
           textAnchor="middle"
           dominantBaseline="central"
           fontSize={16}
-          fontFamily="var(--face-data)"
           style={{ fontVariantNumeric: 'tabular-nums' }}
           fill="var(--ink-primary)"
         >

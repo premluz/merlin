@@ -174,6 +174,16 @@
   --viz-5: var(--color-icon-red);
   --viz-6: var(--color-icon-green);
 
+  /* Voice beam palette — scoped decorative exception; source colors
+     converted to OKLCH and paired light/dark for the default theme. */
+  --voice-beam-color-1: light-dark(oklch(.85971 .17278 88.56), oklch(.67468 .22087 9.68));
+  --voice-beam-color-2: light-dark(oklch(.79667 .11004 245.22), oklch(.75996 .14361 235.53));
+  --voice-beam-color-3: light-dark(oklch(.58861 .26597 314.55), oklch(.62405 .25932 305.95));
+  --voice-beam-color-4: light-dark(oklch(.68749 .17719 355.02), oklch(.79247 .18235 153.56));
+  --voice-beam-color-5: light-dark(oklch(.82153 .11595 54.73), oklch(.76804 .16778 60.26));
+  --voice-beam-color-6: light-dark(oklch(.73985 .13656 279.75), oklch(.58717 .22631 274.22));
+  --voice-beam-color-7: light-dark(oklch(.83647 .09102 214.46), oklch(.75388 .12411 188.23));
+
   /* Structure — --edge authored, NOT pass-through (2026-10-04, direct
      feedback: borders "too strong," target the hairline register of
      Linear/ElevenLabs/Shopify). Astryx theme-neutral's own --color-border
@@ -296,6 +306,65 @@
    (UI), but SVG text needs the UI/data split per element (labels vs.
    numerals), which one inherited value can't express — see
    ConcentrationMap.tsx/chartCraft.tsx. */
+/* Tracking by size (2026-11-07 typography review). Declared on every
+   element, not inherited from html: an em letter-spacing resolves where it is
+   declared, so each element tracks against its own size. The default is the
+   14px value (most UI text); Astryx text and headings then get their exact
+   step from the size they render at. Author rules also beat the browser's own
+   `letter-spacing: normal` on buttons and inputs, which left nav items, buttons
+   and table headers untracked before. */
+:where(*) {
+  letter-spacing: var(--tracking-14);
+}
+
+.astryx-text[data-type='supporting'] {
+  letter-spacing: var(--tracking-12);
+}
+
+.astryx-text[data-type='large'],
+.astryx-heading[data-level='3'] {
+  letter-spacing: var(--tracking-16);
+}
+
+.astryx-text[data-type='display-2'] {
+  letter-spacing: var(--tracking-32);
+}
+
+.astryx-heading[data-level='1'] {
+  letter-spacing: var(--tracking-24);
+}
+
+.astryx-heading[data-level='2'] {
+  letter-spacing: var(--tracking-20);
+}
+
+.astryx-heading[data-level='5'] {
+  letter-spacing: var(--tracking-12);
+}
+
+.astryx-heading[data-level='6'] {
+  letter-spacing: var(--tracking-11);
+}
+
+/* Chart text (2026-11-07, direct order, ruling F): numerals in charts set in
+   the UI face with tabular figures, not the monospace data face — every other
+   number in the app (prices, deltas, table figures) already was, so axes were
+   the odd one out. Overrides SVG presentation attributes (fontFamily="…"),
+   which any author rule outranks. Mono stays for machine identifiers and raw
+   timestamps only (tokens-spec.md). */
+:where(svg text) {
+  font-family: var(--face-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-11);
+}
+
+/* The profile chip's initial rendered at 8px (Astryx's tiny avatar sizes its
+   initials at 40% of 20px). 11px is the legibility floor for this ramp. The
+   :not(#\#) chain outranks Astryx's ID-inflated atomic class, as elsewhere. */
+.astryx-avatar[data-size='tiny'] div:not(#\#):not(#\#):not(#\#) {
+  font-size: var(--text-11);
+}
+
 :where(html, body) {
   /* Split from the `background` shorthand (2026-08-06) so a theme can supply
      a canvas backdrop without the shorthand resetting it. --canvas-backdrop
@@ -308,7 +377,10 @@
   background-image: var(--canvas-backdrop);
   color: var(--ink-primary);
   font-family: var(--face-ui);
-  letter-spacing: var(--tracking-ui);
+  /* Non-Astryx text (plain spans, chips, table cells) used to inherit the
+     browser's 400 while Astryx text rendered 450 — two "regulars" side by
+     side. One regular weight, everywhere. */
+  font-weight: var(--font-weight-normal);
   /* height + overflow:hidden, not min-height:100% (direct feedback,
      2026-08-03: "there is no general body scroll bar... wherever mouse
      over, that pane scrolls"). min-height:100% only ever guaranteed the
@@ -368,14 +440,8 @@
 }
 
 /* Neumorphic shading on buttons (direct order, 2026-08-07, same reference as
-   the selected-row rule above) — every Astryx button variant gets a resting-
-   state light-top/dark-bottom cue, `:not(:disabled)` since a disabled
-   control shouldn't read as "gently lit," that would contradict its own
-   disabled affordance. Unconditional across variant (ghost/primary/
-   secondary/destructive all get it) rather than variant-specific: the cue
-   is about surface texture, not about which action a button represents, so
-   scoping it to one variant would be an arbitrary distinction the reference
-   doesn't draw either. */
+   the selected-row rule above) — enabled buttons retain their resting-state
+   light-top/dark-bottom cue. Sidebar ghost controls opt out locally. */
 .astryx-button:not(:disabled) {
   box-shadow: var(--shading-raised);
 }
@@ -635,19 +701,17 @@
   box-shadow: none;
 }
 
-/* cardSurface1 (2026-08-30, direct feedback, latest round: outer card
-   should have a subtle border — reverses this class's own prior
-   "no border" choice from earlier the same day; --edge is the same
-   subtle-border token panelFlat's own outline already uses, one edge
-   language, not a second one invented for this card). The chart+price
-   pane nested inside stays genuinely borderless/full-bleed via its OWN
-   scoped class (chartPane, EntityAssetGrid.module.css), not panelFlat —
-   so this card's border and that pane's lack of one don't fight each
-   other, and removing a border from one never silently removes it from
+/* cardSurface1 (2026-10-29, direct feedback): the Discover Assets card
+   shares the default theme's page canvas in both schemes; the subtle
+   --edge outline carries the card boundary instead of a second fill. The
+   chart+price pane nested inside stays genuinely borderless/full-bleed via
+   its OWN scoped class (chartPane, EntityAssetGrid.module.css), not
+   panelFlat — so this card's border and that pane's lack of one don't fight
+   each other, and removing a border from one never silently removes it from
    every other panelFlat consumer app-wide. EntityAssetGrid.tsx's own
    ClickableCard is the first consumer. */
 .astryx-card.cardSurface1 {
-  background-color: var(--surface-1);
+  background-color: var(--surface-0);
   border: 1px solid var(--edge);
   box-shadow: none;
 }

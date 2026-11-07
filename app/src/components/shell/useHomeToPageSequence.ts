@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type AnimationEvent } from 'react';
 import type { Page } from '../../engine/stores/pageStore';
 
-export type PageSequencePhase = 'idle' | 'exiting' | 'receding' | 'entering';
+export type PageSequencePhase = 'idle' | 'exiting' | 'receding' | 'entering' | 'arriving';
 
 interface PageSequence {
   displayedPage: Page;
@@ -22,12 +22,22 @@ interface PageSequence {
 // 'receding' shrinks and fades the whole page as one surface — it may be
 // scrolled anywhere, so a header-led exit would play to nobody — and only
 // then does the destination swap in and enter.
+//
+// Arriving at Entity Detail (2026-11-06, direct order: "should do the same on
+// coming in") is the mirror of that exit: the whole page scales up from
+// --motion-recede and fades in ('arriving'), from any page, so the push in
+// and the pull back out read as one gesture. Every other destination keeps
+// the plain fade-up ('entering').
 interface SequenceOptions {
   // Desktop and not maximized — a display:none column never fires
   // animationend, and mobile has no shared row to choreograph.
   canAnimate: boolean;
   // The Home hand-off also needs an active chat to hand off.
   hasStartedChat: boolean;
+}
+
+function enterPhase(page: Page): PageSequencePhase {
+  return page === 'entity-detail' ? 'arriving' : 'entering';
 }
 
 export function useHomeToPageSequence(page: Page, { canAnimate, hasStartedChat }: SequenceOptions): PageSequence {
@@ -47,7 +57,7 @@ export function useHomeToPageSequence(page: Page, { canAnimate, hasStartedChat }
       return;
     }
     setDisplayedPage(page);
-    setPhase('idle');
+    setPhase(page === 'entity-detail' && canAnimate ? 'arriving' : 'idle');
   }, [page, displayedPage, canAnimate, hasStartedChat]);
 
   // Only the column's own fade counts — page content (staggered list
@@ -56,8 +66,8 @@ export function useHomeToPageSequence(page: Page, { canAnimate, hasStartedChat }
     if (event.target !== event.currentTarget) return;
     if (phase === 'exiting' || phase === 'receding') {
       setDisplayedPage(latestPage.current);
-      setPhase(latestPage.current === 'home' ? 'idle' : 'entering');
-    } else if (phase === 'entering') {
+      setPhase(latestPage.current === 'home' ? 'idle' : enterPhase(latestPage.current));
+    } else if (phase === 'entering' || phase === 'arriving') {
       setPhase('idle');
     }
   }

@@ -52,6 +52,16 @@
   --viz-5: oklch(.75 .14 25);
   --viz-6: oklch(.75 .14 115);
 
+  /* Voice beam palette — source colors converted to OKLCH; scoped to the
+     decorative composer glow. */
+  --voice-beam-color-1: oklch(.67468 .22087 9.68);
+  --voice-beam-color-2: oklch(.75996 .14361 235.53);
+  --voice-beam-color-3: oklch(.62405 .25932 305.95);
+  --voice-beam-color-4: oklch(.79247 .18235 153.56);
+  --voice-beam-color-5: oklch(.76804 .16778 60.26);
+  --voice-beam-color-6: oklch(.58717 .22631 274.22);
+  --voice-beam-color-7: oklch(.75388 .12411 188.23);
+
   /* Structure */
   /* Row/item hover fill — semantic handle on Astryx's own overlay-hover so
      component stylesheets (EntityAssetTable) can match Item/ListItem hover

@@ -61,27 +61,12 @@
    flush at the pane's own bottom edge (2026-08-16: "should not overflow,
    go out the pane" — reverses the immediately prior round's own extra
    --blur-z2 downward push, which combined with .unclipped bled the glow
-   past the panel's border). TrendChart's own consumer — KeyIssuesCard
-   uses .bottomWide instead (below), its own distinct sizing. */
+   past the panel's border). */
 .bottom::after {
   left: 5%;
   width: 90%;
   height: calc(var(--blur-z4) * 2);
   bottom: calc(var(--blur-z4) * -1);
-}
-
-/* KeyIssuesCard's own bullish/bearish pane sizing (2026-08-16 follow-up,
-   values supplied directly against its live-inspected output) — wider
-   and pushed further down than .bottom's own TrendChart-tuned defaults.
-   A separate class, not a .bottom edit: .bottom is shared with
-   TrendChart, which stays on its own already-confirmed "flush, no
-   overflow" values; KeyIssuesCard's panes are a smaller, denser surface
-   that reads better with a bigger, lower-set glow. */
-.bottomWide::after {
-  left: 9%;
-  width: 80%;
-  height: calc(var(--blur-z4) * 2);
-  bottom: calc(var(--blur-z4) * -2);
 }
 
 /* .topLeft/.topRight: 80% width (2026-08-16, widened from 60%) — currently

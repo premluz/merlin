@@ -78,7 +78,7 @@ export function RiskReturnScatter({ title, xAxisLabel, yAxisLabel, data, subject
               dataKey="label"
               position="top"
               content={({ x, y, value }) => (
-                <text x={Number(x)} y={Number(y) - 10} textAnchor="middle" fill="var(--ink-secondary)" fontSize={11} fontFamily="var(--face-data)">
+                <text x={Number(x)} y={Number(y) - 10} textAnchor="middle" fill="var(--ink-secondary)" fontSize={11}>
                   {String(value)}
                 </text>
               )}
