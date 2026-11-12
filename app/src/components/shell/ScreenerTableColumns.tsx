@@ -94,7 +94,7 @@ export function buildScreenerColumns(onOpenDetail: (id: string) => void, header:
             <Text type="body" weight="semibold" display="block">
               {row.ticker}
             </Text>
-            <Text type="supporting" color="secondary" className={styles.truncate}>
+            <Text type="supporting" color="secondary" display="block" className={styles.truncate}>
               {row.name}
             </Text>
           </div>

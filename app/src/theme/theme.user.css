@@ -37,6 +37,21 @@
 [data-user-preset='cranberry'] { --user-hue: 355; --user-chroma: .13; }
 [data-user-preset='custom'] { --user-chroma: .12; }
 
+/* Depth presets (2026-11-07, direct order: "near black and very near black, so
+   deeper, less tint"). Dark only (useUserTheme pins the scheme). Two knobs
+   beyond the hue: --user-tint-k scales the neutral tint (.17 is the dark
+   default, here a sixth of it, so surfaces read near-neutral) and the --user-l*
+   lightness ladder, same step sizes as default dark but lowered. The accent
+   keeps a normal chroma, so it still reads as a colour on the black. */
+[data-user-preset='near-black'] {
+  --user-hue: 250; --user-chroma: .09; --user-tint-k: .03;
+  --user-l0: .16; --user-l1: .18; --user-l2: .20; --user-l3: .23; --user-seed: oklch(.2 .01 250);
+}
+[data-user-preset='deep-black'] {
+  --user-hue: 250; --user-chroma: .09; --user-tint-k: .015;
+  --user-l0: .11; --user-l1: .13; --user-l2: .15; --user-l3: .18; --user-seed: oklch(.1 .005 250);
+}
+
 :root[data-theme='default'][data-user-theme] {
   /* Neutral tint: a fixed fraction of the seed chroma, so surfaces read as
      "this hue, quietly" instead of coloured. Dark takes a larger fraction —
@@ -57,12 +72,12 @@
 :root[data-theme='default'][data-user-theme][data-user-scheme='dark'] {
   color-scheme: dark;
   --user-viz-l: .74;
-  --user-tint: calc(var(--user-chroma, .1) * .17);
+  --user-tint: calc(var(--user-chroma, .1) * var(--user-tint-k, .17));
 
-  --surface-0: oklch(.213 var(--user-tint) var(--user-hue));
-  --surface-1: oklch(.235 var(--user-tint) var(--user-hue));
-  --surface-2: oklch(.252 var(--user-tint) var(--user-hue));
-  --surface-3: oklch(.281 var(--user-tint) var(--user-hue));
+  --surface-0: oklch(var(--user-l0, .213) var(--user-tint) var(--user-hue));
+  --surface-1: oklch(var(--user-l1, .235) var(--user-tint) var(--user-hue));
+  --surface-2: oklch(var(--user-l2, .252) var(--user-tint) var(--user-hue));
+  --surface-3: oklch(var(--user-l3, .281) var(--user-tint) var(--user-hue));
   --surface-1-solid: var(--surface-1);
   /* Shell refinement (2026-10-25): tray colour moves to the nav, page pane
      takes the page colour — same as default dark. */
@@ -77,7 +92,7 @@
   --accent-signal: oklch(.80 var(--user-chroma) var(--user-hue));
   --edge: oklch(.9 var(--user-tint) var(--user-hue) / .07);
 
-  --color-background-gray: oklch(.29 var(--user-tint) var(--user-hue));
+  --color-background-gray: oklch(calc(var(--user-l3, .281) + .009) var(--user-tint) var(--user-hue));
 }
 
 /* Light mirrors dark's structure (2026-10-20, reworked after direct

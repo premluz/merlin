@@ -26,15 +26,4 @@
   color: var(--accent-alert);
 }
 
-.metaRow {
-  display: flex;
-  gap: var(--space-16);
-  flex-wrap: wrap;
-}
 
-.afterHoursRow {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-8);
-  flex-wrap: wrap;
-}

@@ -13,6 +13,8 @@ interface PageShellProps {
   /* Controls that lead the title row, e.g. Portfolio's view tabs. */
   titleStartContent?: ReactNode;
   titleEndContent?: ReactNode;
+  /* Centred between the title and the end controls — see PaneTitleBar. */
+  titleCenterContent?: ReactNode;
   children: ReactNode;
   // scrollRestoreKey (2026-08-30, direct feedback: browser back from
   // Entity Detail to Discover should restore scroll position) — opt-in,
@@ -23,6 +25,10 @@ interface PageShellProps {
   // (every page does, per Frame.tsx's renderPage switch) can opt in the
   // same way.
   scrollRestoreKey?: string;
+  // Caps the content at --content-max-width, centred in the pane (2026-11-07,
+  // direct order). Opt-in: pages built for width (tables, dashboards, grids)
+  // keep filling the pane; reading-column pages like Market Pulse ask for it.
+  isContained?: boolean;
 }
 
 // Shared full-width page content wrapper. Title bar moved back in here
@@ -44,8 +50,8 @@ interface PageShellProps {
 // .pane itself stays the fixed-size, overflow:hidden box (so its radius
 // actually clips its children, and .paneScroll — not .pane — is the only
 // thing whose height varies with content).
-export function PageShell({ title, titleContent, titleStartContent, titleEndContent, children, scrollRestoreKey }: PageShellProps) {
-  const hasTitleRow = titleContent != null || titleStartContent != null || titleEndContent != null;
+export function PageShell({ title, titleContent, titleStartContent, titleEndContent, titleCenterContent, children, scrollRestoreKey, isContained = false }: PageShellProps) {
+  const hasTitleRow = titleContent != null || titleStartContent != null || titleEndContent != null || titleCenterContent != null;
   const scrollRef = useRef<HTMLDivElement>(null);
   const setPageUiState = usePageStore((state) => state.setPageUiState);
 
@@ -82,9 +88,16 @@ export function PageShell({ title, titleContent, titleStartContent, titleEndCont
                 {...(titleContent != null ? { titleContent } : {})}
                 {...(titleStartContent != null ? { startContent: titleStartContent } : {})}
                 {...(titleEndContent != null ? { endContent: titleEndContent } : {})}
+                {...(titleCenterContent != null ? { centerContent: titleCenterContent } : {})}
               />
             )}
-            <div className={hasTitleRow ? styles.paneBody : `${styles.paneBody} ${styles.paneBodyNoTitleRow}`}>{children}</div>
+            <div
+              className={[styles.paneBody, hasTitleRow ? '' : styles.paneBodyNoTitleRow, isContained ? styles.paneBodyContained : '']
+                .filter(Boolean)
+                .join(' ')}
+            >
+              {children}
+            </div>
           </div>
         </div>
       </div>

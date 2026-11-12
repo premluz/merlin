@@ -53,6 +53,8 @@
   --tint-subtle: var(--opacity-12);
   --tint-medium: var(--opacity-18);
   --tint-strong: var(--opacity-40);
+  /* Bar-fill relaxation toward the baseline — see theme.default.css. */
+  --viz-fill-fade: var(--opacity-70);
 
   /* Data-viz series palette — SAME order as every other registered theme
      (--viz-1 blue-225, --viz-2 green-165, ...). A "promote green to
@@ -182,11 +184,16 @@
   --motion-reflow-ease: var(--ease-settle);
   --motion-exit-duration: var(--duration-120);
   --motion-exit-ease: var(--ease-accel);
+  --motion-settle-duration: var(--duration-120);
   --motion-assembly-stagger: 60ms;
+  /* A generated node arriving — see theme.default.css (2026-11-12). */
+  --motion-assembly-duration: var(--duration-480);
+  --motion-assembly-ease: var(--ease-settle);
   --motion-table-stagger: 30ms;
   /* Chart line/area reveal — see theme.default.css's own comment for the
      full rationale (Phase 21 follow-up, 2026-08-31). */
-  --motion-chart-reveal-duration: var(--duration-480);
+  --motion-chart-reveal-duration: var(--duration-800);
+  --motion-chart-reveal-ease: var(--ease-draw);
   /* ThinkingIndicator's shimmer variant — see theme.default.css's own
      comment for the full rationale. */
   --motion-shimmer-duration: var(--duration-1600);

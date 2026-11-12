@@ -11,6 +11,7 @@
 
 .textColumn {
   display: grid;
+  gap: var(--identity-gap);
   min-width: 0;
 }
 

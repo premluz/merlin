@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { scaleLinear } from 'd3-scale';
-import { line as d3line } from 'd3-shape';
-import { area as d3area } from 'd3-shape';
+import { line as d3line, area as d3area, curveMonotoneX } from 'd3-shape';
 import type { SparklineProps } from '../../contracts/props/sparkline';
+import { EdgeFadeMask, SoftAreaGradient } from './softAreaFill';
 
 const WIDTH = 80;
 const HEIGHT = 24;
@@ -19,18 +19,17 @@ const INSET = 2;
 // reading next to a number or inside a table cell, so fewer than two
 // points renders nothing rather than a placeholder — the enclosing
 // metric/cell still shows its own real value regardless.
-// Gradient styling matches TimeSeries node (signal hue fading to
-// transparent, same register and token reuse). --tint-subtle (2026-08-18
-// sweep — direct feedback: "all gradients that we use in key issues,
-// bullish, bearish, and anywhere, basically, notable price movements
-// should be subtle, we added that scale" — extends the Entity Detail-only
-// scoping from the token's own introduction to every chart gradient app-
-// wide, confirmed via AskUserQuestion). SVG's stop-opacity presentation
-// attribute reads CSS custom properties via style, not the numeric
-// stopOpacity prop (same constraint TimeSeries.tsx's own bleed path
-// already worked around).
+// Fill, falloff and tint strength come from softAreaFill (2026-11-12) —
+// the same eased --tint-subtle gradient TimeSeries and AssetTrendGlyph use,
+// plus the edge-fade mask: this glyph floats in a cell with no card edge to
+// end against, so an unmasked fill stopped in a hard vertical wall at both
+// ends. The line runs through a monotone curve for the same reason
+// AssetTrendGlyph's inline variant does — straight segments between a
+// dozen points at 80px read as jitter, and monotone never overshoots a
+// data point.
 export function Sparkline({ points }: SparklineProps) {
   const gradientId = useId();
+  const maskId = useId();
 
   if (points.length < 2) return null;
 
@@ -41,12 +40,14 @@ export function Sparkline({ points }: SparklineProps) {
     .range([HEIGHT - INSET, INSET]);
 
   const linePath = d3line<{ x: string; y: number }>()
+    .curve(curveMonotoneX)
     .x((_point, index) => xScale(index))
     .y((point) => yScale(point.y))(points);
 
   const areaPath = d3area<{ x: string; y: number }>()
+    .curve(curveMonotoneX)
     .x((_point, index) => xScale(index))
-    .y0(HEIGHT - INSET)
+    .y0(HEIGHT)
     .y1((point) => yScale(point.y))(points);
 
   if (!linePath || !areaPath) return null;
@@ -54,13 +55,11 @@ export function Sparkline({ points }: SparklineProps) {
   return (
     <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Trend sparkline">
       <defs>
-        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--accent-signal)" style={{ stopOpacity: 'var(--tint-subtle)' }} />
-          <stop offset="100%" stopColor="var(--accent-signal)" stopOpacity={0} />
-        </linearGradient>
+        <SoftAreaGradient id={gradientId} color="var(--accent-signal)" />
+        <EdgeFadeMask id={maskId} width={WIDTH} height={HEIGHT} />
       </defs>
-      <path d={areaPath} fill={`url(#${gradientId})`} />
-      <path d={linePath} fill="none" stroke="var(--accent-signal)" strokeWidth={1.5} />
+      <path d={areaPath} fill={`url(#${gradientId})`} mask={`url(#${maskId})`} />
+      <path d={linePath} fill="none" stroke="var(--accent-signal)" strokeWidth={1.5} strokeLinecap="round" />
     </svg>
   );
 }

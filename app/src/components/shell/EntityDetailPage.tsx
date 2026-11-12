@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { IconButton } from '@astryxdesign/core/IconButton';
-import { Icon } from '@astryxdesign/core/Icon';
 import { ToggleButtonGroup, ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { PriceMovementTimeline } from '../nodes/PriceMovementTimeline';
 import { AiRationaleRail } from '../nodes/AiRationaleRail';
 import { TrendChart } from '../nodes/TrendChart';
 import { Panel } from '../nodes/Panel';
 import { resolveTradableAsset } from '../../engine/tradableAsset';
-import { useWatchlistStore } from '../../engine/stores/watchlistStore';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { PageShell } from './PageShell';
 import { EntityPaneTitle } from './EntityPaneTitle';
+import { WatchToggleButton } from './WatchToggleButton';
+import { ShareAssetButton } from './ShareAssetButton';
 import { AssetOverviewTab } from './AssetOverviewTab';
 import { AnimatedListItem } from './AnimatedListItem';
 import { AssetFinancialsTab } from './AssetFinancialsTab';
@@ -35,7 +34,6 @@ export function EntityDetailPage() {
   const entityDetailTarget = usePageStore((state) => state.entityDetailTarget);
   const clearEntityDetailTarget = usePageStore((state) => state.clearEntityDetailTarget);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
-  const watch = useWatchlistStore((state) => state.watch);
 
   const asset = selectedEntityId ? resolveTradableAsset(selectedEntityId) : undefined;
 
@@ -67,54 +65,47 @@ export function EntityDetailPage() {
     <PageShell
       title={asset.name}
       titleContent={<EntityPaneTitle id={asset.id} name={asset.name} symbol={asset.symbol} />}
+      // ToggleButtonGroup, not TabList (2026-08-23: pill buttons, no underline,
+      // selected = filled background, like Discover's category filter). Moved
+      // from under the title into its centre column 2026-11-07.
+      titleCenterContent={
+        <ToggleButtonGroup
+          label="Asset detail sections"
+          type="single"
+          value={activeTab}
+          onChange={(value) => setActiveTab((value ?? 'overview') as AssetDetailTab)}
+        >
+          <ToggleButton value="overview" label="Overview">
+            Overview
+          </ToggleButton>
+          <ToggleButton value="financials" label="Financials">
+            Financials
+          </ToggleButton>
+          {asset.analystConsensus && (
+            <ToggleButton value="analysis" label="Analysis">
+              Analysis
+            </ToggleButton>
+          )}
+          {asset.earningsHistory && (
+            <ToggleButton value="earnings" label="Earnings">
+              Earnings
+            </ToggleButton>
+          )}
+          <ToggleButton value="news" label="News">
+            News
+          </ToggleButton>
+          <ToggleButton value="historical-data" label="Historical Data">
+            Historical Data
+          </ToggleButton>
+        </ToggleButtonGroup>
+      }
       titleEndContent={
-        <IconButton
-          label={`Watch ${asset.name}`}
-          tooltip="Add to watchlist"
-          icon={<Icon icon="checkDouble" size="sm" />}
-          variant="ghost"
-          size="sm"
-          onClick={() => watch(asset.id, asset.name, 'manual')}
-        />
+        <>
+          <ShareAssetButton name={asset.name} symbol={asset.symbol} />
+          <WatchToggleButton entityId={asset.id} name={asset.name} isAlwaysVisible />
+        </>
       }
     >
-      {/* ToggleButtonGroup, not TabList (2026-08-23 direct feedback: "tabs
-          should be same style as the ones in discover asset (no
-          underline) selected is just bg") — matches
-          DiscoverAssetsSection.tsx's own category filter exactly: pill
-          buttons, no underline indicator, selected reads as a filled
-          background. Same controlled single-select API shape as TabList
-          (value/onChange), so activeTab state below is unchanged. */}
-      <ToggleButtonGroup
-        label="Asset detail sections"
-        type="single"
-        value={activeTab}
-        onChange={(value) => setActiveTab((value ?? 'overview') as AssetDetailTab)}
-      >
-        <ToggleButton value="overview" label="Overview">
-          Overview
-        </ToggleButton>
-        <ToggleButton value="financials" label="Financials">
-          Financials
-        </ToggleButton>
-        {asset.analystConsensus && (
-          <ToggleButton value="analysis" label="Analysis">
-            Analysis
-          </ToggleButton>
-        )}
-        {asset.earningsHistory && (
-          <ToggleButton value="earnings" label="Earnings">
-            Earnings
-          </ToggleButton>
-        )}
-        <ToggleButton value="news" label="News">
-          News
-        </ToggleButton>
-        <ToggleButton value="historical-data" label="Historical Data">
-          Historical Data
-        </ToggleButton>
-      </ToggleButtonGroup>
-
       {activeTab === 'overview' && (
         <AssetOverviewTab asset={asset} onOpenTab={setActiveTab} onOpenRelated={openEntityDetail} />
       )}

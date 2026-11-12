@@ -63,7 +63,7 @@ CSS `linear()` can trace a spring's settle as a timing function — no Framer Mo
 
 ### Semantic pacing (per theme — keep)
 
-`--motion-enter-*`, `--motion-exit-*`, `--motion-reflow-*`, `--motion-assembly-stagger`, `--motion-table-stagger`, `--motion-chart-reveal-duration`, `--motion-shimmer-duration`. Glass themes run slower (320/200ms, 90ms stagger) by design — "unhurried" is part of that register.
+`--motion-enter-*`, `--motion-exit-*`, `--motion-reflow-*`, `--motion-assembly-stagger`, `--motion-assembly-duration` / `-ease` (2026-11-12: a generated node materialising — 480ms, critically damped), `--motion-table-stagger`, `--motion-chart-reveal-duration` / `-ease` (2026-11-12: 800ms on the symmetric `--ease-draw`), `--motion-shimmer-duration`. Glass themes run slower (320/200ms, 90ms stagger) by design — "unhurried" is part of that register.
 
 ### Distance (new — currently hardcoded three ways)
 

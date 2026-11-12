@@ -64,7 +64,7 @@ export function MarketPulsePage() {
   }
 
   return (
-    <PageShell title="Market Pulse">
+    <PageShell title="Market Pulse" isContained>
       {cards.length === 0 ? (
         <EmptyState title="Nothing surfaced yet" description="The agent hasn't flagged anything new this session." />
       ) : (

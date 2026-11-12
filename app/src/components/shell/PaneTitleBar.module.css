@@ -82,3 +82,43 @@
      .startGroup) gives up space. */
   flex-shrink: 0;
 }
+
+/* Three columns: start | centre | end. The end column is as wide as its
+   buttons and no wider; the start column takes what's left, truncating first;
+   the centre keeps its natural width and, if it still can't fit, scrolls
+   sideways (scrollbar hidden) rather than pushing the ends off. When the PANE
+   (not the window: panes open beside the page) is narrower than the raw 900px
+   below, or on mobile, the centre drops to its own full-width row. 900px is a
+   raw value, same posture as AssetOverviewTab.module.css's 860px: container
+   queries can't take var(). */
+.withCenter {
+  display: grid;
+  grid-template-columns: minmax(var(--space-64), 1fr) minmax(0, auto) auto;
+  column-gap: var(--space-16);
+}
+
+.withCenter .endContent {
+  justify-self: end;
+}
+
+.centerContent {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.centerContent::-webkit-scrollbar {
+  display: none;
+}
+
+@container (max-width: 900px) {
+  .withCenter {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-8);
+  }
+
+  .withCenter .centerContent {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

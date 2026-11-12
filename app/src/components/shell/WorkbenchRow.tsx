@@ -76,7 +76,7 @@ export function WorkbenchRow({
             steps aside entirely rather than sharing a now-meaningless
             split. */}
         <div
-          className={`${layout.contentColumn}${sequencePhase === 'exiting' ? ` ${layout.sequenceExit}` : ''}${sequencePhase === 'receding' ? ` ${layout.sequenceRecede}` : ''}${sequencePhase === 'entering' ? ` ${layout.sequenceEnter}` : ''}${sequencePhase === 'arriving' ? ` ${layout.sequenceArrive}` : ''}`}
+          className={`${layout.contentColumn}${sequencePhase === 'exiting' ? ` ${layout.sequenceExit}` : ''}${sequencePhase === 'receding' ? ` ${layout.sequenceRecede}` : ''}${sequencePhase === 'entering' ? ` ${layout.sequenceEnter}` : ''}${sequencePhase === 'arriving' ? ` ${layout.sequenceArrive}` : ''}${sequencePhase === 'settling' ? ` ${layout.sequenceSettle}` : ''}`}
           style={{ display: isMaximizedStack ? 'none' : 'flex' }}
           onAnimationEnd={onContentAnimationEnd}
         >

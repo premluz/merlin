@@ -14,6 +14,9 @@
   gap: var(--space-12);
   align-items: center;
   padding: var(--space-8);
+  /* Bleeds out by its own hover inset so the thumbnail lines up with the
+     card's title (same rule as theme.default.css's hover-row bleed). */
+  margin-inline: calc(-1 * min(var(--space-8), var(--card-padding)));
   /* --radius-10: same hover pill as Notable movers / table rows. */
   border-radius: var(--radius-10);
 }

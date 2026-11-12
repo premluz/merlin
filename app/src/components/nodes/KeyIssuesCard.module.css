@@ -7,7 +7,7 @@
 .issueBody {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-16);
+  gap: var(--section-gap);
   padding-top: var(--space-8);
 }
 
@@ -39,9 +39,14 @@
    defaults to min-width:auto, refusing to shrink below its own prose's
    intrinsic width — above the container-query threshold that overflowed
    the pane rather than wrapping. */
+/* Padding one step (--space-8) larger than the card's own, and it follows the
+   card-padding slider (2026-11-07, direct order: "larger padding, and respond
+   to padding settings"): 24px at the 16px default. Supersedes the "match
+   Panel's 16px exactly" note above — these are panes inside a card, so they
+   want more air than the card around them, not the same. */
 .viewColumn {
   border-radius: var(--radius-8);
-  padding: var(--space-16);
+  padding: calc(var(--card-padding) + var(--space-8));
   min-width: 0;
 }
 

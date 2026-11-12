@@ -1,0 +1,46 @@
+/* Area-fill falloff, eased rather than linear. A two-stop linear ramp loses
+   opacity at a constant rate, and the eye reads the point where it reaches
+   zero as an edge; these four stops lose most of the tint early and then
+   coast, so the fill has visibly gone before it ends. Shares of ONE
+   strength token, so re-tuning --tint-subtle moves the whole curve. */
+.fillTop {
+  stop-opacity: var(--tint-subtle);
+}
+
+.fillUpper {
+  stop-opacity: calc(var(--tint-subtle) * .58);
+}
+
+.fillLower {
+  stop-opacity: calc(var(--tint-subtle) * .2);
+}
+
+.fillEnd {
+  stop-opacity: 0;
+}
+
+/* Bar fill: full strength at the data end, relaxing toward the baseline. */
+.barTop {
+  stop-opacity: 1;
+}
+
+.barBase {
+  stop-opacity: var(--viz-fill-fade);
+}
+
+/* Edge-fade mask. mask-type: alpha makes the mask read the ramp's OPACITY
+   and ignore its colour, so the ramp can be drawn in currentColor and no
+   literal white/black has to be authored here. */
+.alphaMask {
+  mask-type: alpha;
+}
+
+.maskClear {
+  stop-color: currentColor;
+  stop-opacity: 0;
+}
+
+.maskSolid {
+  stop-color: currentColor;
+  stop-opacity: 1;
+}

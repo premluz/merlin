@@ -16,7 +16,7 @@ import styles from './Panel.module.css';
 // practice since Table already respects an explicit gap over an assumed one.
 const contentStyle: CSSProperties = {
   display: 'grid',
-  gap: 'var(--space-16)',
+  gap: 'var(--section-gap)',
   // Grid's own min-width:auto default refuses to let this track shrink
   // below an unwrapped child's intrinsic width, so a long text child (e.g.
   // signal-feed's descriptions) forces the panel — and the dashboard-layout
@@ -29,7 +29,7 @@ const contentStyle: CSSProperties = {
   // child applying bleed's .inline/.blockEnd cancels exactly that, without
   // hardcoding the number itself. If this Card's padding ever changes,
   // this one line changes with it and every bleeding child follows.
-  ['--pane-inset' as string]: 'var(--space-16)',
+  ['--pane-inset' as string]: 'var(--card-padding)',
 };
 
 // glow/glowColor (2026-08-19, direct feedback: "cards should easily also
@@ -61,7 +61,7 @@ export function Panel({
     <Card
       variant="default"
       padding={4}
-      className={`${baseClass}${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}` : ''}`}
+      className={`${baseClass} cardPad${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}` : ''}`}
       {...(glow ? { style: { '--glow-strength': 'var(--tint-subtle)', ...(glowColor ? { '--glow-color': glowColor } : {}) } as React.CSSProperties } : {})}
     >
       <div className={glow ? glowStyles.content : undefined}>

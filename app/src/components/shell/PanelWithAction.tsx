@@ -48,7 +48,7 @@ export function PanelWithAction({ title, actionLabel, onAction, children, glow, 
     <Card
       variant="default"
       padding={4}
-      className={`panelFlat${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}` : ''}`}
+      className={`panelFlat cardPad${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}` : ''}`}
       {...(glow ? { style: { '--glow-strength': 'var(--tint-subtle)', ...(glowColor ? { '--glow-color': glowColor } : {}) } as React.CSSProperties } : {})}
     >
       <div className={glow ? glowStyles.content : undefined}>

@@ -4,7 +4,7 @@
    Gap between panes is the ratified page-section gap (--space-16). */
 .feed {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--section-gap);
 }
 
 .pane {

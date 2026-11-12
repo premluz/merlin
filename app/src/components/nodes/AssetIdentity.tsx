@@ -17,11 +17,11 @@ export function AssetIdentity({ id, name, type }: AssetIdentityProps) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
       <AssetLogo id={id} />
-      <div style={{ minWidth: 0, flex: 1 }}>
+      <div style={{ minWidth: 0, flex: 1, display: 'grid', gap: 'var(--identity-gap)' }}>
         <Text type="body" weight="semibold" display="block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {name}
         </Text>
-        <Text type="supporting" color="secondary" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <Text type="supporting" color="secondary" display="block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {type}
         </Text>
       </div>

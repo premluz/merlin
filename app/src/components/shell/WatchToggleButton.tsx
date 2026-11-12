@@ -32,7 +32,7 @@ import styles from './WatchToggleButton.module.css';
 // affordance). Always visible on any pointer that can't hover (mobile,
 // touch) via a prefers-hover:none media query, per the order's own "on
 // mobile visible of course."
-export function WatchToggleButton({ entityId, name }: { entityId: string; name: string }) {
+export function WatchToggleButton({ entityId, name, isAlwaysVisible = false }: { entityId: string; name: string; isAlwaysVisible?: boolean }) {
   const isWatched = useWatchlistStore((state) => Boolean(state.items[entityId]));
   const watch = useWatchlistStore((state) => state.watch);
   const unwatch = useWatchlistStore((state) => state.unwatch);
@@ -44,8 +44,8 @@ export function WatchToggleButton({ entityId, name }: { entityId: string; name: 
       icon={isWatched ? <BookmarkSolid width={16} height={16} /> : <BookmarkOutline width={16} height={16} />}
       variant="ghost"
       size="sm"
-      className={isWatched ? styles.watched : styles.trigger}
-      data-watch-trigger={isWatched ? undefined : true}
+      className={isWatched || isAlwaysVisible ? styles.watched : styles.trigger}
+      data-watch-trigger={isWatched || isAlwaysVisible ? undefined : true}
       onClick={() => (isWatched ? unwatch(entityId) : watch(entityId, name, 'manual'))}
     />
   );

@@ -67,7 +67,7 @@ export function MarketPulseCard({
     <ClickableCard
       label={isInvestigated ? `Open ${item.headline}` : item.headline}
       variant="default"
-      className={styles.row ?? ''}
+      className={`cardPad ${styles.row ?? ''}`}
       padding={4}
       onClick={onSelect}
     >

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Text } from '@astryxdesign/core/Text';
-import { Timestamp } from '@astryxdesign/core/Timestamp';
 import type { AssetPriceHeaderProps } from '../../contracts/props/asset-price-header';
 import styles from './AssetPriceHeader.module.css';
 
@@ -10,8 +9,9 @@ function formatDelta(abs: number, pct: number): string {
 }
 
 // "What is this asset worth right now, and how has that changed?"
-// (node-vocabulary.md, Phase 20) — last price, signed delta, an optional
-// after-hours read, today's range, read as one glance-able unit. A plain
+// (node-vocabulary.md, Phase 20) — last price and signed delta. The as-of
+// date, day range and after-hours line are hidden (2026-11-07, direct order);
+// the schema still carries them, so showing them again is a render change only. A plain
 // directional color on the delta (ok/alert) is a fact, not a CTA —
 // principle 2's own line, restated in this section's own non-goal note.
 //
@@ -27,9 +27,6 @@ export function AssetPriceHeader({
   lastPrice,
   changeAbs,
   changePct,
-  asOf,
-  afterHours,
-  dayRange,
   periodSelector,
 }: AssetPriceHeaderProps & { periodSelector?: ReactNode }) {
   const isUp = changeAbs >= 0;
@@ -46,31 +43,6 @@ export function AssetPriceHeader({
         </div>
         {periodSelector}
       </div>
-      <div className={styles.metaRow}>
-        <Text type="supporting" color="secondary">
-          As of <Timestamp value={asOf} format="date" />
-        </Text>
-        <Text type="supporting" color="secondary" hasTabularNumbers>
-          Day range ${dayRange[0].toFixed(2)} – ${dayRange[1].toFixed(2)}
-        </Text>
-      </div>
-      {afterHours && (
-        <div className={styles.afterHoursRow}>
-          <Text type="supporting" color="secondary">
-            After hours
-          </Text>
-          <Text type="body" hasTabularNumbers>
-            ${afterHours.price.toFixed(2)}
-          </Text>
-          <Text
-            type="supporting"
-            hasTabularNumbers
-            className={afterHours.changeAbs >= 0 ? styles.deltaOk : styles.deltaAlert}
-          >
-            {formatDelta(afterHours.changeAbs, afterHours.changePct)}
-          </Text>
-        </div>
-      )}
     </div>
   );
 }

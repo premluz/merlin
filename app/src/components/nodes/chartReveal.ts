@@ -25,6 +25,12 @@
 // re-tune of --motion-enter-ease/--ease-standard/--ease-float is picked
 // up automatically, and each theme's own easing stays genuinely distinct
 // rather than reading identically everywhere).
+//
+// Scope since 2026-11-12: recharts-ANIMATED marks only (ContributionBars'
+// bars growing). TimeSeries' line/area reveal moved to a CSS wipe
+// (chartReveal.module.css) and no longer reads this. Both paths read the
+// same two tokens — --motion-chart-reveal-duration and, new this round,
+// --motion-chart-reveal-ease — so every chart reveal keeps one pace.
 import type { EasingInput } from 'recharts';
 
 export interface ChartRevealAnimation {
@@ -52,13 +58,20 @@ function readCssVar(varName: string): string {
 // ever missing or malformed, so a bad read degrades to a safe default
 // instead of passing recharts a string it would silently reject.
 function toEasingInput(raw: string): EasingInput {
-  if (/^cubic-bezier\(\s*-?\d/.test(raw)) return raw as EasingInput;
+  // Leading-dot numbers count (2026-11-12, real bug): every curve in
+  // tokens.base.css is authored as `cubic-bezier(.2, 0, 0, 1)`, and the
+  // previous pattern required a DIGIT first — so no token ever matched and
+  // every chart silently ran on the 'ease-out' fallback below.
+  if (/^cubic-bezier\(\s*-?[\d.]/.test(raw)) return raw as EasingInput;
   return 'ease-out';
 }
 
+// Used only if the token is missing or unparseable — matches --duration-800.
+const FALLBACK_DURATION_MS = 800;
+
 export function getChartRevealAnimation(): ChartRevealAnimation {
   const durationRaw = readCssVar('--motion-chart-reveal-duration');
-  const duration = parseFloat(durationRaw) || 480;
-  const easing = toEasingInput(readCssVar('--motion-enter-ease'));
+  const duration = parseFloat(durationRaw) || FALLBACK_DURATION_MS;
+  const easing = toEasingInput(readCssVar('--motion-chart-reveal-ease'));
   return { animationDuration: duration, animationEasing: easing };
 }

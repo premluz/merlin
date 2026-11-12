@@ -38,7 +38,7 @@ interface DashboardSummaryHeaderProps {
 // fixes: accent is reserved for real signal, not a routine section label.
 export function DashboardSummaryHeader({ recommendation, confidence, confidenceLabel, sourceRefs, assumptions, caveat }: DashboardSummaryHeaderProps) {
   return (
-    <Card variant="default" padding={4} className="panelFlat">
+    <Card variant="default" padding={4} className="panelFlat cardPad">
       <div className={styles.summaryColumn}>
         <Text type="label">Recommended</Text>
         <Blockquote className={styles.voiceFace}>{recommendation}</Blockquote>

@@ -23,6 +23,11 @@ interface PaneTitleBarProps {
   titleSize?: 'large' | 'body';
   startContent?: ReactNode;
   endContent?: ReactNode;
+  /* Sits between the two ends, centred on the bar (Entity Detail's section
+     tabs, 2026-11-07, direct order: "logo, tabs, watchlist — 3 cols"). Turns
+     the bar into three columns so the centre stays centred whatever the ends'
+     widths; the ends give up space first. */
+  centerContent?: ReactNode;
 }
 
 // Reusable pane title bar (direct order, 2026-07-29) — the one shared
@@ -43,9 +48,9 @@ interface PaneTitleBarProps {
 // rather than rendering an empty one. See WorkbenchTitleBar.tsx for the
 // icon-only composition, PageShell.tsx for the per-page title
 // composition, and ArtifactStack.tsx for the back-button composition.
-export function PaneTitleBar({ title, titleContent, titleSize = 'large', startContent, endContent }: PaneTitleBarProps) {
+export function PaneTitleBar({ title, titleContent, titleSize = 'large', startContent, endContent, centerContent }: PaneTitleBarProps) {
   return (
-    <div className={styles.root}>
+    <div className={centerContent != null ? `${styles.root} ${styles.withCenter}` : styles.root}>
       <div className={styles.startGroup}>
         {startContent}
         {titleContent != null
@@ -66,6 +71,7 @@ export function PaneTitleBar({ title, titleContent, titleSize = 'large', startCo
               </Text>
             )}
       </div>
+      {centerContent != null && <div className={styles.centerContent}>{centerContent}</div>}
       {endContent && <div className={styles.endContent}>{endContent}</div>}
     </div>
   );

@@ -17,7 +17,7 @@ function toGridColumns(columns: NonNullable<SceneGridProps['columns']>): GridCol
 
 export function SceneGrid({ columns = 1, children }: SceneGridProps & { children?: ReactNode }) {
   return (
-    <Grid columns={toGridColumns(columns)} gap={4}>
+    <Grid columns={toGridColumns(columns)} gap={4} className="sectionGap">
       {children}
     </Grid>
   );

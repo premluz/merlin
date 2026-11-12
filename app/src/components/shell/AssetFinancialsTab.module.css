@@ -9,7 +9,7 @@
 .grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: var(--space-16);
+  gap: var(--section-gap);
 }
 
 .grid > * {

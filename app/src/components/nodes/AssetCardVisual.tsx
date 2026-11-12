@@ -38,12 +38,14 @@ export interface AssetCardVisualRow {
 //    theme.default.css et al.). Identity sits directly on that surface,
 //    inside the border — but the caller owns the outer card/border, not
 //    this component (see AssetCardGrid.tsx / EntityAssetGrid.tsx).
-// 2. Chart+price live inside their own sub-pane, genuinely borderless/
+// 2. The chart lives inside its own sub-pane, genuinely borderless/
 //    full-bleed/transparent (styles.chartPane), reading as part of the
 //    outer surface-1 card rather than a second nested card.
-// 3. Price/delta sits in its OWN row, ABOVE the chart, left-aligned to the
-//    same inset as the identity row above it (styles.priceInset) — the
-//    chart then fills the rest of the pane edge-to-edge.
+// 3. Price and delta share one line in their own row under the identity
+//    (logo + name/type stays the shared AssetIdentity structure, untouched),
+//    indented by the logo's width plus its gap so they line up with the
+//    name; the price is the name's size. The chart then fills the rest of
+//    the card edge-to-edge.
 //
 // Delta reads as a bare percentage — no dollar figure (that survives only
 // on Entity Detail's own price header, which has the room for it).
@@ -51,13 +53,13 @@ export function AssetCardVisual({ id, name, type, formattedValue, deltaPercent }
   return (
     <div className={styles.cardContent}>
       <AssetIdentity id={id} name={name} type={type} />
+      <div className={styles.priceRow}>
+        <Text type="body" weight="semibold" hasTabularNumbers>
+          {formattedValue}
+        </Text>
+        <TrendDelta value={deltaPercent} />
+      </div>
       <Card variant="default" padding={0} className={styles.chartPane ?? ''}>
-        <div className={styles.priceInset}>
-          <Text type="large" weight="semibold" hasTabularNumbers display="block">
-            {formattedValue}
-          </Text>
-          <TrendDelta value={deltaPercent} />
-        </div>
         <AssetTrendGlyph variant="block" seed={id} isUp={deltaPercent >= 0} />
       </Card>
     </div>

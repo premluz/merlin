@@ -20,10 +20,10 @@ async function ask(page: Page, query: string, settleMs: number) {
 // the trail to finish (sum of the fixture's own durationMs values) plus
 // the usual exit/enter assembly, then the panel auto-opens. Waits below
 // are each trail's real total under glass's slowest pacing (90ms stagger,
-// 320ms enter), not a guess: asset-discovery trail 7300ms + 14-node
-// assembly ~1490ms ≈ 8.8s; asset-discovery-refine trail 6050ms + exit
-// 200ms + 11-node assembly ~1220ms ≈ 7.5s; unresolved has no trail, only
-// a 200ms exit.
+// 480ms assembly since 2026-11-12, was 320ms), not a guess: asset-discovery
+// trail 7300ms + 14-node assembly ~1650ms ≈ 8.95s; asset-discovery-refine
+// trail 6050ms + exit 200ms + 11-node assembly ~1380ms ≈ 7.63s; unresolved
+// has no trail, only a 200ms exit. Both still land inside the waits below.
 for (const theme of THEMES) {
   test(`shell — two-utterance sequence + unresolved query — ${theme}`, async ({ page }) => {
     await page.goto(`/iframe.html?id=shell-frame--default&globals=theme:${theme}`);

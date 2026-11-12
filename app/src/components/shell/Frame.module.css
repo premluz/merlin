@@ -286,6 +286,26 @@
   animation-fill-mode: backwards;
 }
 
+/* Settle (2026-11-09): the floor for every page/thread swap without its own
+   sequence — opacity only, on its own short token, so a screen never cuts
+   in but the fade stays close to unnoticeable. No distance tokens, so
+   reduced motion leaves it as is (opacity is not motion). */
+.sequenceSettle {
+  animation-name: sequence-settle;
+  animation-duration: var(--motion-settle-duration);
+  animation-timing-function: var(--motion-enter-ease);
+  animation-fill-mode: backwards;
+}
+
+@keyframes sequence-settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Entity Detail arrival (2026-11-06): the exit's mirror — the page scales up
    from --motion-recede, settles up from --motion-rise and fades in, on the
    enter tokens. Same distance tokens as .sequenceRecede, so the two can't

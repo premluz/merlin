@@ -24,7 +24,7 @@ import { Text } from '@astryxdesign/core/Text';
 // components read as one system despite being architecturally separate.
 const contentStyle: CSSProperties = {
   display: 'grid',
-  gap: 'var(--space-16)',
+  gap: 'var(--section-gap)',
   minWidth: 0,
   ['--container-padding-block-start' as string]: '0px',
   ['--container-padding-block-end' as string]: '0px',
@@ -33,7 +33,7 @@ const contentStyle: CSSProperties = {
   // component's whole purpose is to be visually byte-identical to Panel
   // (see the comment above); a bleeding child must behave the same inside
   // either one.
-  ['--pane-inset' as string]: 'var(--space-16)',
+  ['--pane-inset' as string]: 'var(--card-padding)',
 };
 
 // A borderless section draws no box, so it takes no padding either (2026-10-26,
@@ -69,9 +69,9 @@ interface PageSectionProps {
 
 export function PageSection({ title, source, actions, bordered = true, children }: PageSectionProps) {
   return (
-    <Card variant="default" padding={bordered ? 4 : 0} className={bordered ? 'panelFlat' : 'panelFlatNoBorder'}>
+    <Card variant="default" padding={bordered ? 4 : 0} className={bordered ? 'panelFlat cardPad' : 'panelFlatNoBorder'}>
       {(title ?? source ?? actions) && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-12)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--card-title-gap)' }}>
           {title && <Text type="label">{title}</Text>}
           {source && <Text type="supporting">{source}</Text>}
           {actions}

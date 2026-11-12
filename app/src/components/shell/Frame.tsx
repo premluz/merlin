@@ -23,7 +23,7 @@ import { connectLiveChannel } from '../../engine/liveChannel';
 import { usePaneVisibility } from './usePaneVisibility';
 import { useHomeToPageSequence } from './useHomeToPageSequence';
 import { useSpecularPointer } from './useSpecularPointer';
-import { useUserTheme } from './useUserTheme';
+import { useUserSpacing, useUserTheme } from './useUserTheme';
 import { CommandMenu } from './CommandMenu';
 import layout from './Frame.module.css';
 
@@ -91,6 +91,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
   // decision in application code instead of the token cascade.
   useSpecularPointer();
   useUserTheme();
+  useUserSpacing();
 
   // Phase 9: subscribed for the app's whole lifetime, not just once a turn
   // exists — a push_scene while still on LandingState must still land (it
@@ -126,7 +127,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
   const isChatManuallyClosed = useArtifactStore((state) => state.isChatManuallyClosed);
   // Page transitions are sequenced (useHomeToPageSequence): layout reads the
   // lagging displayedPage; see the hook for when it animates.
-  const sequence = useHomeToPageSequence(page, { canAnimate: !isMobile && !isMaximizedStack, hasStartedChat: hasStarted });
+  const sequence = useHomeToPageSequence(page, { canAnimate: !isMobile && !isMaximizedStack, hasStartedChat: hasStarted, threadId: activeThreadId });
   const shownPage = sequence.displayedPage;
   const naturalShowTranscript = shownPage !== 'home' && (hasStarted || isChatForcedOpen) && !isChatManuallyClosed && !isMaximizedStack;
   const naturalShowStack = showStack;

@@ -63,6 +63,8 @@
    (now deleted, generalized here). No border: real background contrast
    is what defines the pane, matching the artifact pane's own treatment. */
 .pane {
+  /* Lets PaneTitleBar's centred-content layout react to the pane's own width. */
+  container-type: inline-size;
   /* --pane-surface, not --surface-1 directly (direct feedback, 2026-08-07:
      "page panes e.g. discover has not got bg like artifacts"). Each theme
      decides what a full-height pane's fill should be: the matte themes point
@@ -179,6 +181,15 @@
   padding-block-start: var(--space-24);
 }
 
+.paneBody.paneBodyContained {
+  /* Border-box, so the cap includes the pane's own inset; auto margins centre
+     the column once the pane is wider than the cap. */
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+}
+
 .paneBody {
   padding: var(--space-16) calc(var(--space-16) * (1 - var(--page-aligned, 0)));
   /* Publishes this pane's own inset for bleed.module.css's sake (see that
@@ -215,7 +226,7 @@
      page-section gap for the whole system (tokens-spec.md's own layout
      section) — DashboardLayout's Grid already matches it by construction,
      nothing to change there. */
-  gap: var(--space-16);
+  gap: var(--section-gap);
 }
 
 /* Mobile: drop the nested-pane pattern entirely (direct feedback,

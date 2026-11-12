@@ -111,6 +111,8 @@
   --tint-subtle: var(--opacity-12);
   --tint-medium: var(--opacity-18);
   --tint-strong: var(--opacity-40);
+  /* Bar-fill relaxation toward the baseline — see theme.default.css. */
+  --viz-fill-fade: var(--opacity-70);
 
   /* Data-viz series palette — same six hues as glass, darkened together so
      series stay mutually distinguishable AND legible on a light ground. */
@@ -221,11 +223,16 @@
   --motion-reflow-ease: var(--ease-settle);
   --motion-exit-duration: var(--duration-200);
   --motion-exit-ease: var(--ease-accel);
+  --motion-settle-duration: var(--duration-200);
   --motion-assembly-stagger: 90ms;
+  /* A generated node arriving — see theme.default.css (2026-11-12). */
+  --motion-assembly-duration: var(--duration-480);
+  --motion-assembly-ease: var(--ease-settle);
   --motion-table-stagger: 45ms;
   /* Chart line/area reveal — see theme.default.css's own comment for the
      full rationale (Phase 21 follow-up, 2026-08-31). */
-  --motion-chart-reveal-duration: var(--duration-480);
+  --motion-chart-reveal-duration: var(--duration-800);
+  --motion-chart-reveal-ease: var(--ease-draw);
   /* ThinkingIndicator's shimmer variant — see theme.default.css's own
      comment for the full rationale. */
   --motion-shimmer-duration: var(--duration-1600);

@@ -1,0 +1,73 @@
+/* One reveal for every chart that draws itself in (2026-11-12, direct
+   feedback: the detail chart's entrance read "linear, chaotic" instead of
+   "calm, deliberate, eased"). A left-to-right wipe, run by the compositor's
+   own clock from two tokens.
+
+   What it replaces, and why each was the problem:
+   - TimeSeries let recharts animate the area from JavaScript. That restarts
+     whenever the points change (a container resize, a period switch), and
+     it runs on the main thread during the one moment — mount — when the
+     main thread is busiest.
+   - AssetTrendGlyph drew its line by stroke-dashoffset (progress along the
+     PATH) and its fill by clip-path (progress along X). On a wiggly series
+     those two disagree: the line stalls on every steep segment while the
+     fill keeps moving.
+   A single clip on a shared ancestor moves line and fill together, by
+   construction.
+
+   No `forwards`: once the animation ends the clip is gone entirely, so
+   nothing stays clipped (a stroke's own half-width at the series' peak
+   would be, under a permanent inset(0)). */
+@keyframes merlin-chart-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes merlin-chart-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Mounted but not yet on screen: held hidden, so it reveals when it arrives
+   instead of having already played out of sight. */
+.pending {
+  clip-path: inset(0 100% 0 0);
+}
+
+.wipe {
+  animation: merlin-chart-wipe var(--motion-chart-reveal-duration) var(--motion-chart-reveal-ease) backwards;
+}
+
+/* recharts' own series layers, reached by its class names — it owns that
+   markup, so there is no element of ours to put a class on. The delay lets
+   the page finish arriving first: two things easing in at once, at
+   different paces, is most of what "chaotic" was. */
+.seriesScope :global(.recharts-area),
+.seriesScope :global(.recharts-line) {
+  animation: merlin-chart-wipe var(--motion-chart-reveal-duration) var(--motion-chart-reveal-ease) var(--motion-enter-duration) backwards;
+}
+
+/* Reduced motion: nothing travels. The chart still arrives — as a short
+   fade, which is not motion. */
+@media (prefers-reduced-motion: reduce) {
+  .pending {
+    clip-path: none;
+    opacity: 0;
+  }
+
+  .wipe,
+  .seriesScope :global(.recharts-area),
+  .seriesScope :global(.recharts-line) {
+    animation: merlin-chart-fade var(--motion-enter-duration) var(--motion-enter-ease) backwards;
+  }
+}

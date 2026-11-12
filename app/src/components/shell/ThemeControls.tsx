@@ -3,8 +3,13 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Slider } from '@astryxdesign/core/Slider';
 import { Text } from '@astryxdesign/core/Text';
 import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
+import { Button } from '@astryxdesign/core/Button';
 import {
+  CARD_PADDING_MAX,
+  SPACING_BOUNDS,
+  TITLE_GAP_BOUNDS,
   USER_THEME_PRESETS,
+  isDarkOnlyPreset,
   useUserThemeStore,
   type UserThemePresetId,
   type UserThemeScheme,
@@ -34,6 +39,14 @@ export function ThemeControls() {
   const setCustomHue = useUserThemeStore((state) => state.setCustomHue);
   const setScheme = useUserThemeStore((state) => state.setScheme);
   const reset = useUserThemeStore((state) => state.reset);
+  const cardPadding = useUserThemeStore((state) => state.cardPadding);
+  const sectionGap = useUserThemeStore((state) => state.sectionGap);
+  const setCardPadding = useUserThemeStore((state) => state.setCardPadding);
+  const setSectionGap = useUserThemeStore((state) => state.setSectionGap);
+  const titleGap = useUserThemeStore((state) => state.titleGap);
+  const setTitleGap = useUserThemeStore((state) => state.setTitleGap);
+  const resetSpacing = useUserThemeStore((state) => state.resetSpacing);
+  const isDefaultSpacing = cardPadding === SPACING_BOUNDS.default && sectionGap === SPACING_BOUNDS.default && titleGap === TITLE_GAP_BOUNDS.default;
 
   // The preset's own hue, authored once in theme.user.css, so the slider
   // starts where the chosen preset is.
@@ -100,8 +113,46 @@ export function ThemeControls() {
           <SegmentedControlItem value="light" label="Light" />
         </SegmentedControl>
         <Text type="supporting" color="secondary">
-          Auto follows your system. Applies to Original and every preset. Session only — resets on reload.
+          {isDarkOnlyPreset(choice)
+            ? 'This preset is dark only.'
+            : 'Auto follows your system. Applies to Original and every preset. Session only — resets on reload.'}
         </Text>
+      </div>
+      <div className={styles.section}>
+        <Text type="label">Spacing</Text>
+        <Slider
+          label="Card padding"
+          min={SPACING_BOUNDS.min}
+          max={CARD_PADDING_MAX}
+          step={SPACING_BOUNDS.step}
+          value={cardPadding}
+          onChange={setCardPadding}
+          valueDisplay="text"
+          description="Inner padding of every card, in px. At the top of the range, card content lines up with the page title's text."
+        />
+        <Slider
+          label="Vertical rhythm"
+          min={SPACING_BOUNDS.min}
+          max={SPACING_BOUNDS.max}
+          step={SPACING_BOUNDS.step}
+          value={sectionGap}
+          onChange={setSectionGap}
+          valueDisplay="text"
+          description="Gap between sections and blocks, in px."
+        />
+        <Slider
+          label="Title gap"
+          min={TITLE_GAP_BOUNDS.min}
+          max={TITLE_GAP_BOUNDS.max}
+          step={TITLE_GAP_BOUNDS.step}
+          value={titleGap}
+          onChange={setTitleGap}
+          valueDisplay="text"
+          description="Gap between a card's title and its content, in px."
+        />
+        <div className={styles.footer}>
+          <Button label="Reset spacing" variant="ghost" size="sm" isDisabled={isDefaultSpacing} onClick={resetSpacing} />
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type AnimationEvent } from 'react';
 import type { Page } from '../../engine/stores/pageStore';
 
-export type PageSequencePhase = 'idle' | 'exiting' | 'receding' | 'entering' | 'arriving';
+export type PageSequencePhase = 'idle' | 'exiting' | 'receding' | 'entering' | 'arriving' | 'settling';
 
 interface PageSequence {
   displayedPage: Page;
@@ -28,23 +28,35 @@ interface PageSequence {
 // --motion-recede and fades in ('arriving'), from any page, so the push in
 // and the pull back out read as one gesture. Every other destination keeps
 // the plain fade-up ('entering').
+//
+// Every other swap — page to page, page to Home, Home to a page before any
+// chat, and switching or clearing the thread on Home ("New investigation",
+// reopening a past one) — used to cut in a single frame (2026-11-09, direct
+// order: "no screen comes abruptly"). 'settling' is the floor under all of
+// them: a short opacity-only fade, nothing travels, so it reads as the
+// screen settling rather than as an animation.
 interface SequenceOptions {
   // Desktop and not maximized — a display:none column never fires
   // animationend, and mobile has no shared row to choreograph.
   canAnimate: boolean;
   // The Home hand-off also needs an active chat to hand off.
   hasStartedChat: boolean;
+  // The thread on screen. Changing it away from a live thread swaps Home's
+  // content without a page change; null → thread is LandingState's own
+  // collapse hand-off and is left to it.
+  threadId: string | null;
 }
 
 function enterPhase(page: Page): PageSequencePhase {
   return page === 'entity-detail' ? 'arriving' : 'entering';
 }
 
-export function useHomeToPageSequence(page: Page, { canAnimate, hasStartedChat }: SequenceOptions): PageSequence {
+export function useHomeToPageSequence(page: Page, { canAnimate, hasStartedChat, threadId }: SequenceOptions): PageSequence {
   const [displayedPage, setDisplayedPage] = useState<Page>(page);
   const [phase, setPhase] = useState<PageSequencePhase>('idle');
   const latestPage = useRef(page);
   latestPage.current = page;
+  const previousThreadId = useRef(threadId);
 
   useEffect(() => {
     if (page === displayedPage) return;
@@ -57,8 +69,14 @@ export function useHomeToPageSequence(page: Page, { canAnimate, hasStartedChat }
       return;
     }
     setDisplayedPage(page);
-    setPhase(page === 'entity-detail' && canAnimate ? 'arriving' : 'idle');
+    setPhase(page === 'entity-detail' && canAnimate ? 'arriving' : 'settling');
   }, [page, displayedPage, canAnimate, hasStartedChat]);
+
+  useEffect(() => {
+    const previous = previousThreadId.current;
+    previousThreadId.current = threadId;
+    if (previous !== null && threadId !== previous && page === 'home' && displayedPage === 'home') setPhase('settling');
+  }, [threadId, page, displayedPage]);
 
   // Only the column's own fade counts — page content (staggered list
   // items, chart reveals) fires animationend events that bubble up here.
@@ -66,8 +84,8 @@ export function useHomeToPageSequence(page: Page, { canAnimate, hasStartedChat }
     if (event.target !== event.currentTarget) return;
     if (phase === 'exiting' || phase === 'receding') {
       setDisplayedPage(latestPage.current);
-      setPhase(latestPage.current === 'home' ? 'idle' : enterPhase(latestPage.current));
-    } else if (phase === 'entering' || phase === 'arriving') {
+      setPhase(latestPage.current === 'home' ? 'settling' : enterPhase(latestPage.current));
+    } else if (phase === 'entering' || phase === 'arriving' || phase === 'settling') {
       setPhase('idle');
     }
   }

@@ -44,24 +44,26 @@ export function AssetCardGrid({ data }: AssetCardGridProps) {
   }
 
   return (
-    <DashboardLayout columns={config.assetCardGrid} spans={data.entities.map(() => 1)}>
-      {data.entities.map((entity) => (
-        // data-entity-id only, no role/onClick baked in here — same posture
-        // as EntityLink.tsx (rule 7's reference implementation): this node
-        // states WHICH entity a click on this element means, never HOW that
-        // click should be handled. Whatever mounts the scene (Transcript.tsx)
-        // decides that, via its own delegated listener.
-        <ClickableCard
-          key={entity.id}
-          label={`Open ${entity.name}`}
-          variant="default"
-          padding={4}
-          className="cardSurface1"
-          data-entity-id={entity.id}
-        >
-          <AssetCardVisual id={entity.id} name={entity.name} type={entity.type} formattedValue={entity.value} deltaPercent={entity.deltaPercent} />
-        </ClickableCard>
-      ))}
-    </DashboardLayout>
+    <div className="assetCardGrid">
+      <DashboardLayout columns={config.assetCardGrid} spans={data.entities.map(() => 1)}>
+        {data.entities.map((entity) => (
+          // data-entity-id only, no role/onClick baked in here — same posture
+          // as EntityLink.tsx (rule 7's reference implementation): this node
+          // states WHICH entity a click on this element means, never HOW that
+          // click should be handled. Whatever mounts the scene (Transcript.tsx)
+          // decides that, via its own delegated listener.
+          <ClickableCard
+            key={entity.id}
+            label={`Open ${entity.name}`}
+            variant="default"
+            padding={4}
+            className="cardSurface1 cardPad"
+            data-entity-id={entity.id}
+          >
+            <AssetCardVisual id={entity.id} name={entity.name} type={entity.type} formattedValue={entity.value} deltaPercent={entity.deltaPercent} />
+          </ClickableCard>
+        ))}
+      </DashboardLayout>
+    </div>
   );
 }

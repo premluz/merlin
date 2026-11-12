@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useUserThemeStore } from '../../engine/stores/userThemeStore';
+import { SPACING_BOUNDS, TITLE_GAP_BOUNDS, isDarkOnlyPreset, useUserThemeStore } from '../../engine/stores/userThemeStore';
 
 // Applies the user theme to <html>, same sanctioned channel as Frame's own
 // data-theme write: attributes plus one numeric custom property. No colour is
@@ -37,7 +37,7 @@ export function useUserTheme(): void {
       else claimScheme(scheme);
       return;
     }
-    const resolved = scheme === 'auto' ? resolveAutoScheme(hostScheme.current ?? root.style.colorScheme) : scheme;
+    const resolved = isDarkOnlyPreset(choice) ? 'dark' : scheme === 'auto' ? resolveAutoScheme(hostScheme.current ?? root.style.colorScheme) : scheme;
     root.setAttribute('data-user-theme', '');
     root.setAttribute('data-user-preset', choice);
     root.setAttribute('data-user-scheme', resolved);
@@ -51,6 +51,26 @@ export function useUserTheme(): void {
     if (choice === 'custom') root.style.setProperty('--user-hue', String(customHue));
     else root.style.removeProperty('--user-hue');
   }, [choice, scheme, customHue]);
+}
+
+// The two spacing sliders. Separate from the colour effect above: they apply
+// to the Original theme too, and a colour change must not touch them. A value
+// at its default removes the override, so tokens.base.css stays the source.
+export function useUserSpacing(): void {
+  const cardPadding = useUserThemeStore((state) => state.cardPadding);
+  const sectionGap = useUserThemeStore((state) => state.sectionGap);
+  const titleGap = useUserThemeStore((state) => state.titleGap);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const apply = (name: string, px: number, fallback: number = SPACING_BOUNDS.default) => {
+      if (px === fallback) root.style.removeProperty(name);
+      else root.style.setProperty(name, `${px}px`);
+    };
+    apply('--card-padding', cardPadding);
+    apply('--section-gap', sectionGap);
+    apply('--card-title-gap', titleGap, TITLE_GAP_BOUNDS.default);
+  }, [cardPadding, sectionGap, titleGap]);
 }
 
 // Auto for a derived theme: the host's explicit scheme if it set one

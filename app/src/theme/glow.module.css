@@ -46,8 +46,19 @@
      scaling ratio," widen horizontally without inflating the shape
      uniformly, so it flattens into an ellipse hugging the pane edge
      rather than reading as a bigger circle. */
-  background: var(--glow-color);
-  filter: blur(var(--blur-40));
+  /* A light source, not a blurred slab (2026-11-12, direct order: "improve
+     [card glows]... gradients must not be cut off, always soft"). The old
+     fill was a solid rectangle softened by blur alone, so wherever the
+     rectangle met .clipped it ended in a band with a visible edge. Two
+     concentric lobes of the SAME colour now do the shaping — a tight core
+     inside a wide bloom — and both reach full transparency at the box's
+     own edge (closest-side), so the light has already gone to nothing
+     before any clip can cut it. Blur drops a step (40 → 24): it only has
+     to smooth the gradient's banding now, not manufacture the falloff. */
+  background:
+    radial-gradient(ellipse closest-side, var(--glow-color), transparent 60%),
+    radial-gradient(ellipse closest-side, color-mix(in oklch, var(--glow-color) 50%, transparent), transparent);
+  filter: blur(var(--blur-24));
   opacity: var(--glow-strength);
   pointer-events: none;
 }
@@ -62,31 +73,38 @@
    go out the pane" — reverses the immediately prior round's own extra
    --blur-z2 downward push, which combined with .unclipped bled the glow
    past the panel's border). */
+/* Geometry retuned with the radial fill (2026-11-12): the ellipse is centred
+   ON the pane's bottom edge (box twice as tall, pushed down by half), so
+   the visible half is the same ~2x --blur-z4 rise as before. Full width
+   now, since the ellipse itself tapers to zero at both sides — the old 5%
+   side margins existed only to stop a rectangle touching the border. */
 .bottom::after {
-  left: 5%;
-  width: 90%;
-  height: calc(var(--blur-z4) * 2);
-  bottom: calc(var(--blur-z4) * -1);
+  left: 0;
+  width: 100%;
+  height: calc(var(--blur-z4) * 4);
+  bottom: calc(var(--blur-z4) * -2);
 }
 
 /* .topLeft/.topRight: 80% width (2026-08-16, widened from 60%) — currently
    KeyIssuesCard's only consumer, safe to size directly for its own panes
    rather than needing a second variant class. */
 .topLeft::before {
-  left: 0;
+  /* Ellipse centred a quarter of the way in from the corner, just inside
+     the top edge (2026-11-12 radial retune) — same 80% reach as before. */
+  left: -15%;
   width: 80%;
   /* Pushed down from the pane's own top edge (2026-08-15: "if it's
      radial move it down") rather than sitting flush at top:0 — reads as
      the glow settling INTO the pane rather than escaping above it. */
-  height: calc(var(--blur-z4) * 2);
-  top: calc(var(--blur-z4) * -0.25);
+  height: calc(var(--blur-z4) * 4);
+  top: calc(var(--blur-z4) * -1.75);
 }
 
 .topRight::before {
-  right: 0;
+  right: -15%;
   width: 80%;
-  height: calc(var(--blur-z4) * 2);
-  top: calc(var(--blur-z4) * -0.25);
+  height: calc(var(--blur-z4) * 4);
+  top: calc(var(--blur-z4) * -1.75);
 }
 
 /* Content must sit above the glow layer — every direct child that should

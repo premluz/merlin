@@ -1,10 +1,11 @@
-import { useId, useMemo } from 'react';
+import { useId } from 'react';
 import { Area, Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip } from 'recharts';
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { TimeSeriesProps } from '../../contracts/props/time-series';
 import { ChartBleedAxes, ChartReferenceLines, TokenTooltip } from './chartCraft';
-import { getChartRevealAnimation } from './chartReveal';
+import { SoftAreaGradient } from './softAreaFill';
+import revealStyles from './chartReveal.module.css';
 import { Metric } from './Metric';
 import glowStyles from '../../theme/glow.module.css';
 
@@ -53,11 +54,6 @@ export function TimeSeries({
   xTickFormatter,
 }: TimeSeriesProps & { xTicks?: string[]; xTickFormatter?: (value: string, index: number) => string }) {
   const gradientId = useId();
-  // Read once per mount, not per-render — the theme value doesn't change
-  // mid-render, and this is a real (if cheap) DOM style read. See
-  // chartReveal.ts's own comment for why easing must be read this way at
-  // all instead of a plain var(...) reference.
-  const reveal = useMemo(() => getChartRevealAnimation(), []);
 
   if (data.series.length === 0 || data.series.every((line) => line.points.length === 0)) {
     return <EmptyState title="No series data" description="No time-series points returned for this query." />;
@@ -90,40 +86,22 @@ export function TimeSeries({
           ))}
         </div>
       )}
-      {/* recharts animates line-draw on mount by default — disabled below
-          (isAnimationActive) on every series EXCEPT the primary Area when
-          bleed is set (2026-08-31 direct feedback: "let's test first on
-          entity detail page main chart" — a left-to-right reveal, staged
-          here before any wider rollout to sparklines/chat cards). Scoped
-          to bleed specifically since that's the one real Entity Detail
-          consumer today (TrendChart.tsx) — every non-bleed time-series
-          usage (scene-driven fixtures, dashboards, combo bars, secondary
-          Lines) keeps isAnimationActive off, unchanged: motion there is
-          still the renderer's own reveal stagger, never a per-component
-          hack (CLAUDE.md rule 15) — this reveal is a NAMED, SCOPED
-          exception to that rule (chartReveal.ts's own comment has the
-          full reasoning), not a reversal of it. bleed also gets a taller
-          320px (vs. every other usage's 200px) — direct feedback
-          (2026-08-17): "make the chart on asset detail larger height." */}
-      <ResponsiveContainer width="100%" height={bleed ? (bleedHeight ?? 320) : 200}>
+      {/* recharts' own animation is off on EVERY series. Scene-driven usages
+          get their motion from the renderer's reveal stagger (CLAUDE.md
+          rule 15). The bleed chart — Entity Detail's main chart, via
+          TrendChart — additionally draws itself in left to right, the
+          named rule-15 exception chartReveal.module.css documents; since
+          2026-11-12 that reveal is a CSS wipe scoped by .seriesScope, not
+          recharts' JS animation (direct feedback: it read "linear,
+          chaotic"). bleed also gets a taller 320px (vs. every other
+          usage's 200px) — direct feedback (2026-08-17): "make the chart
+          on asset detail larger height." */}
+      <ResponsiveContainer width="100%" height={bleed ? (bleedHeight ?? 320) : 200} {...(bleed ? { className: revealStyles.seriesScope } : {})}>
         <ComposedChart data={rows} {...(bleed ? { margin: { top: 0, right: 0, bottom: 0, left: 0 } } : {})}>
           <defs>
-            {/* --tint-subtle unconditionally now (2026-08-18 sweep — direct
-                feedback: "all gradients... key issues, bullish, bearish,
-                and anywhere, basically, notable price movements should be
-                subtle, we added that scale" — supersedes the 2026-08-17
-                round's own "bleed only, every other usage keeps 0.35"
-                scoping, confirmed via AskUserQuestion this round applies
-                app-wide, not just Entity Detail). No more bleed branch:
-                both paths converged on the same value, so the conditional
-                that existed only to keep them apart is gone too. SVG's
-                stop-opacity presentation attribute reads CSS custom
-                properties via style, not the numeric stopOpacity prop,
-                which only accepts a literal number. */}
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent-signal)" style={{ stopOpacity: 'var(--tint-subtle)' }} />
-              <stop offset="100%" stopColor="var(--accent-signal)" stopOpacity={0} />
-            </linearGradient>
+            {/* --tint-subtle app-wide (2026-08-18 sweep), eased falloff
+                since 2026-11-12 — see softAreaFill. */}
+            <SoftAreaGradient id={gradientId} color="var(--accent-signal)" />
           </defs>
           <CartesianGrid stroke="var(--edge)" vertical={false} />
           <ChartBleedAxes
@@ -160,9 +138,7 @@ export function TimeSeries({
               strokeWidth={2}
               fill={`url(#${gradientId})`}
               dot={false}
-              isAnimationActive={!!bleed}
-              animationDuration={reveal.animationDuration}
-              animationEasing={reveal.animationEasing}
+              isAnimationActive={false}
             />
           )}
           {data.series.slice(1).map((line, index) => {

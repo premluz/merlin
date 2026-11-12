@@ -66,22 +66,24 @@ export function EntityAssetGrid({ assets, onOpenDetail }: EntityAssetGridProps) 
   }
 
   return (
-    <DashboardLayout columns={config.assetCardGrid} spans={assets.map(() => 1)}>
-      {assets.map((asset, index) => (
-        <AnimatedListItem key={asset.id} index={index}>
-          {/* watchHoverReveal (WatchToggleButton.module.css's own global
-              selector) — bottom-left corner (2026-09-02, direct feedback:
-              "change position on card bottom left corner not top right"). */}
-          <div className={`${styles.cardWrapper} watchHoverReveal`}>
-            <ClickableCard label={`Open ${asset.name}`} variant="default" padding={4} className="cardSurface1" onClick={() => onOpenDetail(asset.id)}>
-              <AssetCardVisual {...assetToCardRow(asset)} />
-            </ClickableCard>
-            <div className={styles.watchSlot}>
-              <WatchToggleButton entityId={asset.id} name={asset.name} />
+    <div className="assetCardGrid">
+      <DashboardLayout columns={config.assetCardGrid} spans={assets.map(() => 1)}>
+        {assets.map((asset, index) => (
+          <AnimatedListItem key={asset.id} index={index}>
+            {/* watchHoverReveal (WatchToggleButton.module.css's own global
+                selector) — bottom-left corner (2026-09-02, direct feedback:
+                "change position on card bottom left corner not top right"). */}
+            <div className={`${styles.cardWrapper} watchHoverReveal`}>
+              <ClickableCard label={`Open ${asset.name}`} variant="default" padding={4} className="cardSurface1 cardPad" onClick={() => onOpenDetail(asset.id)}>
+                <AssetCardVisual {...assetToCardRow(asset)} />
+              </ClickableCard>
+              <div className={styles.watchSlot}>
+                <WatchToggleButton entityId={asset.id} name={asset.name} />
+              </div>
             </div>
-          </div>
-        </AnimatedListItem>
-      ))}
-    </DashboardLayout>
+          </AnimatedListItem>
+        ))}
+      </DashboardLayout>
+    </div>
   );
 }

@@ -30,7 +30,7 @@ export function DashboardLayout({
   const items = Children.toArray(children);
   return (
     <div className={styles.container}>
-      <Grid columns={columns} gap={4} className={styles.grid}>
+      <Grid columns={columns} gap={4} className={`${styles.grid} sectionGap`}>
         {items.map((child, index) => (
           <GridSpan key={index} columns={spans[index] ?? 1}>
             {child}

@@ -10,6 +10,32 @@
   --space-48: 48px;
   --space-64: 64px;
 
+  /* Content max width (2026-11-07, direct order): how wide a page's reading
+     column may grow before it stops following the pane. Opt-in per page via
+     PageShell's `isContained` — dashboards, tables and grids that want the full
+     pane simply don't ask. 960px keeps a feed row's headline under ~100
+     characters at the 14px body size. */
+  --content-max-width: 960px;
+
+  /* User-adjustable spacing (2026-11-07, direct order: two sliders under
+     Settings → Appearance). --card-padding is every card's inner padding,
+     --section-gap the vertical rhythm between sections and blocks. Defaults are
+     the ratified 16px (node-vocabulary.md page-section gap law); the sliders
+     override them live on <html> (useUserTheme). Components read these, never
+     --space-16 directly, for the two jobs. */
+  --card-padding: var(--space-16);
+  /* Narrowest an asset card may get before its identity, price and chart
+     crowd (was config.assetCardGrid.minWidth, which Astryx's Grid still gets
+     as its fallback). */
+  --asset-card-min-width: 240px;
+  /* Gap between an entity's name and the line under it (ticker or type),
+     everywhere that pair appears: cards, tables, strips, page title, screener
+     (2026-11-07, direct order — it varied 0–6px by component). */
+  --identity-gap: var(--space-4);
+  --section-gap: var(--space-16);
+  /* Gap between a card's title row and its content (third spacing slider). */
+  --card-title-gap: var(--space-12);
+
   /* Radii */
   --radius-2: 2px;
   --radius-4: 4px;
@@ -108,6 +134,12 @@
   --duration-200: 200ms;
   --duration-320: 320ms;
   --duration-480: 480ms;
+  /* 800 added 2026-11-12 (direct feedback: the detail chart's entrance read
+     "linear, chaotic" rather than "calm, deliberate, eased") — a chart
+     drawing itself in is a one-off explanatory beat, not a UI reaction, so
+     it gets a longer step than the 480ms every reactive transition tops
+     out at. */
+  --duration-800: 800ms;
   --duration-5250: 5250ms;
   /* 1600 added 2026-09-06 — every existing step covers a UI transition
      (enter/exit/stagger/chart-reveal), none long enough for a genuinely
@@ -123,6 +155,12 @@
   /* Exits accelerate away (motion-brief.md §3): leaving should speed up, not
      settle — ease-standard/decel both decelerate into the end. */
   --ease-accel: cubic-bezier(.4, 0, 1, 1);
+  /* Symmetric in-out for something that travels ACROSS the screen at a
+     readable pace (a chart line drawing left to right): a soft start, a
+     steady middle, a soft landing. Every curve above is front-loaded — on a
+     wipe that shows most of the chart in the first few frames and then
+     crawls, which is what read as abrupt. */
+  --ease-draw: cubic-bezier(.65, 0, .35, 1);
   /* Critically damped spring as a timing curve (motion-brief.md §3, "spring
      feel without a library"): x(t) = 1 − e^(−ωt)·(1 + (ω − v0)·t) with
      ω = 8.901, v0 = 0.7ω, so x(1) ≈ .9995, it never overshoots, and it opens
@@ -135,6 +173,11 @@
   --motion-rise: var(--space-4);   /* content settling in */
   --motion-drift: var(--space-48); /* a whole surface travelling */
   --motion-recede: .98;            /* a whole page leaving (scale) */
+  /* A generated node arriving (2026-11-12): it comes into focus rather than
+     switching on — a hair under full size and slightly soft, resolving as it
+     fades in. */
+  --motion-materialize-scale: .985;
+  --motion-materialize-blur: var(--blur-8);
 
   /* Z-depth: shadow paired with blur step */
   --shadow-z0: none;
@@ -242,5 +285,7 @@
     --motion-rise: 0px;
     --motion-drift: 0px;
     --motion-recede: 1;
+    --motion-materialize-scale: 1;
+    --motion-materialize-blur: 0px;
   }
 }

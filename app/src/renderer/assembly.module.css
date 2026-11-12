@@ -13,6 +13,25 @@
   }
 }
 
+/* Materialise (2026-11-12, direct feedback: generated cards "should feel
+   like they materialised, not abruptly"). The same fade and rise, plus the
+   node arriving a hair under size and slightly out of focus, resolving as
+   it lands — a thing coming into being rather than a layer switching on.
+   Scale and blur are distance tokens (tokens.base.css), so reduced motion
+   turns this back into a plain fade with no rule here. */
+@keyframes merlin-materialize {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise)) scale(var(--motion-materialize-scale));
+    filter: blur(var(--motion-materialize-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
 /* merlin-exit (Canvas's scene-swap fade-out) moved to sceneExit.css
    (2026-07-27, root-cause fix) — Canvas.tsx references it by raw string
    name for a dynamic JS on/off toggle, which breaks under this file's own
@@ -27,8 +46,8 @@
 .nodeWrapper {
   --reveal-index: 0;
   animation-name: merlin-reveal;
-  animation-duration: var(--motion-enter-duration);
-  animation-timing-function: var(--motion-enter-ease);
+  animation-duration: var(--motion-assembly-duration);
+  animation-timing-function: var(--motion-assembly-ease);
   animation-delay: calc(var(--motion-assembly-stagger) * var(--reveal-index));
   animation-fill-mode: backwards;
   /* min-width: 0 (2026-08-28 direct feedback: "portfolio artifact...
@@ -52,4 +71,13 @@
      applied here at the one shared per-node wrapper so it covers every
      registry node inside any scene grid/panel, not just time-series. */
   min-width: 0;
+}
+
+/* Only LEAF nodes materialise — the ones with no scene node nested inside
+   them. A container (scene-grid, a panel holding children) keeps the plain
+   fade above: its children carry the effect, and scaling or blurring a
+   parent AND its child compounds both — a visibly deeper shrink, and one
+   filter layer per nesting level, which is the expensive part. */
+.nodeWrapper:not(:has(.nodeWrapper)) {
+  animation-name: merlin-materialize;
 }

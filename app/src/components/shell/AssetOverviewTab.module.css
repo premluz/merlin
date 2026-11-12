@@ -26,7 +26,7 @@
 .layout {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: var(--space-16);
+  gap: var(--section-gap);
   align-items: start;
 }
 
@@ -45,7 +45,7 @@
 
 .column {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--section-gap);
 }
 
 /* Local paired row (2026-08-19, direct feedback: "Peers should move to
@@ -69,7 +69,7 @@
 .pairRow {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-16);
+  gap: var(--section-gap);
 }
 
 /* .pairRow's own direct children are AnimatedListItem's plain block divs

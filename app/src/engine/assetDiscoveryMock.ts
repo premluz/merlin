@@ -17,6 +17,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   "credit-fund": "Credit Fund",
   commodities: "Commodities",
   crypto: "Crypto",
+  equity: "Equity",
   asset: "Other",
 };
 
@@ -104,20 +105,54 @@ function formatMockDate(dayOffset: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-// Deterministic wiggle (two off-phase sine terms keyed by seedIndex, no
-// Math.random) — a plausible-looking trend glyph that's stable across
-// renders/screenshots rather than actual synthetic history. Exported:
+// Peak swing either side of baseValue. Unchanged from the two sine terms
+// this generator used until 2026-11-12 (.15 + .08), so mock values and the
+// deltas quoted off them stay in the range they always had.
+const WIGGLE_AMPLITUDE = 0.23;
+// How much of each day's move carries into the next. Above zero, moves come
+// in runs (a trend, then a turn) instead of flipping direction daily.
+const WALK_MOMENTUM = 0.6;
+
+// Integer hash → [0, 1). No Math.random: the same inputs give the same
+// glyph on every render and in every screenshot.
+function seededUnit(seed: number, step: number): number {
+  let hash = Math.imul(seed ^ Math.imul(step + 1, 374761393), 668265263);
+  hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
+  hash ^= hash >>> 16;
+  return (hash >>> 0) / 4294967296;
+}
+
+// Deterministic trend glyph — a plausible-looking series that's stable
+// across renders/screenshots rather than actual synthetic history. Exported:
 // EntitiesPage reuses this exact generator for the Discover strips'
 // no-real-data rows (Mira Voss, Halberg Materials AG, Kestrel Holdings —
 // explicit architect ruling, 2026-07-25) rather than a second
-// implementation of the same seeded-sine technique.
+// implementation.
+//
+// A momentum walk since 2026-11-12 (direct feedback: the strip sparklines
+// read "jittery", "must be more natural"). The sine pair it replaces
+// completed a cycle every seven points, which at 14 points is a zigzag, and
+// seedIndex only shifted its phase — callers that seed by an id's LENGTH
+// got the identical shape on every row. baseValue is now mixed into the
+// seed, so two rows differ whenever either input does.
 export function mockSparkline(baseValue: number, seedIndex: number): { x: string; y: number }[] {
-  const points: { x: string; y: number }[] = [];
+  const seed = Math.imul(Math.round(baseValue * 100), 31) + seedIndex;
+  const offsets: number[] = [];
+  let velocity = 0;
+  let offset = 0;
   for (let day = 0; day < SPARKLINE_LENGTH; day++) {
-    const wiggle = Math.sin((day + seedIndex) * 0.9) * 0.15 + Math.sin((day + seedIndex) * 0.31) * 0.08;
-    points.push({ x: formatMockDate(day), y: Math.round((baseValue + wiggle) * 100) / 100 });
+    velocity = velocity * WALK_MOMENTUM + (seededUnit(seed, day) - 0.5);
+    offset += velocity;
+    offsets.push(offset);
   }
-  return points;
+  // Centre the walk on baseValue and scale it to the fixed swing, so the
+  // shape varies per row but the magnitude never does.
+  const mid = (Math.max(...offsets) + Math.min(...offsets)) / 2;
+  const halfRange = (Math.max(...offsets) - Math.min(...offsets)) / 2 || 1;
+  return offsets.map((value, day) => {
+    const wiggle = ((value - mid) / halfRange) * WIGGLE_AMPLITUDE;
+    return { x: formatMockDate(day), y: Math.round((baseValue + wiggle) * 100) / 100 };
+  });
 }
 
 // Fills each category to `perCategory` cards, real assets first (still

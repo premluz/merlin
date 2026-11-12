@@ -106,8 +106,16 @@
      body text, so that's the applicable floor, not 4.5:1) with room before
      the next step down starts losing real legibility. Verified via the
      same OKLCH→sRGB relative-luminance computation as the rest of this
-     file's contrast claims, not eyeballed. */
-  --accent-signal: light-dark(oklch(.58 .05 100), oklch(.80 .045 100));
+     file's contrast claims, not eyeballed.
+     Recolored again, olive → indigo (2026-11-12, direct order: chart
+     colours "like PowerPoint", target a modern two-colour system with an
+     AI-intelligence register — reference: Hebbia). This supersedes the
+     2026-10-14 limestone value above; the surfaces keep their warm paper
+     tone, and a cool indigo is what gives data ink something to stand
+     against on it. Computed, not eyeballed: light 6.2:1 on --surface-1,
+     dark 7.1:1 — both clear the 4.5:1 text floor, so the same token is safe
+     for the small labels that reuse it. */
+  --accent-signal: light-dark(oklch(.50 .17 272), oklch(.74 .13 275));
   /* Functional colours authored (2026-10-08, direct feedback: tone down
      "almost neon" red/green across all themes). Same softened scale as
      the four ◆ themes — dark values match ops-dark/glass/safe-one, light
@@ -166,13 +174,32 @@
   --tint-medium: var(--opacity-18);
   --tint-strong: var(--opacity-40);
 
-  /* Data-viz series palette — provisional starting values, pending Prem's ◆ tuning */
-  --viz-1: var(--color-icon-blue);
-  --viz-2: var(--color-icon-teal);
-  --viz-3: var(--color-icon-yellow);
-  --viz-4: var(--color-icon-purple);
-  --viz-5: var(--color-icon-red);
-  --viz-6: var(--color-icon-green);
+  /* How far a filled mark relaxes toward its baseline (2026-11-12): bars
+     carry a slight top-to-base gradient instead of a flat slab. A strength,
+     not a colour — same idea as the tint scale above. */
+  --viz-fill-fade: var(--opacity-70);
+
+  /* Data-viz series palette — TWO hues, three tones each (2026-11-12, direct
+     order: "we're only looking for 2"; reference: Hebbia's tonal charts).
+     Authored, no longer a pass-through of Astryx's six icon colours, which
+     put blue, teal, yellow, purple, red and green in one chart. Indigo is
+     --accent-signal's own hue; teal is its one companion. Slot order runs
+     indigo, teal, deep indigo, soft indigo, deep teal, soft teal, so any two
+     NEIGHBOURING slots differ in lightness as well as hue — the worst
+     adjacent pair measures ΔE 22.8 in light and 16.1 in dark (OKLab ×100),
+     and stays above 12 under simulated deuteranopia.
+     Known trade, stated rather than hidden: a tonal ramp deliberately breaks
+     the equal-lightness band a categorical palette normally holds, and the
+     soft teal (slot 6) is 2.2:1 on the light card — below the 3:1 graphical
+     floor, so it is last in the order and only ever appears beside a
+     legend. Red and green stay out of this palette entirely; they belong to
+     --delta-up/-down. */
+  --viz-1: var(--accent-signal);
+  --viz-2: light-dark(oklch(.64 .10 195), oklch(.80 .10 195));
+  --viz-3: light-dark(oklch(.34 .12 270), oklch(.55 .15 272));
+  --viz-4: light-dark(oklch(.66 .13 278), oklch(.88 .06 282));
+  --viz-5: light-dark(oklch(.42 .07 205), oklch(.60 .09 200));
+  --viz-6: light-dark(oklch(.74 .085 192), oklch(.92 .045 192));
 
   /* Voice beam palette — scoped decorative exception; source colors
      converted to OKLCH and paired light/dark for the default theme. */
@@ -265,7 +292,16 @@
   --motion-reflow-ease: var(--ease-settle);
   --motion-exit-duration: var(--duration-120);
   --motion-exit-ease: var(--ease-accel);
+  --motion-settle-duration: var(--duration-120);
   --motion-assembly-stagger: 60ms;
+  /* A generated node arriving (2026-11-12, direct feedback: cards in an
+     agent-assembled scene "should feel like they materialised, not
+     abruptly"). Its own pair instead of borrowing --motion-enter-*: 200ms
+     is right for a tooltip or a pane's content, and too quick for the one
+     beat the whole product is about. Critically damped, so it never
+     overshoots. */
+  --motion-assembly-duration: var(--duration-480);
+  --motion-assembly-ease: var(--ease-settle);
   --motion-table-stagger: 30ms;
   /* Chart line/area reveal (2026-08-31 follow-up, direct feedback: charts
      should draw themselves in left-to-right, not appear instantly) —
@@ -275,8 +311,13 @@
      animationDuration/animationEasing as JS values, not live CSS). Named
      exception to CLAUDE.md rule 15 ("no per-component mount animation") —
      scoped to a chart's own line/area draw specifically, not the scene-
-     assembly stagger every other node type still uses unchanged. */
-  --motion-chart-reveal-duration: var(--duration-480);
+     assembly stagger every other node type still uses unchanged.
+     Retimed 2026-11-12 (direct feedback: "linear, chaotic, instead of calm,
+     deliberate, eased"): 480ms → 800ms, and the reveal now has an easing
+     token of its own. It used to borrow --motion-enter-ease, a front-loaded
+     curve meant for things that appear in place. */
+  --motion-chart-reveal-duration: var(--duration-800);
+  --motion-chart-reveal-ease: var(--ease-draw);
   /* ThinkingIndicator's shimmer variant (2026-09-06) — see
      tokens.base.css's own --duration-1600 comment for why this needed a
      new primitive rather than reusing chart-reveal's 480ms. */
@@ -363,6 +404,29 @@
    :not(#\#) chain outranks Astryx's ID-inflated atomic class, as elsewhere. */
 .astryx-avatar[data-size='tiny'] div:not(#\#):not(#\#):not(#\#) {
   font-size: var(--text-11);
+}
+
+/* Spacing hooks (2026-11-07): the two user sliders land here. `cardPad` marks a
+   Card whose padding follows --card-padding — the cards that used padding={4}
+   (Panel, PageSection, Discover/Market Pulse cards, dashboard header). Cards
+   that deliberately carry other padding (0, 2) don't get the class. The
+   :not(#\#) chain outranks Astryx's atomic padding classes, as elsewhere.
+   `sectionGap` does the same for an Astryx Grid's gap. */
+.astryx-card.cardPad:not(#\#):not(#\#):not(#\#) {
+  padding: var(--card-padding);
+}
+
+.assetCardGrid .astryx-grid:not(#\#):not(#\#):not(#\#) {
+  /* Asset cards: as many columns as fit at --asset-card-min-width, but never
+     more than four (2026-11-07, direct order) — each track's floor is also a
+     quarter of the row, so a wide pane makes cards larger instead of adding a
+     fifth. Outranks Astryx's own template (set through an inline custom
+     property it reads in an atomic class). */
+  grid-template-columns: repeat(auto-fit, minmax(max(var(--asset-card-min-width), calc((100% - 3 * var(--section-gap)) / 4)), 1fr));
+}
+
+.sectionGap:not(#\#):not(#\#):not(#\#) {
+  gap: var(--section-gap);
 }
 
 :where(html, body) {
@@ -485,6 +549,28 @@
 
 .astryx-collapsible > button:hover {
   background-color: var(--color-overlay-hover);
+}
+
+/* Hover rows inside cards bleed outward by their own inset (2026-11-07, direct
+   order): a hoverable row's padding exists for its hover fill, and left alone
+   it pushes the row's content in from the card's title. A negative margin of
+   the same size puts the content back on the title's edge while the hover
+   fill extends into the card's padding. Capped at --card-padding so a small
+   card-padding setting never pushes a row past the card's border. Insets:
+   the trigger above (--space-16), Astryx Item/ListItem (--space-8, measured). */
+.cardPad .astryx-collapsible > button {
+  margin-inline: calc(-1 * min(var(--space-16), var(--card-padding)));
+}
+
+.astryx-item > button {
+  /* Astryx Item's label/description column: name and detail line get the
+     shared --identity-gap (was 0) — see tokens.base.css. */
+  row-gap: var(--identity-gap);
+}
+
+.cardPad .astryx-item,
+.cardPad .astryx-list-item {
+  margin-inline: calc(-1 * min(var(--space-8), var(--card-padding)));
 }
 
 /* Source/citation chips (Token, SourceChip's own wrapper) squared off, not

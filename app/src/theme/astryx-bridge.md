@@ -945,3 +945,21 @@ Re-pointed in `tokens.base.css`, unlayered (outranks Astryx's `@layer astryx-the
 
 Rules in `theme.default.css` (unconditional section): `:where(*)` carries `--tracking-14`; `.astryx-text[data-type]` and `.astryx-heading[data-level]` select their exact `--tracking-*` step; `:where(svg text)` sets the UI face with tabular figures; `html` sets `font-weight: var(--font-weight-normal)` so non-Astryx text matches Astryx's 450; the tiny avatar's initial is raised from 8px to `--text-11`. Replaces the single `--tracking-ui: -0.01em` on `html`, which inherited as a fixed -0.16px at every size.
 
+
+## theme.default.css — chart palette authored, accent recoloured (2026-11-12)
+
+Direct order: chart colours read "like PowerPoint"; target a two-colour system (reference: Hebbia). Supersedes the `--viz-1`…`--viz-6` pass-through rows in the table near the top of this file and the 2026-10-14 limestone `--accent-signal`.
+
+| Token | Was | Now (light / dark) |
+|---|---|---|
+| `--accent-signal` | `oklch(.58 .05 100)` / `oklch(.80 .045 100)` (limestone) | `oklch(.50 .17 272)` / `oklch(.74 .13 275)` (indigo) |
+| `--viz-1` | `--color-icon-blue` | `var(--accent-signal)` |
+| `--viz-2` | `--color-icon-teal` | `oklch(.64 .10 195)` / `oklch(.80 .10 195)` |
+| `--viz-3` | `--color-icon-yellow` | `oklch(.34 .12 270)` / `oklch(.55 .15 272)` |
+| `--viz-4` | `--color-icon-purple` | `oklch(.66 .13 278)` / `oklch(.88 .06 282)` |
+| `--viz-5` | `--color-icon-red` | `oklch(.42 .07 205)` / `oklch(.60 .09 200)` |
+| `--viz-6` | `--color-icon-green` | `oklch(.74 .085 192)` / `oklch(.92 .045 192)` |
+
+Two hues (indigo 270–282, teal 192–205), three tones each. No Astryx variable is overridden: direction A only, as before — `--color-icon-*` keep their stock values for Astryx's own components, and the default theme simply stops reading them for charts. The four ◆ themes and `theme.user.css` keep their existing hue-wheel palettes; only their new motion/fill tokens were added for parity.
+
+Measured against `--surface-1` (same OKLCH → sRGB luminance method as the rest of this file): accent 6.2:1 light / 7.1:1 dark; worst adjacent-slot ΔE (OKLab ×100) 22.8 light / 16.1 dark, 20.3 / 12.0 under simulated deuteranopia. Light-scheme `--viz-6` is 2.2:1 — below the 3:1 graphical floor, last in the order for that reason.
