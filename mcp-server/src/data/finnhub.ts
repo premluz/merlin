@@ -26,6 +26,8 @@ export const FINNHUB_REFILL_INTERVAL_MS = 1_100;
 export const CALENDAR_LOOKAHEAD_DAYS = 120;
 export const NEWS_LOOKBACK_DAYS = 14;
 const MS_PER_DAY = 86_400_000;
+// "general" is the only free category with a broad cross-market feed.
+const MARKET_NEWS_CATEGORY = "general";
 const HEADER_TOKEN = "X-Finnhub-Token";
 
 export type FinnhubClient = {
@@ -37,6 +39,7 @@ export type FinnhubClient = {
   calendarNext(symbol: string): Promise<EarningsCalendar>;
   companyNews(symbol: string): Promise<CompanyNewsItem[]>;
   peers(symbol: string): Promise<string[]>;
+  marketNews(): Promise<CompanyNewsItem[]>;
 };
 
 const isoDay = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
@@ -60,5 +63,6 @@ export function createFinnhubClient(limiter: RateLimiter, apiKey: string, now: (
     companyNews: (s) =>
       get(`/company-news?${sym(s)}&from=${isoDay(now() - NEWS_LOOKBACK_DAYS * MS_PER_DAY)}&to=${isoDay(now())}`, CompanyNewsSchema),
     peers: (s) => get(`/stock/peers?${sym(s)}`, PeersSchema),
+    marketNews: () => get(`/news?category=${MARKET_NEWS_CATEGORY}`, CompanyNewsSchema),
   };
 }

@@ -7,7 +7,10 @@ import type { HydratedScene } from '../../contracts/scene';
 import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
 import { submitQuery } from '../../engine/submitQuery';
 import { getIntentForEntity } from '../../engine/entityIntent';
-import { resolveClickedEntityId } from '../../engine/entityLinkClick';
+import { resolveClickedCompareId, resolveClickedEntityId } from '../../engine/entityLinkClick';
+import { useCompareStore } from '../../engine/stores/compareStore';
+import { useDataModeStore } from '../../engine/stores/dataModeStore';
+import { usePageStore } from '../../engine/stores/pageStore';
 import { FollowUpChips } from './FollowUpChips';
 import styles from './Canvas.module.css';
 
@@ -33,6 +36,12 @@ export function Canvas() {
   // bridges a click to submitQuery, and it belongs here: Canvas is app
   // shell, the one layer allowed to know about both.
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+    const compareId = resolveClickedCompareId(event);
+    if (compareId) {
+      useCompareStore.getState().addSeries(compareId, useDataModeStore.getState().dataMode);
+      usePageStore.getState().setPage('compare');
+      return;
+    }
     const entityId = resolveClickedEntityId(event);
     if (!entityId) return;
     const intent = getIntentForEntity(entityId);

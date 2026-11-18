@@ -10,6 +10,7 @@ export const PAGES = [
   "portfolio",
   "alerts",
   "screener",
+  "compare",
   "settings",
   "entity-detail",
 ] as const;

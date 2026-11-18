@@ -1,0 +1,65 @@
+import { Text } from '@astryxdesign/core/Text';
+import type { LiveNewsItem } from '../../contracts/liveData';
+import { empty, type RemoteData } from '../../contracts/remoteData';
+import { getMarketAssets, type MarketAsset } from '../../engine/assetDiscovery';
+import { getMockFilledAssets } from '../../engine/assetDiscoveryMock';
+import type { PartialFailure } from '../../engine/liveData/liveMarketAssets';
+import { topMovers } from '../../engine/liveData/topMovers';
+import { AsyncState } from './AsyncState';
+import { EntityAssetGrid } from './EntityAssetGrid';
+import { LiveNewsList } from './LiveNewsList';
+import { PageSection } from './PageSection';
+import { PageShell } from './PageShell';
+import { SectionNoticeBanner } from './SectionNoticeBanner';
+
+export const MOVERS_COUNT = 8;
+// Free-tier terms require visible attribution; only the sources shown here.
+const ATTRIBUTION = 'Data: CoinGecko, Finnhub';
+const NO_MOVERS_REASON = 'No live asset reported a 24h change.';
+const FAILURE_TITLES: Record<PartialFailure['source'], string> = {
+  crypto: 'Crypto movers unavailable',
+  equities: 'Equity movers unavailable',
+};
+const sampleMovers = getMockFilledAssets(getMarketAssets(), MOVERS_COUNT).slice(0, MOVERS_COUNT);
+const SAMPLE_HEADLINES: LiveNewsItem[] = [
+  { id: 'sample-1', headline: 'Placeholder market headline for the loading state', url: 'https://example.invalid/1', publisher: 'Publisher', publishedAt: '2026-01-01T00:00:00.000Z', summary: 'Placeholder summary text for the loading state.' },
+  { id: 'sample-2', headline: 'Another placeholder market headline', url: 'https://example.invalid/2', publisher: 'Publisher', publishedAt: '2026-01-01T00:00:00.000Z' },
+];
+
+export interface LiveMarketPulseViewProps {
+  assets: RemoteData<MarketAsset[]>;
+  assetFailures: PartialFailure[];
+  headlines: RemoteData<LiveNewsItem[]>;
+  onOpenDetail: (id: string) => void;
+  onRetryAssets: () => void;
+  onRetryHeadlines: () => void;
+}
+
+// Ranking happens here, not in the hook, so a ready list with no 24h change
+// reads as "empty" rather than an empty grid.
+function toMoversRemote(remote: RemoteData<MarketAsset[]>): RemoteData<MarketAsset[]> {
+  if (remote.status !== 'ready') return remote;
+  const movers = topMovers(remote.data, MOVERS_COUNT);
+  return movers.length === 0 ? empty(NO_MOVERS_REASON) : { ...remote, data: movers };
+}
+
+export function LiveMarketPulseView({ assets, assetFailures, headlines, onOpenDetail, onRetryAssets, onRetryHeadlines }: LiveMarketPulseViewProps) {
+  return (
+    <PageShell title="Market Pulse" scrollRestoreKey="market-pulse" isContained>
+      <PageSection title="Top movers">
+        {assetFailures.map((failure) => (
+          <SectionNoticeBanner key={failure.source} title={FAILURE_TITLES[failure.source]} message={failure.error.message} retryable={failure.error.retryable} onRetry={onRetryAssets} />
+        ))}
+        <AsyncState remote={toMoversRemote(assets)} sample={sampleMovers} onRetry={onRetryAssets} emptyTitle="No movers">
+          {(movers) => <EntityAssetGrid assets={movers} onOpenDetail={onOpenDetail} />}
+        </AsyncState>
+      </PageSection>
+      <PageSection title="Market headlines">
+        <AsyncState remote={headlines} sample={SAMPLE_HEADLINES} onRetry={onRetryHeadlines} emptyTitle="No market headlines">
+          {(items) => <LiveNewsList items={items} />}
+        </AsyncState>
+      </PageSection>
+      <Text type="supporting">{ATTRIBUTION}</Text>
+    </PageShell>
+  );
+}

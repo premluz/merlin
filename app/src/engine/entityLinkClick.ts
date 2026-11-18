@@ -10,3 +10,8 @@ export function resolveClickedEntityId(event: MouseEvent<HTMLElement>): string |
   const target = (event.target as HTMLElement).closest("[data-entity-id]");
   return target?.getAttribute("data-entity-id") ?? undefined;
 }
+
+export function resolveClickedCompareId(event: MouseEvent<HTMLElement>): string | undefined {
+  const target = (event.target as HTMLElement).closest("[data-compare-entity-id]");
+  return target?.getAttribute("data-compare-entity-id") ?? undefined;
+}

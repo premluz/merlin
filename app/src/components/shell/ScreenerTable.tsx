@@ -11,7 +11,7 @@ interface ScreenerTableProps {
   onOpenDetail: (id: string) => void;
 }
 
-function toRow({ asset, ticker, currency, sector, exchange, equity, marketCap, riskScore }: ScreenerAsset): ScreenerRow {
+function toRow({ asset, ticker, currency, sector, exchange, equity, live, marketCap, riskScore }: ScreenerAsset): ScreenerRow {
   return {
     id: asset.id,
     name: asset.name,
@@ -24,10 +24,10 @@ function toRow({ asset, ticker, currency, sector, exchange, equity, marketCap, r
     earningsDate: equity?.earningsDate,
     earningsIsEstimate: equity?.earningsIsEstimate ?? false,
     ebitda: equity?.ebitda,
-    pe: equity?.pe,
+    pe: equity?.pe ?? live?.pe,
     evSales: equity?.evSales,
     marketCap,
-    avgVolume: equity?.avgVolume,
+    avgVolume: equity?.avgVolume ?? live?.avgVolume,
     price: asset.price,
     deltaRecent: asset.deltaRecent,
     exchange,

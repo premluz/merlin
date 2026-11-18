@@ -31,6 +31,7 @@ export function toMarketAsset(row: LiveAssetSummary): MarketAsset {
   return {
     id: row.id,
     name: row.name,
+    symbol: row.symbol,
     type: TYPE_BY_ASSET_CLASS[row.assetClass],
     category: CATEGORY_BY_ASSET_CLASS[row.assetClass],
     price: row.price,

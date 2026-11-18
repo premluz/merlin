@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LiveAssetSummarySchema, LiveNewsItemSchema, type LiveAssetSummary, type LiveNewsItem } from "../../contracts/liveData";
+import { LiveAssetSummarySchema, LiveFundamentalsSchema, LiveNewsItemSchema, type LiveAssetSummary, type LiveFundamentals, type LiveNewsItem } from "../../contracts/liveData";
 import { failed, ready, type RemoteData } from "../../contracts/remoteData";
 import { TradableAssetSchema, type AssetClass, type TradableAsset } from "../../contracts/tradableAsset";
 import { fetchGateway } from "./fetchGateway";
@@ -8,6 +8,8 @@ import { requestGatewayJson } from "./gatewayRequest";
 export type LiveListClass = "crypto" | "equity";
 const NO_ASSETS_REASON = "The gateway returned no assets for this request.";
 const NO_NEWS_REASON = "No recent headlines for this asset.";
+const NO_FUNDAMENTALS_REASON = "The gateway returned no fundamentals for this request.";
+const NO_MARKET_NEWS_REASON = "No market headlines right now.";
 // Tokenized RWAs have no news source, so they map to null (never fetched).
 const NEWS_CLASS_BY_ASSET_CLASS: Record<AssetClass, LiveListClass | null> = {
   "crypto-native": "crypto",
@@ -45,6 +47,14 @@ export function fetchLiveAsset(id: string, signal: AbortSignal): Promise<RemoteD
 
 export function fetchLiveNews(path: string, signal: AbortSignal): Promise<RemoteData<LiveNewsItem[]> | null> {
   return fetchGateway(path, z.array(LiveNewsItemSchema), signal, NO_NEWS_REASON);
+}
+
+export function fetchLiveFundamentals(signal: AbortSignal): Promise<RemoteData<LiveFundamentals[]> | null> {
+  return fetchGateway("/fundamentals?class=equity", z.array(LiveFundamentalsSchema), signal, NO_FUNDAMENTALS_REASON);
+}
+
+export function fetchMarketNews(signal: AbortSignal): Promise<RemoteData<LiveNewsItem[]> | null> {
+  return fetchGateway("/market-news", z.array(LiveNewsItemSchema), signal, NO_MARKET_NEWS_REASON);
 }
 
 // Health is a bare object, not an enveloped payload, so it skips fetchGateway.

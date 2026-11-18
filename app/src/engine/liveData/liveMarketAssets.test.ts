@@ -22,7 +22,7 @@ const BARE: LiveAssetSummary = { id: "tiny-coin", symbol: "TNY", name: "Tiny Coi
 describe("toMarketAsset", () => {
   it("maps every present field and keeps the gateway id", () => {
     const asset = toMarketAsset(FULL);
-    expect(asset).toMatchObject({ id: "bitcoin", name: "Bitcoin", category: "crypto", type: LIVE_CRYPTO_TYPE, price: 67000.5 });
+    expect(asset).toMatchObject({ id: "bitcoin", symbol: "BTC", name: "Bitcoin", category: "crypto", type: LIVE_CRYPTO_TYPE, price: 67000.5 });
     expect(asset).toMatchObject({ marketCap: 1.3e12, volume: 2.5e10, delta24hPercent: -1.25, delta7dPercent: 4.5, deltaRecent: -1.25 });
     expect(asset.logoUrl).toBe("https://example.test/btc.png");
     expect(asset.sparklinePoints).toEqual([{ x: "2026-11-17T00:00:00Z", y: 66000 }, { x: "2026-11-18T00:00:00Z", y: 67000.5 }]);

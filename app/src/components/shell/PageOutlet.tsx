@@ -4,19 +4,22 @@ import type { Page } from '../../engine/stores/pageStore';
 import { InvestigationsPage } from './InvestigationsPage';
 import { EntitiesPage } from './EntitiesPage';
 import { LiveDiscoverPage } from './LiveDiscoverPage';
+import { LiveScreenerPage } from './LiveScreenerPage';
+import { LiveWatchlistPage } from './LiveWatchlistPage';
+import { LiveMarketPulsePage } from './LiveMarketPulsePage';
 import { LiveModeUnavailable } from './LiveModeUnavailable';
 import { WatchlistPage } from './WatchlistPage';
 import { MarketPulsePage } from './MarketPulsePage';
 import { PortfolioPage } from './PortfolioPage';
 import { AlertsPage } from './AlertsPage';
 import { ScreenerPage } from './ScreenerPage';
+import { ComparePage } from './ComparePage';
 import { SettingsPage } from './SettingsPage';
 import { EntityDetailPage } from './EntityDetailPage';
 import { NAV_ITEMS } from './sidebarNavItems';
 
-// Pages with no live source yet (Phase 22); Market Pulse, Watchlist and
-// Screener get one in Phase 23.
-const LIVE_UNAVAILABLE: readonly Page[] = ['watchlist', 'portfolio', 'alerts', 'screener', 'market-pulse'];
+// Pages with no live source yet.
+const LIVE_UNAVAILABLE: readonly Page[] = ['portfolio', 'alerts'];
 
 function pageTitle(page: Page): string {
   const label = NAV_ITEMS.find((item) => item.page === page)?.label;
@@ -38,6 +41,8 @@ function demoPage(page: Page): ReactNode {
       return <AlertsPage />;
     case 'screener':
       return <ScreenerPage />;
+    case 'compare':
+      return <ComparePage />;
     case 'settings':
       return <SettingsPage />;
     case 'market-pulse':
@@ -54,6 +59,9 @@ function PageOutlet({ page }: { page: Page }) {
   if (dataMode === 'live') {
     if (LIVE_UNAVAILABLE.includes(page)) return <LiveModeUnavailable title={pageTitle(page)} />;
     if (page === 'entities') return <LiveDiscoverPage />;
+    if (page === 'screener') return <LiveScreenerPage />;
+    if (page === 'watchlist') return <LiveWatchlistPage />;
+    if (page === 'market-pulse') return <LiveMarketPulsePage />;
   }
   return demoPage(page);
 }

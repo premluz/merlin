@@ -9,6 +9,7 @@ import type { AssetClass, TradableAsset } from '../../contracts/tradableAsset';
 import { PageShell } from './PageShell';
 import { EntityPaneTitle } from './EntityPaneTitle';
 import { WatchToggleButton } from './WatchToggleButton';
+import { CompareToggleButton } from './CompareToggleButton';
 import { ShareAssetButton } from './ShareAssetButton';
 import { AssetOverviewTab } from './AssetOverviewTab';
 import { AnimatedListItem } from './AnimatedListItem';
@@ -90,6 +91,7 @@ export function EntityDetailView({ asset, activeTab: requestedTab, onTabChange, 
       titleEndContent={
         <>
           <ShareAssetButton name={asset.name} symbol={asset.symbol} />
+          <CompareToggleButton entityId={asset.id} name={asset.name} isAlwaysVisible navigateOnAdd />
           <WatchToggleButton entityId={asset.id} name={asset.name} isAlwaysVisible />
         </>
       }

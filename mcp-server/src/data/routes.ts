@@ -14,6 +14,7 @@ import { GatewayError, HTTP_STATUS_BY_CODE, toErrorEnvelope } from "./errors.ts"
 import { createNewsClient, NEWS_TTL_MS, normalizeSymbol, YAHOO_RSS_MIN_INTERVAL_MS, YAHOO_RSS_SOURCE, type NewsClient } from "./news.ts";
 import { normalizeCoin, normalizeMarkets } from "./normalizeCoingecko.ts";
 import { createRateLimiter } from "./rateLimit.ts";
+import { listFundamentals, marketNews } from "./screenerRoutes.ts";
 
 export const LIST_TTL_MS = 60_000;
 export const ASSET_TTL_MS = 120_000;
@@ -120,6 +121,20 @@ async function getNews(deps: DataDeps, rawSymbol: string, url: URL, res: DataRes
   send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, YAHOO_RSS_SOURCE));
 }
 
+async function fundamentals(deps: DataDeps, url: URL, res: DataResponse): Promise<void> {
+  const assetClass = url.searchParams.get("class");
+  if (assetClass !== "equity") {
+    throw new GatewayError("bad-request", `/data/fundamentals supports class=equity only, got "${assetClass ?? ""}"`);
+  }
+  const hit = await listFundamentals(deps);
+  send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, FINNHUB_SOURCE));
+}
+
+async function headlines(deps: DataDeps, res: DataResponse): Promise<void> {
+  const hit = await marketNews(deps);
+  send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, FINNHUB_SOURCE));
+}
+
 export function createDataHandler(deps: DataDeps) {
   return async function handleDataRequest(req: DataRequest, res: DataResponse, url: URL): Promise<boolean> {
     if (!url.pathname.startsWith("/data/")) return false;
@@ -134,6 +149,8 @@ export function createDataHandler(deps: DataDeps) {
       if (req.method !== "GET") throw new GatewayError("bad-request", `Method ${req.method} not allowed`);
       if (url.pathname === "/data/health") send(res, 200, { ok: true, sources: deps.sources });
       else if (url.pathname === "/data/assets") await listAssets(deps, url, res);
+      else if (url.pathname === "/data/fundamentals") await fundamentals(deps, url, res);
+      else if (url.pathname === "/data/market-news") await headlines(deps, res);
       else if (assetMatch?.[1]) await getAsset(deps, decodeURIComponent(assetMatch[1]), res);
       else if (newsMatch?.[1]) await getNews(deps, decodeURIComponent(newsMatch[1]), url, res);
       else throw new GatewayError("not-found", `No data route for ${url.pathname}`);

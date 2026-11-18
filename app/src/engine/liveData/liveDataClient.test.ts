@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasNewsSource, liveAssetsPath, liveNewsPath } from "./liveDataClient";
+import { fetchMarketNews, hasNewsSource, liveAssetsPath, liveNewsPath } from "./liveDataClient";
 
 describe("live data paths", () => {
   it("builds the per-class asset list path", () => {
@@ -17,5 +17,11 @@ describe("live data paths", () => {
     expect(liveNewsPath("USDY", "tokenized-rwa")).toBeNull();
     expect(hasNewsSource("tokenized-rwa")).toBe(false);
     expect(hasNewsSource("equity-token")).toBe(true);
+  });
+});
+
+describe("fetchMarketNews", () => {
+  it("is exported as a gateway fetcher taking only an abort signal", () => {
+    expect(fetchMarketNews.length).toBe(1);
   });
 });

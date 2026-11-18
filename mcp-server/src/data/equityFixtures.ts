@@ -61,6 +61,7 @@ export function fakeFinnhub(overrides: Partial<FinnhubClient> = {}): FinnhubClie
     calendarNext: async (s) => input(s).calendar,
     companyNews: async (s) => read(`finnhub-news-${fixtureSymbol(s).toLowerCase()}.json`, CompanyNewsSchema),
     peers: async (s) => input(s).peers,
+    marketNews: async () => read("finnhub-market-news-general.json", CompanyNewsSchema),
     ...overrides,
   };
 }

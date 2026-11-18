@@ -4,6 +4,7 @@ import { ArrowDownRightIcon, ArrowUpRightIcon } from '@heroicons/react/24/outlin
 import { AssetLogo } from '../nodes/AssetLogo';
 import type { ReactNode } from 'react';
 import { WatchToggleButton } from './WatchToggleButton';
+import { CompareToggleButton } from './CompareToggleButton';
 import type { SortableHeader } from './EntityAssetTableCells';
 import { formatCompact, formatEarningsDate } from './screenerFormat';
 import styles from './ScreenerTable.module.css';
@@ -126,6 +127,17 @@ export function buildScreenerColumns(onOpenDetail: (id: string) => void, header:
     { key: 'avgVolume', header: header('avgVolume', 'Avg volume'), width: pixel(110), align: 'end', renderCell: (row) => numeric(row.avgVolume, (n) => formatCompact(n, 1)) },
     { key: 'price', header: header('price', 'Daily performance'), width: pixel(190), align: 'end', renderCell: (row) => <Performance row={row} /> },
     { key: 'exchange', header: header('exchange', 'Exch.'), width: pixel(150), renderCell: (row) => <Text type="body">{row.exchange ?? EMPTY}</Text> },
-    { key: 'watch', header: '', width: pixel(56), align: 'end', renderCell: (row) => <WatchToggleButton entityId={row.id} name={row.name} /> },
+    {
+      key: 'watch',
+      header: '',
+      width: pixel(84),
+      align: 'end',
+      renderCell: (row) => (
+        <>
+          <CompareToggleButton entityId={row.id} name={row.name} />
+          <WatchToggleButton entityId={row.id} name={row.name} />
+        </>
+      ),
+    },
   ];
 }

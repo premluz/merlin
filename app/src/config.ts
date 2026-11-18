@@ -29,7 +29,7 @@ export const config = {
     // current seven (Portfolio hosts Holdings/Dashboard/Risk; Data Sources
     // lives in Settings). To gate one, remove its id here — the page code
     // itself is untouched.
-    livePages: ["entities", "portfolio", "watchlist", "market-pulse", "alerts", "screener", "settings"],
+    livePages: ["entities", "portfolio", "watchlist", "market-pulse", "alerts", "screener", "compare", "settings"],
   },
   sidebar: {
     // Initial expand/collapse state (Phase 8C); the user can still toggle

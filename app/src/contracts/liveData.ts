@@ -72,3 +72,17 @@ export const LiveNewsItemSchema = z.object({
   summary: z.string().min(1).optional(),
 });
 export type LiveNewsItem = z.infer<typeof LiveNewsItemSchema>;
+
+// Screener-only equity fundamentals (Phase 24): kept off LiveAssetSummary so Discover's cold list load doesn't pay for 20 extra metric calls.
+export const LiveFundamentalsSchema = z.object({
+  id: z.string().min(1),
+  sector: z.string().min(1).optional(),
+  exchange: z.string().min(1).optional(),
+  dividendYieldPct: z.number().optional(),
+  pe: z.number().optional(),
+  beta: z.number().optional(),
+  avgVolume: z.number().optional(), // shares (Finnhub reports millions, so x1e6)
+  revenueGrowthPct: z.number().optional(), // TTM year-over-year, when Finnhub provides it
+  epsGrowthPct: z.number().optional(), // TTM year-over-year, when Finnhub provides it
+});
+export type LiveFundamentals = z.infer<typeof LiveFundamentalsSchema>;

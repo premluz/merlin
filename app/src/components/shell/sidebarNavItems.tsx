@@ -5,6 +5,7 @@ import {
   BriefcaseIcon,
   Cog6ToothIcon,
   GlobeAltIcon,
+  PresentationChartLineIcon,
   SignalIcon,
 } from '@heroicons/react/24/outline';
 import type { Page } from '../../engine/stores/pageStore';
@@ -31,6 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   { page: 'market-pulse', label: 'Market Pulse', icon: <SignalIcon width={16} height={16} /> },
   { page: 'entities', label: 'Discover', icon: <GlobeAltIcon width={16} height={16} /> },
   SCREENER_ITEM,
+  { page: 'compare', label: 'Compare', icon: <PresentationChartLineIcon width={16} height={16} /> },
   { page: 'watchlist', label: 'Watchlist', icon: <BookmarkIcon width={16} height={16} /> },
   { page: 'portfolio', label: 'Portfolio', icon: <BriefcaseIcon width={16} height={16} /> },
   { page: 'alerts', label: 'Alerts', icon: <ThresholdAlertIcon width={16} height={16} /> },

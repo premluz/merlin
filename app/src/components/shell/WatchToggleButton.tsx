@@ -1,7 +1,7 @@
 import { BookmarkIcon as BookmarkOutline } from '@heroicons/react/24/outline';
 import { BookmarkIcon as BookmarkSolid } from '@heroicons/react/24/solid';
 import { IconButton } from '@astryxdesign/core/IconButton';
-import { useWatchlistStore } from '../../engine/stores/watchlistStore';
+import { useWatchToggle } from './useWatchToggle';
 import styles from './WatchToggleButton.module.css';
 
 // Shared watch-toggle affordance for Discover's grid and table views
@@ -33,9 +33,7 @@ import styles from './WatchToggleButton.module.css';
 // touch) via a prefers-hover:none media query, per the order's own "on
 // mobile visible of course."
 export function WatchToggleButton({ entityId, name, isAlwaysVisible = false }: { entityId: string; name: string; isAlwaysVisible?: boolean }) {
-  const isWatched = useWatchlistStore((state) => Boolean(state.items[entityId]));
-  const watch = useWatchlistStore((state) => state.watch);
-  const unwatch = useWatchlistStore((state) => state.unwatch);
+  const { isWatched, toggle } = useWatchToggle(entityId, name);
 
   return (
     <IconButton
@@ -46,7 +44,7 @@ export function WatchToggleButton({ entityId, name, isAlwaysVisible = false }: {
       size="sm"
       className={isWatched || isAlwaysVisible ? styles.watched : styles.trigger}
       data-watch-trigger={isWatched || isAlwaysVisible ? undefined : true}
-      onClick={() => (isWatched ? unwatch(entityId) : watch(entityId, name, 'manual'))}
+      onClick={toggle}
     />
   );
 }

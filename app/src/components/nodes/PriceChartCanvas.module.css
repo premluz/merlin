@@ -1,0 +1,11 @@
+/* Host box for the canvas chart. Height and axis type live here, not in the
+   chart's options: the library sizes itself to this box (autoSize) and the
+   token adapter reads this element's computed font for the axis labels.
+   320px is the bleed chart's long-standing default height (see
+   time-series's bleedHeight); a caller overrides it per instance through
+   --price-chart-height. */
+.host {
+  height: var(--price-chart-height, 320px);
+  font-size: var(--text-11);
+  font-variant-numeric: tabular-nums;
+}

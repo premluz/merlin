@@ -33,6 +33,7 @@ export interface MarketAsset {
   delta24hPercent?: number; // 24h price % for crypto/stocks
   delta7dPercent?: number; // 7d price % for crypto/stocks
   sparklinePoints: SeriesPoint[];
+  symbol?: string; // live mode only: the exchange ticker
   logoUrl?: string; // live mode only; demo assets keep the placeholder mark
 }
 

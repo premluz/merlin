@@ -154,7 +154,7 @@ export function nextEarningsOf(calendar: EarningsCalendar): NextEarnings | undef
 
 export const httpsOnly = (url: string | undefined): string | undefined => (url?.startsWith("https://") ? url : undefined);
 
-export function newsOf(items: CompanyNewsItem[]): LiveNewsItem[] {
+export function newsOf(items: CompanyNewsItem[], limit = NEWS_LIMIT): LiveNewsItem[] {
   return items
     .filter((i) => {
       const usable = i.headline !== "" && i.url !== "";
@@ -162,7 +162,7 @@ export function newsOf(items: CompanyNewsItem[]): LiveNewsItem[] {
       return usable;
     })
     .sort((a, b) => b.datetime - a.datetime)
-    .slice(0, NEWS_LIMIT)
+    .slice(0, limit)
     .map((i) =>
       LiveNewsItemSchema.parse({
         id: String(i.id),

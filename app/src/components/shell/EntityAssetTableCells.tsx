@@ -4,6 +4,7 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
 import { AssetIdentity } from '../nodes/AssetIdentity';
 import { WatchToggleButton } from './WatchToggleButton';
+import { CompareToggleButton } from './CompareToggleButton';
 import type { MarketAsset } from '../../engine/assetDiscovery';
 
 // Astryx's Table<T> constrains T to Record<string, unknown> — MarketAsset
@@ -114,6 +115,11 @@ export function buildWatchCell(): TableColumn<Row> {
     header: '',
     width: proportional(12),
     align: 'end',
-    renderCell: (asset: Row) => <WatchToggleButton entityId={asset.id} name={asset.name} />,
+    renderCell: (asset: Row) => (
+      <>
+        <CompareToggleButton entityId={asset.id} name={asset.name} />
+        <WatchToggleButton entityId={asset.id} name={asset.name} />
+      </>
+    ),
   };
 }

@@ -58,7 +58,7 @@ export function createEquityClients(config: GatewayConfig): Pick<EquityDeps, "fi
   };
 }
 
-function requireFinnhub(deps: EquityDeps): FinnhubClient {
+export function requireFinnhub(deps: EquityDeps): FinnhubClient {
   if (deps.finnhub === undefined) {
     throw new GatewayError("source-unconfigured", `${FINNHUB_SOURCE}: ${ENV_FINNHUB_KEY} is not set in mcp-server/.env`, FINNHUB_SOURCE);
   }

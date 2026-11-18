@@ -39,12 +39,3 @@
 .headerInset {
   padding-inline: var(--pane-inset, 0px);
 }
-
-/* CartesianGrid's horizontal lines render in tick order inside one <g>;
-   first/last correspond to the Y-axis's own extreme ticks (the
-   "top"/"bottom" lines) — targeted via :global since recharts' own
-   className, not a CSS module class. */
-.root :global(.recharts-cartesian-grid-horizontal) line:first-child,
-.root :global(.recharts-cartesian-grid-horizontal) line:last-child {
-  display: none;
-}

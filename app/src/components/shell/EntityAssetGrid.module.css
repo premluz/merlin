@@ -6,6 +6,9 @@
   position: absolute;
   bottom: var(--space-12);
   left: var(--space-12);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 
 /* Reveals WatchToggleButton's own hidden [data-watch-trigger] state on

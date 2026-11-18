@@ -249,3 +249,26 @@ Scope, sequenced across rounds (Discover and Entity Detail already confirmed res
 **Gate.** `pnpm verify` green; mcp-server and app vitest green; with the gateway running, a real crypto asset opens in Entity Detail in live mode; with the gateway stopped, the same page shows the error state with a working retry; demo mode is byte-identical to before (no visual baseline changes outside new stories).
 
 **Non-goals.** Equities and any keyed source (Phase 23). AI synthesis — `keyIssues`, `aiRationale`, generated scenes (later phase; live mode shows an empty state). On-chain wallets, Holdings, Portfolio/Risk. Hosted deployment. Migrating `entityDetail.ts` onto `TradableAsset`.
+
+### Phase 23 — Live equities and news (ordered by Prem 2026-11-18; closed 2026-11-18)
+
+**Scope.** Live mode extends to US equities and news, on the Phase 22 seam (gateway in `mcp-server/src/data/`, contracts in `contracts/liveData.ts`, empty/loading/error via the shell primitives).
+- **Sources (approved).** Finnhub free key: quote, profile, company news, analyst recommendation trends, basic financials, earnings surprises. Twelve Data free key: daily price history (Finnhub candles are premium). SEC EDGAR, keyless: filings-based revenue/EPS history, with the User-Agent contact read from `SEC_USER_AGENT` in `.env` (never hardcoded or committed). Yahoo Finance RSS, keyless: per-ticker headlines. Keys live only in the untracked `mcp-server/.env`.
+- A source with no key configured reports `source-unconfigured` in `/data/health` and its data shows an honest empty state. A missing key is never a crash and never a silent fallback to demo data.
+- **WO-1 (keyless, now).** `.env` loading and the per-source config/health; Yahoo RSS news adapter + `/data/news/:symbol`; the six Phase 22 follow-ups (logged in STATE.md 2026-11-18).
+- **WO-2 (needs keys).** Finnhub + Twelve Data + EDGAR adapters normalized into `TradableAsset` (equity-token); equities in live Discover; live news, consensus and earnings on Entity Detail.
+
+**Gate.** `pnpm verify` green; app and mcp-server vitest green, each adapter tested on two genuinely different recorded payloads; with keys, one real US equity renders end to end in live mode; with a key removed, the affected sections show the unconfigured state; demo mode unchanged.
+
+**Non-goals.** AI synthesis; non-US equities; bonds/RWA pricing; real-time streaming; Screener, Watchlist and Market Pulse in live mode (still gated).
+
+### Phase 24 — Live Screener, Watchlist and Market Pulse (ordered by Prem 2026-11-18; closed 2026-11-18)
+
+**Scope.** The three pages still gated in live mode go live on the Phase 22/23 seam, free tiers only.
+- **Screener:** the existing criteria and table over the live crypto + equity lists. Equity fundamentals (sector, exchange, dividend yield, P/E, beta, average volume) come from a new gateway route `/data/fundamentals?class=equity` (Finnhub metric + profile, cached). Criteria with no live source (risk score, jurisdiction) are disabled, not hidden.
+- **Watchlist:** a separate live watchlist of live asset ids, persisted in localStorage, starting empty; watch/unwatch from live Discover and live Entity Detail; rows show live prices. The demo watchlist is untouched.
+- **Market Pulse:** top movers across live crypto + equities, and market headlines from a new `/data/market-news` route (Finnhub general news). No synthesized cards (AI synthesis is not connected).
+
+**Gate.** `pnpm verify` green; app and mcp-server vitest green, new adapters tested on two genuinely different recorded payloads; each page renders real data end to end in live mode; a missing Finnhub key shows the unconfigured state on the affected sections; demo mode unchanged.
+
+**Non-goals.** Portfolio and Alerts in live mode; AI-generated pulse cards; server-side watchlist sync; new data sources.

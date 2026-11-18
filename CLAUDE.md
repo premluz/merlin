@@ -134,6 +134,7 @@ Do not add top-level directories. Do not relocate files between layers.
 - recharts (charts wrapped as registry nodes — Astryx's vega package is not on npm yet)
 - `d3-scale`, `d3-shape`, `d3-hierarchy`, `d3-array` (+ their `@types/d3-*`) — math only, for custom-SVG registry nodes (`concentration-map`'s treemap layout, `bar-series`/`sparkline`'s scales); never canvas, never a rendering library — approved 2026-07-11, see STATE.md, Phase 8E
 - `@heroicons/react` (2.2.0, exact pin) — extends Astryx's closed `IconName` set: import individual outline glyphs from `@heroicons/react/24/outline` as real `IconType` components, matching Astryx's own `defaultIcons.tsx` convention (24x24, currentColor, 1.5 stroke), same role the hand-copied `DocumentIcon.tsx`/`ChatIcon.tsx`/`BellIcon.tsx` precedent filled — approved 2026-08-05, see STATE.md
+- `lightweight-charts` (5.2.1, exact pin; Apache-2.0, TradingView attribution shown on the chart) — the interactive price chart only (`PriceChartCanvas`, rendered by `trend-chart`): drag-to-pan, zoom, crosshair. It paints on canvas, so `components/nodes/priceChartTheme.ts` resolves semantic tokens from the live cascade and re-applies them on theme change — the one ratified exception to "token cascade only" (rule 4 / §7); no other file may hand a colour to a canvas. Every other chart stays on recharts — approved 2026-11-18, see STATE.md
 - storybook (react-vite)
 - `@modelcontextprotocol/sdk` (mcp-server package only)
 - `@types/node` (mcp-server package only, types-only, zero runtime — required to type `node:*` builtins in a plain Node process; approved 2026-07-11, see STATE.md)
@@ -199,17 +200,7 @@ The full phase blocks (S–1, 2–7, 8–8I, 9–21, with every work order, gate
 - A new phase order is added here as a short block (scope, gate, non-goals). When the phase closes, move its block to `archive/PHASES.md` in the same change that logs the close in `STATE.md`.
 - Every phase still ends at its gate: run `pnpm verify`, write the phase report, stop.
 
-### Phase 23 — Live equities and news (ordered by Prem 2026-11-18)
-
-**Scope.** Live mode extends to US equities and news, on the Phase 22 seam (gateway in `mcp-server/src/data/`, contracts in `contracts/liveData.ts`, empty/loading/error via the shell primitives).
-- **Sources (approved).** Finnhub free key: quote, profile, company news, analyst recommendation trends, basic financials, earnings surprises. Twelve Data free key: daily price history (Finnhub candles are premium). SEC EDGAR, keyless: filings-based revenue/EPS history, with the User-Agent contact read from `SEC_USER_AGENT` in `.env` (never hardcoded or committed). Yahoo Finance RSS, keyless: per-ticker headlines. Keys live only in the untracked `mcp-server/.env`.
-- A source with no key configured reports `source-unconfigured` in `/data/health` and its data shows an honest empty state. A missing key is never a crash and never a silent fallback to demo data.
-- **WO-1 (keyless, now).** `.env` loading and the per-source config/health; Yahoo RSS news adapter + `/data/news/:symbol`; the six Phase 22 follow-ups (logged in STATE.md 2026-11-18).
-- **WO-2 (needs keys).** Finnhub + Twelve Data + EDGAR adapters normalized into `TradableAsset` (equity-token); equities in live Discover; live news, consensus and earnings on Entity Detail.
-
-**Gate.** `pnpm verify` green; app and mcp-server vitest green, each adapter tested on two genuinely different recorded payloads; with keys, one real US equity renders end to end in live mode; with a key removed, the affected sections show the unconfigured state; demo mode unchanged.
-
-**Non-goals.** AI synthesis; non-US equities; bonds/RWA pricing; real-time streaming; Screener, Watchlist and Market Pulse in live mode (still gated).
+No phase is open. Phases 22–24 closed 2026-11-18 (blocks in `archive/PHASES.md`).
 
 ## 9. Session protocol
 

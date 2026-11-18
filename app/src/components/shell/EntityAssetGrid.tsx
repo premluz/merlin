@@ -4,6 +4,7 @@ import { DashboardLayout } from '../nodes/DashboardLayout';
 import { AssetCardVisual } from '../nodes/AssetCardVisual';
 import { AnimatedListItem } from './AnimatedListItem';
 import { WatchToggleButton } from './WatchToggleButton';
+import { CompareToggleButton } from './CompareToggleButton';
 import type { MarketAsset } from '../../engine/assetDiscovery';
 import { config } from '../../config';
 import styles from './EntityAssetGrid.module.css';
@@ -30,10 +31,15 @@ interface EntityAssetGridProps {
 // MarketAsset's own category/price/yield split onto AssetCardVisual's
 // plain, engine-agnostic row shape.
 function assetToCardRow(asset: MarketAsset): { id: string; name: string; type: string; formattedValue: string; deltaPercent?: number; logoUrl?: string } {
-  const isCryptoOrStockOrCommodity = asset.category === 'crypto' || asset.category === 'commodities' || asset.category === 'asset';
-  const primaryValue = isCryptoOrStockOrCommodity ? asset.price : asset.yield;
-  const deltaPercent = isCryptoOrStockOrCommodity ? asset.delta24hPercent : (asset.deltaRecent ?? 0);
-  const formattedValue = isCryptoOrStockOrCommodity
+  // Stocks are priced, not yield-register: an equity has no yield, so the
+  // yield branch rendered a fabricated-looking "—%". Equities fall back to
+  // deltaRecent (demo price path has no 24h field); the other priced
+  // categories keep delta24hPercent alone so their rendering is unchanged.
+  const showsPrice = asset.category === 'crypto' || asset.category === 'commodities' || asset.category === 'asset' || asset.category === 'equity';
+  const primaryValue = showsPrice ? asset.price : asset.yield;
+  const priceDelta = asset.category === 'equity' ? (asset.delta24hPercent ?? asset.deltaRecent) : asset.delta24hPercent;
+  const deltaPercent = showsPrice ? priceDelta : (asset.deltaRecent ?? 0);
+  const formattedValue = showsPrice
     ? `$${primaryValue?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '—'}`
     : `${primaryValue?.toFixed(1) ?? '—'}%`;
   return { id: asset.id, name: asset.name, type: asset.type, formattedValue,
@@ -82,6 +88,7 @@ export function EntityAssetGrid({ assets, onOpenDetail }: EntityAssetGridProps) 
               </ClickableCard>
               <div className={styles.watchSlot}>
                 <WatchToggleButton entityId={asset.id} name={asset.name} />
+                <CompareToggleButton entityId={asset.id} name={asset.name} />
               </div>
             </div>
           </AnimatedListItem>

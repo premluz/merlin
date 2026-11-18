@@ -2,6 +2,7 @@ import entitiesJson from "../../universe/entities.json";
 import { getMarketAssets, type MarketAsset } from "./assetDiscovery";
 import { CATEGORY_LABELS, getMockFilledAssets } from "./assetDiscoveryMock";
 import { assetSymbol } from "./tradableAsset";
+import type { LiveFundamentals } from "../contracts/liveData";
 import fundamentalsJson from "../../universe/equityFundamentals.json";
 
 interface UniverseAttribute {
@@ -74,6 +75,8 @@ export interface ScreenerAsset {
   sector: string;
   exchange: string | undefined;
   equity: EquityFundamentals | undefined;
+  // Live-mode fundamentals (gateway), read only where `equity` is undefined.
+  live?: LiveFundamentals;
 }
 
 const MAGNITUDE: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };

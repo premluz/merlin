@@ -1,7 +1,6 @@
 {
   "size": {
     "app/src/components/nodes/AssetTrendGlyph.tsx": 244,
-    "app/src/components/nodes/TrendChart.tsx": 393,
     "app/src/components/nodes/chartCraft.tsx": 240,
     "app/src/components/shell/EntitiesPage.tsx": 343,
     "app/src/components/shell/Frame.module.css": 378,
