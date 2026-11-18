@@ -19,9 +19,12 @@ describe("normalizeEquity", () => {
     expect(aapl().financials?.years).toHaveLength(5);
   });
 
-  it("gives JPMorgan no financials but still earnings, consensus and valuation", () => {
+  it("gives JPMorgan financials without a debt figure, plus earnings, consensus and valuation", () => {
     const asset = jpm();
-    expect(asset.financials).toBeUndefined();
+    const years = asset.financials?.years ?? [];
+    expect(years.length).toBeGreaterThanOrEqual(2);
+    expect(years.every((y) => !("totalDebt" in y))).toBe(true);
+    expect(years.at(-1)?.revenue).toBe(182447000000);
     expect(asset.earningsHistory?.length).toBeGreaterThan(0);
     expect(asset.analystConsensus?.priceTargets).toBeUndefined();
     expect(asset.valuation?.pe).toBeGreaterThan(0);

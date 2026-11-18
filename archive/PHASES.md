@@ -272,3 +272,15 @@ Scope, sequenced across rounds (Discover and Entity Detail already confirmed res
 **Gate.** `pnpm verify` green; app and mcp-server vitest green, new adapters tested on two genuinely different recorded payloads; each page renders real data end to end in live mode; a missing Finnhub key shows the unconfigured state on the affected sections; demo mode unchanged.
 
 **Non-goals.** Portfolio and Alerts in live mode; AI-generated pulse cards; server-side watchlist sync; new data sources.
+
+### Phase 25 — Live data polish (ordered by Prem 2026-11-18; closed 2026-11-18)
+
+**Scope.** Close the Phase 23/24 live-data gaps, free tiers only.
+- **Watchlist coverage:** watched live ids outside the top-50 crypto / 20 equity lists are fetched individually (`/data/asset/:id`) and shown with real prices, not "Unavailable".
+- **Equity sparklines:** a gateway background warmer fills the Twelve Data daily-history cache for the 20 tickers within the free budget (≤8 credits/min); the equity list reads sparklines from that cache only (never spending credits on a list call) and leaves them empty until warm.
+- **Related assets:** equities list same-industry universe tickers (from cached Finnhub profiles), not only Finnhub peers.
+- **Bank financials:** `FiscalYear.totalDebt` becomes optional (approved by Prem 2026-11-18); EDGAR years without a standard-tag long-term debt figure keep their other fields and omit debt; the Financials tab shows "not reported in standard filings" where debt is absent. Demo fixtures unchanged.
+
+**Gate.** `pnpm verify` green; app and mcp-server vitest green, changed adapters tested on two genuinely different payloads; in the real app: a watched asset outside the lists shows its price, equity cards gain sparklines after warm-up, JPM shows a Financials tab without a debt figure; demo mode unchanged.
+
+**Non-goals.** New sources; paid tiers; Portfolio/Alerts live; AI synthesis.

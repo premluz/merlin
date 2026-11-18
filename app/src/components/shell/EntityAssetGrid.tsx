@@ -7,6 +7,7 @@ import { WatchToggleButton } from './WatchToggleButton';
 import { CompareToggleButton } from './CompareToggleButton';
 import type { MarketAsset } from '../../engine/assetDiscovery';
 import { config } from '../../config';
+import { formatAssetPrice } from './formatAssetPrice';
 import styles from './EntityAssetGrid.module.css';
 
 interface EntityAssetGridProps {
@@ -40,7 +41,7 @@ function assetToCardRow(asset: MarketAsset): { id: string; name: string; type: s
   const priceDelta = asset.category === 'equity' ? (asset.delta24hPercent ?? asset.deltaRecent) : asset.delta24hPercent;
   const deltaPercent = showsPrice ? priceDelta : (asset.deltaRecent ?? 0);
   const formattedValue = showsPrice
-    ? `$${primaryValue?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '—'}`
+    ? formatAssetPrice(primaryValue)
     : `${primaryValue?.toFixed(1) ?? '—'}%`;
   return { id: asset.id, name: asset.name, type: asset.type, formattedValue,
     ...(deltaPercent !== undefined ? { deltaPercent } : {}),

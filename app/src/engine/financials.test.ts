@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { debtToAssetsPercent, profitMarginPercent, summarizeFinancials } from "./financials";
+import { debtToAssetsPercent, debtToAssetsSeries, profitMarginPercent, summarizeFinancials } from "./financials";
 import { resolveTradableAsset } from "./tradableAsset";
 
 describe("financials", () => {
@@ -19,6 +19,17 @@ describe("financials", () => {
     expect(summary?.latestYear).toBe(2025);
     expect(summary?.revenueGrowth).toBeCloseTo(20);
     expect(summary?.debtToAssetsChange).toBeCloseTo(25); // 20% -> 25%
+  });
+
+  it("never fabricates a debt ratio when debt is not reported", () => {
+    const years = [
+      { fiscalYear: 2024, revenue: 100, netIncome: 10, totalAssets: 200, totalLiabilities: 90 },
+      { fiscalYear: 2025, revenue: 120, netIncome: 15, totalAssets: 200, totalLiabilities: 90 },
+    ];
+    expect(debtToAssetsPercent({ totalAssets: 100 })).toBeUndefined();
+    expect(debtToAssetsSeries(years)).toBeUndefined();
+    expect(summarizeFinancials({ currency: "USD", years })?.debtToAssetsChange).toBeUndefined();
+    expect(summarizeFinancials({ currency: "USD", years })?.revenueGrowth).toBeCloseTo(20);
   });
 
   it("South Bow's authored years are internally consistent", () => {

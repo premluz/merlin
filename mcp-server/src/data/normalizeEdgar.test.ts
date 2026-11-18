@@ -20,10 +20,25 @@ describe("annualFinancials", () => {
     expect(fin?.years[0]?.revenue).toBe(394_328_000_000);
   });
 
-  it("returns undefined for JPMorgan: its long-term debt is not a us-gaap tag", () => {
-    // Only ShortTermBorrowings is available, which would understate debt by
-    // roughly 10x; a missing figure is better than a misleading one.
-    expect(annualFinancials(jpm())).toBeUndefined();
+  it("keeps JPMorgan years without a debt figure (long-term debt is not a us-gaap tag)", () => {
+    // Short-term borrowings alone would understate debt ~10x, so debt is omitted.
+    const years = annualFinancials(jpm())?.years ?? [];
+    expect(years.map((y) => y.fiscalYear)).toEqual([2021, 2022, 2023, 2024, 2025]);
+    expect(years.at(-1)).toMatchObject({
+      revenue: 182_447_000_000,
+      netIncome: 57_048_000_000,
+      totalAssets: 4_424_900_000_000,
+      totalLiabilities: 4_062_462_000_000,
+    });
+    for (const y of years) {
+      expect(y).not.toHaveProperty("totalDebt");
+      expect(y.revenue).toBeGreaterThan(0);
+      expect(y.totalAssets).toBeGreaterThan(y.totalLiabilities);
+    }
+  });
+
+  it("Apple years still carry totalDebt", () => {
+    for (const y of annualFinancials(apple())?.years ?? []) expect(y.totalDebt).toBeGreaterThan(0);
   });
 
   it("derives liabilities from equity identity when Liabilities is absent", () => {

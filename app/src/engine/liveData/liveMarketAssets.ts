@@ -11,12 +11,12 @@ export const LIVE_CRYPTO_TYPE = "Cryptocurrency";
 export const LIVE_EQUITY_TYPE = "Stock";
 const NO_MERGED_ASSETS_REASON = "The gateway returned no assets for this request.";
 // Discover's category keys (CATEGORY_LABELS) differ from the contract's asset classes.
-const CATEGORY_BY_ASSET_CLASS: Record<LiveAssetSummary["assetClass"], string> = {
+export const CATEGORY_BY_ASSET_CLASS: Record<LiveAssetSummary["assetClass"], string> = {
   "crypto-native": "crypto",
   "equity-token": "equity",
   "tokenized-rwa": "asset",
 };
-const TYPE_BY_ASSET_CLASS: Record<LiveAssetSummary["assetClass"], string> = {
+export const TYPE_BY_ASSET_CLASS: Record<LiveAssetSummary["assetClass"], string> = {
   "crypto-native": LIVE_CRYPTO_TYPE,
   "equity-token": LIVE_EQUITY_TYPE,
   "tokenized-rwa": "Tokenized asset",

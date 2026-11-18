@@ -82,14 +82,15 @@ export function annualFinancials(facts: CompanyFacts, maxYears = DEFAULT_MAX_YEA
     const liabilities = totalLiabilities(facts, end);
     const debt = totalDebt(facts, end);
     if (rev === undefined || net === undefined || totalAssets === undefined) continue;
-    if (liabilities === undefined || debt === undefined) continue;
+    if (liabilities === undefined) continue;
     years.push({
       fiscalYear: Number(end.slice(0, 4)),
       revenue: rev,
       netIncome: net,
       totalAssets,
       totalLiabilities: liabilities,
-      totalDebt: debt,
+      // Debt is optional (banks): omit the key rather than carry undefined.
+      ...(debt === undefined ? {} : { totalDebt: debt }),
     });
   }
   if (years.length < MIN_YEARS) return undefined;

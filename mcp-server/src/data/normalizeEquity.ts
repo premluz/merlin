@@ -14,6 +14,7 @@ import {
   keyStats,
   MILLION,
   nextEarningsOf,
+  sparklineOf,
   snippetOf,
   valuationOf,
 } from "./normalizeEquityParts.ts";
@@ -21,6 +22,8 @@ import type { DailyBar } from "./twelveDataSchemas.ts";
 
 export const EQUITY_PERIODS = ["7D", "1M", "YTD", "1Y"] as const;
 const MS_PER_SECOND = 1_000;
+export const SPARKLINE_POINTS = 7;
+export const MAX_RELATED = 6;
 
 export type EquityInputs = {
   entry: EquityEntry;
@@ -32,6 +35,8 @@ export type EquityInputs = {
   calendar: EarningsCalendar;
   bars: DailyBar[];
   peers: string[];
+  // Cached profiles of universe tickers (peek only), for same-industry related assets.
+  profiles?: ReadonlyMap<string, Profile> | undefined;
   // Absent when EDGAR is unconfigured or failed; the page then omits these sections.
   financials?: Financials | undefined;
   quarters?: QuarterRevenue[] | undefined;
@@ -44,7 +49,12 @@ function need(value: number | null | undefined, field: string, symbol: string): 
   return value;
 }
 
-export function normalizeEquitySummary(entry: EquityEntry, quote: Quote, profile: Profile): LiveAssetSummary {
+export function normalizeEquitySummary(
+  entry: EquityEntry,
+  quote: Quote,
+  profile: Profile,
+  bars: DailyBar[] = [],
+): LiveAssetSummary {
   const logoUrl = httpsOnly(profile.logo);
   return {
     id: entry.id,
@@ -54,16 +64,22 @@ export function normalizeEquitySummary(entry: EquityEntry, quote: Quote, profile
     price: need(quote.c, "c", entry.symbol),
     ...(typeof quote.dp === "number" ? { changePct24h: quote.dp } : {}),
     ...(profile.marketCapitalization !== undefined ? { marketCap: profile.marketCapitalization * MILLION } : {}),
-    // Daily history is only fetched on the detail page, so list rows carry no sparkline.
-    sparkline: [],
+    // Bars come from the warmed history cache only; empty until it is warm.
+    sparkline: sparklineOf(bars, SPARKLINE_POINTS),
     ...(logoUrl !== undefined ? { logoUrl } : {}),
   };
 }
 
-function related(entry: EquityEntry, peers: string[]): TradableAsset["related"] {
-  return EQUITY_UNIVERSE.filter((e) => e.symbol !== entry.symbol && peers.includes(e.symbol)).map((e) => ({
+// Finnhub peers first (the provider's own judgement), then universe tickers in
+// the same industry according to cached profiles; no extra upstream calls.
+export function relatedOf(entry: EquityEntry, peers: string[], profile: Profile, profiles: ReadonlyMap<string, Profile>): TradableAsset["related"] {
+  const industry = profile.finnhubIndustry;
+  const others = EQUITY_UNIVERSE.filter((e) => e.symbol !== entry.symbol);
+  const byPeer = others.filter((e) => peers.includes(e.symbol));
+  const byIndustry = others.filter((e) => industry !== undefined && profiles.get(e.symbol)?.finnhubIndustry === industry);
+  return [...new Set([...byPeer, ...byIndustry])].slice(0, MAX_RELATED).map((e) => ({
     id: e.id,
-    name: e.symbol,
+    name: profiles.get(e.symbol)?.name ?? e.symbol,
     assetClass: "equity-token" as const,
   }));
 }
@@ -101,6 +117,6 @@ export function normalizeEquity(input: EquityInputs): TradableAsset {
     ...(input.financials !== undefined ? { financials: input.financials } : {}),
     ...(nextEarnings !== undefined ? { nextEarnings } : {}),
     priceMovementTimeline: [],
-    related: related(entry, input.peers),
+    related: relatedOf(entry, input.peers, profile, input.profiles ?? new Map()),
   };
 }

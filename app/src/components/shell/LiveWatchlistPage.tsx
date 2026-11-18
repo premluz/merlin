@@ -1,4 +1,5 @@
 import { useLiveMarketAssets } from '../../engine/liveData/liveMarketAssets';
+import { useWatchlistExtras } from '../../engine/liveData/liveWatchlistAssets';
 import { useLiveWatchlistStore } from '../../engine/stores/liveWatchlistStore';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { LiveWatchlistView, type WatchlistViewMode } from './LiveWatchlistView';
@@ -18,16 +19,25 @@ export function LiveWatchlistPage() {
   const storedView = usePageStore((state) => state.pageUiState[PAGE_UI_KEY]?.view);
   const setPageUiState = usePageStore((state) => state.setPageUiState);
   const { remote, retry } = useLiveMarketAssets(ids.length > 0);
+  // Only ids the merged list lacks are fetched individually, and only once
+  // that list has settled, so a covered id never costs an extra gateway call.
+  const listed = remote.status === 'ready' ? new Set(remote.data.map((asset) => asset.id)) : null;
+  const missing = listed === null ? [] : ids.filter((id) => !listed.has(id));
+  const { extras, retry: retryExtras } = useWatchlistExtras(missing);
 
   return (
     <LiveWatchlistView
       ids={ids}
       remote={remote}
+      extras={extras}
       view={isView(storedView) ? storedView : 'grid'}
       onViewChange={(view) => setPageUiState(PAGE_UI_KEY, { view })}
       onOpenDetail={openEntityDetail}
       onUnwatch={unwatch}
-      onRetry={retry}
+      onRetry={() => {
+        retry();
+        retryExtras();
+      }}
     />
   );
 }

@@ -14,7 +14,7 @@ import {
   FINNHUB_SOURCE,
   type FinnhubClient,
 } from "./finnhub.ts";
-import { CalendarSchema, EarningsSchema, MetricSchema, PeersSchema, ProfileSchema, QuoteSchema, RecommendationsSchema } from "./finnhubSchemas.ts";
+import { CalendarSchema, EarningsSchema, MetricSchema, PeersSchema, ProfileSchema, QuoteSchema, RecommendationsSchema, type Profile } from "./finnhubSchemas.ts";
 import { annualFinancials, quarterlyRevenue } from "./normalizeEdgar.ts";
 import { normalizeEquity, normalizeEquitySummary } from "./normalizeEquity.ts";
 import { newsOf } from "./normalizeEquityParts.ts";
@@ -26,7 +26,7 @@ import {
   TWELVE_DATA_SOURCE,
   type TwelveDataClient,
 } from "./twelveData.ts";
-import { SeriesOkSchema } from "./twelveDataSchemas.ts";
+import { SeriesOkSchema, type DailySeries } from "./twelveDataSchemas.ts";
 
 export const EQUITY_QUOTE_TTL_MS = 120_000;
 export const EQUITY_STATIC_TTL_MS = 7 * 24 * 60 * 60_000;
@@ -58,6 +58,24 @@ export function createEquityClients(config: GatewayConfig): Pick<EquityDeps, "fi
   };
 }
 
+export const seriesKey = (symbol: string): string => `td-series-${symbol}`;
+
+// The one cached path to a ticker's daily history, shared by Entity Detail
+// and the background warmer so they hit the same entry and the same budget.
+export function cachedSeries(cache: Cache, twelve: TwelveDataClient, symbol: string): Promise<CacheResult<DailySeries>> {
+  return cache.cached(seriesKey(symbol), EQUITY_SERIES_TTL_MS, SeriesOkSchema, () => twelve.dailySeries(symbol));
+}
+
+// Peek only: whatever profiles are already cached, never a fetch.
+function cachedProfiles(cache: Cache): Map<string, Profile> {
+  const out = new Map<string, Profile>();
+  for (const e of EQUITY_UNIVERSE) {
+    const hit = cache.peek(`fh-profile-${e.symbol}`, ProfileSchema);
+    if (hit) out.set(e.symbol, hit.value);
+  }
+  return out;
+}
+
 export function requireFinnhub(deps: EquityDeps): FinnhubClient {
   if (deps.finnhub === undefined) {
     throw new GatewayError("source-unconfigured", `${FINNHUB_SOURCE}: ${ENV_FINNHUB_KEY} is not set in mcp-server/.env`, FINNHUB_SOURCE);
@@ -87,7 +105,9 @@ export async function listEquities(deps: EquityDeps, limit: number): Promise<Hit
     EQUITY_UNIVERSE.slice(0, limit).map(async (entry) => {
       const quote = await deps.cache.cached(`fh-quote-${entry.symbol}`, EQUITY_QUOTE_TTL_MS, QuoteSchema, () => finnhub.quote(entry.symbol));
       const profile = await deps.cache.cached(`fh-profile-${entry.symbol}`, EQUITY_STATIC_TTL_MS, ProfileSchema, () => finnhub.profile(entry.symbol));
-      return { row: normalizeEquitySummary(entry, quote.value, profile.value), quote, profile };
+      // A list call must never spend Twelve Data credits: history is peeked, not fetched.
+      const bars = deps.cache.peek(seriesKey(entry.symbol), SeriesOkSchema)?.value.values ?? [];
+      return { row: normalizeEquitySummary(entry, quote.value, profile.value, bars), quote, profile };
     }),
   );
   return { value: parts.map((p) => p.row), ...combine(parts.flatMap((p) => [p.quote, p.profile])) };
@@ -123,7 +143,7 @@ export async function getEquity(deps: EquityDeps, entry: EquityEntry): Promise<H
     c.cached(`fh-earnings-${s}`, EQUITY_DAILY_TTL_MS, EarningsSchema, () => finnhub.earnings(s)),
     c.cached(`fh-calendar-${s}`, EQUITY_DAILY_TTL_MS, CalendarSchema, () => finnhub.calendarNext(s)),
     c.cached(`fh-peers-${s}`, EQUITY_STATIC_TTL_MS, PeersSchema, () => finnhub.peers(s)),
-    c.cached(`td-series-${s}`, EQUITY_SERIES_TTL_MS, SeriesOkSchema, () => twelve.dailySeries(s)),
+    cachedSeries(c, twelve, s),
     edgarParts(deps, entry),
   ]);
   const asset = normalizeEquity({
@@ -136,6 +156,7 @@ export async function getEquity(deps: EquityDeps, entry: EquityEntry): Promise<H
     calendar: calendar.value,
     bars: series.value.values,
     peers: peers.value,
+    profiles: cachedProfiles(c),
     financials: edgar === undefined ? undefined : annualFinancials(edgar.facts),
     quarters: edgar === undefined ? undefined : quarterlyRevenue(edgar.facts),
   });

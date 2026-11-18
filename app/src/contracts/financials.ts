@@ -10,7 +10,8 @@ export const FiscalYearSchema = z.object({
   netIncome: z.number(),
   totalAssets: z.number().positive(),
   totalLiabilities: z.number().positive(),
-  totalDebt: z.number().min(0),
+  // Optional: banks report long-term debt outside the standard us-gaap tags.
+  totalDebt: z.number().min(0).optional(),
 });
 export type FiscalYear = z.infer<typeof FiscalYearSchema>;
 

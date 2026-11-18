@@ -12,16 +12,24 @@ import { EntityAssetTable } from './EntityAssetTable';
 import { GridViewIcon } from './GridViewIcon';
 import { PageSection } from './PageSection';
 import { PageShell } from './PageShell';
+import { SkeletonMask } from './SkeletonMask';
+import type { WatchlistExtras } from '../../engine/liveData/liveWatchlistAssets';
 
 export type WatchlistViewMode = 'table' | 'grid';
 
 const SKELETON_ROWS = 3;
-const UNAVAILABLE_NOTE = 'Unavailable in live data';
+const LOADING_NOTE = 'Loading price';
 const UNWATCH_LABEL = 'Unwatch';
+
+interface Unavailable {
+  id: string;
+  note: string;
+}
 
 interface Resolved {
   watched: MarketAsset[];
-  unavailable: string[];
+  pending: string[];
+  unavailable: Unavailable[];
 }
 
 export interface LiveWatchlistViewProps {
@@ -29,6 +37,8 @@ export interface LiveWatchlistViewProps {
   ids: string[];
   /** The live merged market list the ids are resolved against. */
   remote: RemoteData<MarketAsset[]>;
+  /** Individually fetched assets for watched ids outside the merged list. */
+  extras: WatchlistExtras;
   view: WatchlistViewMode;
   onViewChange: (view: WatchlistViewMode) => void;
   onOpenDetail: (id: string) => void;
@@ -36,22 +46,25 @@ export interface LiveWatchlistViewProps {
   onRetry: () => void;
 }
 
-// Keeps the watch order (newest first); an id the live list no longer
-// carries is surfaced, never dropped, so the user can still unwatch it.
-function resolve(ids: string[], assets: MarketAsset[]): Resolved {
+// Keeps the watch order (newest first). An id outside the merged list is
+// looked up in `extras`: ready joins the grid, loading is pending, and only a
+// genuine fetch failure is surfaced (with its message) so it can be unwatched.
+function resolve(ids: string[], assets: MarketAsset[], extras: WatchlistExtras): Resolved {
   const byId = new Map(assets.map((asset) => [asset.id, asset]));
-  const watched: MarketAsset[] = [];
-  const unavailable: string[] = [];
+  const resolved: Resolved = { watched: [], pending: [], unavailable: [] };
   for (const id of ids) {
-    const asset = byId.get(id);
-    if (asset) watched.push(asset);
-    else unavailable.push(id);
+    const listed = byId.get(id);
+    const extra = extras.get(id);
+    if (listed) resolved.watched.push(listed);
+    else if (extra?.status === 'ready') resolved.watched.push(extra.data);
+    else if (extra === undefined || extra.status === 'loading') resolved.pending.push(id);
+    else resolved.unavailable.push({ id, note: extra.status === 'error' ? extra.message : extra.reason });
   }
-  return { watched, unavailable };
+  return resolved;
 }
 
-function mapRemote(remote: RemoteData<MarketAsset[]>, ids: string[]): RemoteData<Resolved> {
-  return remote.status === 'ready' ? { ...remote, data: resolve(ids, remote.data) } : remote;
+function mapRemote(remote: RemoteData<MarketAsset[]>, ids: string[], extras: WatchlistExtras): RemoteData<Resolved> {
+  return remote.status === 'ready' ? { ...remote, data: resolve(ids, remote.data, extras) } : remote;
 }
 
 function ViewToggle({ view, onChange }: { view: WatchlistViewMode; onChange: (view: WatchlistViewMode) => void }) {
@@ -76,14 +89,25 @@ function Body({ resolved, props }: { resolved: Resolved; props: LiveWatchlistVie
           )}
         </PageSection>
       )}
+      {resolved.pending.length > 0 && (
+        <PageSection title="Loading assets">
+          <SkeletonMask>
+            <List hasDividers density="compact">
+              {resolved.pending.map((id) => (
+                <ListItem key={id} label={id} description={LOADING_NOTE} />
+              ))}
+            </List>
+          </SkeletonMask>
+        </PageSection>
+      )}
       {resolved.unavailable.length > 0 && (
         <PageSection title="Unavailable assets">
           <List hasDividers density="compact">
-            {resolved.unavailable.map((id) => (
+            {resolved.unavailable.map(({ id, note }) => (
               <ListItem
                 key={id}
                 label={id}
-                description={UNAVAILABLE_NOTE}
+                description={note}
                 endContent={<Button label={UNWATCH_LABEL} variant="ghost" onClick={() => onUnwatch(id)} />}
               />
             ))}
@@ -97,7 +121,7 @@ function Body({ resolved, props }: { resolved: Resolved; props: LiveWatchlistVie
 // Presentational half of the live Watchlist: no stores, no fetching, so
 // stories can drive every state without touching the network.
 export function LiveWatchlistView(props: LiveWatchlistViewProps) {
-  const { ids, remote, onRetry } = props;
+  const { ids, remote, extras, onRetry } = props;
   if (ids.length === 0) {
     return (
       <PageShell title="Watchlist">
@@ -105,10 +129,10 @@ export function LiveWatchlistView(props: LiveWatchlistViewProps) {
       </PageShell>
     );
   }
-  const sample: Resolved = { watched: getMarketAssets().slice(0, SKELETON_ROWS), unavailable: [] };
+  const sample: Resolved = { watched: getMarketAssets().slice(0, SKELETON_ROWS), pending: [], unavailable: [] };
   return (
     <PageShell title="Watchlist">
-      <AsyncState remote={mapRemote(remote, ids)} sample={sample} onRetry={onRetry} emptyTitle="No live assets">
+      <AsyncState remote={mapRemote(remote, ids, extras)} sample={sample} onRetry={onRetry} emptyTitle="No live assets">
         {(resolved) => <Body resolved={resolved} props={props} />}
       </AsyncState>
     </PageShell>

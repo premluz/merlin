@@ -5,7 +5,8 @@ import { LiveNewsItemSchema, type LiveNewsItem } from "../../../app/src/contract
 import { TradableAssetSchema } from "../../../app/src/contracts/tradableAsset.ts";
 import { createCache } from "./cache.ts";
 import { loadConfig, sourceStatuses, type SourceStatuses } from "./config.ts";
-import { equityById } from "./equityUniverse.ts";
+import { EQUITY_UNIVERSE, equityById } from "./equityUniverse.ts";
+import { createHistoryWarmer } from "./historyWarmer.ts";
 import { createEquityClients, equityNews, getEquity, listEquities, MAX_EQUITY_LIMIT, type EquityDeps, type Hit } from "./equityRoutes.ts";
 import { FINNHUB_SOURCE } from "./finnhub.ts";
 import { COINGECKO_SOURCE, createCoinGeckoClient, COINGECKO_MIN_INTERVAL_MS, type CoinGeckoClient } from "./coingecko.ts";
@@ -165,10 +166,19 @@ export function createDataHandler(deps: DataDeps) {
 
 const config = loadConfig(ENV_PATH);
 
-export const handleDataRequest = createDataHandler({
+const gatewayDeps: DataDeps = {
   client: createCoinGeckoClient(createRateLimiter(COINGECKO_MIN_INTERVAL_MS)),
   news: createNewsClient(createRateLimiter(YAHOO_RSS_MIN_INTERVAL_MS)),
   cache: createCache(CACHE_DIR),
   sources: sourceStatuses(config),
   ...createEquityClients(config),
-});
+};
+
+export const handleDataRequest = createDataHandler(gatewayDeps);
+
+// Explicit start (called by server.ts) rather than a module side effect, so
+// importing routes.ts in tests never fires real Twelve Data calls.
+export function startHistoryWarmer(): void {
+  if (gatewayDeps.twelveData === undefined) return;
+  createHistoryWarmer({ cache: gatewayDeps.cache, twelve: gatewayDeps.twelveData, universe: EQUITY_UNIVERSE }).start();
+}

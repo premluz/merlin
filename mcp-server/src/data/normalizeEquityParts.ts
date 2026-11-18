@@ -57,6 +57,16 @@ export function forwardFilledSeries(bars: DailyBar[]): TrendPoint[] {
   return out;
 }
 
+// Newest bars last; Twelve Data returns them newest-first, so sort by date.
+export function sparklineOf(bars: DailyBar[], count: number): TrendPoint[] {
+  const points: TrendPoint[] = [];
+  for (const bar of bars) {
+    const price = Number(bar.close);
+    if (Number.isFinite(price)) points.push({ t: bar.datetime.slice(0, 10), price });
+  }
+  return points.sort((a, b) => a.t.localeCompare(b.t)).slice(-count);
+}
+
 const row = (label: string, v: number | undefined, fmt: (n: number) => string): KeyStat[] =>
   v === undefined ? [] : [{ label, value: fmt(v) }];
 const usdCompact = (n: number) => `$${COMPACT.format(n)}`;

@@ -78,6 +78,12 @@ export function createCache(dir: string, now: () => number = Date.now) {
     }
   }
 
-  return { cached };
+  // Read-only: never fetches and ignores age, so callers that must not spend
+  // upstream credits (list sparklines, related-asset lookup) can use what exists.
+  function peek<T extends z.ZodType>(key: string, schema: T): { value: z.infer<T>; storedAt: number } | null {
+    return load(key, schema);
+  }
+
+  return { cached, peek };
 }
 export type Cache = ReturnType<typeof createCache>;

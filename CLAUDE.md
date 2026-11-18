@@ -200,7 +200,7 @@ The full phase blocks (S–1, 2–7, 8–8I, 9–21, with every work order, gate
 - A new phase order is added here as a short block (scope, gate, non-goals). When the phase closes, move its block to `archive/PHASES.md` in the same change that logs the close in `STATE.md`.
 - Every phase still ends at its gate: run `pnpm verify`, write the phase report, stop.
 
-No phase is open. Phases 22–24 closed 2026-11-18 (blocks in `archive/PHASES.md`).
+No phase is open. Phases 22–25 closed 2026-11-18 (blocks in `archive/PHASES.md`).
 
 ## 9. Session protocol
 

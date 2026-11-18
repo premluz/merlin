@@ -5,11 +5,16 @@ import { formatRevenue } from '../nodes/earningsMath';
 import { AssetKeyStatsTable } from './AssetKeyStatsTable';
 import { AssetSnippetCard } from './AssetSnippetCard';
 import { AnimatedListItem } from './AnimatedListItem';
-import { debtToAssetsPercent, profitMarginPercent, summarizeFinancials } from '../../engine/financials';
+import { debtToAssetsPercent, debtToAssetsSeries, profitMarginPercent, summarizeFinancials } from '../../engine/financials';
 import type { TradableAsset } from '../../contracts/tradableAsset';
 import styles from './AssetFinancialsTab.module.css';
 
 const signed = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
+
+const debtHeadline = (change: number | undefined) =>
+  change === undefined
+    ? { value: 'Not reported', label: 'Debt to assets: not reported in standard filings' }
+    : { value: signed(change), label: 'Debt to assets change Y/Y' };
 
 // Financials tab (2026-11-06, direct order; reference: an income-statement and
 // balance-sheet dashboard): each statement is a chart with its summary beside
@@ -21,6 +26,8 @@ export function AssetFinancialsTab({ asset }: { asset: TradableAsset }) {
   const years = financials?.years ?? [];
   const latest = years[years.length - 1];
   const periods = years.map((year) => String(year.fiscalYear));
+  const debtSeries = debtToAssetsSeries(years);
+  const latestDebtRatio = latest ? debtToAssetsPercent(latest) : undefined;
   const subtitle = financials ? `Currency in ${financials.currency}` : undefined;
   let index = 0;
 
@@ -68,20 +75,22 @@ export function AssetFinancialsTab({ asset }: { asset: TradableAsset }) {
                     { label: 'Total assets', values: years.map((year) => year.totalAssets) },
                     { label: 'Total liabilities', values: years.map((year) => year.totalLiabilities) },
                   ]}
-                  line={{ label: 'Debt to assets', values: years.map(debtToAssetsPercent) }}
+                  {...(debtSeries ? { line: { label: 'Debt to assets', values: debtSeries } } : {})}
                 />
               </Panel>
             </AnimatedListItem>
             <AnimatedListItem index={index++}>
               <Panel>
                 <FinancialSummary
-                  headline={{ value: signed(summary.debtToAssetsChange), label: 'Debt to assets change Y/Y' }}
+                  headline={debtHeadline(summary.debtToAssetsChange)}
                   rows={[
                     { label: 'Total assets', value: formatRevenue(latest.totalAssets), marker: 'barA' },
                     { label: 'Total liabilities', value: formatRevenue(latest.totalLiabilities), marker: 'barB' },
-                    { label: 'Debt to assets', value: `${debtToAssetsPercent(latest).toFixed(2)}%`, marker: 'line' },
+                    ...(latestDebtRatio === undefined
+                      ? []
+                      : [{ label: 'Debt to assets', value: `${latestDebtRatio.toFixed(2)}%`, marker: 'line' as const }]),
                   ]}
-                  footnote={`Latest fiscal year, ${summary.latestYear}`}
+                  footnote={`Latest fiscal year, ${summary.latestYear}${debtSeries ? '' : '. Debt is not reported in standard filings.'}`}
                 />
               </Panel>
             </AnimatedListItem>
