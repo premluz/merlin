@@ -118,11 +118,13 @@ export function EntityDetailPage() {
 
       {activeTab === 'news' && (
         <>
-          <AnimatedListItem index={0}>
-            <Panel title="Why is this moving?">
-              <AiRationaleRail summary={asset.aiRationale.summary} sources={asset.aiRationale.sources} asOf={asset.aiRationale.asOf} />
-            </Panel>
-          </AnimatedListItem>
+          {asset.aiRationale && (
+            <AnimatedListItem index={0}>
+              <Panel title="Why is this moving?">
+                <AiRationaleRail summary={asset.aiRationale.summary} sources={asset.aiRationale.sources} asOf={asset.aiRationale.asOf} />
+              </Panel>
+            </AnimatedListItem>
+          )}
           <AnimatedListItem index={1}>
             <PriceMovementTimeline title="Notable price movement" entries={asset.priceMovementTimeline} />
           </AnimatedListItem>

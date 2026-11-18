@@ -170,11 +170,13 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
             </AnimatedListItem>
           )}
 
-          <AnimatedListItem index={4} pageEnterOffset="mid">
-            <PanelWithAction title="Why is this moving?" actionLabel="See all" onAction={() => onOpenTab('news')}>
-              <AiRationaleRail summary={asset.aiRationale.summary} sources={asset.aiRationale.sources} asOf={asset.aiRationale.asOf} />
-            </PanelWithAction>
-          </AnimatedListItem>
+          {asset.aiRationale && (
+            <AnimatedListItem index={4} pageEnterOffset="mid">
+              <PanelWithAction title="Why is this moving?" actionLabel="See all" onAction={() => onOpenTab('news')}>
+                <AiRationaleRail summary={asset.aiRationale.summary} sources={asset.aiRationale.sources} asOf={asset.aiRationale.asOf} />
+              </PanelWithAction>
+            </AnimatedListItem>
+          )}
 
           {/* Moved from the left column (2026-08-19, direct feedback:
               "Notable price movement should [move] to side pane [right]").

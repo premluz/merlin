@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EarningsPointSchema } from "./earnings-history-chart";
+import { EarningsPointSchema } from "./earnings-history-chart.ts";
 
 // Literal-prop node (node-vocabulary.md, Earnings tab): the next scheduled
 // report, then every reported quarter newest-first. Facts register.

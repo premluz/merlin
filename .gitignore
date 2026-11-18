@@ -8,3 +8,6 @@ playwright-report
 app/vite.config.js
 app/vite.config.d.ts
 .DS_Store
+
+mcp-server/.cache/
+mcp-server/.env

@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { ThinkingStepSourceSchema } from "./thinking";
-import { AnalystConsensusSchema } from "./props/analyst-consensus";
-import { FinancialsSchema } from "./financials";
-import { ValuationSchema } from "./props/valuation-comparison";
-import { NextEarningsSchema } from "./props/earnings-report-list";
+import { ThinkingStepSourceSchema } from "./thinking.ts";
+import { AnalystConsensusSchema } from "./props/analyst-consensus.ts";
+import { FinancialsSchema } from "./financials.ts";
+import { ValuationSchema } from "./props/valuation-comparison.ts";
+import { NextEarningsSchema } from "./props/earnings-report-list.ts";
 
 // Phase 20 WO-1: replaces EntityDetail (engine/entityDetail.ts, Phase 16/
 // 19). Equities, tokenized RWAs, and native crypto share this one shape —
@@ -231,7 +231,7 @@ export const TradableAssetSchema = z.object({
   financials: FinancialsSchema.optional(),
   nextEarnings: NextEarningsSchema.optional(),
   priceMovementTimeline: z.array(TimelineEntrySchema),
-  aiRationale: AiRationaleSchema,
+  aiRationale: AiRationaleSchema.optional(),
   related: z.array(RelatedAssetSchema),
   keyIssues: z.array(KeyIssueSchema).optional(),
 });

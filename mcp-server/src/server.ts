@@ -8,6 +8,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { SceneSchema, type Scene, type HydratedScene } from "../../app/src/contracts/scene.ts";
 import { DataSetSchema, MissingDataSetSchema, type DataSet } from "../../app/src/contracts/data.ts";
 import { addClient, removeClient, broadcastScene } from "./sse.ts";
+import { handleDataRequest } from "./data/routes.ts";
 
 const APP_ROOT = join(dirname(new URL(import.meta.url).pathname), "..", "..", "app");
 const SCENES_DIR = join(APP_ROOT, "scenes");
@@ -171,10 +172,12 @@ const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse
     return;
   }
 
+  if (await handleDataRequest(req, res, url)) return;
+
   res.writeHead(404).end("Not found");
 });
 
 httpServer.listen(PORT, () => {
   // eslint-disable-next-line no-console
-  console.log(`Merlin MCP server listening on http://localhost:${PORT} (MCP: /mcp, app SSE: /events)`);
+  console.log(`Merlin MCP server listening on http://localhost:${PORT} (MCP: /mcp, app SSE: /events, market data: /data/*)`);
 });

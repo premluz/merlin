@@ -963,3 +963,14 @@ Direct order: chart colours read "like PowerPoint"; target a two-colour system (
 Two hues (indigo 270–282, teal 192–205), three tones each. No Astryx variable is overridden: direction A only, as before — `--color-icon-*` keep their stock values for Astryx's own components, and the default theme simply stops reading them for charts. The four ◆ themes and `theme.user.css` keep their existing hue-wheel palettes; only their new motion/fill tokens were added for parity.
 
 Measured against `--surface-1` (same OKLCH → sRGB luminance method as the rest of this file): accent 6.2:1 light / 7.1:1 dark; worst adjacent-slot ΔE (OKLab ×100) 22.8 light / 16.1 dark, 20.3 / 12.0 under simulated deuteranopia. Light-scheme `--viz-6` is 2.2:1 — below the 3:1 graphical floor, last in the order for that reason.
+
+## Skeleton mask tokens (2026-11-18)
+
+New semantic tokens `--skeleton-base`, `--skeleton-highlight`, `--skeleton-radius`
+in all five themes (same change, parity-checked), consumed only by
+`SkeletonMask.module.css`. Not bridged into Astryx (no cascade variable
+overridden). Every theme maps them identically as aliases, so each theme's own
+selected-fill tones carry the shimmer (translucent on glass, readable over
+blur): `--skeleton-base: var(--surface-selected)`, `--skeleton-highlight:
+var(--surface-selected-hover)`, `--skeleton-radius: var(--radius-4)`. A theme
+that needs different tones overrides these three lines only.

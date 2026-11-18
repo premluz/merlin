@@ -104,6 +104,12 @@
   /* Hovering an already-selected item: a step darker than selected, so
      the selected one still answers the pointer. */
   --surface-selected-hover: oklch(1 0 0 / .085);
+  /* Skeleton loading mask (SkeletonMask): base tone, shimmer band, shape radius.
+     Aliases of the selected-fill pair so the mask reads correctly on this
+     theme's own surfaces; retune here, never in the component. */
+  --skeleton-base: var(--surface-selected);
+  --skeleton-highlight: var(--surface-selected-hover);
+  --skeleton-radius: var(--radius-4);
   --edge: oklch(1 0 0 / .08);
   --edge-highlight: transparent;
 

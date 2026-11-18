@@ -1,0 +1,98 @@
+/* Skeleton by masking the real layout (the idea behind the skullet library,
+   built in here, no package). The real component renders with sample data
+   inside .mask; these rules repaint it as shimmer shapes, so the loading
+   layout IS the final layout and nothing jumps on reveal. Pure CSS: no
+   measuring, no JS layout reads. */
+.root {
+  position: relative;
+}
+
+.label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fixed attachment pins the gradient to the viewport, so every painted
+   shape sweeps in the same phase instead of each restarting its own band. */
+.mask,
+.mask * {
+  color: transparent;
+  text-shadow: none;
+  box-shadow: none;
+  caret-color: transparent;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mask * {
+  border-color: var(--edge);
+}
+
+/* Leaf text elements only: wrapping containers must not become boxes. */
+.mask :is(p, span, h1, h2, h3, h4, h5, h6, a, label, dt, dd, th, td, li, strong, em, small, b, i, time, code):not(:has(*)),
+.mask :is(button, input, select, textarea),
+.mask :is(img, video, canvas, svg) {
+  border-radius: var(--skeleton-radius);
+  background-color: var(--skeleton-base);
+  background-image: linear-gradient(
+    90deg,
+    var(--skeleton-base) 0%,
+    var(--skeleton-base) 35%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 65%,
+    var(--skeleton-base) 100%
+  );
+  background-size: 250% 100%;
+  background-attachment: fixed;
+  animation-name: merlin-skeleton-shimmer;
+  animation-duration: var(--motion-shimmer-duration);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Controls keep their box but lose their own chrome and nested label bars. */
+.mask :is(button, input, select, textarea) {
+  border-color: transparent;
+}
+
+.mask button * {
+  background: none;
+  animation: none;
+}
+
+/* Replaced media paints as a plain block: the picture is pushed out of its
+   own box (clipped by it) so only the shimmer fill shows. */
+.mask :is(img, video) {
+  object-fit: none;
+  object-position: 100vw 100vh;
+}
+
+.mask :is(svg, canvas) {
+  border-radius: var(--skeleton-radius);
+}
+
+.mask svg * {
+  visibility: hidden;
+}
+
+@keyframes merlin-skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mask :is(p, span, h1, h2, h3, h4, h5, h6, a, label, dt, dd, th, td, li, strong, em, small, b, i, time, code):not(:has(*)),
+  .mask :is(button, input, select, textarea),
+  .mask :is(img, video, canvas, svg) {
+    animation: none;
+    background-image: none;
+  }
+}
