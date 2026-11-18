@@ -23,7 +23,7 @@ const StatStripEntrySchema = z.object({
 
 export const TimeSeriesPropsSchema = z.object({
   title: z.string().min(1).optional(),
-  variant: z.enum(["line", "combo"]).optional(),
+  variant: z.enum(["line", "combo", "bar"]).optional(),
   referenceLines: z.array(z.object({ value: z.number(), label: z.string().min(1).optional() })).optional(),
   annotations: z.array(z.object({ x: z.string().min(1), label: z.string().min(1) })).optional(),
   statStrip: z.array(StatStripEntrySchema).max(4).optional(),

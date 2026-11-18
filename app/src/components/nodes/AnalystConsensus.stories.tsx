@@ -46,3 +46,15 @@ export const Empty: Story = {
     },
   },
 };
+
+// Free-tier live data: real rating split, no price targets — the target
+// axis is omitted entirely.
+export const RatingsOnly: Story = {
+  args: {
+    consensus: {
+      asOf: '2026-11-18',
+      distribution: { bearish: 4, neutral: 15, bullish: 30 },
+      ratings: { strongSell: 1, sell: 3, neutral: 15, buy: 19, strongBuy: 11 },
+    },
+  },
+};

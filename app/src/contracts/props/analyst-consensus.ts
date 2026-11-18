@@ -14,6 +14,7 @@ export const PriceTargetsSchema = z.object({
   high: z.number().positive(),
   current: z.number().positive(),
 });
+export type PriceTargets = z.infer<typeof PriceTargetsSchema>;
 
 // The five-step rating split behind `distribution` (bearish = strongSell +
 // sell, bullish = buy + strongBuy). Optional: the Analysis tab's radar needs
@@ -37,7 +38,8 @@ export const AnalystConsensusSchema = z
       bullish: z.number().int().min(0),
     }),
     ratings: RatingsSchema.optional(),
-    priceTargets: PriceTargetsSchema,
+    // Free-tier sources carry ratings without price targets (approved by Prem 2026-11-18).
+    priceTargets: PriceTargetsSchema.optional(),
   })
   .refine(
     ({ distribution, ratings }) =>

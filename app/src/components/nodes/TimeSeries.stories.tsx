@@ -114,3 +114,9 @@ export const Empty: Story = {
     data: { kind: 'series', series: [{ id: 'yield', label: 'Yield (%)', points: [] }] },
   },
 };
+
+// The bar variant — the primary series as the house capped bars instead of
+// the area, on the same data as Combo.
+export const BarVariant: Story = {
+  args: { ...Combo.args, variant: 'bar' },
+};

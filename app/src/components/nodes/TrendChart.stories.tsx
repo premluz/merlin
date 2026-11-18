@@ -49,3 +49,13 @@ export const Empty: Story = {
     periods: ['MAX'],
   },
 };
+
+// Bar read of the same price history (the Line/Bar switch on Entity Detail).
+export const Bar: Story = {
+  args: {
+    title: 'Price',
+    series: equity.trendChart.series,
+    periods: equity.trendChart.periods,
+    chartType: 'bar',
+  },
+};

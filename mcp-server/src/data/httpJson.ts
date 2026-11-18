@@ -51,8 +51,9 @@ export async function fetchJson<S extends z.ZodType>(
   url: string,
   source: string,
   schema: S,
+  headers: Record<string, string> = {},
 ): Promise<z.infer<S>> {
-  const res = await checkedResponse(url, source, { accept: "application/json" });
+  const res = await checkedResponse(url, source, { accept: "application/json", ...headers });
   let body: unknown;
   try {
     body = await res.json();

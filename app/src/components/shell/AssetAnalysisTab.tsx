@@ -20,7 +20,7 @@ export function AssetAnalysisTab({ asset }: { asset: TradableAsset }) {
         <ValuationComparison symbol={asset.symbol} {...asset.valuation} />
       </Panel>
     ),
-    consensus && (
+    consensus?.priceTargets && (
       <Panel key="target" title="Price target">
         <PriceTargetChart symbol={asset.symbol} priceTargets={consensus.priceTargets} />
       </Panel>

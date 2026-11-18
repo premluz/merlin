@@ -1,5 +1,5 @@
 import { Text } from '@astryxdesign/core/Text';
-import type { AnalystConsensusProps } from '../../contracts/props/analyst-consensus';
+import type { AnalystConsensusProps, PriceTargets } from '../../contracts/props/analyst-consensus';
 import styles from './AnalystConsensus.module.css';
 
 // Bearish/neutral/bullish, in that fixed left-to-right order — matches how
@@ -35,6 +35,72 @@ const SEGMENT_TOKENS = {
   bullish: 'var(--delta-up-soft)',
 } as const;
 
+// Free-tier sources carry ratings without targets, so this whole part is
+// omitted when absent rather than rendered as placeholder zeros.
+function PriceTargetAxis({ priceTargets }: { priceTargets: PriceTargets }) {
+  const { low, average, high, current } = priceTargets;
+  const axisMin = Math.min(low, current);
+  const axisMax = Math.max(high, current);
+  const axisSpan = axisMax - axisMin || 1;
+  const positionPercent = (value: number) => ((value - axisMin) / axisSpan) * 100;
+
+  return (
+    <div className={styles.axisSection}>
+      <div
+        role="img"
+        aria-label={`Low ${low}, average ${average}, high ${high}, current ${current}`}
+        className={styles.axisTrack}
+      >
+        {(['low', 'average', 'high'] as const).map((key) => (
+          <div
+            key={key}
+            className={styles.axisMarker}
+            style={{ '--marker-percent': `${positionPercent(priceTargets[key])}%` } as React.CSSProperties}
+          />
+        ))}
+        <div
+          className={styles.axisMarkerCurrent}
+          style={{ '--marker-percent': `${positionPercent(current)}%` } as React.CSSProperties}
+        />
+      </div>
+      <div className={styles.targetGrid}>
+        <div className={styles.targetCell}>
+          <Text type="supporting" color="secondary">
+            Low
+          </Text>
+          <Text type="body" hasTabularNumbers>
+            ${low.toFixed(2)}
+          </Text>
+        </div>
+        <div className={styles.targetCell}>
+          <Text type="supporting" color="secondary">
+            Average
+          </Text>
+          <Text type="body" hasTabularNumbers>
+            ${average.toFixed(2)}
+          </Text>
+        </div>
+        <div className={styles.targetCell}>
+          <Text type="supporting" color="secondary">
+            High
+          </Text>
+          <Text type="body" hasTabularNumbers>
+            ${high.toFixed(2)}
+          </Text>
+        </div>
+        <div className={styles.targetCell}>
+          <Text type="supporting" color="secondary">
+            Current
+          </Text>
+          <Text type="body" weight="medium" hasTabularNumbers>
+            ${current.toFixed(2)}
+          </Text>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // "What do outside analysts collectively think, and where does the current
 // price sit against their range?" (node-vocabulary.md, Phase 19) — two
 // facts read together: a proportional sentiment bar (bearish/bullish now
@@ -52,12 +118,6 @@ export function AnalystConsensus({ consensus }: AnalystConsensusProps) {
     count: distribution[key],
     percent: total > 0 ? (distribution[key] / total) * 100 : 0,
   }));
-
-  const { low, average, high, current } = priceTargets;
-  const axisMin = Math.min(low, current);
-  const axisMax = Math.max(high, current);
-  const axisSpan = axisMax - axisMin || 1;
-  const positionPercent = (value: number) => ((value - axisMin) / axisSpan) * 100;
 
   return (
     <div className={styles.root}>
@@ -100,59 +160,7 @@ export function AnalystConsensus({ consensus }: AnalystConsensusProps) {
         </div>
       </div>
 
-      <div className={styles.axisSection}>
-        <div
-          role="img"
-          aria-label={`Low ${low}, average ${average}, high ${high}, current ${current}`}
-          className={styles.axisTrack}
-        >
-          {(['low', 'average', 'high'] as const).map((key) => (
-            <div
-              key={key}
-              className={styles.axisMarker}
-              style={{ '--marker-percent': `${positionPercent(priceTargets[key])}%` } as React.CSSProperties}
-            />
-          ))}
-          <div
-            className={styles.axisMarkerCurrent}
-            style={{ '--marker-percent': `${positionPercent(current)}%` } as React.CSSProperties}
-          />
-        </div>
-        <div className={styles.targetGrid}>
-          <div className={styles.targetCell}>
-            <Text type="supporting" color="secondary">
-              Low
-            </Text>
-            <Text type="body" hasTabularNumbers>
-              ${low.toFixed(2)}
-            </Text>
-          </div>
-          <div className={styles.targetCell}>
-            <Text type="supporting" color="secondary">
-              Average
-            </Text>
-            <Text type="body" hasTabularNumbers>
-              ${average.toFixed(2)}
-            </Text>
-          </div>
-          <div className={styles.targetCell}>
-            <Text type="supporting" color="secondary">
-              High
-            </Text>
-            <Text type="body" hasTabularNumbers>
-              ${high.toFixed(2)}
-            </Text>
-          </div>
-          <div className={styles.targetCell}>
-            <Text type="supporting" color="secondary">
-              Current
-            </Text>
-            <Text type="body" weight="medium" hasTabularNumbers>
-              ${current.toFixed(2)}
-            </Text>
-          </div>
-        </div>
-      </div>
+      {priceTargets && <PriceTargetAxis priceTargets={priceTargets} />}
     </div>
   );
 }

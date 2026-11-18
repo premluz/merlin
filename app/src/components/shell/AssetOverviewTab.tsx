@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Icon } from '@astryxdesign/core/Icon';
+import { ChartBarIcon, PresentationChartLineIcon } from '@heroicons/react/24/outline';
 import { AssetPriceHeader } from '../nodes/AssetPriceHeader';
 import { AssetKeyStatsTable } from './AssetKeyStatsTable';
 import { KeyIssuesCard } from '../nodes/KeyIssuesCard';
@@ -11,6 +13,7 @@ import { AnimatedListItem } from './AnimatedListItem';
 import { AssetOverviewSideColumn } from './AssetOverviewSideColumn';
 import { AnalysisNotGenerated, NoLiveData } from './AnalysisNotGenerated';
 import type { TradableAsset } from '../../contracts/tradableAsset';
+import type { TrendChartProps } from '../../contracts/props/trend-chart';
 import styles from './AssetOverviewTab.module.css';
 
 const ASSET_CLASS_LABEL: Record<string, string> = {
@@ -73,6 +76,7 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated, isLive }: As
   // header row of its own here.
   const periods = asset.trendChart.periods;
   const [activePeriod, setActivePeriod] = useState(periods.at(-1) ?? 'MAX');
+  const [chartType, setChartType] = useState<NonNullable<TrendChartProps['chartType']>>('line');
 
   return (
     <div className={styles.layoutContainer}>
@@ -100,11 +104,17 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated, isLive }: As
                 dayRange={asset.priceHeader.dayRange}
                 {...(asset.priceHeader.afterHours ? { afterHours: asset.priceHeader.afterHours } : {})}
                 periodSelector={
-                  <SegmentedControl label="Period" size="sm" value={activePeriod} onChange={(value) => setActivePeriod((value ?? periods.at(-1) ?? 'MAX') as typeof activePeriod)}>
-                    {periods.map((period) => (
-                      <SegmentedControlItem key={period} value={period} label={periodLabel(period)} />
-                    ))}
-                  </SegmentedControl>
+                  <div className={styles.chartControls}>
+                    <SegmentedControl label="Chart type" size="sm" value={chartType} onChange={(value) => setChartType(value === 'bar' ? 'bar' : 'line')}>
+                      <SegmentedControlItem value="line" label="Line" isLabelHidden icon={<Icon icon={PresentationChartLineIcon} size="sm" />} />
+                      <SegmentedControlItem value="bar" label="Bar" isLabelHidden icon={<Icon icon={ChartBarIcon} size="sm" />} />
+                    </SegmentedControl>
+                    <SegmentedControl label="Period" size="sm" value={activePeriod} onChange={(value) => setActivePeriod((value ?? periods.at(-1) ?? 'MAX') as typeof activePeriod)}>
+                      {periods.map((period) => (
+                        <SegmentedControlItem key={period} value={period} label={periodLabel(period)} />
+                      ))}
+                    </SegmentedControl>
+                  </div>
                 }
               />
               {isLive && asset.trendChart.series.length === 0 ? (
@@ -115,6 +125,7 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated, isLive }: As
                   periods={asset.trendChart.periods}
                   activePeriod={activePeriod}
                   onPeriodChange={setActivePeriod}
+                  chartType={chartType}
                   {...(asset.trendChart.intraday ? { intraday: asset.trendChart.intraday } : {})}
                   {...(asset.trendChart.intradayFine ? { intradayFine: asset.trendChart.intradayFine } : {})}
                 />

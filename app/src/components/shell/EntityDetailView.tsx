@@ -5,7 +5,7 @@ import { PriceMovementTimeline } from '../nodes/PriceMovementTimeline';
 import { AiRationaleRail } from '../nodes/AiRationaleRail';
 import { TrendChart } from '../nodes/TrendChart';
 import { Panel } from '../nodes/Panel';
-import type { TradableAsset } from '../../contracts/tradableAsset';
+import type { AssetClass, TradableAsset } from '../../contracts/tradableAsset';
 import { PageShell } from './PageShell';
 import { EntityPaneTitle } from './EntityPaneTitle';
 import { WatchToggleButton } from './WatchToggleButton';
@@ -15,13 +15,19 @@ import { AnimatedListItem } from './AnimatedListItem';
 import { AssetFinancialsTab } from './AssetFinancialsTab';
 import { AssetAnalysisTab } from './AssetAnalysisTab';
 import { AssetEarningsTab } from './AssetEarningsTab';
+import { LiveNewsPanel } from './LiveNewsPanel';
 import { resolveActiveTab } from './resolveActiveTab';
 import { AnalysisNotGenerated, NoLiveData } from './AnalysisNotGenerated';
 
 export type AssetDetailTab = 'overview' | 'financials' | 'analysis' | 'earnings' | 'news' | 'historical-data';
 
-// CoinGecko's free terms require visible attribution wherever its data shows.
-const LIVE_ATTRIBUTION = 'Data: CoinGecko';
+// CoinGecko's free terms require visible attribution wherever its data shows;
+// each asset class has different live sources, so the line is keyed by class.
+const LIVE_ATTRIBUTION: Record<AssetClass, string> = {
+  'crypto-native': 'Data: CoinGecko',
+  'equity-token': 'Data: Finnhub, Twelve Data, SEC EDGAR',
+  'tokenized-rwa': 'Data: live gateway',
+};
 
 interface EntityDetailViewProps {
   asset: TradableAsset;
@@ -117,7 +123,12 @@ export function EntityDetailView({ asset, activeTab: requestedTab, onTabChange, 
               </AnimatedListItem>
             )
           )}
-          <AnimatedListItem index={1}>
+          {isLive && (
+            <AnimatedListItem index={1}>
+              <LiveNewsPanel symbol={asset.symbol} assetClass={asset.assetClass} />
+            </AnimatedListItem>
+          )}
+          <AnimatedListItem index={2}>
             {isLive && asset.priceMovementTimeline.length === 0 ? (
               <Panel title="Notable price movement">
                 <NoLiveData what="price movement" />
@@ -150,7 +161,7 @@ export function EntityDetailView({ asset, activeTab: requestedTab, onTabChange, 
 
       {isLive && (
         <Text type="supporting" color="secondary">
-          {`${LIVE_ATTRIBUTION} · as of ${asset.priceHeader.asOf}`}
+          {`${LIVE_ATTRIBUTION[asset.assetClass]} · as of ${asset.priceHeader.asOf}`}
         </Text>
       )}
     </PageShell>

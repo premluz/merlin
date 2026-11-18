@@ -4,7 +4,8 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { TimeSeriesProps } from '../../contracts/props/time-series';
 import { ChartBleedAxes, ChartReferenceLines, TokenTooltip } from './chartCraft';
-import { SoftAreaGradient } from './softAreaFill';
+import { BarFillGradient, SoftAreaGradient } from './softAreaFill';
+import { CappedBar } from './barShape';
 import revealStyles from './chartReveal.module.css';
 import { Metric } from './Metric';
 import glowStyles from '../../theme/glow.module.css';
@@ -70,6 +71,10 @@ export function TimeSeries({
 
   const primary = data.series[0];
   const isCombo = variant === 'combo';
+  // 'bar' draws the primary series as the house capped bars instead of the
+  // area, so a price chart can switch read without leaving the bar style
+  // every other bar chart shares.
+  const isBar = variant === 'bar';
 
   // glow (2026-08-17): additive, default off — every existing scene usage
   // of this node renders unchanged (no glowWrapper class applied, chart
@@ -102,6 +107,7 @@ export function TimeSeries({
             {/* --tint-subtle app-wide (2026-08-18 sweep), eased falloff
                 since 2026-11-12 — see softAreaFill. */}
             <SoftAreaGradient id={gradientId} color="var(--accent-signal)" />
+            {isBar && <BarFillGradient id={`${gradientId}-bar`} color="var(--accent-signal)" />}
           </defs>
           <CartesianGrid stroke="var(--edge)" vertical={false} />
           <ChartBleedAxes
@@ -128,7 +134,18 @@ export function TimeSeries({
               />
             ))}
 
-          {primary && (
+          {primary && isBar && (
+            <Bar
+              yAxisId={primary.id === rightAxisSeriesId ? 'right' : 'left'}
+              dataKey={primary.id}
+              name={primary.label}
+              fill={`url(#${gradientId}-bar)`}
+              stroke="var(--accent-signal)"
+              shape={CappedBar}
+              isAnimationActive={false}
+            />
+          )}
+          {primary && !isBar && (
             <Area
               yAxisId={primary.id === rightAxisSeriesId ? 'right' : 'left'}
               type="monotone"

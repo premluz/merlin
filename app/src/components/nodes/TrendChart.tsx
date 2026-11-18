@@ -261,7 +261,7 @@ export function TrendChart({
   periods,
   compareSeries,
   hidePeriodSelector,
-  bleedHeight,
+  bleedHeight, chartType,
   activePeriod: controlledPeriod,
   onPeriodChange,
 }: TrendChartProps & {
@@ -380,7 +380,7 @@ export function TrendChart({
           <TimeSeries
             data={data}
             bleed
-            {...(bleedHeight !== undefined ? { bleedHeight } : {})}
+            {...(bleedHeight !== undefined ? { bleedHeight } : {})} {...(chartType === 'bar' ? { variant: 'bar' as const } : {})}
             yAutoScale
             xTicks={xTicks}
             xTickFormatter={xTickFormatter}

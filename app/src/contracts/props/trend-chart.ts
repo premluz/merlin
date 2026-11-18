@@ -43,5 +43,8 @@ export const TrendChartPropsSchema = z.object({
   // peer-comparison tile) — Entity Detail's own real price chart omits
   // this and keeps time-series's existing 320px bleed default.
   bleedHeight: z.number().positive().optional(),
+  // Line (default) or bar read of the primary series (2026-11-18, direct
+  // order: "have switch for bar chart"), passed to time-series's variant.
+  chartType: z.enum(["line", "bar"]).optional(),
 });
 export type TrendChartProps = z.infer<typeof TrendChartPropsSchema>;
