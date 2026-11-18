@@ -1,11 +1,14 @@
 import { dirname, join } from "node:path";
 import { LiveAssetSummarySchema, type LiveAssetSummary } from "../../../app/src/contracts/liveData.ts";
 import { z } from "zod";
+import { LiveNewsItemSchema } from "../../../app/src/contracts/liveData.ts";
 import { TradableAssetSchema } from "../../../app/src/contracts/tradableAsset.ts";
 import { createCache, type Cache } from "./cache.ts";
+import { loadConfig, sourceStatuses, type SourceStatuses } from "./config.ts";
 import { COINGECKO_SOURCE, createCoinGeckoClient, COINGECKO_MIN_INTERVAL_MS, type CoinGeckoClient } from "./coingecko.ts";
 import { CoinDetailSchema, MarketChartSchema, MarketsSchema } from "./coingeckoSchemas.ts";
 import { GatewayError, HTTP_STATUS_BY_CODE, toErrorEnvelope } from "./errors.ts";
+import { createNewsClient, NEWS_TTL_MS, normalizeSymbol, YAHOO_RSS_MIN_INTERVAL_MS, YAHOO_RSS_SOURCE, type NewsClient } from "./news.ts";
 import { normalizeCoin, normalizeMarkets } from "./normalizeCoingecko.ts";
 import { createRateLimiter } from "./rateLimit.ts";
 
@@ -15,6 +18,7 @@ export const HISTORY_TTL_MS = 15 * 60_000;
 export const DEFAULT_LIST_LIMIT = 50;
 export const MAX_LIST_LIMIT = 250;
 const SUPPORTED_CLASSES = ["crypto"];
+const ENV_PATH = join(dirname(new URL(import.meta.url).pathname), "..", "..", ".env");
 const CACHE_DIR = join(dirname(new URL(import.meta.url).pathname), "..", "..", ".cache");
 
 // Narrow views of node:http's request/response: only what the handler touches,
@@ -25,7 +29,7 @@ export interface DataResponse {
   end(body?: string): unknown;
 }
 
-export type DataDeps = { client: CoinGeckoClient; cache: Cache };
+export type DataDeps = { client: CoinGeckoClient; news: NewsClient; cache: Cache; sources: SourceStatuses };
 
 const CORS = { "Access-Control-Allow-Origin": "*" };
 
@@ -40,8 +44,8 @@ function sendError(res: DataResponse, err: GatewayError): void {
   res.end(JSON.stringify(toErrorEnvelope(err)));
 }
 
-function envelope<T>(data: T, storedAt: number, stale: boolean) {
-  return { data, asOf: new Date(storedAt).toISOString(), source: COINGECKO_SOURCE, stale };
+function envelope<T>(data: T, storedAt: number, stale: boolean, source: string = COINGECKO_SOURCE) {
+  return { data, asOf: new Date(storedAt).toISOString(), source, stale };
 }
 
 async function listAssets(deps: DataDeps, url: URL, res: DataResponse): Promise<void> {
@@ -76,6 +80,14 @@ async function getAsset(deps: DataDeps, id: string, res: DataResponse): Promise<
   send(res, 200, envelope(parsed.data, Math.min(coin.storedAt, history.storedAt), coin.stale || history.stale));
 }
 
+async function getNews(deps: DataDeps, rawSymbol: string, res: DataResponse): Promise<void> {
+  const symbol = normalizeSymbol(rawSymbol);
+  const hit = await deps.cache.cached(`news-${symbol}`, NEWS_TTL_MS, z.array(LiveNewsItemSchema), () =>
+    deps.news.headlines(symbol),
+  );
+  send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, YAHOO_RSS_SOURCE));
+}
+
 export function createDataHandler(deps: DataDeps) {
   return async function handleDataRequest(req: DataRequest, res: DataResponse, url: URL): Promise<boolean> {
     if (!url.pathname.startsWith("/data/")) return false;
@@ -86,10 +98,12 @@ export function createDataHandler(deps: DataDeps) {
     }
     try {
       const assetMatch = /^\/data\/asset\/([^/]+)$/.exec(url.pathname);
+      const newsMatch = /^\/data\/news\/([^/]+)$/.exec(url.pathname);
       if (req.method !== "GET") throw new GatewayError("bad-request", `Method ${req.method} not allowed`);
-      if (url.pathname === "/data/health") send(res, 200, { ok: true, sources: { [COINGECKO_SOURCE]: "ready" } });
+      if (url.pathname === "/data/health") send(res, 200, { ok: true, sources: deps.sources });
       else if (url.pathname === "/data/assets") await listAssets(deps, url, res);
       else if (assetMatch?.[1]) await getAsset(deps, decodeURIComponent(assetMatch[1]), res);
+      else if (newsMatch?.[1]) await getNews(deps, decodeURIComponent(newsMatch[1]), res);
       else throw new GatewayError("not-found", `No data route for ${url.pathname}`);
     } catch (cause) {
       const err = cause instanceof GatewayError ? cause : new GatewayError("upstream-unavailable", `Unexpected gateway failure: ${String(cause)}`);
@@ -102,5 +116,7 @@ export function createDataHandler(deps: DataDeps) {
 
 export const handleDataRequest = createDataHandler({
   client: createCoinGeckoClient(createRateLimiter(COINGECKO_MIN_INTERVAL_MS)),
+  news: createNewsClient(createRateLimiter(YAHOO_RSS_MIN_INTERVAL_MS)),
   cache: createCache(CACHE_DIR),
+  sources: sourceStatuses(loadConfig(ENV_PATH)),
 });

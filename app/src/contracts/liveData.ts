@@ -62,3 +62,13 @@ export const LiveAssetSummarySchema = z.object({
 export type LiveAssetSummary = z.infer<typeof LiveAssetSummarySchema>;
 
 export const LiveAssetListEnvelopeSchema = successEnvelopeSchema(z.array(LiveAssetSummarySchema));
+
+export const LiveNewsItemSchema = z.object({
+  id: z.string().min(1),
+  headline: z.string().min(1),
+  url: z.string().min(1),
+  publisher: z.string().min(1).optional(),
+  publishedAt: z.iso.datetime(),
+  summary: z.string().min(1).optional(),
+});
+export type LiveNewsItem = z.infer<typeof LiveNewsItemSchema>;

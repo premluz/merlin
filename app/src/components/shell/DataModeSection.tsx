@@ -10,6 +10,7 @@ import { PageSection } from './PageSection';
 
 const MODE_LABEL = 'Data mode';
 const HEALTH_KEY = '/health';
+const GATEWAY_START_HINT = 'Start it with `pnpm --filter mcp-server dev`, then retry.';
 
 function GatewayStatus() {
   // Fresh cache per mount: a remembered "reachable" would be misleading here.
@@ -19,7 +20,7 @@ function GatewayStatus() {
     case 'loading':
       return <Text type="supporting">Checking gateway…</Text>;
     case 'error':
-      return <DataErrorState title="Gateway not reachable" message={remote.message} retryable={remote.retryable} onRetry={retry} />;
+      return <DataErrorState title="Gateway not reachable" message={remote.code === 'upstream-unavailable' ? GATEWAY_START_HINT : remote.message} retryable={remote.retryable} onRetry={retry} />;
     case 'empty':
       return <Text type="supporting">{remote.reason}</Text>;
     case 'ready':

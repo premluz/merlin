@@ -11,10 +11,10 @@ function retryAfterSec(res: Response): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_RETRY_AFTER_SEC;
 }
 
-async function request(url: string, source: string): Promise<Response> {
+async function request(url: string, source: string, headers: Record<string, string>): Promise<Response> {
   try {
     return await fetch(url, {
-      headers: { accept: "application/json" },
+      headers,
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
   } catch (cause) {
@@ -23,12 +23,8 @@ async function request(url: string, source: string): Promise<Response> {
   }
 }
 
-export async function fetchJson<S extends z.ZodType>(
-  url: string,
-  source: string,
-  schema: S,
-): Promise<z.infer<S>> {
-  const res = await request(url, source);
+async function checkedResponse(url: string, source: string, headers: Record<string, string>): Promise<Response> {
+  const res = await request(url, source, headers);
   if (res.status === HTTP_NOT_FOUND) {
     throw new GatewayError("not-found", `${source}: ${url} returned 404`, source);
   }
@@ -38,6 +34,25 @@ export async function fetchJson<S extends z.ZodType>(
   if (!res.ok) {
     throw new GatewayError("upstream-unavailable", `${source}: HTTP ${res.status} from ${url}`, source);
   }
+  return res;
+}
+
+export async function fetchText(url: string, source: string, headers: Record<string, string>): Promise<string> {
+  const res = await checkedResponse(url, source, headers);
+  try {
+    return await res.text();
+  } catch (cause) {
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    throw new GatewayError("upstream-unavailable", `${source}: body could not be read (${reason})`, source);
+  }
+}
+
+export async function fetchJson<S extends z.ZodType>(
+  url: string,
+  source: string,
+  schema: S,
+): Promise<z.infer<S>> {
+  const res = await checkedResponse(url, source, { accept: "application/json" });
   let body: unknown;
   try {
     body = await res.json();

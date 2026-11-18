@@ -199,6 +199,18 @@ The full phase blocks (S–1, 2–7, 8–8I, 9–21, with every work order, gate
 - A new phase order is added here as a short block (scope, gate, non-goals). When the phase closes, move its block to `archive/PHASES.md` in the same change that logs the close in `STATE.md`.
 - Every phase still ends at its gate: run `pnpm verify`, write the phase report, stop.
 
+### Phase 23 — Live equities and news (ordered by Prem 2026-11-18)
+
+**Scope.** Live mode extends to US equities and news, on the Phase 22 seam (gateway in `mcp-server/src/data/`, contracts in `contracts/liveData.ts`, empty/loading/error via the shell primitives).
+- **Sources (approved).** Finnhub free key: quote, profile, company news, analyst recommendation trends, basic financials, earnings surprises. Twelve Data free key: daily price history (Finnhub candles are premium). SEC EDGAR, keyless: filings-based revenue/EPS history, with the User-Agent contact read from `SEC_USER_AGENT` in `.env` (never hardcoded or committed). Yahoo Finance RSS, keyless: per-ticker headlines. Keys live only in the untracked `mcp-server/.env`.
+- A source with no key configured reports `source-unconfigured` in `/data/health` and its data shows an honest empty state. A missing key is never a crash and never a silent fallback to demo data.
+- **WO-1 (keyless, now).** `.env` loading and the per-source config/health; Yahoo RSS news adapter + `/data/news/:symbol`; the six Phase 22 follow-ups (logged in STATE.md 2026-11-18).
+- **WO-2 (needs keys).** Finnhub + Twelve Data + EDGAR adapters normalized into `TradableAsset` (equity-token); equities in live Discover; live news, consensus and earnings on Entity Detail.
+
+**Gate.** `pnpm verify` green; app and mcp-server vitest green, each adapter tested on two genuinely different recorded payloads; with keys, one real US equity renders end to end in live mode; with a key removed, the affected sections show the unconfigured state; demo mode unchanged.
+
+**Non-goals.** AI synthesis; non-US equities; bonds/RWA pricing; real-time streaming; Screener, Watchlist and Market Pulse in live mode (still gated).
+
 ## 9. Session protocol
 
 Every session:

@@ -22,21 +22,33 @@ export function LiveDiscoverPage() {
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const { remote, retry } = useLiveMarketAssets(true);
 
+  const assetsState = (
+    <AsyncState remote={remote} sample={sampleAssets} onRetry={retry} emptyTitle="No live assets">
+      {(assets) => (
+        <DiscoverAssetsSection
+          assets={assets}
+          onOpenDetail={openEntityDetail}
+          categories={CATEGORIES}
+          emptyCategoryTitle="No live source for this category yet"
+        />
+      )}
+    </AsyncState>
+  );
+
   return (
     <PageShell title="Discover" scrollRestoreKey="entities">
       <PageSection title="Highlights">
         <EmptyState title="Not available in live mode" description="Movers, trending and newly added are curated from the demo universe." />
       </PageSection>
-      <AsyncState remote={remote} sample={sampleAssets} onRetry={retry} emptyTitle="No live assets">
-        {(assets) => (
-          <DiscoverAssetsSection
-            assets={assets}
-            onOpenDetail={openEntityDetail}
-            categories={CATEGORIES}
-            emptyCategoryTitle="No live source for this category yet"
-          />
-        )}
-      </AsyncState>
+      {remote.status === 'empty' || remote.status === 'error' ? (
+        // Keep the section frame (same title/borderless as DiscoverAssetsSection)
+        // so a failed request reads as "this section failed", not a missing section.
+        <PageSection title="Discover Assets" bordered={false}>
+          {assetsState}
+        </PageSection>
+      ) : (
+        assetsState
+      )}
       <Text type="supporting">{ATTRIBUTION}</Text>
     </PageShell>
   );

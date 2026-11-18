@@ -20,7 +20,9 @@ export interface AssetCardVisualRow {
   // component has no opinion on price vs. yield formatting, same reason
   // it takes no category enum.
   formattedValue: string;
-  deltaPercent: number;
+  // Absent when the source has no 24h change (live mode) — the delta is
+  // omitted rather than shown as a fabricated 0%.
+  deltaPercent?: number;
 }
 
 // Extracted (Phase 21, 2026-08-30) from EntityAssetGrid.tsx's own
@@ -57,10 +59,10 @@ export function AssetCardVisual({ id, name, type, formattedValue, deltaPercent }
         <Text type="body" weight="semibold" hasTabularNumbers>
           {formattedValue}
         </Text>
-        <TrendDelta value={deltaPercent} />
+        {deltaPercent !== undefined && <TrendDelta value={deltaPercent} />}
       </div>
       <Card variant="default" padding={0} className={styles.chartPane ?? ''}>
-        <AssetTrendGlyph variant="block" seed={id} isUp={deltaPercent >= 0} />
+        <AssetTrendGlyph variant="block" seed={id} isUp={deltaPercent === undefined ? undefined : deltaPercent >= 0} />
       </Card>
     </div>
   );

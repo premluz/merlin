@@ -3,6 +3,14 @@ import { Text } from '@astryxdesign/core/Text';
 import type { AssetPriceHeaderProps } from '../../contracts/props/asset-price-header';
 import styles from './AssetPriceHeader.module.css';
 
+// Same en-US 2-decimal convention as the rest of the app's price cells
+// (EntityAssetGrid, crypto table); toFixed alone drops thousands separators.
+export function splitPrice(price: number): { whole: string; cents: string } {
+  const formatted = price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dot = formatted.lastIndexOf('.');
+  return { whole: formatted.slice(0, dot), cents: formatted.slice(dot + 1) };
+}
+
 function formatDelta(abs: number, pct: number): string {
   const sign = abs >= 0 ? '+' : '';
   return `${sign}${abs.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
@@ -32,7 +40,7 @@ export function AssetPriceHeader({
   const isUp = changeAbs >= 0;
   // Whole and fractional parts set apart (2026-11-12, reference: Mercury) —
   // the eye wants the magnitude first; the cents are detail.
-  const [whole = '0', cents = '00'] = lastPrice.toFixed(2).split('.');
+  const { whole, cents } = splitPrice(lastPrice);
   return (
     <div className={styles.root}>
       <div className={styles.priceRow}>

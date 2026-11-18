@@ -15,6 +15,7 @@ import { AnimatedListItem } from './AnimatedListItem';
 import { AssetFinancialsTab } from './AssetFinancialsTab';
 import { AssetAnalysisTab } from './AssetAnalysisTab';
 import { AssetEarningsTab } from './AssetEarningsTab';
+import { resolveActiveTab } from './resolveActiveTab';
 import { AnalysisNotGenerated, NoLiveData } from './AnalysisNotGenerated';
 
 export type AssetDetailTab = 'overview' | 'financials' | 'analysis' | 'earnings' | 'news' | 'historical-data';
@@ -34,7 +35,8 @@ interface EntityDetailViewProps {
 // Page chrome + tab content, shared by the demo and live paths so demo mode
 // renders exactly what it did before live mode existed. `isLive` only ever
 // adds honest empty states and the attribution line; it removes nothing.
-export function EntityDetailView({ asset, activeTab, onTabChange, onOpenRelated, isLive, banner }: EntityDetailViewProps) {
+export function EntityDetailView({ asset, activeTab: requestedTab, onTabChange, onOpenRelated, isLive, banner }: EntityDetailViewProps) {
+  const activeTab = resolveActiveTab(requestedTab, asset);
   return (
     <PageShell
       title={asset.name}

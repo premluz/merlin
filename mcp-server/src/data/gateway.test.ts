@@ -3,12 +3,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TradableAssetSchema } from "../../../app/src/contracts/tradableAsset.ts";
+import { sourceStatuses } from "./config.ts";
+import type { NewsClient } from "./news.ts";
 import { createCache } from "./cache.ts";
 import { CoinDetailSchema, MarketChartSchema, MarketsSchema } from "./coingeckoSchemas.ts";
 import type { CoinGeckoClient } from "./coingecko.ts";
 import { GatewayError } from "./errors.ts";
 import { fetchJson } from "./httpJson.ts";
-import { createDataHandler, type DataResponse } from "./routes.ts";
+import { createDataHandler } from "./routes.ts";
+import { call } from "./testSupport.ts";
 
 const fixture = (name: string): unknown =>
   JSON.parse(readFileSync(join(import.meta.dirname, "__fixtures__", name), "utf-8"));
@@ -16,6 +19,8 @@ const fixture = (name: string): unknown =>
 const MARKETS = MarketsSchema.parse(fixture("markets.json"));
 const COIN = CoinDetailSchema.parse(fixture("coin-bitcoin.json"));
 const CHART = MarketChartSchema.parse(fixture("chart-bitcoin.json"));
+const SOURCES = sourceStatuses({ finnhubApiKey: undefined, twelveDataApiKey: undefined, secUserAgent: undefined });
+const fakeNews = (): NewsClient => ({ headlines: async () => [] });
 const tmpCache = (now?: () => number) => createCache(mkdtempSync(join(tmpdir(), "gw-")), now);
 
 function fakeClient(state = { calls: 0 }, overrides: Partial<CoinGeckoClient> = {}): CoinGeckoClient {
@@ -24,21 +29,6 @@ function fakeClient(state = { calls: 0 }, overrides: Partial<CoinGeckoClient> = 
     return v;
   };
   return { markets: count(MARKETS), coin: count(COIN), history: count(CHART), ...overrides };
-}
-
-async function call(handler: ReturnType<typeof createDataHandler>, path: string) {
-  const out = { status: 0, body: "", headers: {} as Record<string, unknown> };
-  const res: DataResponse = {
-    writeHead(status, headers) {
-      out.status = status;
-      out.headers = headers;
-    },
-    end(body) {
-      out.body = body ?? "";
-    },
-  };
-  const handled = await handler({ method: "GET" }, res, new URL(path, "http://x"));
-  return { handled, ...out, json: out.body ? JSON.parse(out.body) : null };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -84,13 +74,13 @@ describe("cache", () => {
 
 describe("data routes", () => {
   it("ignores non-/data paths", async () => {
-    const r = await call(createDataHandler({ client: fakeClient(), cache: tmpCache() }), "/events");
+    const r = await call(createDataHandler({ client: fakeClient(), news: fakeNews(), cache: tmpCache(), sources: SOURCES }), "/events");
     expect(r.handled).toBe(false);
   });
 
   it("serves the list from cache on a repeat request", async () => {
     const state = { calls: 0 };
-    const handler = createDataHandler({ client: fakeClient(state), cache: tmpCache() });
+    const handler = createDataHandler({ client: fakeClient(state), news: fakeNews(), cache: tmpCache(), sources: SOURCES });
     const first = await call(handler, "/data/assets?class=crypto&limit=3");
     const second = await call(handler, "/data/assets?class=crypto&limit=3");
     expect(first.status).toBe(200);
@@ -101,7 +91,7 @@ describe("data routes", () => {
 
   it("rejects unknown class and maps upstream 404", async () => {
     const client = fakeClient(undefined, { coin: async () => { throw new GatewayError("not-found", "nope", "coingecko"); } });
-    const handler = createDataHandler({ client, cache: tmpCache() });
+    const handler = createDataHandler({ client, news: fakeNews(), cache: tmpCache(), sources: SOURCES });
     expect((await call(handler, "/data/assets?class=bonds")).json.error.code).toBe("bad-request");
     const missing = await call(handler, "/data/asset/not-a-coin");
     expect(missing.status).toBe(404);
@@ -109,7 +99,7 @@ describe("data routes", () => {
   });
 
   it("serves a schema-valid asset with no fabricated aiRationale", async () => {
-    const r = await call(createDataHandler({ client: fakeClient(), cache: tmpCache() }), "/data/asset/bitcoin");
+    const r = await call(createDataHandler({ client: fakeClient(), news: fakeNews(), cache: tmpCache(), sources: SOURCES }), "/data/asset/bitcoin");
     expect(r.status).toBe(200);
     expect(TradableAssetSchema.safeParse(r.json.data).success).toBe(true);
     expect(r.json.data).not.toHaveProperty("aiRationale");

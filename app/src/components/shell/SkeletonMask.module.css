@@ -18,9 +18,14 @@
 
 /* Fixed attachment pins the gradient to the viewport, so every painted
    shape sweeps in the same phase instead of each restarting its own band. */
+/* !important on colour: Astryx Text and TrendDelta set colour through inline
+   styles and atomic classes, which no selector specificity can beat. A real
+   load must never show sample text, so this is one of the few justified uses.
+   -webkit-text-fill-color covers engines that paint text fill separately. */
 .mask,
 .mask * {
-  color: transparent;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
   text-shadow: none;
   box-shadow: none;
   caret-color: transparent;
@@ -77,6 +82,11 @@
 
 .mask svg * {
   visibility: hidden;
+}
+
+.mask svg {
+  fill: transparent;
+  stroke: transparent;
 }
 
 @keyframes merlin-skeleton-shimmer {

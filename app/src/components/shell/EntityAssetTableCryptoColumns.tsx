@@ -27,7 +27,7 @@ export function buildCryptoColumns(category: string | undefined, sortableHeader:
           <Text type="body" weight="semibold" hasTabularNumbers>
             {asset.price ? `$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
           </Text>
-          <TrendDelta value={asset.delta24hPercent ?? 0} />
+          {asset.delta24hPercent !== undefined && <TrendDelta value={asset.delta24hPercent} />}
         </div>
       ),
     },
@@ -35,7 +35,7 @@ export function buildCryptoColumns(category: string | undefined, sortableHeader:
       key: 'trend',
       header: 'Trend',
       width: proportional(9, { minWidth: 64 }),
-      renderCell: (asset: Row) => <AssetTrendGlyph variant="inline" seed={asset.id} isUp={(asset.delta24hPercent ?? 0) >= 0} />,
+      renderCell: (asset: Row) => <AssetTrendGlyph variant="inline" seed={asset.id} isUp={asset.delta24hPercent === undefined ? undefined : asset.delta24hPercent >= 0} />,
     },
     {
       key: 'marketCap',

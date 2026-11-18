@@ -22,7 +22,7 @@ import styles from './AssetTrendGlyph.module.css';
 export type TrendGlyphVariant = 'inline' | 'block';
 
 interface AssetTrendGlyphProps {
-  isUp: boolean;
+  isUp: boolean | undefined;
   // 'inline' — fixed 80x24, for a table cell or list row (replaces the
   // registry Sparkline's own footprint exactly, so no slot has to resize).
   // 'block' — fills its container's width, taller, for a card's own
@@ -85,9 +85,9 @@ function seededRandom(seed: string): () => number {
   };
 }
 
-function generateWalk(seed: string, isUp: boolean, pointCount: number): number[] {
+function generateWalk(seed: string, isUp: boolean | undefined, pointCount: number): number[] {
   const random = seededRandom(seed);
-  const drift = isUp ? 0.6 : -0.6;
+  const drift = isUp === undefined ? 0 : isUp ? 0.6 : -0.6;
   let value = 50;
   const values = [value];
   for (let i = 1; i < pointCount; i += 1) {
@@ -146,7 +146,7 @@ export function AssetTrendGlyph({ isUp, variant, points, seed }: AssetTrendGlyph
   // reveals (caught by an in-page probe before shipping — every glyph sat
   // in the pending state indefinitely).
   const [isVisible, setIsVisible] = useState(false);
-  const color = isUp ? 'var(--delta-up)' : 'var(--delta-down)';
+  const color = isUp === undefined ? 'var(--ink-muted)' : isUp ? 'var(--delta-up)' : 'var(--delta-down)';
   const isInline = variant === 'inline';
   const width = isInline ? INLINE_WIDTH : BLOCK_WIDTH;
   const height = isInline ? INLINE_HEIGHT : BLOCK_HEIGHT;

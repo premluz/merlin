@@ -29,14 +29,14 @@ interface EntityAssetGridProps {
 // browsing and assistant generation"). This function only maps
 // MarketAsset's own category/price/yield split onto AssetCardVisual's
 // plain, engine-agnostic row shape.
-function assetToCardRow(asset: MarketAsset): { id: string; name: string; type: string; formattedValue: string; deltaPercent: number } {
+function assetToCardRow(asset: MarketAsset): { id: string; name: string; type: string; formattedValue: string; deltaPercent?: number } {
   const isCryptoOrStockOrCommodity = asset.category === 'crypto' || asset.category === 'commodities' || asset.category === 'asset';
   const primaryValue = isCryptoOrStockOrCommodity ? asset.price : asset.yield;
-  const deltaPercent = isCryptoOrStockOrCommodity ? (asset.delta24hPercent ?? 0) : (asset.deltaRecent ?? 0);
+  const deltaPercent = isCryptoOrStockOrCommodity ? asset.delta24hPercent : (asset.deltaRecent ?? 0);
   const formattedValue = isCryptoOrStockOrCommodity
     ? `$${primaryValue?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '—'}`
     : `${primaryValue?.toFixed(1) ?? '—'}%`;
-  return { id: asset.id, name: asset.name, type: asset.type, formattedValue, deltaPercent };
+  return { id: asset.id, name: asset.name, type: asset.type, formattedValue, ...(deltaPercent !== undefined ? { deltaPercent } : {}) };
 }
 
 // Grid view (Phase 14, card redesign follow-up 2026-07-20, click-through

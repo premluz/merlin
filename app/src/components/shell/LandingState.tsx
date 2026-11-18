@@ -7,6 +7,7 @@ import { Grid } from '@astryxdesign/core/Grid';
 import marketPulseJson from '../../../universe/marketPulse.json';
 import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
 import { submitQuery } from '../../engine/submitQuery';
+import { LiveModeBadge } from './LiveModeBadge';
 import { ApprovalModeMenu } from './ApprovalModeMenu';
 import { useComposerBeam } from './useComposerBeam';
 import styles from './LandingState.module.css';
@@ -114,6 +115,11 @@ export function LandingState() {
           <div className={styles.collapseWrap}>
             <div className={styles.fade}>
               <Heading level={1}>Where should we start?</Heading>
+              {/* Home has no title bar until a chat starts, so the live-mode
+                  badge sits under the greeting; renders nothing in demo mode. */}
+              <div className={styles.liveBadge}>
+                <LiveModeBadge />
+              </div>
             </div>
           </div>
 
