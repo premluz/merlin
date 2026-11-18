@@ -26,6 +26,7 @@ interface SeriesSet {
   compare: ISeriesApi<'Line'>[];
 }
 
+const disposedCharts = new WeakSet<IChartApi>();
 const COMPARE_SCALE_ID = 'compare';
 const SMALL_PRICE_PRECISION = [
   { below: 0.01, precision: 8 },
@@ -105,6 +106,7 @@ function useChart(hostRef: React.RefObject<HTMLDivElement | null>) {
     return () => {
       scheme.removeEventListener('change', readTheme);
       observer.disconnect();
+      disposedCharts.add(created);
       created.remove();
     };
   }, [hostRef]);
@@ -126,6 +128,8 @@ export function PriceChartCanvas({ points, compare, visibleFrom, isIntraday, cha
     const set = addSeries(chart, { points, compare, chartType });
     setSeriesSet(set);
     return () => {
+      // The chart effect's cleanup runs first and disposes the chart, taking its series with it; removing them again throws.
+      if (disposedCharts.has(chart)) return;
       [set.primary, ...set.compare].forEach((series) => chart.removeSeries(series));
     };
   }, [chart, points, compare, chartType]);
