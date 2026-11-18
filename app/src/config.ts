@@ -16,6 +16,12 @@ export const config = {
     // would only fail (and trigger the browser's local-network prompt).
     url: import.meta.env.DEV ? "http://localhost:8787/events" : null,
   },
+  gateway: {
+    // Phase 22 data gateway (mcp-server's /data/* routes). Same dev-only
+    // posture as liveChannel: a deployed page has no gateway beside it.
+    // null makes live mode show a "gateway not configured" error state.
+    url: import.meta.env.DEV ? "http://localhost:8787/data" : null,
+  },
   prototype: {
     // Nav pages that are live in the deployed prototype. 2026-10-14: only
     // Discover; every other nav page showed a "Not available in this

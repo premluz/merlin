@@ -1,0 +1,51 @@
+import { useMemo } from 'react';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Text } from '@astryxdesign/core/Text';
+import { DataModeSchema, useDataModeStore } from '../../engine/stores/dataModeStore';
+import { fetchGatewayHealth, type GatewayHealth } from '../../engine/liveData/liveDataClient';
+import { createRemoteCache } from '../../engine/liveData/remoteCache';
+import { useRemoteData } from '../../engine/liveData/useRemoteData';
+import { DataErrorState } from './DataErrorState';
+import { PageSection } from './PageSection';
+
+const MODE_LABEL = 'Data mode';
+const HEALTH_KEY = '/health';
+
+function GatewayStatus() {
+  // Fresh cache per mount: a remembered "reachable" would be misleading here.
+  const cache = useMemo(() => createRemoteCache<GatewayHealth>(), []);
+  const { remote, retry } = useRemoteData(HEALTH_KEY, fetchGatewayHealth, cache);
+  switch (remote.status) {
+    case 'loading':
+      return <Text type="supporting">Checking gateway…</Text>;
+    case 'error':
+      return <DataErrorState title="Gateway not reachable" message={remote.message} retryable={remote.retryable} onRetry={retry} />;
+    case 'empty':
+      return <Text type="supporting">{remote.reason}</Text>;
+    case 'ready':
+      return <Text type="supporting">{remote.data.ok ? 'Gateway reachable.' : 'Gateway responded but reports a problem.'}</Text>;
+  }
+}
+
+export function DataModeSection() {
+  const dataMode = useDataModeStore((state) => state.dataMode);
+  const setDataMode = useDataModeStore((state) => state.setDataMode);
+  return (
+    <PageSection title="Data" source="Saved on this device">
+      <SegmentedControl
+        label={MODE_LABEL}
+        value={dataMode}
+        onChange={(value) => setDataMode(DataModeSchema.parse(value))}
+      >
+        <SegmentedControlItem value="demo" label="Demo" />
+        <SegmentedControlItem value="live" label="Live" />
+      </SegmentedControl>
+      <Text type="supporting">
+        Demo uses the built-in fictional universe. Live uses real market data for crypto on Discover and Entity Detail,
+        served by the local gateway (pnpm --filter mcp-server dev). Everything else stays demo or shows "not available in
+        live mode".
+      </Text>
+      {dataMode === 'live' ? <GatewayStatus /> : null}
+    </PageSection>
+  );
+}
