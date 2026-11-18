@@ -1,23 +1,11 @@
 import { useEffect, useState } from 'react';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { ToggleButtonGroup, ToggleButton } from '@astryxdesign/core/ToggleButton';
-import { PriceMovementTimeline } from '../nodes/PriceMovementTimeline';
-import { AiRationaleRail } from '../nodes/AiRationaleRail';
-import { TrendChart } from '../nodes/TrendChart';
-import { Panel } from '../nodes/Panel';
 import { resolveTradableAsset } from '../../engine/tradableAsset';
 import { usePageStore } from '../../engine/stores/pageStore';
+import { useDataModeStore } from '../../engine/stores/dataModeStore';
 import { PageShell } from './PageShell';
-import { EntityPaneTitle } from './EntityPaneTitle';
-import { WatchToggleButton } from './WatchToggleButton';
-import { ShareAssetButton } from './ShareAssetButton';
-import { AssetOverviewTab } from './AssetOverviewTab';
-import { AnimatedListItem } from './AnimatedListItem';
-import { AssetFinancialsTab } from './AssetFinancialsTab';
-import { AssetAnalysisTab } from './AssetAnalysisTab';
-import { AssetEarningsTab } from './AssetEarningsTab';
-
-type AssetDetailTab = 'overview' | 'financials' | 'analysis' | 'earnings' | 'news' | 'historical-data';
+import { EntityDetailView, type AssetDetailTab } from './EntityDetailView';
+import { LiveEntityDetail } from './LiveEntityDetail';
 
 // Page (Phase 20 WO-1) — replaces the EntityDetail-driven page (Phase 16/
 // 19). Overview is a set of PREVIEW cards (AssetOverviewTab.tsx), each
@@ -35,7 +23,9 @@ export function EntityDetailPage() {
   const clearEntityDetailTarget = usePageStore((state) => state.clearEntityDetailTarget);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
 
-  const asset = selectedEntityId ? resolveTradableAsset(selectedEntityId) : undefined;
+  const isLive = useDataModeStore((state) => state.dataMode === 'live');
+
+  const asset = selectedEntityId && !isLive ? resolveTradableAsset(selectedEntityId) : undefined;
 
   const [activeTab, setActiveTab] = useState<AssetDetailTab>('overview');
 
@@ -50,6 +40,17 @@ export function EntityDetailPage() {
     }
   }, [entityDetailTarget, clearEntityDetailTarget]);
 
+  if (isLive && selectedEntityId) {
+    return (
+      <LiveEntityDetail
+        entityId={selectedEntityId}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onOpenRelated={openEntityDetail}
+      />
+    );
+  }
+
   if (!asset) {
     return (
       <PageShell title="Asset">
@@ -62,87 +63,12 @@ export function EntityDetailPage() {
   }
 
   return (
-    <PageShell
-      title={asset.name}
-      titleContent={<EntityPaneTitle id={asset.id} name={asset.name} symbol={asset.symbol} />}
-      // ToggleButtonGroup, not TabList (2026-08-23: pill buttons, no underline,
-      // selected = filled background, like Discover's category filter). Moved
-      // from under the title into its centre column 2026-11-07.
-      titleCenterContent={
-        <ToggleButtonGroup
-          label="Asset detail sections"
-          type="single"
-          value={activeTab}
-          onChange={(value) => setActiveTab((value ?? 'overview') as AssetDetailTab)}
-        >
-          <ToggleButton value="overview" label="Overview">
-            Overview
-          </ToggleButton>
-          <ToggleButton value="financials" label="Financials">
-            Financials
-          </ToggleButton>
-          {asset.analystConsensus && (
-            <ToggleButton value="analysis" label="Analysis">
-              Analysis
-            </ToggleButton>
-          )}
-          {asset.earningsHistory && (
-            <ToggleButton value="earnings" label="Earnings">
-              Earnings
-            </ToggleButton>
-          )}
-          <ToggleButton value="news" label="News">
-            News
-          </ToggleButton>
-          <ToggleButton value="historical-data" label="Historical Data">
-            Historical Data
-          </ToggleButton>
-        </ToggleButtonGroup>
-      }
-      titleEndContent={
-        <>
-          <ShareAssetButton name={asset.name} symbol={asset.symbol} />
-          <WatchToggleButton entityId={asset.id} name={asset.name} isAlwaysVisible />
-        </>
-      }
-    >
-      {activeTab === 'overview' && (
-        <AssetOverviewTab asset={asset} onOpenTab={setActiveTab} onOpenRelated={openEntityDetail} />
-      )}
-
-      {activeTab === 'financials' && <AssetFinancialsTab asset={asset} />}
-
-      {activeTab === 'analysis' && asset.analystConsensus && <AssetAnalysisTab asset={asset} />}
-
-      {activeTab === 'earnings' && asset.earningsHistory && <AssetEarningsTab asset={asset} />}
-
-      {activeTab === 'news' && (
-        <>
-          {asset.aiRationale && (
-            <AnimatedListItem index={0}>
-              <Panel title="Why is this moving?">
-                <AiRationaleRail summary={asset.aiRationale.summary} sources={asset.aiRationale.sources} asOf={asset.aiRationale.asOf} />
-              </Panel>
-            </AnimatedListItem>
-          )}
-          <AnimatedListItem index={1}>
-            <PriceMovementTimeline title="Notable price movement" entries={asset.priceMovementTimeline} />
-          </AnimatedListItem>
-        </>
-      )}
-
-      {activeTab === 'historical-data' && (
-        <AnimatedListItem index={0}>
-          <TrendChart
-            title="Price"
-            series={asset.trendChart.series}
-            periods={asset.trendChart.periods}
-            {...(asset.trendChart.intraday ? { intraday: asset.trendChart.intraday } : {})}
-            {...(asset.trendChart.intradayFine ? { intradayFine: asset.trendChart.intradayFine } : {})}
-            {...(asset.trendChart.compareSeries ? { compareSeries: asset.trendChart.compareSeries } : {})}
-          />
-        </AnimatedListItem>
-      )}
-    </PageShell>
+    <EntityDetailView
+      asset={asset}
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      onOpenRelated={openEntityDetail}
+      isLive={false}
+    />
   );
 }

@@ -2,17 +2,14 @@ import { useState } from 'react';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { AssetPriceHeader } from '../nodes/AssetPriceHeader';
 import { AssetKeyStatsTable } from './AssetKeyStatsTable';
-import { AnalystConsensus } from '../nodes/AnalystConsensus';
-import { EarningsHistoryChart } from '../nodes/EarningsHistoryChart';
-import { PriceMovementTimeline } from '../nodes/PriceMovementTimeline';
 import { KeyIssuesCard } from '../nodes/KeyIssuesCard';
-import { AiRationaleRail } from '../nodes/AiRationaleRail';
 import { TrendChart, periodLabel } from '../nodes/TrendChart';
 import { Panel } from '../nodes/Panel';
-import { PanelWithAction } from './PanelWithAction';
 import { RelatedEntitiesStrip } from './RelatedEntitiesStrip';
 import { StoriesAndAnalysisCard } from './StoriesAndAnalysisCard';
 import { AnimatedListItem } from './AnimatedListItem';
+import { AssetOverviewSideColumn } from './AssetOverviewSideColumn';
+import { AnalysisNotGenerated, NoLiveData } from './AnalysisNotGenerated';
 import type { TradableAsset } from '../../contracts/tradableAsset';
 import styles from './AssetOverviewTab.module.css';
 
@@ -26,6 +23,7 @@ interface AssetOverviewTabProps {
   asset: TradableAsset;
   onOpenTab: (tab: 'analysis' | 'earnings' | 'news') => void;
   onOpenRelated: (id: string) => void;
+  isLive: boolean;
 }
 
 // Phase 21 redesign: two-column layout. Originally built on Astryx's
@@ -61,7 +59,7 @@ interface AssetOverviewTabProps {
 // uses the same --space-16 padding .paneBody does, so the bleed math
 // still holds correctly with Panel reintroduced as the chart's direct
 // parent — verified live below, not assumed from the shared value.
-export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverviewTabProps) {
+export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated, isLive }: AssetOverviewTabProps) {
   const related = asset.related.map((entity) => ({
     id: entity.id,
     name: entity.name,
@@ -109,14 +107,18 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
                   </SegmentedControl>
                 }
               />
-              <TrendChart
-                series={asset.trendChart.series}
-                periods={asset.trendChart.periods}
-                activePeriod={activePeriod}
-                onPeriodChange={setActivePeriod}
-                {...(asset.trendChart.intraday ? { intraday: asset.trendChart.intraday } : {})}
-                {...(asset.trendChart.intradayFine ? { intradayFine: asset.trendChart.intradayFine } : {})}
-              />
+              {isLive && asset.trendChart.series.length === 0 ? (
+                <NoLiveData what="price history" />
+              ) : (
+                <TrendChart
+                  series={asset.trendChart.series}
+                  periods={asset.trendChart.periods}
+                  activePeriod={activePeriod}
+                  onPeriodChange={setActivePeriod}
+                  {...(asset.trendChart.intraday ? { intraday: asset.trendChart.intraday } : {})}
+                  {...(asset.trendChart.intradayFine ? { intradayFine: asset.trendChart.intradayFine } : {})}
+                />
+              )}
             </Panel>
           </AnimatedListItem>
 
@@ -124,12 +126,20 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
             <AssetKeyStatsTable title="Key statistics" stats={asset.keyStatsTable} />
           </AnimatedListItem>
 
-          {asset.keyIssues && asset.keyIssues.length > 0 && (
+          {asset.keyIssues && asset.keyIssues.length > 0 ? (
             <AnimatedListItem index={3} pageEnterOffset="mid">
               <Panel title="Key issues">
                 <KeyIssuesCard issues={asset.keyIssues} />
               </Panel>
             </AnimatedListItem>
+          ) : (
+            isLive && (
+              <AnimatedListItem index={3} pageEnterOffset="mid">
+                <Panel title="Key issues">
+                  <AnalysisNotGenerated />
+                </Panel>
+              </AnimatedListItem>
+            )
           )}
 
           {/* Paired row (2026-08-19, direct feedback: "Peers should move to
@@ -141,12 +151,18 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
               this round asked for, scoped to this local pair only, not
               the outer left/right split (that one stays independent-
               height on purpose, per its own 2026-08-15 comment). */}
-          {asset.priceMovementTimeline.length > 0 && (
+          {(asset.priceMovementTimeline.length > 0 || isLive) && (
             <AnimatedListItem index={4} pageEnterOffset="mid">
               <div className={styles.pairRow}>
-                <StoriesAndAnalysisCard entries={asset.priceMovementTimeline.slice(0, 4)} />
+                {asset.priceMovementTimeline.length > 0 && (
+                  <StoriesAndAnalysisCard entries={asset.priceMovementTimeline.slice(0, 4)} />
+                )}
                 <Panel title="Peers">
-                  <RelatedEntitiesStrip entities={related} onOpen={onOpenRelated} />
+                  {isLive && related.length === 0 ? (
+                    <NoLiveData what="peers" />
+                  ) : (
+                    <RelatedEntitiesStrip entities={related} onOpen={onOpenRelated} />
+                  )}
                 </Panel>
               </div>
             </AnimatedListItem>
@@ -154,43 +170,7 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated }: AssetOverv
         </div>
 
         <div className={styles.column}>
-          {asset.analystConsensus && (
-            <AnimatedListItem index={2} pageEnterOffset="mid">
-              <PanelWithAction title="Analyst consensus" actionLabel="See all" onAction={() => onOpenTab('analysis')}>
-                <AnalystConsensus consensus={asset.analystConsensus} />
-              </PanelWithAction>
-            </AnimatedListItem>
-          )}
-
-          {asset.earningsHistory && asset.earningsHistory.length > 0 && (
-            <AnimatedListItem index={3} pageEnterOffset="mid">
-              <PanelWithAction title="Earnings" actionLabel="See all" onAction={() => onOpenTab('earnings')} glow>
-                <EarningsHistoryChart points={asset.earningsHistory.slice(-4)} />
-              </PanelWithAction>
-            </AnimatedListItem>
-          )}
-
-          {asset.aiRationale && (
-            <AnimatedListItem index={4} pageEnterOffset="mid">
-              <PanelWithAction title="Why is this moving?" actionLabel="See all" onAction={() => onOpenTab('news')}>
-                <AiRationaleRail summary={asset.aiRationale.summary} sources={asset.aiRationale.sources} asOf={asset.aiRationale.asOf} />
-              </PanelWithAction>
-            </AnimatedListItem>
-          )}
-
-          {/* Moved from the left column (2026-08-19, direct feedback:
-              "Notable price movement should [move] to side pane [right]").
-              glow now lives on PanelWithAction itself, not on
-              PriceMovementTimeline (same-round follow-up, direct
-              feedback: "the bottom gradient should be applied to pane
-              (card) rather than component of timeline itself"). */}
-          {asset.priceMovementTimeline.length > 0 && (
-            <AnimatedListItem index={5} pageEnterOffset="mid">
-              <PanelWithAction title="Notable price movement" actionLabel="See all" onAction={() => onOpenTab('news')} glow>
-                <PriceMovementTimeline entries={asset.priceMovementTimeline.slice(0, 3)} />
-              </PanelWithAction>
-            </AnimatedListItem>
-          )}
+          <AssetOverviewSideColumn asset={asset} isLive={isLive} onOpenTab={onOpenTab} />
         </div>
       </div>
     </div>

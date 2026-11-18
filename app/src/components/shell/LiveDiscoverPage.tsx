@@ -1,0 +1,43 @@
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Text } from '@astryxdesign/core/Text';
+import { getMarketAssets } from '../../engine/assetDiscovery';
+import { CATEGORY_LABELS, getMockFilledAssets } from '../../engine/assetDiscoveryMock';
+import { useLiveMarketAssets } from '../../engine/liveData/liveMarketAssets';
+import { usePageStore } from '../../engine/stores/pageStore';
+import { AsyncState } from './AsyncState';
+import { DiscoverAssetsSection } from './DiscoverAssetsSection';
+import { PageSection } from './PageSection';
+import { PageShell } from './PageShell';
+
+const SKELETON_CARDS_PER_CATEGORY = 12;
+// Free-tier terms require visible attribution for CoinGecko data.
+const ATTRIBUTION = 'Data: CoinGecko';
+const CATEGORIES = Object.keys(CATEGORY_LABELS);
+const sampleAssets = getMockFilledAssets(getMarketAssets(), SKELETON_CARDS_PER_CATEGORY);
+
+// Live-mode Discover (Phase 22 WO-4b). The strips (movers, trending, newly
+// added) and "other tracked entities" are curated from the fictional
+// universe, not views of the live list, so they are not offered here.
+export function LiveDiscoverPage() {
+  const openEntityDetail = usePageStore((state) => state.openEntityDetail);
+  const { remote, retry } = useLiveMarketAssets(true);
+
+  return (
+    <PageShell title="Discover" scrollRestoreKey="entities">
+      <PageSection title="Highlights">
+        <EmptyState title="Not available in live mode" description="Movers, trending and newly added are curated from the demo universe." />
+      </PageSection>
+      <AsyncState remote={remote} sample={sampleAssets} onRetry={retry} emptyTitle="No live assets">
+        {(assets) => (
+          <DiscoverAssetsSection
+            assets={assets}
+            onOpenDetail={openEntityDetail}
+            categories={CATEGORIES}
+            emptyCategoryTitle="No live source for this category yet"
+          />
+        )}
+      </AsyncState>
+      <Text type="supporting">{ATTRIBUTION}</Text>
+    </PageShell>
+  );
+}

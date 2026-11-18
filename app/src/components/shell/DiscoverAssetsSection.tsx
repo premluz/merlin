@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { useScrollOverflow } from '@astryxdesign/core/hooks';
@@ -14,6 +15,9 @@ import styles from './DiscoverAssetsSection.module.css';
 interface DiscoverAssetsSectionProps {
   assets: MarketAsset[];
   onOpenDetail: (id: string) => void;
+  /** Live mode lists every category and states which ones have no source, instead of deriving them from the rows. */
+  categories?: string[];
+  emptyCategoryTitle?: string;
 }
 
 const ALL_CATEGORY = 'all';
@@ -69,8 +73,9 @@ function isView(value: unknown): value is View {
   return value === 'table' || value === 'grid';
 }
 
-export function DiscoverAssetsSection({ assets, onOpenDetail }: DiscoverAssetsSectionProps) {
-  const categories = useMemo(() => Array.from(new Set(assets.map((asset) => asset.category))), [assets]);
+export function DiscoverAssetsSection({ assets, onOpenDetail, categories: categoryOverride, emptyCategoryTitle }: DiscoverAssetsSectionProps) {
+  const derived = useMemo(() => Array.from(new Set(assets.map((asset) => asset.category))), [assets]);
+  const categories = categoryOverride ?? derived;
   const storedCategory = usePageStore((state) => state.pageUiState[PAGE_UI_KEY]?.category);
   const storedView = usePageStore((state) => state.pageUiState[PAGE_UI_KEY]?.view);
   const category = typeof storedCategory === 'string' ? storedCategory : ALL_CATEGORY;
@@ -97,7 +102,9 @@ export function DiscoverAssetsSection({ assets, onOpenDetail }: DiscoverAssetsSe
     <PageSection title="Discover Assets" actions={viewToggle} bordered={false}>
       <CategoryFilterScroller categories={categories} category={category} onChange={setCategory} />
 
-      {view === 'table' ? (
+      {emptyCategoryTitle !== undefined && filtered.length === 0 ? (
+        <EmptyState title={emptyCategoryTitle} />
+      ) : view === 'table' ? (
         <EntityAssetTable assets={filtered} onOpenDetail={onOpenDetail} {...(category !== ALL_CATEGORY ? { category } : {})} />
       ) : (
         <EntityAssetGrid assets={filtered} onOpenDetail={onOpenDetail} />

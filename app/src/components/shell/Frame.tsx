@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { Layout } from '@astryxdesign/core/Layout';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
@@ -6,25 +6,17 @@ import { type Theme } from '../ThemeSwitch/ThemeSwitch';
 import { WorkbenchTitleBar } from './WorkbenchTitleBar';
 import { WorkbenchRow } from './WorkbenchRow';
 import { MobileTopNav } from './MobileTopNav';
-import { InvestigationsPage } from './InvestigationsPage';
-import { EntitiesPage } from './EntitiesPage';
-import { WatchlistPage } from './WatchlistPage';
-import { MarketPulsePage } from './MarketPulsePage';
-import { PortfolioPage } from './PortfolioPage';
-import { AlertsPage } from './AlertsPage';
-import { ScreenerPage } from './ScreenerPage';
-import { SettingsPage } from './SettingsPage';
-import { EntityDetailPage } from './EntityDetailPage';
 import { Sidebar } from './Sidebar';
 import { useSessionStore } from '../../engine/stores/sessionStore';
 import { useArtifactStore } from '../../engine/stores/artifactStore';
-import { usePageStore, connectPageHistory, type Page } from '../../engine/stores/pageStore';
+import { usePageStore, connectPageHistory } from '../../engine/stores/pageStore';
 import { connectLiveChannel } from '../../engine/liveChannel';
 import { usePaneVisibility } from './usePaneVisibility';
 import { useHomeToPageSequence } from './useHomeToPageSequence';
 import { useSpecularPointer } from './useSpecularPointer';
 import { useUserSpacing, useUserTheme } from './useUserTheme';
 import { CommandMenu } from './CommandMenu';
+import { renderPage } from './PageOutlet';
 import layout from './Frame.module.css';
 
 // Mobile breakpoint (Phase 20, direct order overriding Phase 18 item 1's
@@ -45,31 +37,6 @@ const MOBILE_BREAKPOINT_QUERY = '(max-width: 768px)';
 // WorkbenchRow.tsx (extracted the same round MobilePaneModals/
 // MobileTopNav were, once mobile modal support pushed this file back
 // over the 200-line budget).
-
-function renderPage(page: Page): ReactNode {
-  switch (page) {
-    case 'investigations':
-      return <InvestigationsPage />;
-    case 'entities':
-      return <EntitiesPage />;
-    case 'watchlist':
-      return <WatchlistPage />;
-    case 'portfolio':
-      return <PortfolioPage />;
-    case 'alerts':
-      return <AlertsPage />;
-    case 'screener':
-      return <ScreenerPage />;
-    case 'settings':
-      return <SettingsPage />;
-    case 'market-pulse':
-      return <MarketPulsePage />;
-    case 'entity-detail':
-      return <EntityDetailPage />;
-    case 'home':
-      return null;
-  }
-}
 
 export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
   const [theme] = useState<Theme>(initialTheme);

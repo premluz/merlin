@@ -5,7 +5,6 @@
     "app/src/components/nodes/chartCraft.tsx": 240,
     "app/src/components/shell/EntitiesPage.tsx": 343,
     "app/src/components/shell/Frame.module.css": 378,
-    "app/src/components/shell/Frame.tsx": 201,
     "app/src/components/shell/PageShell.module.css": 293,
     "app/src/contracts/data.ts": 216,
     "app/src/contracts/tradableAsset.ts": 239,
