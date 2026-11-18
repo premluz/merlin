@@ -57,3 +57,11 @@ The rulings below are a digest, written to be shorter than the originals. If a d
 
 ## Session log
 (append below: date · scope · gate result · decisions · open items — keep each entry under ~10 lines; archive the log at each phase close)
+
+### 2026-11-18 · Phase 22 (live data seam) · GATE PASSED · CLOSED
+- Shipped: mcp-server `/data/*` gateway (CoinGecko keyless, cache, rate limit, stale-on-error, validated against `TradableAssetSchema`); persisted demo/live `dataMode` (Settings → Data); engine gateway client + `useRemoteData`; built-in `SkeletonMask`/`AsyncState`/`DataErrorState`/`StaleDataBanner`; live Discover + Entity Detail; `LiveModeUnavailable` on watchlist/portfolio/alerts/screener/market-pulse; "Live data" top-bar badge. Commits 8e19d0e, ac92941, 2defe3d.
+- Gate evidence: app vitest 95/95, mcp-server 16/16, tsc clean, lint:tokens + lint:structure ok, test:visual 247/247 (Storybook on :6017 — :6006 was Bastion's). In-browser script: live BTC detail renders real data; simulated gateway outage → "Gateway unreachable" + Retry recovers.
+- Approved by Prem this session: skullet built in, not a dependency; `aiRationale` optional in `TradableAsset`; `.ts` import extensions in the contract chain; `--skeleton-base/-highlight/-radius`; theme-file baseline +6 each; `mcp-server/vitest.config.ts`.
+- Open: live crypto with no 24h change shows 0% (`deltaRecent` required, pre-existing `?? 0` in EntityAssetGrid); live Discover error replaces the section title; live asset with no Analysis/Earnings tab may render a blank tab if that tab was active; "Live data" badge not shown on Home; live price header lacks thousands separators ($64501.00); SkeletonMask not taste-reviewed; Settings Data section not reviewed in browser. CoinGecko keyless terms need attribution (shown) and bar heavy commercial use.
+- Next (needs Prem): Phase 23 equities/news/consensus — Finnhub free key; Finnhub free tier likely lacks historical candles, verify and pick a second source.
+- Raw learnings: plain-Node mcp-server can only import app contracts whose relative imports carry `.ts` extensions; Astryx ClickableCard's overlay button reports "intercepted" to Playwright `.click()` — use `dispatchEvent('click')` in scripts.

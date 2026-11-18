@@ -199,19 +199,6 @@ The full phase blocks (S–1, 2–7, 8–8I, 9–21, with every work order, gate
 - A new phase order is added here as a short block (scope, gate, non-goals). When the phase closes, move its block to `archive/PHASES.md` in the same change that logs the close in `STATE.md`.
 - Every phase still ends at its gate: run `pnpm verify`, write the phase report, stop.
 
-### Phase 22 — Live data seam (ordered by Prem 2026-11-18)
-
-**Scope.** Merlin gains a second data mode. `demo` (default) is the fictional universe, unchanged. `live` serves real market data on the market surfaces only (Discover, Entity Detail first; Market Pulse, Watchlist, News, Screener in Phase 23). Everything else shows an honest "not available in live mode" empty state.
-- **Gateway = `mcp-server`.** It is the only process that talks to third-party APIs: `GET /data/*` routes under `mcp-server/src/data/`, keys from a local untracked `.env`, in-memory + disk cache, per-source rate limiting, stale-on-error. The browser never holds a key and never calls a third party. Free tiers only; no new dependencies (Node built-in `fetch`).
-- **Contracts stay the door.** The gateway normalizes upstream payloads into existing contracts (`TradableAsset`) plus `contracts/liveData.ts` (response/error envelope, list row). Upstream shapes never reach the app. A field with no real source is omitted or empty, never fabricated.
-- **App seam.** `engine/` owns fetching (same posture as `liveChannel.ts`): a data client that Zod-validates every response into a `RemoteData<T>` union (`loading | ready | empty | error`), and a persisted `dataMode` setting with a switch on the Settings page. Registry components stay pure (rule 6): loading/empty/error are rendered by shell-level wrappers around them.
-- **Loading skeletons are built in, not a dependency** (skullet's idea, not its package): the real component rendered with demo sample data under a CSS mask, on top of Astryx `Skeleton`/`EmptyState`/`Banner` (rule 5).
-- **Work orders.** WO-1 gateway + CoinGecko (keyless) adapter. WO-2 shell async-state primitives (skeleton mask, empty, error with retry). WO-3 `dataMode` setting + engine data client. WO-4 wire Entity Detail and Discover; live-mode empty states elsewhere.
-
-**Gate.** `pnpm verify` green; mcp-server and app vitest green; with the gateway running, a real crypto asset opens in Entity Detail in live mode; with the gateway stopped, the same page shows the error state with a working retry; demo mode is byte-identical to before (no visual baseline changes outside new stories).
-
-**Non-goals.** Equities and any keyed source (Phase 23). AI synthesis — `keyIssues`, `aiRationale`, generated scenes (later phase; live mode shows an empty state). On-chain wallets, Holdings, Portfolio/Risk. Hosted deployment. Migrating `entityDetail.ts` onto `TradableAsset`.
-
 ## 9. Session protocol
 
 Every session:
