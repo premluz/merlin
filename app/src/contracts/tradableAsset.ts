@@ -210,7 +210,7 @@ export type KeyIssue = z.infer<typeof KeyIssueSchema>;
 export const TradableAssetSchema = z.object({
   id: z.string().min(1),
   symbol: z.string().min(1),
-  name: z.string().min(1),
+  name: z.string().min(1), logoUrl: z.url({ protocol: /^https$/ }).optional(), // logoUrl: live only, https-only
   assetClass: AssetClassSchema,
   priceHeader: PriceHeaderSchema,
   trendChart: TrendChartSchema,

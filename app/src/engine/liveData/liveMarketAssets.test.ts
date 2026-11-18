@@ -22,6 +22,7 @@ describe("toMarketAsset", () => {
     const asset = toMarketAsset(FULL);
     expect(asset).toMatchObject({ id: "bitcoin", name: "Bitcoin", category: "crypto", type: LIVE_ASSET_TYPE, price: 67000.5 });
     expect(asset).toMatchObject({ marketCap: 1.3e12, volume: 2.5e10, delta24hPercent: -1.25, delta7dPercent: 4.5, deltaRecent: -1.25 });
+    expect(asset.logoUrl).toBe("https://example.test/btc.png");
     expect(asset.sparklinePoints).toEqual([{ x: "2026-11-17T00:00:00Z", y: 66000 }, { x: "2026-11-18T00:00:00Z", y: 67000.5 }]);
   });
 
@@ -29,7 +30,7 @@ describe("toMarketAsset", () => {
     const asset = toMarketAsset(BARE);
     expect(asset.id).toBe("tiny-coin");
     expect(asset.sparklinePoints).toEqual([]);
-    for (const key of ["marketCap", "volume", "delta24hPercent", "delta7dPercent", "yield", "intent"] as const) {
+    for (const key of ["marketCap", "volume", "delta24hPercent", "delta7dPercent", "yield", "intent", "logoUrl"] as const) {
       expect(key in asset).toBe(false);
     }
   });

@@ -26,6 +26,7 @@ export const CoinDetailSchema = z.object({
   id: z.string().min(1),
   symbol: z.string().min(1),
   name: z.string().min(1),
+  image: z.object({ small: z.string().nullable().optional(), large: z.string().nullable().optional() }).nullable().optional(),
   asset_platform_id: z.string().nullable().optional(),
   hashing_algorithm: z.string().nullable().optional(),
   categories: z.array(z.string().nullable()).optional(),

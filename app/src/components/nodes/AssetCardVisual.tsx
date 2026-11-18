@@ -23,6 +23,8 @@ export interface AssetCardVisualRow {
   // Absent when the source has no 24h change (live mode) — the delta is
   // omitted rather than shown as a fabricated 0%.
   deltaPercent?: number;
+  // Live mode only; absent keeps the placeholder mark.
+  logoUrl?: string;
 }
 
 // Extracted (Phase 21, 2026-08-30) from EntityAssetGrid.tsx's own
@@ -51,10 +53,14 @@ export interface AssetCardVisualRow {
 //
 // Delta reads as a bare percentage — no dollar figure (that survives only
 // on Entity Detail's own price header, which has the room for it).
-export function AssetCardVisual({ id, name, type, formattedValue, deltaPercent }: AssetCardVisualRow) {
+export function AssetCardVisual({ id, name, type, formattedValue, deltaPercent, logoUrl }: AssetCardVisualRow) {
   return (
     <div className={styles.cardContent}>
-      <AssetIdentity id={id} name={name} type={type} />
+      {logoUrl !== undefined ? (
+        <AssetIdentity id={id} name={name} type={type} logoUrl={logoUrl} />
+      ) : (
+        <AssetIdentity id={id} name={name} type={type} />
+      )}
       <div className={styles.priceRow}>
         <Text type="body" weight="semibold" hasTabularNumbers>
           {formattedValue}

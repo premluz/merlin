@@ -65,7 +65,11 @@ export function buildAssetCell(onOpenDetail: (id: string) => void, sortableHeade
         onClick={() => onOpenDetail(asset.id)}
         style={{ display: 'block', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
       >
-        <AssetIdentity id={asset.id} name={asset.name} type={asset.type} />
+        {asset.logoUrl !== undefined ? (
+          <AssetIdentity id={asset.id} name={asset.name} type={asset.type} logoUrl={asset.logoUrl} />
+        ) : (
+          <AssetIdentity id={asset.id} name={asset.name} type={asset.type} />
+        )}
       </button>
     ),
   };

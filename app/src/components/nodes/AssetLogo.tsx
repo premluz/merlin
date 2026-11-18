@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import styles from './AssetLogo.module.css';
 
-const VIZ_TOKENS = ['--viz-1', '--viz-2', '--viz-3', '--viz-4', '--viz-5', '--viz-6'] as const;
+// Matches the six --viz-N swatch rules in AssetLogo.module.css.
+const VIZ_SWATCH_COUNT = 6;
 
 function hashToIndex(id: string, length: number): number {
   let hash = 0;
@@ -65,10 +67,7 @@ const LOGO_FILES = [
 // 'large' is Entity Detail's own identity header, sized up per the
 // architect's own ruling (reuse AssetLogo.tsx, not new per-asset
 // artwork) rather than a new component.
-const SIZES = {
-  default: { box: 'var(--space-32)', mark: 'var(--space-24)' },
-  large: { box: 'var(--space-48)', mark: 'var(--space-32)' },
-} as const;
+const SIZES = { default: styles.default ?? '', large: styles.large ?? '' } as const;
 
 // Exported so other logo surfaces (the stacked Avatar group on Market Pulse)
 // show the same mark an entity has everywhere else.
@@ -76,53 +75,42 @@ export function assetLogoSrc(id: string): string {
   return `/logos/${LOGO_FILES[hashToIndex(id, LOGO_FILES.length)]}`;
 }
 
-export function AssetLogo({ id, size = 'default' }: { id: string; size?: keyof typeof SIZES }) {
-  const [failed, setFailed] = useState(false);
-  const { box, mark } = SIZES[size];
+interface AssetLogoProps {
+  id: string;
+  size?: keyof typeof SIZES;
+  // Real remote logo (live mode). When present it replaces the placeholder
+  // mark, and a load failure shows the neutral swatch rather than a fake
+  // placeholder brand mark on a real asset.
+  src?: string;
+}
 
-  if (failed) {
-    const token = VIZ_TOKENS[hashToIndex(id, VIZ_TOKENS.length)];
-    return (
-      <div
-        style={{
-          width: box,
-          height: box,
-          borderRadius: 'var(--radius-8)',
-          background: `var(${token})`,
-          flexShrink: 0,
-        }}
-      />
-    );
+export function AssetLogo({ id, size = 'default', src }: AssetLogoProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const effectiveSrc = src ?? assetLogoSrc(id);
+  const sizeClass = SIZES[size];
+
+  if (failedSrc === effectiveSrc) {
+    return <div className={`${sizeClass} ${styles.fallback ?? ''}`} data-viz={hashToIndex(id, VIZ_SWATCH_COUNT)} />;
   }
+
+  const handleError = () => {
+    if (src !== undefined) console.error(`AssetLogo: failed to load logo for "${id}" from ${src}`);
+    setFailedSrc(effectiveSrc);
+  };
 
   // Outer box stays the same 32x32 slot the swatch fallback uses (layout
   // consistency across grid/table/strip rows); the mark itself renders at
-  // 24x24, centered inside it — these are generic external SVGs of
-  // varying internal padding/aspect ratio, so sizing down with breathing
-  // room (objectFit: contain, never cropped) reads cleaner than stretching
-  // edge-to-edge.
+  // 24x24, centered inside it — placeholders are SVGs of varying padding
+  // and real logos are rasters of varying padding, so sizing down with
+  // breathing room (object-fit: contain, never cropped) reads cleaner than
+  // stretching edge-to-edge.
   return (
-    <div
-      style={{
-        width: box,
-        height: box,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-      }}
-    >
-      <img
-        src={assetLogoSrc(id)}
-        alt=""
-        style={{
-          width: mark,
-          height: mark,
-          borderRadius: 'var(--radius-8)',
-          objectFit: 'contain',
-        }}
-        onError={() => setFailed(true)}
-      />
+    <div className={`${sizeClass} ${styles.box ?? ''}`}>
+      {src !== undefined ? (
+        <img className={styles.mark ?? ''} src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={handleError} />
+      ) : (
+        <img className={styles.mark ?? ''} src={effectiveSrc} alt="" onError={handleError} />
+      )}
     </div>
   );
 }

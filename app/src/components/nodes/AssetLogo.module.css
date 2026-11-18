@@ -1,0 +1,43 @@
+/* Box/mark sizes live on the size classes as custom properties so the one
+   .box/.mark/.fallback rule set serves both sizes. */
+.default {
+  --logo-box: var(--space-32);
+  --logo-mark: var(--space-24);
+}
+
+.large {
+  --logo-box: var(--space-48);
+  --logo-mark: var(--space-32);
+}
+
+.box {
+  width: var(--logo-box);
+  height: var(--logo-box);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mark {
+  width: var(--logo-mark);
+  height: var(--logo-mark);
+  border-radius: var(--radius-8);
+  object-fit: contain;
+}
+
+.fallback {
+  width: var(--logo-box);
+  height: var(--logo-box);
+  border-radius: var(--radius-8);
+  flex-shrink: 0;
+}
+
+/* Per-id swatch colour, picked by hash in AssetLogo.tsx and exposed as a
+   data attribute so no inline style is needed. */
+.fallback[data-viz='0'] { background: var(--viz-1); }
+.fallback[data-viz='1'] { background: var(--viz-2); }
+.fallback[data-viz='2'] { background: var(--viz-3); }
+.fallback[data-viz='3'] { background: var(--viz-4); }
+.fallback[data-viz='4'] { background: var(--viz-5); }
+.fallback[data-viz='5'] { background: var(--viz-6); }

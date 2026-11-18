@@ -32,6 +32,7 @@ export function toMarketAsset(row: LiveAssetSummary): MarketAsset {
     ...(row.volume24h !== undefined ? { volume: row.volume24h } : {}),
     ...(row.changePct24h !== undefined ? { delta24hPercent: row.changePct24h } : {}),
     ...(row.changePct7d !== undefined ? { delta7dPercent: row.changePct7d } : {}),
+    ...(row.logoUrl !== undefined ? { logoUrl: row.logoUrl } : {}),
   };
 }
 

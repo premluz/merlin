@@ -33,6 +33,7 @@ export interface MarketAsset {
   delta24hPercent?: number; // 24h price % for crypto/stocks
   delta7dPercent?: number; // 7d price % for crypto/stocks
   sparklinePoints: SeriesPoint[];
+  logoUrl?: string; // live mode only; demo assets keep the placeholder mark
 }
 
 // Entities that carry a real yield-volatility series (asset-discovery's own

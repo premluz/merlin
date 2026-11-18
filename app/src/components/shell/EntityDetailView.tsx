@@ -40,7 +40,13 @@ export function EntityDetailView({ asset, activeTab: requestedTab, onTabChange, 
   return (
     <PageShell
       title={asset.name}
-      titleContent={<EntityPaneTitle id={asset.id} name={asset.name} symbol={asset.symbol} />}
+      titleContent={
+        asset.logoUrl !== undefined ? (
+          <EntityPaneTitle id={asset.id} name={asset.name} symbol={asset.symbol} logoUrl={asset.logoUrl} />
+        ) : (
+          <EntityPaneTitle id={asset.id} name={asset.name} symbol={asset.symbol} />
+        )
+      }
       // ToggleButtonGroup, not TabList (2026-08-23: pill buttons, no underline,
       // selected = filled background, like Discover's category filter). Moved
       // from under the title into its centre column 2026-11-07.

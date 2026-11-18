@@ -47,6 +47,16 @@ describe("normalizeCoin", () => {
     expect(usdt.priceMovementTimeline).toEqual([]);
   });
 
+  it.each(["bitcoin", "tether"])("%s carries the https logo from image.large", (coin) => {
+    const logo = detail(coin).logoUrl;
+    expect(logo).toMatch(/^https:\/\/.+\/large\//);
+  });
+
+  it("omits logoUrl when the coin has no image", () => {
+    const raw = CoinDetailSchema.parse({ ...(fixture("coin-bitcoin.json") as object), image: null });
+    expect("logoUrl" in normalizeCoin(raw, MarketChartSchema.parse(fixture("chart-bitcoin.json")))).toBe(false);
+  });
+
   it("produces one unique, ordered point per day", () => {
     for (const coin of ["bitcoin", "tether"]) {
       const days = detail(coin).trendChart.series.map((p) => p.t);

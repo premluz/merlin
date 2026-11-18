@@ -12,10 +12,10 @@ import styles from './EntityPaneTitle.module.css';
 // separate from the plain-string `title` every other page still uses) —
 // this is the ONE place on the page the entity's name/ticker render,
 // not a second instance further down.
-export function EntityPaneTitle({ id, name, symbol }: { id: string; name: string; symbol: string }) {
+export function EntityPaneTitle({ id, name, symbol, logoUrl }: { id: string; name: string; symbol: string; logoUrl?: string }) {
   return (
     <div className={styles.root}>
-      <AssetLogo id={id} />
+      {logoUrl !== undefined ? <AssetLogo id={id} src={logoUrl} /> : <AssetLogo id={id} />}
       <div className={styles.textColumn}>
         <Text type="large" weight="semibold" display="block" className={styles.name}>
           {name}

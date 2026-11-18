@@ -107,6 +107,11 @@ function requireNumber(v: number | null | undefined, field: string, id: string):
   return v;
 }
 
+function logoOf(coin: CoinDetail): string | undefined {
+  // Only https URLs pass TradableAssetSchema; anything else is dropped, not rewritten.
+  return [coin.image?.large, coin.image?.small].find((u): u is string => typeof u === "string" && u.startsWith("https://"));
+}
+
 export function normalizeCoin(coin: CoinDetail, chart: MarketChart): TradableAsset {
   const m = coin.market_data;
   const description = stripHtml(coin.description?.en ?? "");
@@ -114,10 +119,12 @@ export function normalizeCoin(coin: CoinDetail, chart: MarketChart): TradableAss
   if (!description || !asOf) {
     throw new GatewayError("invalid-upstream-shape", `${COINGECKO_SOURCE}: ${coin.id} lacks description or timestamp`, COINGECKO_SOURCE);
   }
+  const logoUrl = logoOf(coin);
   return {
     id: coin.id,
     symbol: coin.symbol.toUpperCase(),
     name: coin.name,
+    ...(logoUrl !== undefined ? { logoUrl } : {}),
     assetClass: "crypto-native" as const,
     priceHeader: {
       lastPrice: requireNumber(m.current_price?.usd, "current_price", coin.id),
