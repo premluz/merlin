@@ -6,7 +6,14 @@ import type { RingChartProps } from '../../contracts/props/ring-chart';
 const VIEW_SIZE = 100;
 const CENTER = VIEW_SIZE / 2;
 const OUTER_RADIUS = 42;
-const INNER_RADIUS = 26;
+// Thinner band and separated segments (2026-11-12, same pass as the gauges
+// in ringGeometry.ts): segments are parted by a gap of bare surface and
+// slightly rounded, replacing the hairline outline that used to divide
+// them. A gap separates two neighbouring tones of the same hue far better
+// than a line drawn over both.
+const INNER_RADIUS = 30;
+const SEGMENT_GAP_ANGLE = 0.045;
+const SEGMENT_CORNER_RADIUS = 2;
 
 const SEGMENT_COLORS = ['var(--accent-signal)', 'var(--viz-2)', 'var(--viz-3)', 'var(--viz-4)', 'var(--viz-5)', 'var(--viz-6)'];
 
@@ -15,7 +22,7 @@ interface Row {
   value: number;
 }
 
-const arcGenerator = arc();
+const arcGenerator = arc().cornerRadius(SEGMENT_CORNER_RADIUS);
 
 // "How does this total break down across a handful of categories, at a
 // glance, in a compact card?" (node-vocabulary.md, Phase 12) — extends
@@ -39,6 +46,8 @@ export function RingChart({ title, data, labelColumn, valueColumn, valueSuffix }
 
   const pieGenerator = pie<Row>()
     .value((row) => row.value)
+    // A lone segment is a full ring: no neighbour, so no gap to cut into it.
+    .padAngle(rows.length > 1 ? SEGMENT_GAP_ANGLE : 0)
     .sort(null);
   const arcs = pieGenerator(rows);
 
@@ -60,6 +69,7 @@ export function RingChart({ title, data, labelColumn, valueColumn, valueSuffix }
                 outerRadius: OUTER_RADIUS,
                 startAngle: segment.startAngle,
                 endAngle: segment.endAngle,
+                padAngle: segment.padAngle,
               });
               // --edge stroke between segments (architect-ordered,
               // merlin-theme-token skill promotion): --accent-signal can
@@ -73,8 +83,6 @@ export function RingChart({ title, data, labelColumn, valueColumn, valueSuffix }
                   key={rows[index]?.label}
                   d={path ?? ''}
                   fill={SEGMENT_COLORS[index % SEGMENT_COLORS.length]}
-                  stroke="var(--edge)"
-                  strokeWidth={0.6}
                 >
                   <title>{`${rows[index]?.label}: ${rows[index]?.value}${valueSuffix ?? ''}`}</title>
                 </path>

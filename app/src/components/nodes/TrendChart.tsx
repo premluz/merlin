@@ -318,19 +318,14 @@ export function TrendChart({
   };
 
   const trendColor = directionalColor(slicedPrimary);
-  // Auto-scaled Y domain for every zoomed period, not just 1H/24H
-  // (broadened 2026-08-22, direct feedback: "south bow 7d 1m 1y look
-  // similar flat" — the SAME root cause as 1H/24H's original flatness:
-  // ChartBleedAxes' domain={[0, 'auto']} is a ratified, direct-feedback
-  // design law ("the X-axis line should sit at Y=0"), correct for MAX
-  // (the full ~85-day history, the one view that actually spans down
-  // near the low end of that 0-baseline range) but wrong for any
-  // narrower slice — a ~$40 price plotted against a 0-anchored axis
-  // visually compresses real daily movement into a near-flat line
-  // regardless of whether the underlying data is hourly or daily
-  // resolution. Every period except MAX now requests the auto-scaled
-  // domain; MAX alone keeps the 0-anchored axis this law described.
-  const isZoomedPeriod = activePeriod !== 'MAX';
+  // Y domain is scaled to the data on EVERY period, MAX included
+  // (2026-11-12, direct order to close the craft gap to the Mercury/Fey
+  // references). This retires the "X-axis line sits at Y=0" rule MAX alone
+  // still followed: a ~$40 price drawn on a zero-anchored axis spends two
+  // thirds of the plot on empty space and flattens three months of movement
+  // into a near-straight line — the single biggest reason the hero chart
+  // read as lifeless. The other periods have auto-scaled since 2026-08-22
+  // for the same reason.
 
   return (
     // Pane-level glow (Phase 21 amendment, 2026-08-15): colored by the
@@ -386,7 +381,7 @@ export function TrendChart({
             data={data}
             bleed
             {...(bleedHeight !== undefined ? { bleedHeight } : {})}
-            yAutoScale={isZoomedPeriod}
+            yAutoScale
             xTicks={xTicks}
             xTickFormatter={xTickFormatter}
           />

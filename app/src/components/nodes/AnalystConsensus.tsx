@@ -22,12 +22,17 @@ import styles from './AnalystConsensus.module.css';
 // gives its background (--color-background-green/-red, ~20% alpha of the
 // base hue, confirmed by reading Badge's source), not the brighter
 // small-text variant; theme.default.css's own comment on --delta-up-bg
-// has the full reasoning. Neutral stays --viz-2 (no natural third delta
-// color for a "no opinion" segment).
+// has the full reasoning. Bearish/bullish moved to the -soft pair
+// (2026-11-12): at -bg strength the three segments were indistinguishable.
+// Neutral is --viz-neutral since 2026-11-12 (was
+// --viz-2): a SOLID series colour between two toned-down tints made "no
+// opinion" the loudest thing in the card — direct feedback, it stood out
+// most on the whole page. A neutral-ink tint at the same weight as its
+// neighbours lets the two opinions carry the bar.
 const SEGMENT_TOKENS = {
-  bearish: 'var(--delta-down-bg)',
-  neutral: 'var(--viz-2)',
-  bullish: 'var(--delta-up-bg)',
+  bearish: 'var(--delta-down-soft)',
+  neutral: 'var(--viz-neutral)',
+  bullish: 'var(--delta-up-soft)',
 } as const;
 
 // "What do outside analysts collectively think, and where does the current

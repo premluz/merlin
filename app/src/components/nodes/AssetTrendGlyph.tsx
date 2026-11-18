@@ -134,7 +134,7 @@ export function AssetTrendGlyph({ isUp, variant, points, seed }: AssetTrendGlyph
   // direct feedback: "trigger animation as item enters viewport or is on
   // landing"). One-shot: isVisible only ever flips false → true.
   //
-  // The reveal itself is chartReveal.module.css's shared wipe (2026-11-12)
+  // The reveal itself is chartReveal.module.css's shared settle (2026-11-12)
   // — it replaced a stroke-dashoffset draw that needed the path's real
   // length measured in the DOM and rescaled on every resize, and that still
   // ran out of step with the fill beside it. One clip over both paths needs
@@ -234,7 +234,7 @@ export function AssetTrendGlyph({ isUp, variant, points, seed }: AssetTrendGlyph
         <SoftAreaGradient id={gradientId} color={color} />
         {isInline && <EdgeFadeMask id={maskId} width={width} height={height} />}
       </defs>
-      <g className={isVisible ? revealStyles.wipe : revealStyles.pending}>
+      <g className={isVisible ? revealStyles.settle : revealStyles.pending}>
         <path d={paths.area} fill={`url(#${gradientId})`} {...(isInline ? { mask: `url(#${maskId})` } : {})} />
         <path d={paths.line} fill="none" stroke={color} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
       </g>

@@ -1,0 +1,22 @@
+{
+  "size": {
+    "app/src/components/nodes/AssetTrendGlyph.tsx": 244,
+    "app/src/components/nodes/TrendChart.tsx": 393,
+    "app/src/components/nodes/chartCraft.tsx": 240,
+    "app/src/components/shell/EntitiesPage.tsx": 343,
+    "app/src/components/shell/Frame.module.css": 378,
+    "app/src/components/shell/Frame.tsx": 201,
+    "app/src/components/shell/PageShell.module.css": 293,
+    "app/src/contracts/data.ts": 216,
+    "app/src/contracts/tradableAsset.ts": 239,
+    "app/src/registry/registry.ts": 222,
+    "app/src/theme/theme.default.css": 950,
+    "app/src/theme/theme.glass-light.css": 420,
+    "app/src/theme/theme.glass.css": 360,
+    "app/src/theme/theme.ops-dark.css": 360,
+    "app/src/theme/theme.safe-one.css": 331,
+    "app/src/theme/tokens.base.css": 285
+  },
+  "layers": [],
+  "stories": []
+}

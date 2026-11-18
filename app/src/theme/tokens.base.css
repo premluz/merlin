@@ -134,12 +134,6 @@
   --duration-200: 200ms;
   --duration-320: 320ms;
   --duration-480: 480ms;
-  /* 800 added 2026-11-12 (direct feedback: the detail chart's entrance read
-     "linear, chaotic" rather than "calm, deliberate, eased") — a chart
-     drawing itself in is a one-off explanatory beat, not a UI reaction, so
-     it gets a longer step than the 480ms every reactive transition tops
-     out at. */
-  --duration-800: 800ms;
   --duration-5250: 5250ms;
   /* 1600 added 2026-09-06 — every existing step covers a UI transition
      (enter/exit/stagger/chart-reveal), none long enough for a genuinely
@@ -155,12 +149,6 @@
   /* Exits accelerate away (motion-brief.md §3): leaving should speed up, not
      settle — ease-standard/decel both decelerate into the end. */
   --ease-accel: cubic-bezier(.4, 0, 1, 1);
-  /* Symmetric in-out for something that travels ACROSS the screen at a
-     readable pace (a chart line drawing left to right): a soft start, a
-     steady middle, a soft landing. Every curve above is front-loaded — on a
-     wipe that shows most of the chart in the first few frames and then
-     crawls, which is what read as abrupt. */
-  --ease-draw: cubic-bezier(.65, 0, .35, 1);
   /* Critically damped spring as a timing curve (motion-brief.md §3, "spring
      feel without a library"): x(t) = 1 − e^(−ωt)·(1 + (ω − v0)·t) with
      ω = 8.901, v0 = 0.7ω, so x(1) ≈ .9995, it never overshoots, and it opens
@@ -178,6 +166,10 @@
      fades in. */
   --motion-materialize-scale: .985;
   --motion-materialize-blur: var(--blur-8);
+  /* How much of a chart is still left to move when its entrance starts
+     (2026-11-12): a line's last stretch of width, a bar's last stretch of
+     height. The rest is already in place and only fades in. */
+  --motion-chart-settle: 12%;
 
   /* Z-depth: shadow paired with blur step */
   --shadow-z0: none;
@@ -287,5 +279,6 @@
     --motion-recede: 1;
     --motion-materialize-scale: 1;
     --motion-materialize-blur: 0px;
+    --motion-chart-settle: 0%;
   }
 }

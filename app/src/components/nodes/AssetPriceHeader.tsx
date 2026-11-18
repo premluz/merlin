@@ -30,12 +30,16 @@ export function AssetPriceHeader({
   periodSelector,
 }: AssetPriceHeaderProps & { periodSelector?: ReactNode }) {
   const isUp = changeAbs >= 0;
+  // Whole and fractional parts set apart (2026-11-12, reference: Mercury) —
+  // the eye wants the magnitude first; the cents are detail.
+  const [whole = '0', cents = '00'] = lastPrice.toFixed(2).split('.');
   return (
     <div className={styles.root}>
       <div className={styles.priceRow}>
         <div className={styles.priceRowStart}>
           <Text type="display-2" hasTabularNumbers>
-            ${lastPrice.toFixed(2)}
+            ${whole}
+            <span className={styles.cents}>.{cents}</span>
           </Text>
           <Text type="body" weight="medium" hasTabularNumbers className={isUp ? styles.deltaOk : styles.deltaAlert}>
             {formatDelta(changeAbs, changePct)}

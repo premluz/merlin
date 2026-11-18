@@ -5,6 +5,8 @@ import type { EarningsHistoryChartProps } from '../../contracts/props/earnings-h
 import { EarningsSurpriseDots } from './EarningsSurpriseDots';
 import styles from './EarningsHistoryChart.module.css';
 
+const ESTIMATE_DASH = '4 4';
+
 function formatDelta(value: number): string {
   const sign = value >= 0 ? '+' : '';
   return `${sign}${value.toFixed(2)}`;
@@ -75,6 +77,10 @@ export function EarningsHistoryChart({ title, points, variant }: EarningsHistory
             name="EPS estimate"
             stroke="var(--viz-2)"
             strokeWidth={1.5}
+            // Dashed (2026-11-12): estimate and actual run close together at
+            // similar weight; the dash marks the estimate as the projection
+            // and separates the two even where they overlap.
+            strokeDasharray={ESTIMATE_DASH}
             dot={false}
             isAnimationActive={false}
           />

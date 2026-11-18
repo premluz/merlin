@@ -6,7 +6,7 @@
   display: block;
 }
 
-/* The reveal lives in chartReveal.module.css since 2026-11-12 — one wipe
+/* The reveal lives in chartReveal.module.css since 2026-11-12 — one settle
    shared with TimeSeries, replacing this file's own dashoffset line draw
    and its separate area clip (see that file for why the pair read as
    chaotic). */

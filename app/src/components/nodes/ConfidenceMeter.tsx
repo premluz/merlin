@@ -1,15 +1,10 @@
-import { arc } from 'd3-shape';
+import { RING_CENTER as CENTER, RING_VIEW_SIZE as VIEW_SIZE, ringFillPath, ringTrackPath } from './ringGeometry';
 import { Text } from '@astryxdesign/core/Text';
 import { confidenceQualifier } from '../../contracts/thinking';
 import type { ConfidenceMeterProps } from '../../contracts/props/confidence-meter';
 
 type Qualifier = ReturnType<typeof confidenceQualifier>;
 
-const VIEW_SIZE = 100;
-const CENTER = VIEW_SIZE / 2;
-const OUTER_RADIUS = 42;
-const INNER_RADIUS = 32;
-const FULL_TURN = 2 * Math.PI;
 
 // Same tokens RingGauge's own tone map uses (Phase 12) — high/moderate/low
 // carry the same success/accent/warning meaning the old ProgressBar
@@ -18,10 +13,9 @@ const FULL_TURN = 2 * Math.PI;
 const QUALIFIER_TO_TOKEN: Record<Qualifier, string> = {
   high: 'var(--accent-ok)',
   moderate: 'var(--accent-signal)',
-  low: 'var(--accent-warn)',
+  low: 'var(--accent-warn-mark)',
 };
 
-const arcGenerator = arc();
 
 // Circular gauge (2026-07-27, direct order — supersedes this node's prior
 // "restrained horizontal gauge... never a gimmick dial" law, node-
@@ -41,9 +35,8 @@ export function ConfidenceMeter({ label, value, hideCaption }: ConfidenceMeterPr
   const qualifier = confidenceQualifier(value);
   const ratio = Math.min(Math.max(value, 0), 1);
   const percent = Math.round(value * 100);
-  const trackPath = arcGenerator({ innerRadius: INNER_RADIUS, outerRadius: OUTER_RADIUS, startAngle: 0, endAngle: FULL_TURN }) ?? '';
-  const fillPath =
-    ratio > 0 ? arcGenerator({ innerRadius: INNER_RADIUS, outerRadius: OUTER_RADIUS, startAngle: 0, endAngle: ratio * FULL_TURN }) : null;
+  const trackPath = ringTrackPath();
+  const fillPath = ringFillPath(ratio);
 
   return (
     <div style={{ display: 'grid', gap: 'var(--space-8)', justifyItems: 'center' }}>

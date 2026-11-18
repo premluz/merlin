@@ -1,30 +1,43 @@
-/* One reveal for every chart that draws itself in (2026-11-12, direct
-   feedback: the detail chart's entrance read "linear, chaotic" instead of
-   "calm, deliberate, eased"). A left-to-right wipe, run by the compositor's
-   own clock from two tokens.
+/* One chart entrance for every chart that animates itself in: a SETTLE,
+   not a draw (2026-11-12, direct order: "just the final stage of movement,
+   not the entire draw"). The chart arrives already almost complete and
+   only the last stretch moves — a line finishes its last
+   --motion-chart-settle of width, a bar its last --motion-chart-settle of
+   height — while it fades in. A full left-to-right draw makes the reader
+   wait to see data that already exists; the settle keeps the sense of the
+   chart arriving and lands it in under half a second. Run by the
+   compositor's own clock from tokens.
 
-   What it replaces, and why each was the problem:
-   - TimeSeries let recharts animate the area from JavaScript. That restarts
-     whenever the points change (a container resize, a period switch), and
-     it runs on the main thread during the one moment — mount — when the
-     main thread is busiest.
-   - AssetTrendGlyph drew its line by stroke-dashoffset (progress along the
-     PATH) and its fill by clip-path (progress along X). On a wiggly series
-     those two disagree: the line stalls on every steep segment while the
-     fill keeps moving.
-   A single clip on a shared ancestor moves line and fill together, by
-   construction.
+   History, so it is not reintroduced: TimeSeries once let recharts animate
+   from JavaScript (restarted on every resize/period change, ran on the
+   main thread at mount), and AssetTrendGlyph once drew its line by
+   stroke-dashoffset while clipping its fill separately (the two ran out of
+   step). One clip on a shared ancestor moves line and fill together.
 
-   No `forwards`: once the animation ends the clip is gone entirely, so
-   nothing stays clipped (a stroke's own half-width at the series' peak
-   would be, under a permanent inset(0)). */
-@keyframes merlin-chart-wipe {
+   No `forwards`: once the animation ends the clip and transform are gone
+   entirely, so nothing stays clipped (a stroke's half-width at the series'
+   peak would be, under a permanent inset). */
+@keyframes merlin-chart-settle {
   from {
-    clip-path: inset(0 100% 0 0);
+    clip-path: inset(0 var(--motion-chart-settle) 0 0);
+    opacity: 0;
   }
 
   to {
     clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@keyframes merlin-bar-settle {
+  from {
+    transform: scaleY(calc(100% - var(--motion-chart-settle)));
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
 
@@ -38,36 +51,46 @@
   }
 }
 
-/* Mounted but not yet on screen: held hidden, so it reveals when it arrives
-   instead of having already played out of sight. */
+/* Mounted but not yet on screen: held at the settle's start, so it plays
+   when it arrives instead of having already played out of sight. */
 .pending {
-  clip-path: inset(0 100% 0 0);
+  clip-path: inset(0 var(--motion-chart-settle) 0 0);
+  opacity: 0;
 }
 
-.wipe {
-  animation: merlin-chart-wipe var(--motion-chart-reveal-duration) var(--motion-chart-reveal-ease) backwards;
+.settle {
+  animation: merlin-chart-settle var(--motion-chart-reveal-duration) var(--motion-chart-reveal-ease) backwards;
 }
 
-/* recharts' own series layers, reached by its class names — it owns that
-   markup, so there is no element of ours to put a class on. The delay lets
-   the page finish arriving first: two things easing in at once, at
-   different paces, is most of what "chaotic" was. */
+/* recharts' own series and bar layers, reached by its class names — it
+   owns that markup, so there is no element of ours to put a class on. The
+   delay lets the surrounding page finish arriving first. */
 .seriesScope :global(.recharts-area),
 .seriesScope :global(.recharts-line) {
-  animation: merlin-chart-wipe var(--motion-chart-reveal-duration) var(--motion-chart-reveal-ease) var(--motion-enter-duration) backwards;
+  animation: merlin-chart-settle var(--motion-chart-reveal-duration) var(--motion-chart-reveal-ease) var(--motion-chart-reveal-delay) backwards;
 }
 
-/* Reduced motion: nothing travels. The chart still arrives — as a short
-   fade, which is not motion. */
+/* Bars rise from their own baseline: fill-box makes each bar its own
+   transform reference, so origin-bottom is that bar's foot, not the
+   chart's. Positive values only — a bar hanging below the axis would grow
+   the wrong way; no chart that opts in carries negatives today. */
+.barScope :global(.recharts-bar-rectangle) {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: merlin-bar-settle var(--motion-chart-reveal-duration) var(--motion-chart-reveal-ease) var(--motion-chart-reveal-delay) backwards;
+}
+
+/* Reduced motion: nothing travels or grows. The chart still arrives — as a
+   short fade, which is not motion. */
 @media (prefers-reduced-motion: reduce) {
   .pending {
     clip-path: none;
-    opacity: 0;
   }
 
-  .wipe,
+  .settle,
   .seriesScope :global(.recharts-area),
-  .seriesScope :global(.recharts-line) {
+  .seriesScope :global(.recharts-line),
+  .barScope :global(.recharts-bar-rectangle) {
     animation: merlin-chart-fade var(--motion-enter-duration) var(--motion-enter-ease) backwards;
   }
 }

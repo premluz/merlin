@@ -29,7 +29,7 @@
   }
 }
 
-/* Each side gets its own top-left glow (glow.module.css) matching its
+/* Each side gets its own glow (glow.module.css; bottom edge since 2026-11-12) matching its
    badge color — padding here keeps content clear of the glow's own edge
    treatment, matching Panel's own 16px padding exactly (Astryx Card's
    padding={4} step = --spacing-4 = 16px, confirmed via Astryx's own

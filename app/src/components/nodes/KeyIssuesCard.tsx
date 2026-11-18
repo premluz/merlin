@@ -37,6 +37,10 @@ import styles from './KeyIssuesCard.module.css';
 // added that scale") — this file was cited by name as still on
 // glow.module.css's own --tint-strong default when that token was first
 // introduced (2026-08-17); now matches TrendChart's own strength.
+// Glow position moved top-left → bottom (2026-11-12, direct order: "bottom
+// highlight of the pane, bottom glow, not the top-left corner") — this
+// reverses the 2026-11-06 removal noted above; the panes now light from
+// the same edge as the trend chart and every glowing Panel.
 export function KeyIssuesCard({ title, issues }: KeyIssuesCardProps) {
   if (issues.length === 0) {
     return <EmptyState title="No key issues" description="No contested topics authored for this asset." />;
@@ -49,7 +53,7 @@ export function KeyIssuesCard({ title, issues }: KeyIssuesCardProps) {
         <Collapsible key={issue.topic} trigger={<Text type="body" weight="medium">{issue.topic}</Text>} defaultIsOpen={index === 0}>
           <div className={styles.issueBody}>
             <div
-              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.topLeft} ${glowStyles.clipped}`}
+              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}`}
               style={{ '--glow-color': 'var(--delta-up)', '--glow-strength': 'var(--tint-subtle)' } as React.CSSProperties}
             >
               <div className={glowStyles.content}>
@@ -63,7 +67,7 @@ export function KeyIssuesCard({ title, issues }: KeyIssuesCardProps) {
               </div>
             </div>
             <div
-              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.topLeft} ${glowStyles.clipped}`}
+              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}`}
               style={{ '--glow-color': 'var(--delta-down)', '--glow-strength': 'var(--tint-subtle)' } as React.CSSProperties}
             >
               <div className={glowStyles.content}>

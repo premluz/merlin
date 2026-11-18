@@ -19,13 +19,18 @@
   stop-opacity: 0;
 }
 
-/* Bar fill: full strength at the data end, relaxing toward the baseline. */
+/* Bar fill: a translucent body, strongest at the data end and relaxing
+   toward the baseline by --viz-fill-fade (2026-11-12 second pass,
+   reference: Mercury Insights). The bar's VALUE is carried by a solid cap
+   line the chart draws on top; the body is a wash under it, so a row of
+   bars reads as light columns instead of slabs and the grid stays visible
+   through them. */
 .barTop {
-  stop-opacity: 1;
+  stop-opacity: var(--tint-strong);
 }
 
 .barBase {
-  stop-opacity: var(--viz-fill-fade);
+  stop-opacity: calc(var(--tint-strong) * (1 - var(--viz-fill-fade)));
 }
 
 /* Edge-fade mask. mask-type: alpha makes the mask read the ramp's OPACITY

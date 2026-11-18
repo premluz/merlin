@@ -19,10 +19,12 @@
 
 .distributionBar {
   display: flex;
+  /* A sliver of bare surface between segments (2026-11-12): the boundary
+     reads as a gap, not as one colour bleeding into the next. */
+  gap: var(--space-2);
   height: 8px;
   border-radius: var(--radius-full);
   overflow: hidden;
-  background-color: var(--edge);
 }
 
 /* Segment width/color are per-instance computed data (proportion of the

@@ -5,27 +5,17 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { BarSeriesProps } from '../../contracts/props/bar-series';
 import { TabularTick, TokenTooltip } from './chartCraft';
 import { BarFillGradient } from './softAreaFill';
+import { BAR_CAP_WIDTH, capPath, hasCappableExtent, roundedTopPath } from './barShape';
 
 // Signal hue for the primary series only, same rule as time-series —
 // additional series fall back to the viz palette, never a second accent.
 const SERIES_COLORS = ['var(--accent-signal)', 'var(--viz-2)', 'var(--viz-3)'];
 const OVERFLOW_SERIES_COLOR = 'var(--viz-4)';
 
-// Bar geometry (2026-11-12, direct feedback: charts read "like
-// PowerPoint" — four categories filled the plot as flat, square slabs).
-// Chart-space pixels, the same kind of number as the strokeWidth beside
-// them, not a themed value. A capped width keeps a bar a bar when there are
-// few categories; the data end is rounded and the baseline end stays
-// square, so the bar still reads as standing on the axis.
+// Capped so a bar stays a bar when there are few categories (2026-11-12:
+// four categories used to fill the plot as slabs). Shape and cap come from
+// barShape, shared with every other bar chart.
 const BAR_MAX_WIDTH = 56;
-const BAR_END_RADIUS = 4;
-
-function roundedTopPath(x: number, y: number, width: number, height: number): string {
-  const radius = Math.min(BAR_END_RADIUS, width / 2, height);
-  const right = x + width;
-  const bottom = y + height;
-  return `M${x},${bottom} L${x},${y + radius} Q${x},${y} ${x + radius},${y} L${right - radius},${y} Q${right},${y} ${right},${y + radius} L${right},${bottom} Z`;
-}
 
 // Entity-linked bar (Portfolio wiring order, 2026-07-25) — same purity
 // rule as EntityLink.tsx: a plain `data-entity-id` on the rendered shape,
@@ -47,12 +37,15 @@ function LinkableBar(props: BarShapeProps) {
     onMouseEnter: () => entityId && setIsHovered(true),
     onMouseLeave: () => entityId && setIsHovered(false),
   };
-  // A bar hanging BELOW the baseline (negative value) or with no extent has
-  // no "top" to round — it keeps the plain rectangle it always had.
-  if (!(props.height > 0) || !(props.width > 0)) {
+  if (!hasCappableExtent(props)) {
     return <rect x={props.x} y={props.y} width={props.width} height={props.height} {...shared} />;
   }
-  return <path d={roundedTopPath(props.x, props.y, props.width, props.height)} {...shared} />;
+  return (
+    <g>
+      <path d={roundedTopPath(props.x, props.y, props.width, props.height)} {...shared} />
+      {!isHovered && <path d={capPath(props.x, props.y, props.width, props.height)} fill="none" stroke={props.stroke} strokeWidth={BAR_CAP_WIDTH} pointerEvents="none" />}
+    </g>
+  );
 }
 
 // "How is it distributed over categories/periods?" — grouped bars, up to
@@ -96,6 +89,7 @@ export function BarSeries({ title, data }: BarSeriesProps) {
               dataKey={line.id}
               name={line.label}
               fill={`url(#${gradientId}-${index})`}
+              stroke={SERIES_COLORS[index] ?? OVERFLOW_SERIES_COLOR}
               maxBarSize={BAR_MAX_WIDTH}
               isAnimationActive={false}
               shape={LinkableBar}

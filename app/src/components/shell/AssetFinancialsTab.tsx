@@ -32,6 +32,7 @@ export function AssetFinancialsTab({ asset }: { asset: TradableAsset }) {
             <AnimatedListItem index={index++}>
               <Panel>
                 <FinancialStatementChart
+                  settleIn
                   title="Income statement"
                   {...(subtitle ? { subtitle } : {})}
                   periods={periods}
@@ -59,6 +60,7 @@ export function AssetFinancialsTab({ asset }: { asset: TradableAsset }) {
             <AnimatedListItem index={index++}>
               <Panel>
                 <FinancialStatementChart
+                  settleIn
                   title="Balance sheet"
                   {...(subtitle ? { subtitle } : {})}
                   periods={periods}

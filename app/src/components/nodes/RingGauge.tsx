@@ -1,20 +1,14 @@
-import { arc } from 'd3-shape';
+import { RING_CENTER as CENTER, RING_VIEW_SIZE as VIEW_SIZE, ringFillPath, ringTrackPath } from './ringGeometry';
 import { Text } from '@astryxdesign/core/Text';
 import type { RingGaugeProps } from '../../contracts/props/ring-gauge';
 
-const VIEW_SIZE = 100;
-const CENTER = VIEW_SIZE / 2;
-const OUTER_RADIUS = 42;
-const INNER_RADIUS = 32;
-const FULL_TURN = 2 * Math.PI;
 
 const TONE_TO_TOKEN = {
   ok: 'var(--accent-ok)',
-  warn: 'var(--accent-warn)',
+  warn: 'var(--accent-warn-mark)',
   alert: 'var(--accent-alert)',
 } as const;
 
-const arcGenerator = arc();
 
 // "How much of a bounded limit is used, at a glance?" (node-vocabulary.md,
 // Phase 12) — a restrained ring + centered numeral, d3-shape's arc() for
@@ -24,11 +18,8 @@ const arcGenerator = arc();
 export function RingGauge({ label, value, max, unit, tone }: RingGaugeProps) {
   const ratio = Math.min(Math.max(value / max, 0), 1);
   const percent = Math.round((value / max) * 100);
-  const trackPath = arcGenerator({ innerRadius: INNER_RADIUS, outerRadius: OUTER_RADIUS, startAngle: 0, endAngle: FULL_TURN }) ?? '';
-  const fillPath =
-    ratio > 0
-      ? arcGenerator({ innerRadius: INNER_RADIUS, outerRadius: OUTER_RADIUS, startAngle: 0, endAngle: ratio * FULL_TURN })
-      : null;
+  const trackPath = ringTrackPath();
+  const fillPath = ringFillPath(ratio);
   const valueLabel = unit ? `${value}${unit}` : String(value);
   const maxLabel = unit ? `${max}${unit}` : String(max);
 

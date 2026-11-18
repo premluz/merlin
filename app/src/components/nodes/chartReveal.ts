@@ -27,7 +27,7 @@
 // rather than reading identically everywhere).
 //
 // Scope since 2026-11-12: recharts-ANIMATED marks only (ContributionBars'
-// bars growing). TimeSeries' line/area reveal moved to a CSS wipe
+// bars growing). TimeSeries' line/area reveal moved to a CSS settle
 // (chartReveal.module.css) and no longer reads this. Both paths read the
 // same two tokens — --motion-chart-reveal-duration and, new this round,
 // --motion-chart-reveal-ease — so every chart reveal keeps one pace.
@@ -66,8 +66,8 @@ function toEasingInput(raw: string): EasingInput {
   return 'ease-out';
 }
 
-// Used only if the token is missing or unparseable — matches --duration-800.
-const FALLBACK_DURATION_MS = 800;
+// Used only if the token is missing or unparseable — matches --duration-480.
+const FALLBACK_DURATION_MS = 480;
 
 export function getChartRevealAnimation(): ChartRevealAnimation {
   const durationRaw = readCssVar('--motion-chart-reveal-duration');

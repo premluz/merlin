@@ -35,7 +35,10 @@
   /* Functional colours toned down (2026-10-08, direct feedback: "almost neon"). Chroma roughly halved and kept inside sRGB — .26/.29 was past the gamut and clipped to max saturation. Same scale across all five themes. */
   --accent-alert: oklch(.66 .15 25);
   --accent-warn: oklch(.76 .11 75);
-  --accent-ok: oklch(.74 .11 160);
+  /* One green (2026-11-12): success/ok now IS the price-up green, so the
+     delta, the "beat" labels and an ok gauge stop reading as three
+     slightly different greens on one page. Was hue 160 at lower chroma. */
+  --accent-ok: var(--delta-up);
 
   /* Delta indicators — unchanged from every other theme (principle 8: no
      red/green performance-direction reinterpretation per-theme). */
@@ -55,6 +58,26 @@
   --tint-strong: var(--opacity-40);
   /* Bar-fill relaxation toward the baseline — see theme.default.css. */
   --viz-fill-fade: var(--opacity-70);
+  /* A data segment that carries no opinion or identity (2026-11-12: the
+     "neutral" share of analyst consensus) — the ink colour at the same
+     weight as the --delta-*-bg tints it sits between. */
+  /* Warning as a graphical MARK (gauge arcs), split from --accent-warn,
+     which is also Astryx's warning TEXT colour (2026-11-12). In light
+     schemes the text value reads brown as a large arc; this amber is
+     cleaner and still clears the 3:1 graphical floor (3.4:1 on the card),
+     where small text would need 4.5:1. Dark schemes already read amber,
+     so they reuse the text value. */
+  --accent-warn-mark: var(--accent-warn);
+  --viz-neutral: color-mix(in oklch, var(--ink-primary) 24%, transparent);
+  /* Delta colours at mid strength, for a proportion bar whose segments must
+     tell apart at a glance (2026-11-12, direct feedback: the consensus bar
+     was "not easy to distinguish" — the -bg tints, at 14–16%, all read as
+     the same grey on a dark card). Between the -bg wash and the full text
+     colour, which 2026-08-16 feedback found too strong as a fill.
+     color-mix, not relative colour syntax: the default theme authors these
+     with light-dark(), which relative colour cannot take as an origin. */
+  --delta-up-soft: color-mix(in oklch, var(--delta-up) 55%, transparent);
+  --delta-down-soft: color-mix(in oklch, var(--delta-down) 55%, transparent);
 
   /* Data-viz series palette — SAME order as every other registered theme
      (--viz-1 blue-225, --viz-2 green-165, ...). A "promote green to
@@ -192,8 +215,9 @@
   --motion-table-stagger: 30ms;
   /* Chart line/area reveal — see theme.default.css's own comment for the
      full rationale (Phase 21 follow-up, 2026-08-31). */
-  --motion-chart-reveal-duration: var(--duration-800);
-  --motion-chart-reveal-ease: var(--ease-draw);
+  --motion-chart-reveal-duration: var(--duration-480);
+  --motion-chart-reveal-ease: var(--ease-float);
+  --motion-chart-reveal-delay: var(--duration-120);
   /* ThinkingIndicator's shimmer variant — see theme.default.css's own
      comment for the full rationale. */
   --motion-shimmer-duration: var(--duration-1600);

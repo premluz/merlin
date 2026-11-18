@@ -55,9 +55,13 @@
      own edge (closest-side), so the light has already gone to nothing
      before any clip can cut it. Blur drops a step (40 → 24): it only has
      to smooth the gradient's banding now, not manufacture the falloff. */
+  /* Core softened 2026-11-12 (reference: Gemini's onboarding card): the
+     glow is now larger (see .bottom) and the core no longer reaches full
+     colour, so the light spreads further while its brightest point drops —
+     ambient light on a surface rather than a lit shape. */
   background:
-    radial-gradient(ellipse closest-side, var(--glow-color), transparent 60%),
-    radial-gradient(ellipse closest-side, color-mix(in oklch, var(--glow-color) 50%, transparent), transparent);
+    radial-gradient(ellipse closest-side, color-mix(in oklch, var(--glow-color) 70%, transparent), transparent 70%),
+    radial-gradient(ellipse closest-side, color-mix(in oklch, var(--glow-color) 35%, transparent), transparent);
   filter: blur(var(--blur-24));
   opacity: var(--glow-strength);
   pointer-events: none;
@@ -79,10 +83,13 @@
    now, since the ellipse itself tapers to zero at both sides — the old 5%
    side margins existed only to stop a rectangle touching the border. */
 .bottom::after {
-  left: 0;
-  width: 100%;
-  height: calc(var(--blur-z4) * 4);
-  bottom: calc(var(--blur-z4) * -2);
+  /* Wider than the pane (2026-11-12) so the ellipse's own taper happens
+     outside the clip and no side edge of the light is ever visible; taller,
+     so it rises gradually instead of sitting as a band on the bottom edge. */
+  left: -20%;
+  width: 140%;
+  height: calc(var(--blur-z4) * 6);
+  bottom: calc(var(--blur-z4) * -3);
 }
 
 /* .topLeft/.topRight: 80% width (2026-08-16, widened from 60%) — currently

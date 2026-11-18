@@ -119,6 +119,10 @@ export function TabularTick({
 // part of TimeSeriesProps. undefined here is simply recharts' own
 // default (auto-select ticks; render each one's raw category value), so
 // every existing caller that doesn't pass either is unaffected.
+// Bleed ticks wear --ink-secondary since 2026-11-12 (was --ink-primary):
+// axis labels are reference, not content, and at primary ink they competed
+// with the price above the chart. Secondary — not muted — because these
+// sit over the area fill, where muted loses too much contrast.
 export function ChartBleedAxes({
   bleed,
   rightAxisSeriesId,
@@ -142,7 +146,7 @@ export function ChartBleedAxes({
               // dy 8 (2026-08-22 direct feedback: "bottom scale... numbers
               // should be 16px lower") — was -8; +16 from that value per
               // the ask, not a re-derived number.
-              tick: <TabularTick textAnchor="middle" dx={0} dy={8} fill="var(--ink-primary)" />,
+              tick: <TabularTick textAnchor="middle" dx={0} dy={8} fill="var(--ink-secondary)" />,
             }
           : { tick: <TabularTick textAnchor="middle" dx={0} dy={12} /> })}
       />
@@ -154,7 +158,7 @@ export function ChartBleedAxes({
               axisLine: false,
               tickLine: false,
               domain: yAutoScale ? ['auto', 'auto'] : [0, 'auto'],
-              tick: <TabularTick textAnchor="start" dx={24} dy={0} fill="var(--ink-primary)" />,
+              tick: <TabularTick textAnchor="start" dx={24} dy={0} fill="var(--ink-secondary)" />,
             }
           : { tick: <TabularTick textAnchor="end" dx={-4} dy={4} /> })}
       />

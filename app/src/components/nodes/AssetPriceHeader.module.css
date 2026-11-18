@@ -27,3 +27,14 @@
 }
 
 
+
+/* Fractional part of the hero price: half the size, raised so its top
+   lines up with the top of the whole number instead of sitting on the
+   baseline. The raise is the size difference times the face's cap-height
+   ratio (~.72 for the UI face) — that is the distance between the two
+   sizes' cap lines. Colour stays the price's own; only scale changes. */
+.cents {
+  --cap-ratio: .72;
+  font-size: var(--text-large-size);
+  vertical-align: calc((var(--text-display-2-size) - var(--text-large-size)) * var(--cap-ratio));
+}

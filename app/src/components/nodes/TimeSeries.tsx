@@ -91,9 +91,9 @@ export function TimeSeries({
           rule 15). The bleed chart — Entity Detail's main chart, via
           TrendChart — additionally draws itself in left to right, the
           named rule-15 exception chartReveal.module.css documents; since
-          2026-11-12 that reveal is a CSS wipe scoped by .seriesScope, not
-          recharts' JS animation (direct feedback: it read "linear,
-          chaotic"). bleed also gets a taller 320px (vs. every other
+          2026-11-12 that reveal is a CSS settle scoped by .seriesScope —
+          only the last stretch moves (direct feedback: "just the final
+          stage of movement, not the entire draw"). bleed also gets a taller 320px (vs. every other
           usage's 200px) — direct feedback (2026-08-17): "make the chart
           on asset detail larger height." */}
       <ResponsiveContainer width="100%" height={bleed ? (bleedHeight ?? 320) : 200} {...(bleed ? { className: revealStyles.seriesScope } : {})}>

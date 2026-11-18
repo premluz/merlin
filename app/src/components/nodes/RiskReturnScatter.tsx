@@ -10,7 +10,9 @@ import styles from './RiskReturnScatter.module.css';
 // one labeled point per entity) — recharts' own ScatterChart, no new
 // dependency. subjectEntityId (optional — props.data doesn't carry a
 // "this one is the subject" flag of its own) singles out one point in
-// --accent-signal; every other point renders in the shared --viz-2 peer
+// --accent-signal; every other point renders in neutral --ink-muted (was
+// --viz-2 until 2026-11-12: a coloured peer cloud competed with the one
+// point the chart is about) as the peer
 // hue, same "the subject reads as itself, peers read as a set" register
 // TrendChart's own primary-series convention already establishes.
 interface ScatterPoint {
@@ -84,7 +86,7 @@ export function RiskReturnScatter({ title, xAxisLabel, yAxisLabel, data, subject
               )}
             />
             {data.points.map((point) => (
-              <Cell key={point.label} fill={point.entityId === subjectEntityId ? 'var(--accent-signal)' : 'var(--viz-2)'} />
+              <Cell key={point.label} fill={point.entityId === subjectEntityId ? 'var(--accent-signal)' : 'var(--ink-muted)'} />
             ))}
           </Scatter>
         </ScatterChart>
