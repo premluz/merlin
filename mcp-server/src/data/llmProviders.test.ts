@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANTHROPIC_URL, ANTHROPIC_VERSION, createAnthropicClient, createOllamaClient, type LlmRequest } from "./llmProviders.ts";
+import { ANTHROPIC_URL, ANTHROPIC_VERSION, OPENAI_URL, createAnthropicClient, createOllamaClient, createOpenAiClient, type LlmRequest } from "./llmProviders.ts";
 
 const REQ: LlmRequest = { model: "m", system: "sys", user: "usr", schema: { type: "object" } };
 
@@ -71,5 +71,30 @@ describe("anthropic client", () => {
     await expect(limited(REQ)).rejects.toMatchObject({ code: "rate-limited", retryAfterSec: 9 });
     await expect(createAnthropicClient("k", stubFetch(() => reply("", "refusal")))(REQ)).rejects.toMatchObject({ message: expect.stringContaining("declined") });
     await expect(createAnthropicClient("k", stubFetch(() => reply("{", "max_tokens")))(REQ)).rejects.toMatchObject({ message: expect.stringContaining("cut off") });
+  });
+});
+
+describe("openai client", () => {
+  const reply = (content: string | null, finish = "stop", refusal: string | null = null) =>
+    json({ choices: [{ finish_reason: finish, message: { content, refusal } }] });
+
+  it("never calls out without a key", async () => {
+    const seen: Captured[] = [];
+    await expect(createOpenAiClient(undefined, stubFetch(() => reply("{}"), seen))(REQ)).rejects.toMatchObject({ code: "source-unconfigured" });
+    expect(seen).toHaveLength(0);
+  });
+
+  it("sends a bearer key and json_schema response format, and parses the content", async () => {
+    const seen: Captured[] = [];
+    await expect(createOpenAiClient("sk-test", stubFetch(() => reply('{"ok":true}'), seen))(REQ)).resolves.toEqual({ ok: true });
+    expect(seen[0]?.url).toBe(OPENAI_URL);
+    expect(seen[0]?.init?.headers).toMatchObject({ authorization: "Bearer sk-test" });
+    expect(sentBody(seen)).toMatchObject({ model: "m", response_format: { type: "json_schema", json_schema: { schema: { type: "object" } } } });
+  });
+
+  it("maps 401 to a key error naming AI_KEY, and rejects refusals and truncation", async () => {
+    await expect(createOpenAiClient("k", stubFetch(() => json({ error: { message: "bad key" } }, 401)))(REQ)).rejects.toMatchObject({ code: "source-unconfigured", message: expect.stringContaining("AI_KEY") });
+    await expect(createOpenAiClient("k", stubFetch(() => reply(null, "stop", "no")))(REQ)).rejects.toMatchObject({ message: expect.stringContaining("declined") });
+    await expect(createOpenAiClient("k", stubFetch(() => reply("{", "length")))(REQ)).rejects.toMatchObject({ message: expect.stringContaining("cut off") });
   });
 });

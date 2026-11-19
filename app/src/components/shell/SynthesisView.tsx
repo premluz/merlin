@@ -5,7 +5,7 @@ import type { RemoteData } from '../../contracts/remoteData';
 import type { AssetSynthesis, SynthesisProvider } from '../../contracts/synthesis';
 import { AsyncState } from './AsyncState';
 
-const PROVIDER_LABEL: Record<SynthesisProvider, string> = { ollama: 'local', anthropic: 'Anthropic' };
+const PROVIDER_LABEL: Record<SynthesisProvider, string> = { openai: 'OpenAI', ollama: 'local', anthropic: 'Anthropic' };
 
 interface SynthesisViewProps {
   remote: RemoteData<AssetSynthesis>;

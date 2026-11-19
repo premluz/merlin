@@ -7,7 +7,7 @@ import { useSessionStore } from '../../engine/stores/sessionStore';
 import { useArtifactStore } from '../../engine/stores/artifactStore';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { submitQuery } from '../../engine/submitQuery';
-import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
+import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { PageShell } from './PageShell';
 
 const cards = Object.values(marketPulseJson as Record<string, MarketPulseItem & { featured: boolean }>);
@@ -36,7 +36,7 @@ export function MarketPulsePage() {
   const turns = useSessionStore((state) => state.turns);
   const setOpenArtifact = useArtifactStore((state) => state.setOpenArtifact);
   const setPage = usePageStore((state) => state.setPage);
-  const resolver = useMemo(() => createKeywordResolver(), []);
+  const resolver = useMemo(() => createActiveResolver(), []);
 
   const artifactRefByIntent = useMemo(() => {
     const map = new Map<string, string>();

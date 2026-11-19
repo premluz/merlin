@@ -46,7 +46,14 @@ function overlapScore(queryTokens: string[], intentTokens: string[]): number {
 // one stray shared word doesn't resolve an unrelated scene.
 const MATCH_THRESHOLD = 0.5;
 
-export function createKeywordResolver(): IntentResolver {
+// Token-for-token equality with an authored intent: how app links (watchlist
+// rows, follow-up chips, command menu) reach their prepared scene even in live
+// mode, where everything else is generated (Phase 27, activeResolver.ts).
+function exactScore(queryTokens: string[], intentTokens: string[]): number {
+  return queryTokens.length > 0 && queryTokens.join(" ") === intentTokens.join(" ") ? 1 : 0;
+}
+
+function createManifestResolver(score: (queryTokens: string[], intentTokens: string[]) => number, threshold: number): IntentResolver {
   const universe = loadUniverse();
   const entries = (manifestJson as { scenes: ManifestEntry[] }).scenes;
 
@@ -56,13 +63,13 @@ export function createKeywordResolver(): IntentResolver {
       let best: { entry: ManifestEntry; score: number } | undefined;
 
       for (const entry of entries) {
-        const score = Math.max(...entry.intents.map((intent) => overlapScore(queryTokens, tokenize(intent))));
-        if (!best || score > best.score) {
-          best = { entry, score };
+        const entryScore = Math.max(...entry.intents.map((intent) => score(queryTokens, tokenize(intent))));
+        if (!best || entryScore > best.score) {
+          best = { entry, score: entryScore };
         }
       }
 
-      if (!best || best.score < MATCH_THRESHOLD) {
+      if (!best || best.score < threshold) {
         return null;
       }
 
@@ -71,4 +78,12 @@ export function createKeywordResolver(): IntentResolver {
       return { scene: hydrateScene(scene, universe), mount: best.entry.mount ?? "artifact" };
     },
   };
+}
+
+export function createKeywordResolver(): IntentResolver {
+  return createManifestResolver(overlapScore, MATCH_THRESHOLD);
+}
+
+export function createExactIntentResolver(): IntentResolver {
+  return createManifestResolver(exactScore, 1);
 }

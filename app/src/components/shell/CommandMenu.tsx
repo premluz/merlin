@@ -16,7 +16,7 @@ import { buildThreads } from '../../engine/threads';
 import { reopenThread } from '../../engine/openThread';
 import { startNewInvestigation } from '../../engine/newInvestigation';
 import { submitQuery } from '../../engine/submitQuery';
-import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
+import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { buildCommandSource, type CommandItem, type CommandScope } from './commandMenuItems';
 import { config } from '../../config';
 import styles from './CommandMenu.module.css';
@@ -99,7 +99,7 @@ export function CommandMenu() {
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const [scope, setScope] = useState<CommandScope>('all');
   const inputRef = useRef<HTMLInputElement>(null);
-  const resolver = useMemo(() => createKeywordResolver(), []);
+  const resolver = useMemo(() => createActiveResolver(), []);
   const threads = useMemo(() => buildThreads(turns).slice(0, config.recent.count), [turns]);
   const source = useMemo(() => buildCommandSource(threads, scope), [threads, scope]);
 

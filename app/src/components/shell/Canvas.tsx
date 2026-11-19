@@ -4,7 +4,7 @@ import { SceneRenderer } from '../../renderer/SceneRenderer';
 import '../../renderer/sceneExit.css';
 import { useSceneStore } from '../../engine/stores/sceneStore';
 import type { HydratedScene } from '../../contracts/scene';
-import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
+import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { submitQuery } from '../../engine/submitQuery';
 import { getIntentForEntity } from '../../engine/entityIntent';
 import { resolveClickedCompareId, resolveClickedEntityId } from '../../engine/entityLinkClick';
@@ -21,7 +21,7 @@ export function Canvas() {
   const activeScene = useSceneStore((state) => state.activeScene);
   const [displayedScene, setDisplayedScene] = useState<HydratedScene | null>(activeScene);
   const [isExiting, setIsExiting] = useState(false);
-  const resolver = useMemo(() => createKeywordResolver(), []);
+  const resolver = useMemo(() => createActiveResolver(), []);
 
   // Scene-authored follow-up chips (2026-08-31, see FollowUpChips.tsx's
   // own comment) — same submitQuery/resolver already in scope for entity

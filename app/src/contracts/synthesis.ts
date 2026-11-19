@@ -5,11 +5,13 @@ import { AiRationaleSchema, KeyIssueSchema } from "./tradableAsset.ts";
 // explicit .ts extensions because mcp-server loads this under plain Node
 // type-stripping (same as liveData.ts).
 
-export const SYNTHESIS_PROVIDERS = ["ollama", "anthropic"] as const;
+export const SYNTHESIS_PROVIDERS = ["openai", "ollama", "anthropic"] as const;
 export const SynthesisProviderSchema = z.enum(SYNTHESIS_PROVIDERS);
 export type SynthesisProvider = z.infer<typeof SynthesisProviderSchema>;
 
 export const DEFAULT_MODEL_BY_PROVIDER: Record<SynthesisProvider, string> = {
+  // Prem, 2026-11-19: cheapest hosted model is the shipped default.
+  openai: "gpt-5-nano",
   ollama: "qwen2.5:32b",
   anthropic: "claude-opus-5-5",
 };

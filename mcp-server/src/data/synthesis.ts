@@ -5,13 +5,22 @@ import type { AssetClass, KeyIssue } from "../../../app/src/contracts/tradableAs
 import { loadAsset, loadNews, type DataDeps } from "./assetLoaders.ts";
 import type { Hit } from "./equityRoutes.ts";
 import { GatewayError } from "./errors.ts";
+import { isNamedIn } from "./sceneGrounding.ts";
 import { buildSources, buildUserPrompt, MAX_KEY_ISSUES, ModelOutputSchema, modelOutputJsonSchema, SYSTEM_PROMPT, type ModelOutput } from "./synthesisPrompt.ts";
 
 export const SYNTHESIS_SOURCE = "synthesis";
 export const SYNTHESIS_TTL_MS = 30 * 60_000;
 const NEWS_CLASS: Record<AssetClass, string | null> = { "crypto-native": "crypto", "equity-token": "equity", "tokenized-rwa": null };
 
+// Bump when prompt or filtering rules change, so older cached output is never served.
+const SYNTHESIS_RULES_VERSION = 2;
+
 export type SynthesisRequest = { id: string; provider: SynthesisProvider; model: string };
+
+// Citations travel as source indexes; inline "[0][5]"-style markers in the prose
+// are model leakage (seen with Qwen 32B, Phase 26) and are removed, not shown.
+const INLINE_MARKERS = /\s*(?:\[\d+(?:\s*,\s*\d+)*\])+/g;
+export const stripMarkers = (text: string): string => text.replace(INLINE_MARKERS, "").trim();
 
 // Out-of-range or non-integer indexes are model mistakes; they are dropped and
 // logged, and a view left with no valid citation is rejected by the caller.
@@ -29,7 +38,7 @@ function toKeyIssues(issues: ModelOutput["keyIssues"], sources: ThinkingStepSour
       console.error(`synthesis: issue "${issue.topic}" dropped, a side has no valid citation`);
       return [];
     }
-    return [{ topic: issue.topic, bullishView: { text: issue.bullish, sources: bull }, bearishView: { text: issue.bearish, sources: bear } }];
+    return [{ topic: issue.topic, bullishView: { text: stripMarkers(issue.bullish), sources: bull }, bearishView: { text: stripMarkers(issue.bearish), sources: bear } }];
   });
 }
 
@@ -44,7 +53,7 @@ export function toSynthesis(raw: unknown, sources: ThinkingStepSource[], req: Sy
     throw new GatewayError("invalid-upstream-shape", `${req.provider}: ${req.model} cited no valid source for its summary`, req.provider);
   }
   return AssetSynthesisSchema.parse({
-    aiRationale: { summary: parsed.data.summary, sources: summarySources, asOf },
+    aiRationale: { summary: stripMarkers(parsed.data.summary), sources: summarySources, asOf },
     keyIssues: toKeyIssues(parsed.data.keyIssues, sources),
     provider: req.provider,
     model: req.model,
@@ -53,7 +62,7 @@ export function toSynthesis(raw: unknown, sources: ThinkingStepSource[], req: Sy
 
 // News is context, not a precondition: an unavailable feed is logged and the
 // model is told it has market data only, which its citations then show.
-async function newsFor(deps: DataDeps, symbol: string, assetClass: AssetClass): Promise<LiveNewsItem[]> {
+export async function newsFor(deps: DataDeps, symbol: string, assetClass: AssetClass): Promise<LiveNewsItem[]> {
   const newsClass = NEWS_CLASS[assetClass];
   if (newsClass === null) return [];
   try {
@@ -68,7 +77,10 @@ async function generate(deps: DataDeps, req: SynthesisRequest): Promise<AssetSyn
   const llm = deps.llm;
   if (llm === undefined) throw new GatewayError("source-unconfigured", "synthesis: no model providers configured on this gateway", SYNTHESIS_SOURCE);
   const asset = await loadAsset(deps, req.id);
-  const news = await newsFor(deps, asset.value.symbol, asset.value.assetClass);
+  // Per-symbol feeds carry off-topic headlines (~25-65% across AAPL/TSLA/JPM/BTC,
+  // 2026-11-19); the model only sees ones that name the asset, so it can't
+  // attribute another company's news to this one.
+  const news = (await newsFor(deps, asset.value.symbol, asset.value.assetClass)).filter((item) => isNamedIn(`${item.headline} ${item.summary ?? ""}`, asset.value));
   const sources = buildSources(asset.value, asset.source, news);
   const user = buildUserPrompt(asset.value, sources, news);
   const raw = await llm[req.provider]({ model: req.model, system: SYSTEM_PROMPT, user, schema: modelOutputJsonSchema() });
@@ -80,7 +92,7 @@ async function generate(deps: DataDeps, req: SynthesisRequest): Promise<AssetSyn
 export function createSynthesizer(deps: DataDeps) {
   const inFlight = new Map<string, Promise<Hit<AssetSynthesis>>>();
   return function synthesize(req: SynthesisRequest): Promise<Hit<AssetSynthesis>> {
-    const key = `synth-${req.provider}-${req.model}-${req.id}`;
+    const key = `synth-v${SYNTHESIS_RULES_VERSION}-${req.provider}-${req.model}-${req.id}`;
     const pending = inFlight.get(key);
     if (pending !== undefined) return pending;
     const run = deps.cache

@@ -7,7 +7,7 @@ import entitiesJson from '../../../universe/entities.json';
 import { useWatchlistStore } from '../../engine/stores/watchlistStore';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { submitQuery } from '../../engine/submitQuery';
-import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
+import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { findMarketAsset } from '../../engine/assetDiscovery';
 import { PageShell } from './PageShell';
 import { PageSection } from './PageSection';
@@ -54,7 +54,7 @@ function isView(value: unknown): value is View {
 // not a fabricated fallback.
 export function WatchlistPage() {
   const items = useWatchlistStore((state) => state.items);
-  const resolver = useMemo(() => createKeywordResolver(), []);
+  const resolver = useMemo(() => createActiveResolver(), []);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const storedView = usePageStore((state) => state.pageUiState[PAGE_UI_KEY]?.view);
   const view = isView(storedView) ? storedView : 'grid';

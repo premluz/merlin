@@ -21,7 +21,7 @@ function deps(overrides: Partial<DataDeps> = {}): DataDeps {
     client: { markets: unused, coin: unused, history: unused },
     news: { headlines: async () => [] },
     cache: createCache(mkdtempSync(join(tmpdir(), "gw-screener-"))),
-    sources: sourceStatuses({ finnhubApiKey: SECRET, twelveDataApiKey: undefined, secUserAgent: undefined, anthropicApiKey: undefined, ollamaUrl: "http://ollama.test" }),
+    sources: sourceStatuses({ finnhubApiKey: SECRET, twelveDataApiKey: undefined, secUserAgent: undefined, anthropicApiKey: undefined, openaiApiKey: undefined, ollamaUrl: "http://ollama.test" }),
     finnhub: fakeFinnhub(),
     ...overrides,
   };

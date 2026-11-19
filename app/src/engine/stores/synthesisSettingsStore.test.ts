@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_MODEL_BY_PROVIDER } from "../../contracts/synthesis";
 import { synthesisPath } from "../liveData/liveDataClient";
-import { SYNTHESIS_SETTINGS_STORAGE_KEY, useSynthesisSettingsStore, validModel } from "./synthesisSettingsStore";
+import { DEFAULT_SYNTHESIS_PROVIDER, SYNTHESIS_SETTINGS_STORAGE_KEY, useSynthesisSettingsStore, validModel } from "./synthesisSettingsStore";
 
 function stubStorage(initial: Record<string, string>) {
   const data = new Map(Object.entries(initial));
@@ -15,7 +15,7 @@ function stubStorage(initial: Record<string, string>) {
   return data;
 }
 
-const DEFAULTS = { provider: "ollama" as const, models: { ...DEFAULT_MODEL_BY_PROVIDER } };
+const DEFAULTS = { provider: DEFAULT_SYNTHESIS_PROVIDER, models: { ...DEFAULT_MODEL_BY_PROVIDER } };
 
 describe("synthesisSettingsStore", () => {
   beforeEach(() => {
@@ -24,13 +24,14 @@ describe("synthesisSettingsStore", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("defaults to local Qwen and keeps one model name per provider", () => {
+  it("defaults to OpenAI gpt-5-nano and keeps one model name per provider", () => {
     const state = useSynthesisSettingsStore.getState();
-    expect(state.provider).toBe("ollama");
+    expect(state.provider).toBe("openai");
+    expect(state.models.openai).toBe("gpt-5-nano");
     expect(state.models.ollama).toBe("qwen2.5:32b");
     state.setProvider("anthropic");
     state.setModel("anthropic", "claude-sonnet-5-5");
-    expect(useSynthesisSettingsStore.getState().models).toEqual({ ollama: "qwen2.5:32b", anthropic: "claude-sonnet-5-5" });
+    expect(useSynthesisSettingsStore.getState().models).toEqual({ openai: "gpt-5-nano", ollama: "qwen2.5:32b", anthropic: "claude-sonnet-5-5" });
   });
 
   it("persists a half-typed model as typed and rehydrates it", async () => {
@@ -47,9 +48,9 @@ describe("synthesisSettingsStore", () => {
 
   it("rejects an unknown stored provider and keeps the defaults", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    stubStorage({ [SYNTHESIS_SETTINGS_STORAGE_KEY]: JSON.stringify({ state: { provider: "openai", models: DEFAULTS.models }, version: 0 }) });
+    stubStorage({ [SYNTHESIS_SETTINGS_STORAGE_KEY]: JSON.stringify({ state: { provider: "gemini", models: DEFAULTS.models }, version: 0 }) });
     await useSynthesisSettingsStore.persist.rehydrate();
-    expect(useSynthesisSettingsStore.getState().provider).toBe("ollama");
+    expect(useSynthesisSettingsStore.getState().provider).toBe("openai");
     expect(error).toHaveBeenCalled();
   });
 

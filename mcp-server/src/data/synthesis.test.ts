@@ -1,22 +1,15 @@
-import { mkdtempSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { LiveNewsItem } from "../../../app/src/contracts/liveData.ts";
-import { createCache } from "./cache.ts";
-import { CoinDetailSchema, MarketChartSchema, MarketsSchema } from "./coingeckoSchemas.ts";
-import { sourceStatuses } from "./config.ts";
-import type { LlmClients, LlmRequest } from "./llmProviders.ts";
-import { createDataHandler, type DataDeps } from "./routes.ts";
-import { call } from "./testSupport.ts";
-
-const fixture = (name: string): unknown =>
-  JSON.parse(readFileSync(join(import.meta.dirname, "__fixtures__", name), "utf-8"));
+import type { LlmClients } from "./llmProviders.ts";
+import { createDataHandler } from "./routes.ts";
+import { bitcoinDeps, call, fakeLlm } from "./testSupport.ts";
 
 const NEWS: LiveNewsItem[] = [
   { id: "n1", headline: "Bitcoin ETF inflows hit a record", url: "https://news.test/etf", publisher: "Wire", publishedAt: "2026-11-18T10:00:00.000Z" },
-  { id: "n2", headline: "Miners sell into the rally", url: "https://news.test/miners", publishedAt: "2026-11-18T09:00:00.000Z" },
+  { id: "n2", headline: "Bitcoin miners sell into the rally", url: "https://news.test/miners", publishedAt: "2026-11-18T09:00:00.000Z" },
 ];
+
+const deps = (llm?: LlmClients) => bitcoinDeps(NEWS, llm);
 
 const GOOD_OUTPUT = {
   summary: "Bitcoin is up on record ETF inflows.",
@@ -26,32 +19,6 @@ const GOOD_OUTPUT = {
     { topic: "Uncited", bullish: "x", bullishSources: [1], bearish: "y", bearishSources: [42] },
   ],
 };
-
-type Llm = { calls: LlmRequest[]; clients: LlmClients };
-
-function fakeLlm(output: unknown, gate: Promise<void> = Promise.resolve()): Llm {
-  const calls: LlmRequest[] = [];
-  const run = async (req: LlmRequest) => {
-    calls.push(req);
-    await gate;
-    return output;
-  };
-  return { calls, clients: { ollama: run, anthropic: run } };
-}
-
-function deps(llm?: LlmClients): DataDeps {
-  const base: DataDeps = {
-    client: {
-      markets: async () => MarketsSchema.parse(fixture("markets.json")),
-      coin: async () => CoinDetailSchema.parse(fixture("coin-bitcoin.json")),
-      history: async () => MarketChartSchema.parse(fixture("chart-bitcoin.json")),
-    },
-    news: { headlines: async () => NEWS },
-    cache: createCache(mkdtempSync(join(tmpdir(), "gw-synth-"))),
-    sources: sourceStatuses({ finnhubApiKey: undefined, twelveDataApiKey: undefined, secUserAgent: undefined, anthropicApiKey: undefined, ollamaUrl: "http://ollama.test" }),
-  };
-  return llm === undefined ? base : { ...base, llm };
-}
 
 const PATH = "/data/synthesis/bitcoin?provider=ollama&model=qwen2.5:32b";
 
@@ -67,7 +34,7 @@ describe("/data/synthesis", () => {
       { name: "Wire", ref: "https://news.test/etf" },
     ]);
     expect(r.json.data.keyIssues).toHaveLength(1);
-    expect(r.json.data.keyIssues[0].bearishView.sources).toEqual([{ name: "Miners sell into the rally", ref: "https://news.test/miners" }]);
+    expect(r.json.data.keyIssues[0].bearishView.sources).toEqual([{ name: "Bitcoin miners sell into the rally", ref: "https://news.test/miners" }]);
   });
 
   it("numbers headlines after the market-data source and passes the output schema", async () => {
@@ -77,9 +44,22 @@ describe("/data/synthesis", () => {
     expect(req?.model).toBe("qwen2.5:32b");
     expect(req?.user).toContain("[0] Market data");
     expect(req?.user).toContain("[1] 2026-11-18T10:00:00.000Z Bitcoin ETF inflows hit a record");
-    expect(req?.user).toContain("[2] 2026-11-18T09:00:00.000Z Miners sell into the rally");
+    expect(req?.user).toContain("[2] 2026-11-18T09:00:00.000Z Bitcoin miners sell into the rally");
     expect(req?.schema).toMatchObject({ type: "object", required: ["summary", "summarySources", "keyIssues"] });
     expect(req?.schema).not.toHaveProperty("$schema");
+  });
+
+  it("hides headlines that don't name the asset from the model", async () => {
+    const llm = fakeLlm(GOOD_OUTPUT);
+    const offTopic = { id: "n3", headline: "Citi CEO expects more tech outages", url: "https://news.test/citi", publishedAt: "2026-11-18T08:00:00.000Z" };
+    await call(createDataHandler(bitcoinDeps([...NEWS, offTopic], llm.clients)), PATH);
+    expect(llm.calls[0]?.user).not.toContain("Citi CEO");
+  });
+
+  it("strips inline citation markers from the prose", async () => {
+    const marked = { ...GOOD_OUTPUT, summary: "Bitcoin is up on record ETF inflows [0][1]. Miners sold [2, 3]." };
+    const r = await call(createDataHandler(deps(fakeLlm(marked).clients)), PATH);
+    expect(r.json.data.aiRationale.summary).toBe("Bitcoin is up on record ETF inflows. Miners sold.");
   });
 
   it("rejects a summary with no valid citation and a wrong shape as invalid-upstream-shape", async () => {
@@ -105,7 +85,7 @@ describe("/data/synthesis", () => {
 
   it("validates provider and model, and reports missing providers as unconfigured", async () => {
     const handler = createDataHandler(deps(fakeLlm(GOOD_OUTPUT).clients));
-    expect((await call(handler, "/data/synthesis/bitcoin?provider=openai")).status).toBe(400);
+    expect((await call(handler, "/data/synthesis/bitcoin?provider=gemini")).status).toBe(400);
     expect((await call(handler, "/data/synthesis/bitcoin?model=bad%20model")).status).toBe(400);
     const none = await call(createDataHandler(deps()), PATH);
     expect(none.status).toBe(503);

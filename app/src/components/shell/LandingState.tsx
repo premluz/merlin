@@ -5,7 +5,7 @@ import { ChatComposer, ChatComposerInput } from '@astryxdesign/core/Chat';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Grid } from '@astryxdesign/core/Grid';
 import marketPulseJson from '../../../universe/marketPulse.json';
-import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
+import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { submitQuery } from '../../engine/submitQuery';
 import { LiveModeBadge } from './LiveModeBadge';
 import { ApprovalModeMenu } from './ApprovalModeMenu';
@@ -63,7 +63,7 @@ export function LandingState() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const beam = useComposerBeam(isSubmitting);
   const [isCollapsing, setIsCollapsing] = useState(false);
-  const resolver = useMemo(() => createKeywordResolver(), []);
+  const resolver = useMemo(() => createActiveResolver(), []);
   const upperRef = useRef<HTMLDivElement>(null);
 
   const commit = (submittedValue: string) => {

@@ -12,7 +12,7 @@ import { ThinkingTrail } from '../trail/ThinkingTrail';
 import { ArtifactCard } from './ArtifactCard';
 import { FollowUpChips } from './FollowUpChips';
 import { useScrollIntoViewOnGrow } from './ScrollAnchor';
-import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
+import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { submitQuery } from '../../engine/submitQuery';
 
 // Extracted so useScrollIntoViewOnGrow (a hook) can attach to a per-turn
@@ -59,7 +59,7 @@ export function Transcript() {
   const liveElapsedMs = useTrailStore((state) => state.elapsedMs);
   const liveSkip = useTrailStore((state) => state.skip);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
-  const resolver = useMemo(() => createKeywordResolver(), []);
+  const resolver = useMemo(() => createActiveResolver(), []);
 
   const threadTurns = useMemo(() => turns.filter((turn) => turn.threadId === activeThreadId), [turns, activeThreadId]);
 

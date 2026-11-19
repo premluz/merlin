@@ -15,7 +15,7 @@ import { call } from "./testSupport.ts";
 import { SeriesOkSchema } from "./twelveDataSchemas.ts";
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(join(import.meta.dirname, "__fixtures__", name), "utf-8"));
-const SOURCES = sourceStatuses({ finnhubApiKey: "k", twelveDataApiKey: "k", secUserAgent: undefined, anthropicApiKey: undefined, ollamaUrl: "http://ollama.test" });
+const SOURCES = sourceStatuses({ finnhubApiKey: "k", twelveDataApiKey: "k", secUserAgent: undefined, anthropicApiKey: undefined, openaiApiKey: undefined, ollamaUrl: "http://ollama.test" });
 const profile = (name: string, finnhubIndustry: string): Profile => ({ name, finnhubIndustry });
 
 const seedProfile = (cache: Cache, symbol: string, p: Profile) =>

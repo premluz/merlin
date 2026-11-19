@@ -9,7 +9,9 @@ Naming: **Meridian** = the reusable canvas repo (Phase 1, project-agnostic). **M
 
 You are the executor. The architect is Prem: all reports, approvals, and escalations go to him. Conflicts resolve in this order: this file → tokens-spec.md → STATE.md → ask Prem. The architecture below is not open for redesign. You write code inside these constraints. If a constraint blocks a task, stop and report the conflict — do not improvise around it.
 
-The product: a high-fidelity prototype of an AI intelligence platform (Palantir register) in which an agent appears to reason through a query and assemble the answering interface on the fly. Interfaces are not hardcoded pages — they are JSON scenes rendered dynamically through a component registry. Built on Meta's Astryx design system to prove agent-native fluency with their stack.
+**Mission (re-scoped by Prem, 2026-11-19):** Merlin is a shipped MVP, not an R&D prototype — product-design proof of working with AI-native products. "Shipped" = reachable without Prem's laptop, and the model really assembles the interface. The three demo beats below are the acceptance criteria. Out of MVP scope unless re-ordered: user accounts/auth, paid data feeds, legal review, on-call operations.
+
+The product: an AI intelligence platform (Palantir register) in which an agent reasons through a query and assembles the answering interface on the fly. Interfaces are not hardcoded pages — they are JSON scenes rendered dynamically through a component registry. Built on Meta's Astryx design system to prove agent-native fluency with their stack.
 
 Three demo beats the code must serve:
 1. User types a query → agent thinking trail streams → interface assembles piece by piece.
@@ -62,7 +64,7 @@ Three demo beats the code must serve:
             tools: list_scenes · get_scene · push_scene · query_data
 ```
 
-The intent resolver is a strategy interface: `resolve(query: string): Promise<Scene>`. Implementation #1 is a keyword index built from scene manifests. Implementation #2 (later) calls the gateway, which calls whichever model provider Settings selects — local Ollama or Anthropic (Phase 26, ratified 2026-11-18) — to generate a Scene conforming to the same schema. Nothing above the resolver may know which implementation is active.
+The intent resolver is a strategy interface: `resolve(query: string): Promise<Scene>`. Implementation #1 is a keyword index built from scene manifests. Implementation #2 (later) calls the gateway, which calls whichever model provider Settings selects — OpenAI (default, `gpt-5-nano`, key in `AI_KEY`; Prem, 2026-11-19: cheapest hosted model), local Ollama, or Anthropic (Phase 26, ratified 2026-11-18), all over plain fetch — to generate a Scene conforming to the same schema. Nothing above the resolver may know which implementation is active.
 
 **Entity data has two coexisting models — intentional, ratified, not migration debt (Phase 20 WO-1, 2026-08-15).** `engine/entityDetail.ts` (`EntityDetail`/`resolveEntityDetail`) is the universe-wide model: it serves every entity Discover's grid can surface (real universe entities and mock-filled filler alike) and Holdings' live price computation. `engine/tradableAsset.ts` (`TradableAsset`/`resolveTradableAsset`) is the Entity Detail page's own model — a denser, unified equity/crypto/tokenized-RWA shape, scoped for now to the two golden fixtures that proved the schema (`universe/fixtures/*.json`). An entity with no `TradableAsset` fixture shows an honest "not yet available" empty state on Entity Detail rather than a silent fallback to the older shape. Migrating the rest of the universe onto `TradableAsset` (or retiring `entityDetail.ts` entirely) is real, explicit future-phase work if and when it's ordered — until then, both models are correct simultaneously, each serving the surfaces it actually owns. Do not "clean this up" as an unapproved refactor; report drift, don't merge the two models unprompted.
 
@@ -201,7 +203,14 @@ The full phase blocks (S–1, 2–7, 8–8I, 9–21, with every work order, gate
 - A new phase order is added here as a short block (scope, gate, non-goals). When the phase closes, move its block to `archive/PHASES.md` in the same change that logs the close in `STATE.md`.
 - Every phase still ends at its gate: run `pnpm verify`, write the phase report, stop.
 
-No phase is open. Phases 22–26 closed 2026-11-18 (blocks in `archive/PHASES.md`).
+Phases 22–26 closed 2026-11-18; Phase 27 closed 2026-11-19 (blocks in `archive/PHASES.md`).
+
+### Phase 28 — Market overview, more panels, cited analysis (OPEN, ordered 2026-11-19)
+- **Scope A, market overview:** "how is the market today" becomes answerable. New plan block kinds `market-movers` (top gainers/losers across the covered universe, from the gateway's existing asset lists, rendered as `asset-card-grid`) and `market-headlines` (`/data/market-news` → `news-feed`). Plan blocks may target the market instead of one entity.
+- **Scope B, more panels:** block kinds `compare-trend` (2–3 entities overlaid via `trend-chart` `compareSeries`), `financials` (`financial-statement-chart` from `TradableAsset.financials`), `price-moves` (`price-movement-timeline`). Existing registry nodes only.
+- **Scope C, cited analysis:** an `analysis` block — the model writes a short comparison/explanation in which every sentence cites gateway-built sources (data facts + entity-named headlines) by index, same citation machinery as Phase 26 synthesis, rendered through the existing `ai-rationale-rail` node. No forecasts, no buy/sell language.
+- **Gate:** `pnpm verify`; gateway + app unit tests; eval set extended (market overview, compare-trend, financials, analysis) with new checks — every number in analysis prose appears in its cited data, no advice language, citations valid — pasted for OpenAI `gpt-5-nano`; real-app run of a market-overview query and an analysis query.
+- **Non-goals:** new registry nodes, assets beyond the current 27, forecasts/advice, auth, hosting, MCP `push_scene` changes.
 
 ## 9. Session protocol
 

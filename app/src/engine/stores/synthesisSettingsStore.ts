@@ -12,7 +12,7 @@ import { createGuardedStorage } from "./guardedStorage";
 // Phase 26: which model writes live synthesis, chosen per device in Settings.
 // Only the choice lives here; API keys stay in the gateway's .env.
 export const SYNTHESIS_SETTINGS_STORAGE_KEY = "merlin.synthesis";
-export const DEFAULT_SYNTHESIS_PROVIDER: SynthesisProvider = "ollama";
+export const DEFAULT_SYNTHESIS_PROVIDER: SynthesisProvider = "openai";
 
 type Models = Record<SynthesisProvider, string>;
 
@@ -26,7 +26,7 @@ interface SynthesisSettingsState {
 const PersistedSchema = z.object({
   provider: SynthesisProviderSchema,
   // Plain strings: a half-typed name persists as typed; validity is checked when fetching.
-  models: z.object({ ollama: z.string(), anthropic: z.string() }),
+  models: z.object({ openai: z.string(), ollama: z.string(), anthropic: z.string() }),
 });
 type Persisted = z.infer<typeof PersistedSchema>;
 

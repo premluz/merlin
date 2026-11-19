@@ -17,6 +17,7 @@ import { createNewsClient, normalizeSymbol, YAHOO_RSS_MIN_INTERVAL_MS } from "./
 import { normalizeMarkets } from "./normalizeCoingecko.ts";
 import { createRateLimiter } from "./rateLimit.ts";
 import { listFundamentals, marketNews } from "./screenerRoutes.ts";
+import { createSceneGenerator, MAX_QUERY_LENGTH, SCENE_SOURCE } from "./sceneGeneration.ts";
 import { createSynthesizer, SYNTHESIS_SOURCE } from "./synthesis.ts";
 
 export const LIST_TTL_MS = 60_000;
@@ -90,13 +91,24 @@ async function getNews(deps: DataDeps, rawSymbol: string, url: URL, res: DataRes
   send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, hit.source));
 }
 
-async function getSynthesis(synthesize: ReturnType<typeof createSynthesizer>, id: string, url: URL, res: DataResponse): Promise<void> {
-  const provider = SynthesisProviderSchema.safeParse(url.searchParams.get("provider") ?? "ollama");
+function modelChoice(url: URL) {
+  const provider = SynthesisProviderSchema.safeParse(url.searchParams.get("provider") ?? "openai");
   if (!provider.success) throw new GatewayError("bad-request", `provider must be one of ${SynthesisProviderSchema.options.join(", ")}`);
   const model = SynthesisModelSchema.safeParse(url.searchParams.get("model") ?? DEFAULT_MODEL_BY_PROVIDER[provider.data]);
   if (!model.success) throw new GatewayError("bad-request", "model must be 1-100 characters of letters, digits and . _ : / -");
-  const hit = await synthesize({ id, provider: provider.data, model: model.data });
+  return { provider: provider.data, model: model.data };
+}
+
+async function getSynthesis(synthesize: ReturnType<typeof createSynthesizer>, id: string, url: URL, res: DataResponse): Promise<void> {
+  const hit = await synthesize({ id, ...modelChoice(url) });
   send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, SYNTHESIS_SOURCE));
+}
+
+async function getScene(generateScene: ReturnType<typeof createSceneGenerator>, url: URL, res: DataResponse): Promise<void> {
+  const query = url.searchParams.get("q")?.trim() ?? "";
+  if (query === "" || query.length > MAX_QUERY_LENGTH) throw new GatewayError("bad-request", `q must be 1-${MAX_QUERY_LENGTH} characters`);
+  const hit = await generateScene({ query, ...modelChoice(url) });
+  send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, SCENE_SOURCE));
 }
 
 async function fundamentals(deps: DataDeps, url: URL, res: DataResponse): Promise<void> {
@@ -115,6 +127,7 @@ async function headlines(deps: DataDeps, res: DataResponse): Promise<void> {
 
 export function createDataHandler(deps: DataDeps) {
   const synthesize = createSynthesizer(deps);
+  const generateScene = createSceneGenerator(deps);
   return async function handleDataRequest(req: DataRequest, res: DataResponse, url: URL): Promise<boolean> {
     if (!url.pathname.startsWith("/data/")) return false;
     if (req.method === "OPTIONS") {
@@ -131,6 +144,7 @@ export function createDataHandler(deps: DataDeps) {
       else if (url.pathname === "/data/assets") await listAssets(deps, url, res);
       else if (url.pathname === "/data/fundamentals") await fundamentals(deps, url, res);
       else if (url.pathname === "/data/market-news") await headlines(deps, res);
+      else if (url.pathname === "/data/scene") await getScene(generateScene, url, res);
       else if (assetMatch?.[1]) await getAsset(deps, decodeURIComponent(assetMatch[1]), res);
       else if (newsMatch?.[1]) await getNews(deps, decodeURIComponent(newsMatch[1]), url, res);
       else if (synthesisMatch?.[1]) await getSynthesis(synthesize, decodeURIComponent(synthesisMatch[1]), url, res);

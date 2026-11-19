@@ -5,7 +5,7 @@ import { Icon } from '@astryxdesign/core/Icon';
 import entitiesJson from '../../../universe/entities.json';
 import { useWatchlistStore } from '../../engine/stores/watchlistStore';
 import { submitQuery } from '../../engine/submitQuery';
-import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
+import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { getMarketAssets, rankMovers, getNewlyAdded, SPARKLINE_WINDOW } from '../../engine/assetDiscovery';
 import { getMockFilledAssets, mockSparkline } from '../../engine/assetDiscoveryMock';
 import { resolveEntityDetail, type EntityDetail } from '../../engine/entityDetail';
@@ -191,7 +191,7 @@ function withMockFallback(
 export function EntitiesPage() {
   const watch = useWatchlistStore((state) => state.watch);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
-  const resolver = useMemo(() => createKeywordResolver(), []);
+  const resolver = useMemo(() => createActiveResolver(), []);
 
   // Notable Movers scoped to crypto/stocks/commodities per category-isolation rule
   // (node-vocabulary.md): momentum-framed surfaces exclude fixed-income/RE/credit-funds

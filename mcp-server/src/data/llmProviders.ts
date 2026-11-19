@@ -3,7 +3,7 @@ import type { SynthesisProvider } from "../../../app/src/contracts/synthesis.ts"
 import type { GatewayConfig } from "./config.ts";
 import { GatewayError } from "./errors.ts";
 
-// Phase 26: both providers are reached with plain fetch (no SDK, §5 closed
+// Phase 26/27: every provider is reached with plain fetch (no SDK, §5 closed
 // list). Each returns the model's JSON output unvalidated; synthesis.ts owns
 // the schema check, so a provider can never hand back an unchecked shape.
 
@@ -11,12 +11,16 @@ export const OLLAMA_SOURCE = "ollama";
 export const ANTHROPIC_SOURCE = "anthropic";
 export const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 export const ANTHROPIC_VERSION = "2026-10-21";
+export const OPENAI_SOURCE = "openai";
+export const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 // A 32B local model on a laptop can take well over a minute on a cold load.
 export const LLM_TIMEOUT_MS = 240_000;
 const ANTHROPIC_MAX_TOKENS = 8_000;
 // Low but non-zero: factual register, without the repetition loops greedy decoding can fall into.
 const OLLAMA_TEMPERATURE = 0.2;
 const DEFAULT_RETRY_AFTER_SEC = 60;
+// gpt-5 family: "minimal" keeps the cheapest model fast; schema-shaped output needs little deliberation.
+const OPENAI_REASONING_EFFORT = "minimal";
 
 export type LlmRequest = { model: string; system: string; user: string; schema: Record<string, unknown> };
 export type LlmClient = (req: LlmRequest) => Promise<unknown>;
@@ -27,6 +31,12 @@ const OllamaReplySchema = z.object({ message: z.object({ content: z.string() }) 
 const AnthropicReplySchema = z.object({
   stop_reason: z.string().nullable(),
   content: z.array(z.object({ type: z.string(), text: z.string().optional() })),
+});
+const OpenAiReplySchema = z.object({
+  choices: z.array(z.object({
+    finish_reason: z.string().nullable(),
+    message: z.object({ content: z.string().nullable(), refusal: z.string().nullable().optional() }),
+  })),
 });
 const ErrorBodySchema = z.object({ error: z.union([z.string(), z.object({ message: z.string() })]) });
 
@@ -99,15 +109,15 @@ export function createOllamaClient(baseUrl: string, fetchImpl: Fetch = fetch): L
   };
 }
 
-function anthropicFailure(status: number, message: string, retryAfter: string | null): GatewayError {
-  const text = `${ANTHROPIC_SOURCE}: ${message}`;
-  if (status === 401 || status === 403) return new GatewayError("source-unconfigured", `${ANTHROPIC_SOURCE}: API key rejected — check ANTHROPIC_API_KEY`, ANTHROPIC_SOURCE);
+function hostedFailure(source: string, keyVar: string, status: number, message: string, retryAfter: string | null): GatewayError {
+  const text = `${source}: ${message}`;
+  if (status === 401 || status === 403) return new GatewayError("source-unconfigured", `${source}: API key rejected — check ${keyVar}`, source);
   if (status === 429) {
     const after = Number(retryAfter);
-    return new GatewayError("rate-limited", text, ANTHROPIC_SOURCE, Number.isFinite(after) && after > 0 ? after : DEFAULT_RETRY_AFTER_SEC);
+    return new GatewayError("rate-limited", text, source, Number.isFinite(after) && after > 0 ? after : DEFAULT_RETRY_AFTER_SEC);
   }
-  if (status === 400 || status === 404) return new GatewayError("bad-request", text, ANTHROPIC_SOURCE);
-  return new GatewayError("upstream-unavailable", text, ANTHROPIC_SOURCE);
+  if (status === 400 || status === 404) return new GatewayError("bad-request", text, source);
+  return new GatewayError("upstream-unavailable", text, source);
 }
 
 export function createAnthropicClient(apiKey: string | undefined, fetchImpl: Fetch = fetch): LlmClient {
@@ -122,7 +132,7 @@ export function createAnthropicClient(apiKey: string | undefined, fetchImpl: Fet
       messages: [{ role: "user", content: user }],
       output_config: { format: { type: "json_schema", schema } },
     }, "not reachable");
-    if (!res.ok) throw anthropicFailure(res.status, await errorText(res), res.headers.get("retry-after"));
+    if (!res.ok) throw hostedFailure(ANTHROPIC_SOURCE, "ANTHROPIC_API_KEY", res.status, await errorText(res), res.headers.get("retry-after"));
     const reply = await replyJson(res, AnthropicReplySchema, ANTHROPIC_SOURCE);
     if (reply.stop_reason === "refusal") throw new GatewayError("invalid-upstream-shape", `${ANTHROPIC_SOURCE}: the model declined this request`, ANTHROPIC_SOURCE);
     if (reply.stop_reason === "max_tokens") throw new GatewayError("invalid-upstream-shape", `${ANTHROPIC_SOURCE}: output was cut off at the token limit`, ANTHROPIC_SOURCE);
@@ -132,6 +142,33 @@ export function createAnthropicClient(apiKey: string | undefined, fetchImpl: Fet
   };
 }
 
+// strict:true: without it gpt-5-nano ignores the schema (seen live, 2026-11-19). Strict mode
+// needs every property required and objects closed; a schema that isn't fails loudly as a 400.
+export function createOpenAiClient(apiKey: string | undefined, fetchImpl: Fetch = fetch): LlmClient {
+  return async ({ model, system, user, schema }) => {
+    if (apiKey === undefined) {
+      throw new GatewayError("source-unconfigured", `${OPENAI_SOURCE}: AI_KEY is not set in mcp-server/.env`, OPENAI_SOURCE);
+    }
+    const res = await post(fetchImpl, OPENAI_URL, OPENAI_SOURCE, { authorization: `Bearer ${apiKey}` }, {
+      model,
+      reasoning_effort: OPENAI_REASONING_EFFORT,
+      messages: [{ role: "system", content: system }, { role: "user", content: user }],
+      response_format: { type: "json_schema", json_schema: { name: "output", strict: true, schema } },
+    }, "not reachable");
+    if (!res.ok) throw hostedFailure(OPENAI_SOURCE, "AI_KEY", res.status, await errorText(res), res.headers.get("retry-after"));
+    const choice = (await replyJson(res, OpenAiReplySchema, OPENAI_SOURCE)).choices[0];
+    if (choice === undefined) throw new GatewayError("invalid-upstream-shape", `${OPENAI_SOURCE}: reply had no choices`, OPENAI_SOURCE);
+    if (choice.message.refusal) throw new GatewayError("invalid-upstream-shape", `${OPENAI_SOURCE}: the model declined this request`, OPENAI_SOURCE);
+    if (choice.finish_reason === "length") throw new GatewayError("invalid-upstream-shape", `${OPENAI_SOURCE}: output was cut off at the token limit`, OPENAI_SOURCE);
+    if (choice.message.content === null) throw new GatewayError("invalid-upstream-shape", `${OPENAI_SOURCE}: reply had no content`, OPENAI_SOURCE);
+    return parseModelJson(choice.message.content, OPENAI_SOURCE);
+  };
+}
+
 export function createLlmClients(config: GatewayConfig, fetchImpl: Fetch = fetch): LlmClients {
-  return { ollama: createOllamaClient(config.ollamaUrl, fetchImpl), anthropic: createAnthropicClient(config.anthropicApiKey, fetchImpl) };
+  return {
+    openai: createOpenAiClient(config.openaiApiKey, fetchImpl),
+    ollama: createOllamaClient(config.ollamaUrl, fetchImpl),
+    anthropic: createAnthropicClient(config.anthropicApiKey, fetchImpl),
+  };
 }

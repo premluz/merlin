@@ -16,7 +16,7 @@ import type { LiveNewsItem } from "../../../app/src/contracts/liveData.ts";
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(join(import.meta.dirname, "__fixtures__", name), "utf-8"));
 const SECRET = "sk-test-secret-value";
-const SOURCES = sourceStatuses({ finnhubApiKey: SECRET, twelveDataApiKey: SECRET, secUserAgent: undefined, anthropicApiKey: undefined, ollamaUrl: "http://ollama.test" });
+const SOURCES = sourceStatuses({ finnhubApiKey: SECRET, twelveDataApiKey: SECRET, secUserAgent: undefined, anthropicApiKey: undefined, openaiApiKey: undefined, ollamaUrl: "http://ollama.test" });
 
 function deps(overrides: Partial<DataDeps> = {}): DataDeps {
   const coin = CoinDetailSchema.parse(fixture("coin-bitcoin.json"));

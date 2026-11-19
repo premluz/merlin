@@ -8,6 +8,8 @@ export const ENV_FINNHUB_KEY = "FINNHUB_API_KEY";
 export const ENV_TWELVE_DATA_KEY = "TWELVE_DATA_API_KEY";
 export const ENV_SEC_USER_AGENT = "SEC_USER_AGENT";
 export const ENV_ANTHROPIC_KEY = "ANTHROPIC_API_KEY";
+// Name chosen by Prem when the key was added (2026-11-19); holds an OpenAI key.
+export const ENV_OPENAI_KEY = "AI_KEY";
 export const ENV_OLLAMA_URL = "OLLAMA_URL";
 export const DEFAULT_OLLAMA_URL = "http://localhost:11434";
 
@@ -20,6 +22,7 @@ export type GatewayConfig = {
   twelveDataApiKey: string | undefined;
   secUserAgent: string | undefined;
   anthropicApiKey: string | undefined;
+  openaiApiKey: string | undefined;
   ollamaUrl: string;
 };
 
@@ -74,6 +77,7 @@ export function loadConfig(envPath: string, env: NodeJS.ProcessEnv = process.env
     twelveDataApiKey: present(env, ENV_TWELVE_DATA_KEY),
     secUserAgent: present(env, ENV_SEC_USER_AGENT),
     anthropicApiKey: present(env, ENV_ANTHROPIC_KEY),
+    openaiApiKey: present(env, ENV_OPENAI_KEY),
     ollamaUrl: present(env, ENV_OLLAMA_URL) ?? DEFAULT_OLLAMA_URL,
   };
 }
@@ -90,5 +94,6 @@ export function sourceStatuses(config: GatewayConfig): SourceStatuses {
     // Ollama needs no key; whether it is running is only known per request.
     ollama: SOURCE_READY,
     anthropic: status(config.anthropicApiKey),
+    openai: status(config.openaiApiKey),
   };
 }

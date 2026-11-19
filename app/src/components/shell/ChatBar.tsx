@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChatComposer, ChatComposerInput } from '@astryxdesign/core/Chat';
-import { createKeywordResolver } from '../../engine/resolver/keywordResolver';
+import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { submitQuery } from '../../engine/submitQuery';
 import { ApprovalModeMenu } from './ApprovalModeMenu';
 import { useComposerBeam } from './useComposerBeam';
@@ -20,7 +20,7 @@ export function ChatBar() {
   const [value, setValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const beam = useComposerBeam(isSubmitting);
-  const resolver = useMemo(() => createKeywordResolver(), []);
+  const resolver = useMemo(() => createActiveResolver(), []);
 
   const handleSubmit = async (submittedValue: string) => {
     if (!submittedValue.trim() || isSubmitting) return;

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConfigError, loadConfig, sourceStatuses } from "./config.ts";
 
-const NAMES = ["FINNHUB_API_KEY", "TWELVE_DATA_API_KEY", "SEC_USER_AGENT", "ANTHROPIC_API_KEY", "OLLAMA_URL"];
+const NAMES = ["FINNHUB_API_KEY", "TWELVE_DATA_API_KEY", "SEC_USER_AGENT", "ANTHROPIC_API_KEY", "AI_KEY", "OLLAMA_URL"];
 const envFile = (text: string) => {
   const path = join(mkdtempSync(join(tmpdir(), "cfg-")), ".env");
   writeFileSync(path, text);
@@ -35,6 +35,7 @@ describe("loadConfig", () => {
       "sec-edgar": "ready",
       ollama: "ready",
       anthropic: "unconfigured",
+      openai: "unconfigured",
     });
   });
 
@@ -42,7 +43,7 @@ describe("loadConfig", () => {
     clearEnv();
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     const config = loadConfig(join(tmpdir(), "definitely-missing", ".env"));
-    expect(Object.values(sourceStatuses(config)).filter((s) => s === "unconfigured")).toHaveLength(4);
+    expect(Object.values(sourceStatuses(config)).filter((s) => s === "unconfigured")).toHaveLength(5);
     expect(log).toHaveBeenCalledTimes(1);
   });
 
