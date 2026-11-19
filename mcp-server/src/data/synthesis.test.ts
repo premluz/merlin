@@ -57,9 +57,9 @@ describe("/data/synthesis", () => {
   });
 
   it("strips inline citation markers from the prose", async () => {
-    const marked = { ...GOOD_OUTPUT, summary: "Bitcoin is up on record ETF inflows [0][1]. Miners sold [2, 3]." };
+    const marked = { ...GOOD_OUTPUT, summary: "Bitcoin is up on record ETF inflows [0][1]. Miners sold [2, 3] (4). Revenue hit a record in (2025)." };
     const r = await call(createDataHandler(deps(fakeLlm(marked).clients)), PATH);
-    expect(r.json.data.aiRationale.summary).toBe("Bitcoin is up on record ETF inflows. Miners sold.");
+    expect(r.json.data.aiRationale.summary).toBe("Bitcoin is up on record ETF inflows. Miners sold. Revenue hit a record in (2025).");
   });
 
   it("rejects a summary with no valid citation and a wrong shape as invalid-upstream-shape", async () => {

@@ -1,0 +1,65 @@
+import type { ThinkingStepSource } from "../../../app/src/contracts/thinking.ts";
+import type { TradableAsset } from "../../../app/src/contracts/tradableAsset.ts";
+import type { LoadedEntity } from "./sceneCompiler.ts";
+import { isNamedIn } from "./sceneGrounding.ts";
+import { topMovers, type MarketData } from "./sceneMarket.ts";
+
+// Phase 28: the numbered sources a cited analysis may draw on, written from
+// loaded data only. The analysis guard accepts a number only if it appears here.
+
+export type FactSource = ThinkingStepSource;
+export type Facts = { sources: FactSource[]; prompt: string; numbers: number[] };
+
+const HEADLINES_PER_ENTITY = 4;
+const MARKET_HEADLINES = 5;
+export const NUMBER_PATTERN = /\d[\d,]*(?:\.\d+)?/g;
+export const toNumber = (token: string): number => Number(token.replaceAll(",", ""));
+// Statement lines arrive in units; the model copies what it sees, so it sees "$45.18B".
+const compact = (value: number): string => {
+  const abs = Math.abs(value);
+  const [div, unit] = abs >= 1e12 ? [1e12, "T"] : abs >= 1e9 ? [1e9, "B"] : abs >= 1e6 ? [1e6, "M"] : [1, ""];
+  return `${value < 0 ? "-" : ""}$${(abs / div).toFixed(2)}${unit}`;
+};
+
+export const numbersIn = (text: string): number[] => (text.match(NUMBER_PATTERN) ?? []).map(toNumber);
+
+function assetLines(asset: TradableAsset): string[] {
+  const p = asset.priceHeader;
+  const lines = [
+    `last price ${p.lastPrice}`,
+    `change today ${p.changeAbs} (${p.changePct}%)`,
+    `day range ${p.dayRange[0]} to ${p.dayRange[1]}`,
+    ...asset.keyStatsTable.map((stat) => `${stat.label}: ${stat.value}`),
+  ];
+  if (asset.valuation) lines.push(`P/E ${asset.valuation.pe}${asset.valuation.sectorPe ? `, sector P/E ${asset.valuation.sectorPe}` : ""}`);
+  const d = asset.analystConsensus?.distribution;
+  if (d) lines.push(`analysts: ${d.bullish} bullish, ${d.neutral} neutral, ${d.bearish} bearish`);
+  const latest = asset.financials?.years.at(-1);
+  if (latest) lines.push(`fiscal ${latest.fiscalYear}: revenue ${compact(latest.revenue)}, net income ${compact(latest.netIncome)}`);
+  return lines;
+}
+
+export function analysisFacts(entities: readonly LoadedEntity[], market: MarketData | null): Facts {
+  const sources: FactSource[] = [];
+  const blocks: string[] = [];
+  // Numbers come from names and bodies only, never the "[i]" index labels.
+  const citable: string[] = [];
+  const add = (source: FactSource, body: string) => {
+    blocks.push(`[${sources.length}] ${source.name}\n${body}`);
+    citable.push(source.name, body);
+    sources.push(source);
+  };
+  for (const { asset, source, news } of entities) {
+    add({ name: `${asset.name} market data (${source})`, ref: `/data/asset/${asset.id}` }, assetLines(asset).join("\n"));
+    news
+      .filter((item) => isNamedIn(`${item.headline} ${item.summary ?? ""}`, asset))
+      .slice(0, HEADLINES_PER_ENTITY)
+      .forEach((item) => add({ name: item.headline, ref: item.url }, item.summary ?? item.headline));
+  }
+  if (market !== null) {
+    const movers = topMovers(market.movers);
+    if (movers.length > 0) add({ name: "Biggest movers today", ref: "/data/assets" }, movers.map((m) => `${m.name}: ${m.changePct24h ?? 0}% at ${m.price}`).join("\n"));
+    market.headlines.slice(0, MARKET_HEADLINES).forEach((item) => add({ name: item.headline, ref: item.url }, item.summary ?? item.headline));
+  }
+  return { sources, prompt: blocks.join("\n\n"), numbers: numbersIn(citable.join("\n")) };
+}

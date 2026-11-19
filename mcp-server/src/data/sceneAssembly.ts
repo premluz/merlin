@@ -3,29 +3,31 @@ import type { DataSet } from "../../../app/src/contracts/data.ts";
 import { HydratedSceneSchema, type HydratedScene, type SceneNode } from "../../../app/src/contracts/scene.ts";
 import type { ThinkingStep, ThinkingStepSource } from "../../../app/src/contracts/thinking.ts";
 import { GatewayError } from "./errors.ts";
-import { blockTitle, type CompiledBlock, type LoadedEntity } from "./sceneCompiler.ts";
+import type { CompiledBlock, LoadedEntity } from "./sceneCompiler.ts";
 import { trueGaps } from "./sceneGrounding.ts";
-import type { PlanBlock, ScenePlan } from "./scenePlan.ts";
+import type { ScenePlan } from "./scenePlan.ts";
 
-// Phase 27: wraps compiled blocks in the scene shell and writes the trail
+// Phase 27/28: wraps placed panels in the scene shell and writes the trail
 // from what the pipeline actually did, with measured durations.
 
-export type PlacedBlock = { block: PlanBlock; compiled: CompiledBlock; entity: LoadedEntity };
-export type Timings = { planMs: number; retrieveMs: number; composeMs: number; attempts: number };
+export type PlacedBlock = { title: string; source: string; compiled: CompiledBlock };
+export type Timings = { planMs: number; retrieveMs: number; analysisMs: number | null; composeMs: number; attempts: number };
 export type ModelRef = { provider: string; model: string };
+export type TrailInput = { model: ModelRef; timings: Timings; shown: readonly LoadedEntity[]; marketSources: readonly string[]; skipped: readonly string[] };
 
 const SCENE_SOURCE = "scene";
 const COLUMNS_FOR_MANY = 2;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // The trail player paces on durationMs, which must be a positive integer.
 const ms = (value: number): number => Math.max(1, Math.round(value));
 
-function layout(plan: ScenePlan, placed: PlacedBlock[]): SceneNode {
+function layout(plan: ScenePlan, placed: readonly PlacedBlock[]): SceneNode {
   let reveal = 0;
-  const panels: SceneNode[] = placed.map(({ block, compiled, entity }, index) => ({
+  const panels: SceneNode[] = placed.map(({ title, source, compiled }, index) => ({
     id: `panel-${index}`,
     type: "panel",
-    props: { title: blockTitle(block.kind, entity.asset), source: entity.source },
+    props: source === "" ? { title } : { title, source },
     reveal: ++reveal,
     children: [{ ...compiled.node, reveal: ++reveal }],
   }));
@@ -40,22 +42,31 @@ function layout(plan: ScenePlan, placed: PlacedBlock[]): SceneNode {
   };
 }
 
-function trail(model: ModelRef, timings: Timings, placed: PlacedBlock[], skipped: string[], notCovered: string[]): ThinkingStep[] {
+function retrieveStep(input: TrailInput, gaps: readonly string[]): ThinkingStep {
+  const sources: ThinkingStepSource[] = input.shown.map((e) => ({ name: `${e.asset.name} (${e.source})`, ref: `/data/asset/${e.asset.id}` }));
+  if (input.marketSources.length > 0) sources.push({ name: `Market data (${input.marketSources.join(", ")})`, ref: "/data/assets" });
+  const what = [input.shown.length > 0 ? plural(input.shown.length, "asset") : "", input.marketSources.length > 0 ? "the market" : ""].filter(Boolean).join(" and ");
+  return {
+    id: "retrieve",
+    kind: "retrieve",
+    label: `Loaded live data for ${what || "the request"}`,
+    durationMs: ms(input.timings.retrieveMs),
+    ...(sources.length > 0 ? { sources } : {}),
+    ...(gaps.length > 0 ? { detail: `Not in Merlin's coverage: ${gaps.join(", ")}` } : {}),
+  };
+}
+
+function trail(input: TrailInput, placedCount: number, gaps: readonly string[]): ThinkingStep[] {
+  const { model, timings, skipped } = input;
   const modelName = `${model.provider} ${model.model}`;
-  const entities = [...new Map(placed.map((p) => [p.entity.asset.id, p.entity])).values()];
-  const sources: ThinkingStepSource[] = entities.map((e) => ({ name: `${e.asset.name} (${e.source})`, ref: `/data/asset/${e.asset.id}` }));
   const retried = timings.attempts > 1 ? " after one rejected draft" : "";
+  const analysis: ThinkingStep[] =
+    timings.analysisMs === null ? [] : [{ id: "analyse", kind: "correlate", label: `Wrote a cited analysis with ${modelName}`, durationMs: ms(timings.analysisMs) }];
   return [
     { id: "plan", kind: "plan", label: `Planned the screen with ${modelName}${retried}`, durationMs: ms(timings.planMs) },
-    {
-      id: "retrieve",
-      kind: "retrieve",
-      label: `Loaded live data for ${entities.length} asset${entities.length === 1 ? "" : "s"}`,
-      durationMs: ms(timings.retrieveMs),
-      sources,
-      ...(notCovered.length > 0 ? { detail: `Not in Merlin's coverage: ${notCovered.join(", ")}` } : {}),
-    },
-    { id: "compose", kind: "synthesize", label: `Composed ${placed.length} panel${placed.length === 1 ? "" : "s"}`, durationMs: ms(timings.composeMs) },
+    retrieveStep(input, gaps),
+    ...analysis,
+    { id: "compose", kind: "synthesize", label: `Composed ${plural(placedCount, "panel")}`, durationMs: ms(timings.composeMs) },
     {
       id: "verify",
       kind: "verify",
@@ -66,14 +77,16 @@ function trail(model: ModelRef, timings: Timings, placed: PlacedBlock[], skipped
   ];
 }
 
-export function assembleScene(query: string, plan: ScenePlan, placed: PlacedBlock[], skipped: string[], model: ModelRef, timings: Timings): HydratedScene {
+export function assembleScene(query: string, plan: ScenePlan, placed: readonly PlacedBlock[], input: TrailInput): HydratedScene {
   const data: Record<string, DataSet> = Object.assign({}, ...placed.map((p) => p.compiled.data));
+  const { model } = input;
   const id = `generated-${createHash("sha256").update(`${model.provider}:${model.model}:${query}`).digest("hex").slice(0, 12)}`;
+  const gaps = trueGaps(query, plan.notCovered, input.shown.map((e) => e.asset));
   const parsed = HydratedSceneSchema.safeParse({
     id,
     title: plan.title,
     intents: [query],
-    thinking: trail(model, timings, placed, skipped, trueGaps(query, plan.notCovered, placed.map((p) => p.entity.asset))),
+    thinking: trail(input, placed.length, gaps),
     data,
     layout: layout(plan, placed),
     followUps: plan.followUps,

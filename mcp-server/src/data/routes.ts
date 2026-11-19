@@ -1,8 +1,6 @@
 import { dirname, join } from "node:path";
-import { LiveAssetSummarySchema, type LiveAssetSummary } from "../../../app/src/contracts/liveData.ts";
-import { z } from "zod";
 import { DEFAULT_MODEL_BY_PROVIDER, SynthesisModelSchema, SynthesisProviderSchema } from "../../../app/src/contracts/synthesis.ts";
-import { loadAsset, loadNews, SUPPORTED_CLASSES, type DataDeps } from "./assetLoaders.ts";
+import { LIST_TTL_MS, loadAsset, loadCryptoList, loadNews, SUPPORTED_CLASSES, type DataDeps } from "./assetLoaders.ts";
 import { createCache } from "./cache.ts";
 import { loadConfig, sourceStatuses } from "./config.ts";
 import { EQUITY_UNIVERSE, equityById } from "./equityUniverse.ts";
@@ -10,17 +8,15 @@ import { createHistoryWarmer } from "./historyWarmer.ts";
 import { createEquityClients, listEquities, MAX_EQUITY_LIMIT } from "./equityRoutes.ts";
 import { FINNHUB_SOURCE } from "./finnhub.ts";
 import { COINGECKO_SOURCE, createCoinGeckoClient, COINGECKO_MIN_INTERVAL_MS } from "./coingecko.ts";
-import { MarketsSchema } from "./coingeckoSchemas.ts";
 import { GatewayError, HTTP_STATUS_BY_CODE, toErrorEnvelope } from "./errors.ts";
 import { createLlmClients } from "./llmProviders.ts";
 import { createNewsClient, normalizeSymbol, YAHOO_RSS_MIN_INTERVAL_MS } from "./news.ts";
-import { normalizeMarkets } from "./normalizeCoingecko.ts";
 import { createRateLimiter } from "./rateLimit.ts";
 import { listFundamentals, marketNews } from "./screenerRoutes.ts";
 import { createSceneGenerator, MAX_QUERY_LENGTH, SCENE_SOURCE } from "./sceneGeneration.ts";
 import { createSynthesizer, SYNTHESIS_SOURCE } from "./synthesis.ts";
 
-export const LIST_TTL_MS = 60_000;
+export { LIST_TTL_MS };
 export const DEFAULT_LIST_LIMIT = 50;
 export const MAX_LIST_LIMIT = 250;
 const ENV_PATH = join(dirname(new URL(import.meta.url).pathname), "..", "..", ".env");
@@ -74,11 +70,8 @@ async function listAssets(deps: DataDeps, url: URL, res: DataResponse): Promise<
     send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, FINNHUB_SOURCE));
     return;
   }
-  const hit = await deps.cache.cached(`markets-${assetClass}-${limit}`, LIST_TTL_MS, MarketsSchema, () =>
-    deps.client.markets(limit),
-  );
-  const rows: LiveAssetSummary[] = z.array(LiveAssetSummarySchema).parse(normalizeMarkets(hit.value));
-  send(res, 200, envelope(rows, hit.storedAt, hit.stale));
+  const hit = await loadCryptoList(deps, limit);
+  send(res, 200, envelope(hit.value, hit.storedAt, hit.stale));
 }
 
 async function getAsset(deps: DataDeps, id: string, res: DataResponse): Promise<void> {

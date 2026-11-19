@@ -1,5 +1,5 @@
 import type { TradableAsset } from "../../../app/src/contracts/tradableAsset.ts";
-import { ENTITY_NAMES } from "./scenePlan.ts";
+import { ENTITY_NAMES } from "./sceneEntities.ts";
 
 // Phase 27: a cheap model will map an asset it can't find onto a similar id
 // (seen live 2026-11-19: "AMD" -> us-amzn, twice, despite a prompt rule). When

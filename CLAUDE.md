@@ -203,14 +203,7 @@ The full phase blocks (S–1, 2–7, 8–8I, 9–21, with every work order, gate
 - A new phase order is added here as a short block (scope, gate, non-goals). When the phase closes, move its block to `archive/PHASES.md` in the same change that logs the close in `STATE.md`.
 - Every phase still ends at its gate: run `pnpm verify`, write the phase report, stop.
 
-Phases 22–26 closed 2026-11-18; Phase 27 closed 2026-11-19 (blocks in `archive/PHASES.md`).
-
-### Phase 28 — Market overview, more panels, cited analysis (OPEN, ordered 2026-11-19)
-- **Scope A, market overview:** "how is the market today" becomes answerable. New plan block kinds `market-movers` (top gainers/losers across the covered universe, from the gateway's existing asset lists, rendered as `asset-card-grid`) and `market-headlines` (`/data/market-news` → `news-feed`). Plan blocks may target the market instead of one entity.
-- **Scope B, more panels:** block kinds `compare-trend` (2–3 entities overlaid via `trend-chart` `compareSeries`), `financials` (`financial-statement-chart` from `TradableAsset.financials`), `price-moves` (`price-movement-timeline`). Existing registry nodes only.
-- **Scope C, cited analysis:** an `analysis` block — the model writes a short comparison/explanation in which every sentence cites gateway-built sources (data facts + entity-named headlines) by index, same citation machinery as Phase 26 synthesis, rendered through the existing `ai-rationale-rail` node. No forecasts, no buy/sell language.
-- **Gate:** `pnpm verify`; gateway + app unit tests; eval set extended (market overview, compare-trend, financials, analysis) with new checks — every number in analysis prose appears in its cited data, no advice language, citations valid — pasted for OpenAI `gpt-5-nano`; real-app run of a market-overview query and an analysis query.
-- **Non-goals:** new registry nodes, assets beyond the current 27, forecasts/advice, auth, hosting, MCP `push_scene` changes.
+Phases 22–26 closed 2026-11-18; Phases 27–28 closed 2026-11-19 (blocks in `archive/PHASES.md`). No phase is open.
 
 ## 9. Session protocol
 

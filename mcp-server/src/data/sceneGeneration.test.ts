@@ -20,6 +20,15 @@ const PLAN = {
   followUps: [{ label: "Bitcoin news", intent: "latest bitcoin headlines" }],
 };
 
+// Second model call: the analysis. One sentence survives; the invented number and the advice are dropped.
+const ANALYSIS = {
+  sentences: [
+    { text: "Bitcoin's chart and headlines show the day's activity.", sources: [0] },
+    { text: "Bitcoin rose 99999.123% today.", sources: [0] },
+    { text: "You should buy bitcoin now.", sources: [0] },
+  ],
+};
+
 const path = (q: string) => `/data/scene?q=${encodeURIComponent(q)}&provider=openai&model=gpt-5-nano`;
 const handlerFor = (llm: LlmClients) => createDataHandler(bitcoinDeps(NEWS, llm));
 
@@ -34,19 +43,32 @@ function scriptedLlm(outputs: unknown[]): { calls: LlmRequest[]; clients: LlmCli
 }
 
 describe("/data/scene", () => {
-  it("compiles a plan into a contract-valid scene whose panels are titled from live data", async () => {
-    const r = await call(handlerFor(fakeLlm(PLAN).clients), path("how is bitcoin doing"));
+  it("compiles a plan into a contract-valid scene whose panels are titled from live data, led by a cited analysis", async () => {
+    const llm = scriptedLlm([PLAN, ANALYSIS]);
+    const r = await call(handlerFor(llm.clients), path("how is bitcoin doing"));
     expect(r.status).toBe(200);
     const scene = HydratedSceneSchema.parse(r.json.data);
     const panels = scene.layout.children?.[1]?.children ?? [];
-    expect(panels.map((p) => p.props?.title)).toEqual(["Bitcoin · Price trend", "Bitcoin · Recent headlines"]);
-    expect(panels.map((p) => p.children?.[0]?.type)).toEqual(["trend-chart", "news-feed"]);
+    expect(panels.map((p) => p.props?.title)).toEqual(["Bitcoin · AI analysis", "Bitcoin · Price trend", "Bitcoin · Recent headlines"]);
+    expect(panels.map((p) => p.children?.[0]?.type)).toEqual(["ai-rationale-rail", "trend-chart", "news-feed"]);
+    expect(panels[0]?.children?.[0]?.props).toMatchObject({ summary: "Bitcoin's chart and headlines show the day's activity." });
     expect(scene.layout.children?.[0]).toMatchObject({ type: "text-block", props: { text: PLAN.intro } });
     expect(Object.values(scene.data).map((d) => d.kind)).toEqual(["table"]);
-    expect(scene.thinking.map((s) => s.kind)).toEqual(["plan", "retrieve", "synthesize", "verify"]);
+    expect(scene.thinking.map((s) => s.kind)).toEqual(["plan", "retrieve", "correlate", "synthesize", "verify"]);
     expect(scene.thinking[0]?.label).toContain("openai gpt-5-nano");
-    expect(scene.thinking[3]?.detail).toContain("no earnings history reported");
+    expect(scene.thinking[4]?.detail).toContain("no earnings history reported");
     expect(scene.followUps).toEqual(PLAN.followUps);
+  });
+
+  it("answers a market question from market data, leaving out what the gateway can't supply", async () => {
+    const market = { ...PLAN, blocks: [{ kind: "market-movers", entity: "market" }, { kind: "market-headlines", entity: "market" }] };
+    const r = await call(handlerFor(scriptedLlm([market, ANALYSIS]).clients), path("how is the market today"));
+    expect(r.status).toBe(200);
+    const scene = HydratedSceneSchema.parse(r.json.data);
+    const panels = scene.layout.children?.[1]?.children ?? [];
+    expect(panels.map((p) => p.props?.title)).toContain("Market · Biggest movers today");
+    expect(panels.find((p) => p.props?.title === "Market · Biggest movers today")?.children?.[0]?.type).toBe("asset-card-grid");
+    expect(scene.thinking.find((s) => s.id === "verify")?.detail).toContain("Market · Market headlines (no market headlines)");
   });
 
   it("sends the plan schema and the query to the selected model", async () => {

@@ -3,27 +3,29 @@ import type { SynthesisProvider } from "../../../app/src/contracts/synthesis.ts"
 import { loadAsset, type DataDeps } from "./assetLoaders.ts";
 import type { Hit } from "./equityRoutes.ts";
 import { GatewayError } from "./errors.ts";
-import { assembleScene, type PlacedBlock } from "./sceneAssembly.ts";
-import { blockTitle, compileBlock, type LoadedEntity } from "./sceneCompiler.ts";
-import { ungroundedIds } from "./sceneGrounding.ts";
+import { assembleScene } from "./sceneAssembly.ts";
+import { writeAnalysis } from "./sceneAnalysis.ts";
+import { MARKET_TARGET } from "./sceneEntities.ts";
+import { loadMarket, type MarketData } from "./sceneMarket.ts";
+import { groundEntities, placeBlocks, type EntitySlot } from "./scenePlacement.ts";
 import { buildSceneUserPrompt, MAX_ENTITIES, SCENE_SYSTEM_PROMPT, ScenePlanSchema, scenePlanJsonSchema, type ScenePlan } from "./scenePlan.ts";
 import { newsFor, SYNTHESIS_TTL_MS } from "./synthesis.ts";
 
-// Phase 27: query -> model plan -> live data -> compiled, contract-checked scene.
+// Phase 27/28: query -> model plan -> live data (+ market, + cited analysis) -> compiled, contract-checked scene.
 
 export const SCENE_SOURCE = "scene";
 export const MAX_QUERY_LENGTH = 300;
 export type SceneRequest = { query: string; provider: SynthesisProvider; model: string };
 const PLAN_ATTEMPTS = 2;
 // Bump when the plan rules change, so cached scenes from older rules are never served.
-const SCENE_RULES_VERSION = 9;
+const SCENE_RULES_VERSION = 13;
 
 type PlanResult = { plan: ScenePlan; ms: number; attempts: number };
 
 function planProblem(raw: unknown): { plan: ScenePlan } | { note: string } {
   const parsed = ScenePlanSchema.safeParse(raw);
   if (!parsed.success) return { note: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") };
-  const entities = new Set(parsed.data.blocks.map((b) => b.entity));
+  const entities = new Set(parsed.data.blocks.map((b) => b.entity).filter((id) => id !== MARKET_TARGET));
   if (entities.size > MAX_ENTITIES) return { note: `used ${entities.size} entities, the limit is ${MAX_ENTITIES}` };
   return { plan: parsed.data };
 }
@@ -43,7 +45,7 @@ async function planFor(deps: DataDeps, req: SceneRequest): Promise<PlanResult> {
   throw new GatewayError("invalid-upstream-shape", `${req.provider}: ${req.model} returned an unusable plan twice (${note ?? "unknown"})`, req.provider);
 }
 
-async function loadEntity(deps: DataDeps, id: string, wantsNews: boolean): Promise<LoadedEntity | string> {
+async function loadEntity(deps: DataDeps, id: string, wantsNews: boolean): Promise<EntitySlot> {
   try {
     const asset = await loadAsset(deps, id);
     const news = wantsNews ? await newsFor(deps, asset.value.symbol, asset.value.assetClass) : [];
@@ -55,44 +57,64 @@ async function loadEntity(deps: DataDeps, id: string, wantsNews: boolean): Promi
   }
 }
 
-function placeBlocks(query: string, plan: ScenePlan, entities: Map<string, LoadedEntity | string | undefined>) {
-  const assets = [...entities.values()].flatMap((e) => (e === undefined || typeof e === "string" ? [] : [e.asset]));
-  const ungrounded = ungroundedIds(query, assets);
-  const placed: PlacedBlock[] = [];
-  const skipped = new Set<string>();
-  plan.blocks.forEach((block, index) => {
-    const entity = entities.get(block.entity);
-    if (entity === undefined || typeof entity === "string") {
-      skipped.add(`${block.kind} for ${block.entity} (${entity ?? "not loaded"})`);
-    } else if (ungrounded.has(entity.asset.id)) {
-      skipped.add(`${entity.asset.name} (not named in the question)`);
-    } else {
-      const result = compileBlock(block, `block-${index}`, entity);
-      if (result.ok) placed.push({ block, compiled: result.block, entity });
-      else skipped.add(`${blockTitle(block.kind, entity.asset)} (${result.reason})`);
-    }
-  });
-  return { placed, skipped: [...skipped] };
+const MARKET_KINDS: ReadonlySet<string> = new Set(["market-movers", "market-headlines"]);
+const NEWS_KINDS: ReadonlySet<string> = new Set(["news", "analysis"]);
+
+async function retrieve(deps: DataDeps, req: SceneRequest, plan: ScenePlan) {
+  const ids = [...new Set(plan.blocks.map((b) => b.entity).filter((id) => id !== MARKET_TARGET))];
+  const wantsMarket = plan.blocks.some((b) => MARKET_KINDS.has(b.kind) || (b.kind === "analysis" && b.entity === MARKET_TARGET));
+  const [loaded, market] = await Promise.all([
+    Promise.all(ids.map((id) => loadEntity(deps, id, plan.blocks.some((b) => NEWS_KINDS.has(b.kind))))),
+    wantsMarket ? loadMarket(deps) : Promise.resolve(null),
+  ]);
+  const entities = groundEntities(req.query, new Map(ids.map((id, i) => [id, loaded[i] ?? `live data for ${id} unavailable`])));
+  return { entities, market };
+}
+
+async function analyse(deps: DataDeps, req: SceneRequest, plan: ScenePlan, entities: ReadonlyMap<string, EntitySlot>, market: MarketData | null) {
+  const llm = deps.llm;
+  if (llm === undefined || !plan.blocks.some((b) => b.kind === "analysis")) return { analysis: null, ms: null };
+  const started = Date.now();
+  const shown = [...entities.values()].flatMap((slot) => (typeof slot === "string" ? [] : [slot]));
+  try {
+    return { analysis: await writeAnalysis(llm[req.provider], req.model, req.query, shown, market, "analysis"), ms: Date.now() - started };
+  } catch (cause) {
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    console.error(`scene: analysis failed: ${reason}`);
+    return { analysis: { ok: false as const, reason: "the model could not write the analysis" }, ms: Date.now() - started };
+  }
+}
+
+// Every answer carries a cited analysis (Phase 28): the cheapest model rarely
+// chose the block on its own, even for "why" questions. It leads the panels
+// unless the plan placed it, about the first named asset or the market.
+function withAnalysis(plan: ScenePlan): ScenePlan {
+  const first = plan.blocks[0];
+  if (first === undefined || plan.blocks.some((b) => b.kind === "analysis")) return plan;
+  return { ...plan, blocks: [{ kind: "analysis", entity: first.entity }, ...plan.blocks] };
 }
 
 async function generate(deps: DataDeps, req: SceneRequest): Promise<HydratedScene> {
-  const { plan, ms: planMs, attempts } = await planFor(deps, req);
-  if (!plan.answerable || plan.blocks.length === 0) {
+  const planned = await planFor(deps, req);
+  if (!planned.plan.answerable || planned.plan.blocks.length === 0) {
     throw new GatewayError("not-found", "scene: the model found no market data that answers this question", SCENE_SOURCE);
   }
+  const { ms: planMs, attempts } = planned;
+  const plan = withAnalysis(planned.plan);
   const retrieveStart = Date.now();
-  const ids = [...new Set(plan.blocks.map((b) => b.entity))];
-  const loaded = await Promise.all(ids.map((id) => loadEntity(deps, id, plan.blocks.some((b) => b.entity === id && b.kind === "news"))));
-  const entities = new Map(ids.map((id, i) => [id, loaded[i]]));
+  const { entities, market } = await retrieve(deps, req, plan);
   const retrieveMs = Date.now() - retrieveStart;
+  const { analysis, ms: analysisMs } = await analyse(deps, req, plan, entities, market);
 
   const composeStart = Date.now();
-  const { placed, skipped } = placeBlocks(req.query, plan, entities);
+  const model = { provider: req.provider, model: req.model };
+  const { placed, skipped } = placeBlocks({ plan, entities, market, analysis, modelName: `${req.provider} ${req.model}` });
   if (placed.length === 0) {
     throw new GatewayError("upstream-unavailable", `scene: no panel could be built (${skipped.join("; ")})`, SCENE_SOURCE);
   }
-  const timings = { planMs, retrieveMs, composeMs: Date.now() - composeStart, attempts };
-  return assembleScene(req.query, plan, placed, skipped, { provider: req.provider, model: req.model }, timings);
+  const shown = [...entities.values()].flatMap((slot) => (typeof slot === "string" ? [] : [slot]));
+  const timings = { planMs, retrieveMs, analysisMs, composeMs: Date.now() - composeStart, attempts };
+  return assembleScene(req.query, plan, placed, { model, timings, shown, marketSources: market?.sources ?? [], skipped });
 }
 
 // Same query asked twice (retry, follow-up chip) shares one model run.

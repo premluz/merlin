@@ -1,8 +1,10 @@
-import type { z } from "zod";
+import { z } from "zod";
 import type { DataSet } from "../../../app/src/contracts/data.ts";
 import type { LiveNewsItem } from "../../../app/src/contracts/liveData.ts";
 import type { SceneNode } from "../../../app/src/contracts/scene.ts";
-import type { TradableAsset } from "../../../app/src/contracts/tradableAsset.ts";
+import { TradableAssetSchema, type TradableAsset } from "../../../app/src/contracts/tradableAsset.ts";
+import { profitMarginPercent } from "../../../app/src/engine/financials.ts";
+import { FinancialStatementChartPropsSchema } from "../../../app/src/contracts/props/financial-statement-chart.ts";
 import { AnalystConsensusPropsSchema } from "../../../app/src/contracts/props/analyst-consensus.ts";
 import { AssetPriceHeaderPropsSchema } from "../../../app/src/contracts/props/asset-price-header.ts";
 import { EarningsHistoryChartPropsSchema } from "../../../app/src/contracts/props/earnings-history-chart.ts";
@@ -23,9 +25,20 @@ export const BLOCK_TITLE: Record<BlockKind, string> = {
   earnings: "Earnings history",
   valuation: "Valuation",
   news: "Recent headlines",
+  "compare-trend": "Price moves compared",
+  financials: "Income statement",
+  "price-moves": "Notable price moves",
+  analysis: "AI analysis",
+  "market-movers": "Biggest movers today",
+  "market-headlines": "Market headlines",
 };
 
-export const blockTitle = (kind: BlockKind, asset: TradableAsset): string => `${asset.name} · ${BLOCK_TITLE[kind]}`;
+const MARKET_LABEL = "Market";
+export const blockTitle = (kind: BlockKind, subject: TradableAsset | null): string => `${subject?.name ?? MARKET_LABEL} · ${BLOCK_TITLE[kind]}`;
+
+// Same shape as price-movement-timeline's props; that props file's own import
+// has no .ts extension, so it can't load under plain Node.
+const PriceMovesPropsSchema = z.object({ entries: TradableAssetSchema.shape.priceMovementTimeline.min(1) });
 
 export type BlockResult = { ok: true; block: CompiledBlock } | { ok: false; reason: string };
 
@@ -49,10 +62,34 @@ function literalFor(kind: BlockKind, asset: TradableAsset): Literal | string {
       return asset.valuation === undefined
         ? "no valuation reported"
         : { type: "valuation-comparison", schema: ValuationComparisonPropsSchema, props: { ...asset.valuation, symbol: asset.symbol } };
+    case "financials":
+      return asset.financials === undefined ? "no financial statements reported" : { type: "financial-statement-chart", schema: FinancialStatementChartPropsSchema, props: incomeStatement(asset.financials) };
+    case "price-moves":
+      return asset.priceMovementTimeline.length === 0
+        ? "no notable price moves reported"
+        : { type: "price-movement-timeline", schema: PriceMovesPropsSchema, props: { entries: asset.priceMovementTimeline } };
     case "key-stats":
     case "news":
-      return `${kind} is a bound block`;
+    case "compare-trend":
+    case "analysis":
+    case "market-movers":
+    case "market-headlines":
+      return `${kind} is compiled outside the per-entity path`;
   }
+}
+
+function incomeStatement(financials: NonNullable<TradableAsset["financials"]>) {
+  const years = financials.years;
+  return {
+    title: BLOCK_TITLE.financials,
+    subtitle: `Currency in ${financials.currency}`,
+    periods: years.map((year) => String(year.fiscalYear)),
+    bars: [
+      { label: "Revenue", values: years.map((year) => year.revenue) },
+      { label: "Net income", values: years.map((year) => year.netIncome) },
+    ],
+    line: { label: "Profit margin", values: years.map(profitMarginPercent) },
+  };
 }
 
 function keyStatsTable(asset: TradableAsset): DataSet {
@@ -67,7 +104,7 @@ function keyStatsTable(asset: TradableAsset): DataSet {
 }
 
 // NewsFeed reads the date column, then headline, dek and source in column order.
-function newsTable(news: LiveNewsItem[]): DataSet {
+export function newsTable(news: readonly LiveNewsItem[]): DataSet {
   return {
     kind: "table",
     columns: [
@@ -80,7 +117,7 @@ function newsTable(news: LiveNewsItem[]): DataSet {
   };
 }
 
-function bound(nodeId: string, type: string, data: DataSet): CompiledBlock {
+export function bound(nodeId: string, type: string, data: DataSet): CompiledBlock {
   const key = `${nodeId}-data`;
   return { node: { id: nodeId, type, bind: { data: key } }, data: { [key]: data } };
 }
@@ -100,4 +137,13 @@ export function compileBlock(block: PlanBlock, nodeId: string, entity: LoadedEnt
     return { ok: false, reason: `data did not match the ${literal.type} panel` };
   }
   return { ok: true, block: { node: { id: nodeId, type: literal.type, props: checked.data }, data: {} } };
+}
+
+/** One chart: the first asset's trend with the others overlaid (the chart scales each line on its own axis). */
+export function compareTrend(nodeId: string, entities: readonly LoadedEntity[]): BlockResult {
+  const [first, ...rest] = entities;
+  if (first === undefined || rest.length === 0) return { ok: false, reason: "a comparison needs at least two assets" };
+  const props = TrendChartPropsSchema.safeParse({ ...first.asset.trendChart, compareSeries: rest.map((e) => ({ label: e.asset.name, series: e.asset.trendChart.series })) });
+  if (!props.success) return { ok: false, reason: "data did not match the trend-chart panel" };
+  return { ok: true, block: { node: { id: nodeId, type: "trend-chart", props: props.data }, data: {} } };
 }

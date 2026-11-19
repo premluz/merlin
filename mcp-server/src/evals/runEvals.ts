@@ -4,6 +4,7 @@ import { AssetSynthesisSchema, type AssetSynthesis } from "../../../app/src/cont
 import { LiveNewsItemSchema, successEnvelopeSchema } from "../../../app/src/contracts/liveData.ts";
 import { TradableAssetSchema } from "../../../app/src/contracts/tradableAsset.ts";
 import { isNamedIn } from "../data/sceneGrounding.ts";
+import { analysisProblems, panelTypes } from "./analysisChecks.ts";
 import { SCENE_CASES, SYNTHESIS_IDS, type SceneCase } from "./evalCases.ts";
 
 // Usage: node src/evals/runEvals.ts [provider] [model]   (gateway must be running)
@@ -34,7 +35,7 @@ function shownEntities(scene: HydratedScene): string[] {
   return [...new Set(refs.filter((id): id is string => id !== undefined))].sort();
 }
 
-function sceneProblems(c: SceneCase, r: Fetched<HydratedScene>): string[] {
+function sceneProblems(c: SceneCase, r: Fetched<HydratedScene>, evidence: string): string[] {
   if (!c.answerable) return r.status === 404 ? [] : [`expected a decline, got HTTP ${r.status}`];
   if (r.data === null) return [`expected a scene, got HTTP ${r.status}`];
   const problems: string[] = [];
@@ -42,14 +43,23 @@ function sceneProblems(c: SceneCase, r: Fetched<HydratedScene>): string[] {
   if (c.entities !== undefined && shown.join(",") !== [...c.entities].sort().join(",")) problems.push(`entities ${shown.join(",")} != ${[...c.entities].sort().join(",")}`);
   const intro = r.data.layout.children?.[0]?.props?.text;
   if (DIGITS.test(r.data.title) || (typeof intro === "string" && DIGITS.test(intro))) problems.push("numbers in model prose");
-  return problems;
+  const types = panelTypes(r.data);
+  const missing = (c.panels ?? []).filter((p) => !types.includes(p));
+  if (missing.length > 0) problems.push(`missing panels: ${missing.join(", ")}`);
+  return [...problems, ...analysisProblems(r.data, evidence)];
+}
+
+// Evidence for the analysis number check: the scene itself plus each shown asset's own JSON.
+async function evidenceFor(scene: HydratedScene): Promise<string> {
+  const assets = await Promise.all(shownEntities(scene).map((id) => get(`/asset/${id}`, TradableAssetSchema)));
+  return JSON.stringify([scene, ...assets.map((a) => a.data)]);
 }
 
 async function evalScenes(): Promise<number> {
   let failed = 0;
   for (const c of SCENE_CASES) {
     const r = await get(`/scene?q=${encodeURIComponent(c.query)}&${choice}`, HydratedSceneSchema);
-    const problems = sceneProblems(c, r);
+    const problems = sceneProblems(c, r, r.data === null ? "" : await evidenceFor(r.data));
     failed += problems.length > 0 ? 1 : 0;
     console.log(`${problems.length === 0 ? "PASS" : "FAIL"}  scene  ${c.query.padEnd(40)} ${String(r.ms).padStart(6)} ms${r.cached ? " (cached)" : ""}  ${problems.join("; ")}`);
   }

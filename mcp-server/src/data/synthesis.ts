@@ -13,13 +13,14 @@ export const SYNTHESIS_TTL_MS = 30 * 60_000;
 const NEWS_CLASS: Record<AssetClass, string | null> = { "crypto-native": "crypto", "equity-token": "equity", "tokenized-rwa": null };
 
 // Bump when prompt or filtering rules change, so older cached output is never served.
-const SYNTHESIS_RULES_VERSION = 2;
+const SYNTHESIS_RULES_VERSION = 3;
 
 export type SynthesisRequest = { id: string; provider: SynthesisProvider; model: string };
 
 // Citations travel as source indexes; inline "[0][5]"-style markers in the prose
-// are model leakage (seen with Qwen 32B, Phase 26) and are removed, not shown.
-const INLINE_MARKERS = /\s*(?:\[\d+(?:\s*,\s*\d+)*\])+/g;
+// are model leakage (Qwen 32B, Phase 26; "(0)" from gpt-5-nano, Phase 28) and are
+// removed, not shown. Parenthesised indexes are capped at two digits so "(2025)" survives.
+const INLINE_MARKERS = /\s*(?:\[\d+(?:\s*,\s*\d+)*\]|\(\d{1,2}(?:\s*,\s*\d{1,2})*\))+/g;
 export const stripMarkers = (text: string): string => text.replace(INLINE_MARKERS, "").trim();
 
 // Out-of-range or non-integer indexes are model mistakes; they are dropped and

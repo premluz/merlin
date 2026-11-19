@@ -1,13 +1,17 @@
 // Phase 27 eval set. Each case states what a correct answer must contain;
 // runEvals.ts scores live gateway output against it. Cases come from real
 // failures seen while building (AMD -> Amazon substitution, declined brand
-// names, padded "not covered" lists) plus control cases.
+// names, padded "not covered" lists) plus control cases. Phase 28 adds the
+// market overview, overlaid comparison and financials; every answered scene
+// must also carry a clean, grounded analysis (analysisChecks.ts).
 
 export type SceneCase = {
   query: string;
   answerable: boolean;
   // Exact set of entity ids the scene must show; omitted when the question names none.
   entities?: readonly string[];
+  // Registry node types that must appear (Phase 28 panels).
+  panels?: readonly string[];
 };
 
 export const SCENE_CASES: readonly SceneCase[] = [
@@ -20,6 +24,10 @@ export const SCENE_CASES: readonly SceneCase[] = [
   { query: "how is tesla doing this week", answerable: true, entities: ["us-tsla"] },
   { query: "solana news", answerable: true, entities: ["solana"] },
   { query: "biggest tech stocks right now", answerable: true },
+  { query: "how is the market today", answerable: true, panels: ["asset-card-grid", "news-feed"] },
+  { query: "compare bitcoin ethereum and solana price moves", answerable: true, entities: ["bitcoin", "ethereum", "solana"], panels: ["trend-chart"] },
+  { query: "apple financials over the last five years", answerable: true, entities: ["us-aapl"], panels: ["financial-statement-chart"] },
+  { query: "explain how apple and microsoft compare", answerable: true, entities: ["us-aapl", "us-msft"] },
   { query: "write me a poem about the sea", answerable: false },
   { query: "what's the weather in paris", answerable: false },
 ];
