@@ -19,7 +19,7 @@ const fixture = (name: string): unknown =>
 const MARKETS = MarketsSchema.parse(fixture("markets.json"));
 const COIN = CoinDetailSchema.parse(fixture("coin-bitcoin.json"));
 const CHART = MarketChartSchema.parse(fixture("chart-bitcoin.json"));
-const SOURCES = sourceStatuses({ finnhubApiKey: undefined, twelveDataApiKey: undefined, secUserAgent: undefined });
+const SOURCES = sourceStatuses({ finnhubApiKey: undefined, twelveDataApiKey: undefined, secUserAgent: undefined, anthropicApiKey: undefined, ollamaUrl: "http://ollama.test" });
 const fakeNews = (): NewsClient => ({ headlines: async () => [] });
 const tmpCache = (now?: () => number) => createCache(mkdtempSync(join(tmpdir(), "gw-")), now);
 

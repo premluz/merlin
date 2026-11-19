@@ -7,6 +7,9 @@ export type SourceStatus = typeof SOURCE_READY | typeof SOURCE_UNCONFIGURED;
 export const ENV_FINNHUB_KEY = "FINNHUB_API_KEY";
 export const ENV_TWELVE_DATA_KEY = "TWELVE_DATA_API_KEY";
 export const ENV_SEC_USER_AGENT = "SEC_USER_AGENT";
+export const ENV_ANTHROPIC_KEY = "ANTHROPIC_API_KEY";
+export const ENV_OLLAMA_URL = "OLLAMA_URL";
+export const DEFAULT_OLLAMA_URL = "http://localhost:11434";
 
 const ENV_LINE = /^(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=/;
 const QUOTES = ["\"", "'", "`"];
@@ -16,6 +19,8 @@ export type GatewayConfig = {
   finnhubApiKey: string | undefined;
   twelveDataApiKey: string | undefined;
   secUserAgent: string | undefined;
+  anthropicApiKey: string | undefined;
+  ollamaUrl: string;
 };
 
 export type SourceStatuses = Record<string, SourceStatus>;
@@ -68,6 +73,8 @@ export function loadConfig(envPath: string, env: NodeJS.ProcessEnv = process.env
     finnhubApiKey: present(env, ENV_FINNHUB_KEY),
     twelveDataApiKey: present(env, ENV_TWELVE_DATA_KEY),
     secUserAgent: present(env, ENV_SEC_USER_AGENT),
+    anthropicApiKey: present(env, ENV_ANTHROPIC_KEY),
+    ollamaUrl: present(env, ENV_OLLAMA_URL) ?? DEFAULT_OLLAMA_URL,
   };
 }
 
@@ -80,5 +87,8 @@ export function sourceStatuses(config: GatewayConfig): SourceStatuses {
     finnhub: status(config.finnhubApiKey),
     twelvedata: status(config.twelveDataApiKey),
     "sec-edgar": status(config.secUserAgent),
+    // Ollama needs no key; whether it is running is only known per request.
+    ollama: SOURCE_READY,
+    anthropic: status(config.anthropicApiKey),
   };
 }

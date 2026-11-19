@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LiveAssetSummarySchema, LiveFundamentalsSchema, LiveNewsItemSchema, type LiveAssetSummary, type LiveFundamentals, type LiveNewsItem } from "../../contracts/liveData";
 import { failed, ready, type RemoteData } from "../../contracts/remoteData";
+import { AssetSynthesisSchema, type AssetSynthesis, type SynthesisProvider } from "../../contracts/synthesis";
 import { TradableAssetSchema, type AssetClass, type TradableAsset } from "../../contracts/tradableAsset";
 import { fetchGateway } from "./fetchGateway";
 import { requestGatewayJson } from "./gatewayRequest";
@@ -10,6 +11,7 @@ const NO_ASSETS_REASON = "The gateway returned no assets for this request.";
 const NO_NEWS_REASON = "No recent headlines for this asset.";
 const NO_FUNDAMENTALS_REASON = "The gateway returned no fundamentals for this request.";
 const NO_MARKET_NEWS_REASON = "No market headlines right now.";
+const NO_SYNTHESIS_REASON = "The model returned no analysis for this asset.";
 // Tokenized RWAs have no news source, so they map to null (never fetched).
 const NEWS_CLASS_BY_ASSET_CLASS: Record<AssetClass, LiveListClass | null> = {
   "crypto-native": "crypto",
@@ -35,6 +37,14 @@ export function liveNewsPath(symbol: string, assetClass: AssetClass): string | n
 
 export function liveAssetPath(id: string): string {
   return `/asset/${encodeURIComponent(id)}`;
+}
+
+export function synthesisPath(id: string, provider: SynthesisProvider, model: string): string {
+  return `/synthesis/${encodeURIComponent(id)}?provider=${provider}&model=${encodeURIComponent(model)}`;
+}
+
+export function fetchAssetSynthesis(path: string, signal: AbortSignal): Promise<RemoteData<AssetSynthesis> | null> {
+  return fetchGateway(path, AssetSynthesisSchema, signal, NO_SYNTHESIS_REASON);
 }
 
 export function fetchLiveAssets(assetClass: LiveListClass, limit: number, signal: AbortSignal): Promise<RemoteData<LiveAssetSummary[]> | null> {

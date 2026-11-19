@@ -18,7 +18,8 @@ import { AssetAnalysisTab } from './AssetAnalysisTab';
 import { AssetEarningsTab } from './AssetEarningsTab';
 import { LiveNewsPanel } from './LiveNewsPanel';
 import { resolveActiveTab } from './resolveActiveTab';
-import { AnalysisNotGenerated, NoLiveData } from './AnalysisNotGenerated';
+import { NoLiveData } from './AnalysisNotGenerated';
+import { LiveWhyMoving } from './LiveSynthesisPanels';
 
 export type AssetDetailTab = 'overview' | 'financials' | 'analysis' | 'earnings' | 'news' | 'historical-data';
 
@@ -120,7 +121,7 @@ export function EntityDetailView({ asset, activeTab: requestedTab, onTabChange, 
             isLive && (
               <AnimatedListItem index={0}>
                 <Panel title="Why is this moving?">
-                  <AnalysisNotGenerated />
+                  <LiveWhyMoving assetId={asset.id} />
                 </Panel>
               </AnimatedListItem>
             )

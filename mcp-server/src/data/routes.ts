@@ -1,28 +1,27 @@
 import { dirname, join } from "node:path";
 import { LiveAssetSummarySchema, type LiveAssetSummary } from "../../../app/src/contracts/liveData.ts";
 import { z } from "zod";
-import { LiveNewsItemSchema, type LiveNewsItem } from "../../../app/src/contracts/liveData.ts";
-import { TradableAssetSchema } from "../../../app/src/contracts/tradableAsset.ts";
+import { DEFAULT_MODEL_BY_PROVIDER, SynthesisModelSchema, SynthesisProviderSchema } from "../../../app/src/contracts/synthesis.ts";
+import { loadAsset, loadNews, SUPPORTED_CLASSES, type DataDeps } from "./assetLoaders.ts";
 import { createCache } from "./cache.ts";
-import { loadConfig, sourceStatuses, type SourceStatuses } from "./config.ts";
+import { loadConfig, sourceStatuses } from "./config.ts";
 import { EQUITY_UNIVERSE, equityById } from "./equityUniverse.ts";
 import { createHistoryWarmer } from "./historyWarmer.ts";
-import { createEquityClients, equityNews, getEquity, listEquities, MAX_EQUITY_LIMIT, type EquityDeps, type Hit } from "./equityRoutes.ts";
+import { createEquityClients, listEquities, MAX_EQUITY_LIMIT } from "./equityRoutes.ts";
 import { FINNHUB_SOURCE } from "./finnhub.ts";
-import { COINGECKO_SOURCE, createCoinGeckoClient, COINGECKO_MIN_INTERVAL_MS, type CoinGeckoClient } from "./coingecko.ts";
-import { CoinDetailSchema, MarketChartSchema, MarketsSchema } from "./coingeckoSchemas.ts";
+import { COINGECKO_SOURCE, createCoinGeckoClient, COINGECKO_MIN_INTERVAL_MS } from "./coingecko.ts";
+import { MarketsSchema } from "./coingeckoSchemas.ts";
 import { GatewayError, HTTP_STATUS_BY_CODE, toErrorEnvelope } from "./errors.ts";
-import { createNewsClient, NEWS_TTL_MS, normalizeSymbol, YAHOO_RSS_MIN_INTERVAL_MS, YAHOO_RSS_SOURCE, type NewsClient } from "./news.ts";
-import { normalizeCoin, normalizeMarkets } from "./normalizeCoingecko.ts";
+import { createLlmClients } from "./llmProviders.ts";
+import { createNewsClient, normalizeSymbol, YAHOO_RSS_MIN_INTERVAL_MS } from "./news.ts";
+import { normalizeMarkets } from "./normalizeCoingecko.ts";
 import { createRateLimiter } from "./rateLimit.ts";
 import { listFundamentals, marketNews } from "./screenerRoutes.ts";
+import { createSynthesizer, SYNTHESIS_SOURCE } from "./synthesis.ts";
 
 export const LIST_TTL_MS = 60_000;
-export const ASSET_TTL_MS = 120_000;
-export const HISTORY_TTL_MS = 15 * 60_000;
 export const DEFAULT_LIST_LIMIT = 50;
 export const MAX_LIST_LIMIT = 250;
-const SUPPORTED_CLASSES = ["crypto", "equity"];
 const ENV_PATH = join(dirname(new URL(import.meta.url).pathname), "..", "..", ".env");
 const CACHE_DIR = join(dirname(new URL(import.meta.url).pathname), "..", "..", ".cache");
 
@@ -34,7 +33,7 @@ export interface DataResponse {
   end(body?: string): unknown;
 }
 
-export type DataDeps = EquityDeps & { client: CoinGeckoClient; news: NewsClient; sources: SourceStatuses };
+export type { DataDeps } from "./assetLoaders.ts";
 
 const CORS = { "Access-Control-Allow-Origin": "*" };
 
@@ -82,44 +81,22 @@ async function listAssets(deps: DataDeps, url: URL, res: DataResponse): Promise<
 }
 
 async function getAsset(deps: DataDeps, id: string, res: DataResponse): Promise<void> {
-  const equity = equityById(id);
-  if (equity !== undefined) {
-    const hit = await getEquity(deps, equity);
-    send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, FINNHUB_SOURCE));
-    return;
-  }
-  const coin = await deps.cache.cached(`coin-${id}`, ASSET_TTL_MS, CoinDetailSchema, () => deps.client.coin(id));
-  const history = await deps.cache.cached(`history-${id}`, HISTORY_TTL_MS, MarketChartSchema, () =>
-    deps.client.history(id),
-  );
-  const parsed = TradableAssetSchema.safeParse(normalizeCoin(coin.value, history.value));
-  if (!parsed.success) {
-    throw new GatewayError(
-      "invalid-upstream-shape",
-      `${COINGECKO_SOURCE}: normalized "${id}" failed TradableAssetSchema: ${parsed.error.message}`,
-      COINGECKO_SOURCE,
-    );
-  }
-  send(res, 200, envelope(parsed.data, Math.min(coin.storedAt, history.storedAt), coin.stale || history.stale));
+  const hit = await loadAsset(deps, id);
+  send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, hit.source));
 }
 
-// Without a class the route keeps its original Yahoo behaviour; with one, equities
-// use Finnhub company news and crypto asks Yahoo for the "<SYMBOL>-USD" pair.
 async function getNews(deps: DataDeps, rawSymbol: string, url: URL, res: DataResponse): Promise<void> {
-  const symbol = normalizeSymbol(rawSymbol);
-  const assetClass = url.searchParams.get("class");
-  if (assetClass !== null && !SUPPORTED_CLASSES.includes(assetClass)) {
-    throw new GatewayError("bad-request", `Unknown class "${assetClass}"; supported: ${SUPPORTED_CLASSES.join(", ")}`);
-  }
-  if (assetClass === "equity") {
-    const hit: Hit<LiveNewsItem[]> = await equityNews(deps, symbol);
-    send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, FINNHUB_SOURCE));
-    return;
-  }
-  const feedSymbol = assetClass === "crypto" ? `${symbol}-USD` : symbol;
-  const key = assetClass === null ? `news-${symbol}` : `news-${assetClass}-${symbol}`;
-  const hit = await deps.cache.cached(key, NEWS_TTL_MS, z.array(LiveNewsItemSchema), () => deps.news.headlines(feedSymbol));
-  send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, YAHOO_RSS_SOURCE));
+  const hit = await loadNews(deps, normalizeSymbol(rawSymbol), url.searchParams.get("class"));
+  send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, hit.source));
+}
+
+async function getSynthesis(synthesize: ReturnType<typeof createSynthesizer>, id: string, url: URL, res: DataResponse): Promise<void> {
+  const provider = SynthesisProviderSchema.safeParse(url.searchParams.get("provider") ?? "ollama");
+  if (!provider.success) throw new GatewayError("bad-request", `provider must be one of ${SynthesisProviderSchema.options.join(", ")}`);
+  const model = SynthesisModelSchema.safeParse(url.searchParams.get("model") ?? DEFAULT_MODEL_BY_PROVIDER[provider.data]);
+  if (!model.success) throw new GatewayError("bad-request", "model must be 1-100 characters of letters, digits and . _ : / -");
+  const hit = await synthesize({ id, provider: provider.data, model: model.data });
+  send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, SYNTHESIS_SOURCE));
 }
 
 async function fundamentals(deps: DataDeps, url: URL, res: DataResponse): Promise<void> {
@@ -137,6 +114,7 @@ async function headlines(deps: DataDeps, res: DataResponse): Promise<void> {
 }
 
 export function createDataHandler(deps: DataDeps) {
+  const synthesize = createSynthesizer(deps);
   return async function handleDataRequest(req: DataRequest, res: DataResponse, url: URL): Promise<boolean> {
     if (!url.pathname.startsWith("/data/")) return false;
     if (req.method === "OPTIONS") {
@@ -147,6 +125,7 @@ export function createDataHandler(deps: DataDeps) {
     try {
       const assetMatch = /^\/data\/asset\/([^/]+)$/.exec(url.pathname);
       const newsMatch = /^\/data\/news\/([^/]+)$/.exec(url.pathname);
+      const synthesisMatch = /^\/data\/synthesis\/([^/]+)$/.exec(url.pathname);
       if (req.method !== "GET") throw new GatewayError("bad-request", `Method ${req.method} not allowed`);
       if (url.pathname === "/data/health") send(res, 200, { ok: true, sources: deps.sources });
       else if (url.pathname === "/data/assets") await listAssets(deps, url, res);
@@ -154,6 +133,7 @@ export function createDataHandler(deps: DataDeps) {
       else if (url.pathname === "/data/market-news") await headlines(deps, res);
       else if (assetMatch?.[1]) await getAsset(deps, decodeURIComponent(assetMatch[1]), res);
       else if (newsMatch?.[1]) await getNews(deps, decodeURIComponent(newsMatch[1]), url, res);
+      else if (synthesisMatch?.[1]) await getSynthesis(synthesize, decodeURIComponent(synthesisMatch[1]), url, res);
       else throw new GatewayError("not-found", `No data route for ${url.pathname}`);
     } catch (cause) {
       const err = cause instanceof GatewayError ? cause : new GatewayError("upstream-unavailable", `Unexpected gateway failure: ${String(cause)}`);
@@ -171,6 +151,7 @@ const gatewayDeps: DataDeps = {
   news: createNewsClient(createRateLimiter(YAHOO_RSS_MIN_INTERVAL_MS)),
   cache: createCache(CACHE_DIR),
   sources: sourceStatuses(config),
+  llm: createLlmClients(config),
   ...createEquityClients(config),
 };
 

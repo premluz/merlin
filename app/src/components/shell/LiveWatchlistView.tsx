@@ -12,7 +12,7 @@ import { EntityAssetTable } from './EntityAssetTable';
 import { GridViewIcon } from './GridViewIcon';
 import { PageSection } from './PageSection';
 import { PageShell } from './PageShell';
-import { SkeletonMask } from './SkeletonMask';
+import { SkeletonReveal } from './SkeletonReveal';
 import type { WatchlistExtras } from '../../engine/liveData/liveWatchlistAssets';
 
 export type WatchlistViewMode = 'table' | 'grid';
@@ -91,13 +91,15 @@ function Body({ resolved, props }: { resolved: Resolved; props: LiveWatchlistVie
       )}
       {resolved.pending.length > 0 && (
         <PageSection title="Loading assets">
-          <SkeletonMask>
-            <List hasDividers density="compact">
-              {resolved.pending.map((id) => (
-                <ListItem key={id} label={id} description={LOADING_NOTE} />
-              ))}
-            </List>
-          </SkeletonMask>
+          <SkeletonReveal data={null} sample={resolved.pending}>
+            {(pending) => (
+              <List hasDividers density="compact">
+                {pending.map((id) => (
+                  <ListItem key={id} label={id} description={LOADING_NOTE} />
+                ))}
+              </List>
+            )}
+          </SkeletonReveal>
         </PageSection>
       )}
       {resolved.unavailable.length > 0 && (

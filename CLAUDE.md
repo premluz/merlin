@@ -62,7 +62,7 @@ Three demo beats the code must serve:
             tools: list_scenes · get_scene · push_scene · query_data
 ```
 
-The intent resolver is a strategy interface: `resolve(query: string): Promise<Scene>`. Implementation #1 is a keyword index built from scene manifests. Implementation #2 (later, out of scope until Phase 9) calls the Anthropic API to generate a Scene conforming to the same schema. Nothing above the resolver may know which implementation is active.
+The intent resolver is a strategy interface: `resolve(query: string): Promise<Scene>`. Implementation #1 is a keyword index built from scene manifests. Implementation #2 (later) calls the gateway, which calls whichever model provider Settings selects — local Ollama or Anthropic (Phase 26, ratified 2026-11-18) — to generate a Scene conforming to the same schema. Nothing above the resolver may know which implementation is active.
 
 **Entity data has two coexisting models — intentional, ratified, not migration debt (Phase 20 WO-1, 2026-08-15).** `engine/entityDetail.ts` (`EntityDetail`/`resolveEntityDetail`) is the universe-wide model: it serves every entity Discover's grid can surface (real universe entities and mock-filled filler alike) and Holdings' live price computation. `engine/tradableAsset.ts` (`TradableAsset`/`resolveTradableAsset`) is the Entity Detail page's own model — a denser, unified equity/crypto/tokenized-RWA shape, scoped for now to the two golden fixtures that proved the schema (`universe/fixtures/*.json`). An entity with no `TradableAsset` fixture shows an honest "not yet available" empty state on Entity Detail rather than a silent fallback to the older shape. Migrating the rest of the universe onto `TradableAsset` (or retiring `entityDetail.ts` entirely) is real, explicit future-phase work if and when it's ordered — until then, both models are correct simultaneously, each serving the surfaces it actually owns. Do not "clean this up" as an unapproved refactor; report drift, don't merge the two models unprompted.
 
@@ -135,6 +135,7 @@ Do not add top-level directories. Do not relocate files between layers.
 - `d3-scale`, `d3-shape`, `d3-hierarchy`, `d3-array` (+ their `@types/d3-*`) — math only, for custom-SVG registry nodes (`concentration-map`'s treemap layout, `bar-series`/`sparkline`'s scales); never canvas, never a rendering library — approved 2026-07-11, see STATE.md, Phase 8E
 - `@heroicons/react` (2.2.0, exact pin) — extends Astryx's closed `IconName` set: import individual outline glyphs from `@heroicons/react/24/outline` as real `IconType` components, matching Astryx's own `defaultIcons.tsx` convention (24x24, currentColor, 1.5 stroke), same role the hand-copied `DocumentIcon.tsx`/`ChatIcon.tsx`/`BellIcon.tsx` precedent filled — approved 2026-08-05, see STATE.md
 - `lightweight-charts` (5.2.1, exact pin; Apache-2.0, TradingView attribution shown on the chart) — the interactive price chart only (`PriceChartCanvas`, rendered by `trend-chart`): drag-to-pan, zoom, crosshair. It paints on canvas, so `components/nodes/priceChartTheme.ts` resolves semantic tokens from the live cascade and re-applies them on theme change — the one ratified exception to "token cascade only" (rule 4 / §7); no other file may hand a colour to a canvas. Every other chart stays on recharts — approved 2026-11-18, see STATE.md
+- `skullet` (0.0.3, exact pin; MIT, zero runtime deps) — measured loading skeletons with an animated handoff to content, reached only through `components/shell/SkeletonReveal.tsx` (which maps `--skullet-*` to the semantic `--skeleton-*` tokens). Every `AsyncState` surface and the Watchlist's pending rows load through it, with a row-by-row entrance (`smart`'s instant/refetch cases kept). `SkeletonMask` is unused, kept until Prem approves its deletion. Its shimmer and reveal timings are the package's own, not motion tokens — an open rule-15 gap. Supersedes the 2026-11-18 "built in, not a dependency" ruling — approved and rolled out 2026-11-18, see STATE.md
 - storybook (react-vite)
 - `@modelcontextprotocol/sdk` (mcp-server package only)
 - `@types/node` (mcp-server package only, types-only, zero runtime — required to type `node:*` builtins in a plain Node process; approved 2026-07-11, see STATE.md)
@@ -200,7 +201,7 @@ The full phase blocks (S–1, 2–7, 8–8I, 9–21, with every work order, gate
 - A new phase order is added here as a short block (scope, gate, non-goals). When the phase closes, move its block to `archive/PHASES.md` in the same change that logs the close in `STATE.md`.
 - Every phase still ends at its gate: run `pnpm verify`, write the phase report, stop.
 
-No phase is open. Phases 22–25 closed 2026-11-18 (blocks in `archive/PHASES.md`).
+No phase is open. Phases 22–26 closed 2026-11-18 (blocks in `archive/PHASES.md`).
 
 ## 9. Session protocol
 

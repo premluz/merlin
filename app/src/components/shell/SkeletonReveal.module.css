@@ -1,0 +1,7 @@
+/* skullet reads its colours and radius from the cascade, so the semantic
+   skeleton tokens reach its bars here and no theme file knows the package. */
+.root {
+  --skullet-base: var(--skeleton-base);
+  --skullet-highlight: var(--skeleton-highlight);
+  --skullet-radius: var(--skeleton-radius);
+}

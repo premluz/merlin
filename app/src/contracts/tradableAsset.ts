@@ -175,7 +175,7 @@ export type TimelineEntry = z.infer<typeof TimelineEntrySchema>;
 // summary/recommendation's own template-generated text, node-vocabulary.
 // md's cross-cutting rule). Facts/reasoning register, not a
 // recommendation — it explains a price move, it doesn't advise on one.
-const AiRationaleSchema = z.object({
+export const AiRationaleSchema = z.object({
   summary: z.string().min(1),
   sources: z.array(AssetSourceSchema).min(1),
   asOf: z.string().min(1),
@@ -200,7 +200,7 @@ const KeyIssueViewSchema = z.object({
   sources: z.array(AssetSourceSchema).min(1),
 });
 
-const KeyIssueSchema = z.object({
+export const KeyIssueSchema = z.object({
   topic: z.string().min(1),
   bullishView: KeyIssueViewSchema,
   bearishView: KeyIssueViewSchema,

@@ -4,7 +4,8 @@ import { PriceMovementTimeline } from '../nodes/PriceMovementTimeline';
 import { AiRationaleRail } from '../nodes/AiRationaleRail';
 import { PanelWithAction } from './PanelWithAction';
 import { AnimatedListItem } from './AnimatedListItem';
-import { AnalysisNotGenerated, NoLiveData } from './AnalysisNotGenerated';
+import { NoLiveData } from './AnalysisNotGenerated';
+import { LiveWhyMoving } from './LiveSynthesisPanels';
 import type { TradableAsset } from '../../contracts/tradableAsset';
 
 interface AssetOverviewSideColumnProps {
@@ -46,7 +47,7 @@ export function AssetOverviewSideColumn({ asset, isLive, onOpenTab }: AssetOverv
         isLive && (
           <AnimatedListItem index={4} pageEnterOffset="mid">
             <PanelWithAction title="Why is this moving?" actionLabel="See all" onAction={() => onOpenTab('news')}>
-              <AnalysisNotGenerated />
+              <LiveWhyMoving assetId={asset.id} />
             </PanelWithAction>
           </AnimatedListItem>
         )

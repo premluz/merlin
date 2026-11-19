@@ -7,13 +7,14 @@ import { PageShell } from './PageShell';
 import { PageSection } from './PageSection';
 import { ThemeControls } from './ThemeControls';
 import { DataSourcesView } from './DataSourcesView';
+import { SynthesisSection } from './SynthesisSection';
 
 // Settings (2026-10-25, nav consolidation order): the one place for what
 // used to be scattered — profile (display name), appearance (the same theme
 // controls as Analyst → Theme), notifications, and Data Sources, relocated
 // unchanged from its old nav entry. Profile, appearance and notifications are session-scoped, nothing persists
 // after a reset — stated on the page, not in a modal. The one exception is
-// Data (Phase 22): the demo/live mode persists on this device, labelled so.
+// Data (Phase 22) and AI synthesis (Phase 26) persist on this device, labelled so.
 export function SettingsPage() {
   const displayName = useSettingsStore((state) => state.displayName);
   const setDisplayName = useSettingsStore((state) => state.setDisplayName);
@@ -37,6 +38,7 @@ export function SettingsPage() {
         />
       </PageSection>
       <DataModeSection />
+      <SynthesisSection />
       <Text type="label">Data Sources</Text>
       <DataSourcesView />
     </PageShell>

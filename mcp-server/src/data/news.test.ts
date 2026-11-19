@@ -13,7 +13,7 @@ import { call } from "./testSupport.ts";
 
 const fixture = (name: string) => readFileSync(join(import.meta.dirname, "__fixtures__", name), "utf-8");
 const wrap = (items: string) => `<rss version="2.0"><channel><title>t</title>${items}</channel></rss>`;
-const CONFIG = { finnhubApiKey: undefined, twelveDataApiKey: "k", secUserAgent: undefined };
+const CONFIG = { finnhubApiKey: undefined, twelveDataApiKey: "k", secUserAgent: undefined, anthropicApiKey: undefined, ollamaUrl: "http://ollama.test" };
 
 describe("rss parser on recorded feeds", () => {
   it.each([
@@ -122,7 +122,7 @@ describe("news route", () => {
     const r = await call(handlerFor({ headlines: async () => [] }), "/data/health");
     expect(r.json).toEqual({
       ok: true,
-      sources: { coingecko: "ready", "yahoo-rss": "ready", finnhub: "unconfigured", twelvedata: "ready", "sec-edgar": "unconfigured" },
+      sources: { coingecko: "ready", "yahoo-rss": "ready", finnhub: "unconfigured", twelvedata: "ready", "sec-edgar": "unconfigured", ollama: "ready", anthropic: "unconfigured" },
     });
   });
 });

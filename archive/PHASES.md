@@ -284,3 +284,12 @@ Scope, sequenced across rounds (Discover and Entity Detail already confirmed res
 **Gate.** `pnpm verify` green; app and mcp-server vitest green, changed adapters tested on two genuinely different payloads; in the real app: a watched asset outside the lists shows its price, equity cards gain sparklines after warm-up, JPM shows a Financials tab without a debt figure; demo mode unchanged.
 
 **Non-goals.** New sources; paid tiers; Portfolio/Alerts live; AI synthesis.
+
+
+### Phase 26 — Live synthesis, pluggable model (ordered + signed off 2026-11-18 · CLOSED 2026-11-18)
+Ratified: the synthesis model is pluggable — local Ollama (default `qwen2.5:32b`) or Anthropic — chosen per device in Settings. This amends §3's "Implementation #2 calls the Anthropic API": #2 calls the gateway, and the gateway calls whichever provider is selected. Ollama is a runtime service, not an npm dependency; both providers are reached with plain `fetch`, no SDK.
+- **WO-1 Gateway:** `POST /data/synthesis/:id` builds a prompt from the asset's live quote, news and financials, calls the selected provider with the JSON schema of `AiRationale` + `KeyIssue[]` as structured output, Zod-validates, caches per asset (TTL). Provider down/unconfigured → `source-unconfigured`, never a silent fallback. Keys and the Ollama URL live in `mcp-server/.env` only; `/data/health` reports both providers.
+- **WO-2 Settings:** an "AI synthesis" section — provider (Local / Anthropic), model name, key status per provider (read from health; the key itself never reaches the browser). Persisted on device like data mode.
+- **WO-3 Entity Detail (live):** "Why is this moving?" and Key issues fetch synthesis instead of showing `AnalysisNotGenerated`; loading, error and invalid-output states are honest and labelled with the model that answered.
+- **Gate:** `pnpm verify`; gateway tests for prompt building, schema validation and provider errors (fetch stubbed, never a real model in tests); real app: live AAPL + BTC show Qwen output, then Ollama stopped → honest error state.
+- **Non-goals:** LLM scene generation for chat queries (resolver #2 producing whole Scenes — Phase 27 once output quality is judged); demo mode unchanged; no streaming of tokens; no hosted deployment.

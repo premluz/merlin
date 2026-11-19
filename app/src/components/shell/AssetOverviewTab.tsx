@@ -11,7 +11,8 @@ import { RelatedEntitiesStrip } from './RelatedEntitiesStrip';
 import { StoriesAndAnalysisCard } from './StoriesAndAnalysisCard';
 import { AnimatedListItem } from './AnimatedListItem';
 import { AssetOverviewSideColumn } from './AssetOverviewSideColumn';
-import { AnalysisNotGenerated, NoLiveData } from './AnalysisNotGenerated';
+import { NoLiveData } from './AnalysisNotGenerated';
+import { LiveKeyIssues } from './LiveSynthesisPanels';
 import type { TradableAsset } from '../../contracts/tradableAsset';
 import type { TrendChartProps } from '../../contracts/props/trend-chart';
 import styles from './AssetOverviewTab.module.css';
@@ -147,7 +148,7 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated, isLive }: As
             isLive && (
               <AnimatedListItem index={3} pageEnterOffset="mid">
                 <Panel title="Key issues">
-                  <AnalysisNotGenerated />
+                  <LiveKeyIssues assetId={asset.id} />
                 </Panel>
               </AnimatedListItem>
             )
