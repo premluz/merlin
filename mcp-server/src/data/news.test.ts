@@ -122,6 +122,7 @@ describe("news route", () => {
     const r = await call(handlerFor({ headlines: async () => [] }), "/data/health");
     expect(r.json).toEqual({
       ok: true,
+      hosted: false,
       sources: { coingecko: "ready", "yahoo-rss": "ready", finnhub: "unconfigured", twelvedata: "ready", "sec-edgar": "unconfigured", ollama: "ready", anthropic: "unconfigured", openai: "unconfigured" },
     });
   });

@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { DEFAULT_MODEL_BY_PROVIDER, SynthesisProviderSchema, type SynthesisProvider } from '../../contracts/synthesis';
 import { fetchGatewayHealth, type GatewayHealth } from '../../engine/liveData/liveDataClient';
+import type { RemoteData } from '../../contracts/remoteData';
 import { createRemoteCache } from '../../engine/liveData/remoteCache';
 import { useRemoteData } from '../../engine/liveData/useRemoteData';
 import { useSynthesisSettingsStore, validModel } from '../../engine/stores/synthesisSettingsStore';
@@ -19,17 +20,21 @@ const PROVIDER_HELP: Record<SynthesisProvider, string> = {
 
 type HostedProvider = Exclude<SynthesisProvider, 'ollama'>;
 const KEY_VAR: Record<HostedProvider, string> = { openai: 'AI_KEY', anthropic: 'ANTHROPIC_API_KEY' };
+const HOSTED_MODEL_LOCK = 'The hosted demo runs a fixed model to keep its daily cost capped.';
+const PROVIDERS: { value: SynthesisProvider; label: string }[] = [
+  { value: 'openai', label: 'OpenAI' },
+  { value: 'ollama', label: 'Local (Ollama)' },
+  { value: 'anthropic', label: 'Anthropic' },
+];
 
 // Key status comes from the gateway's own health report: the browser can only
 // learn whether a key is set, never the key.
-function KeyStatus({ provider }: { provider: HostedProvider }) {
-  const cache = useMemo(() => createRemoteCache<GatewayHealth>(), []);
-  const { remote } = useRemoteData(HEALTH_KEY, fetchGatewayHealth, cache);
+function KeyStatus({ provider, health }: { provider: HostedProvider; health: RemoteData<GatewayHealth> }) {
   const keyVar = KEY_VAR[provider];
-  if (remote.status === 'loading') return <Text type="supporting">Checking the gateway for {keyVar}…</Text>;
-  if (remote.status !== 'ready') return <Text type="supporting">Gateway not reachable, so the key status is unknown.</Text>;
-  const ready = remote.data.sources[provider] === 'ready';
-  return <Text type="supporting">{ready ? `${keyVar} is set on the gateway.` : `No ${keyVar} in mcp-server/.env yet.`}</Text>;
+  if (health.status === 'loading') return <Text type="supporting">Checking the gateway for {keyVar}…</Text>;
+  if (health.status !== 'ready') return <Text type="supporting">Gateway not reachable, so the key status is unknown.</Text>;
+  if (health.data.sources[provider] === 'ready') return <Text type="supporting">{keyVar} is set on the gateway.</Text>;
+  return <Text type="supporting">{health.data.hosted ? 'Not offered on this hosted demo.' : `No ${keyVar} in mcp-server/.env yet.`}</Text>;
 }
 
 export function SynthesisSection() {
@@ -39,21 +44,28 @@ export function SynthesisSection() {
   const setModel = useSynthesisSettingsStore((state) => state.setModel);
   const description = `Default: ${DEFAULT_MODEL_BY_PROVIDER[provider]}`;
   const onModel = (value: string) => setModel(provider, value);
+  const cache = useMemo(() => createRemoteCache<GatewayHealth>(), []);
+  const { remote: health } = useRemoteData(HEALTH_KEY, fetchGatewayHealth, cache);
+  // Hosted, the gateway serves only its priced models, so the rest are disabled rather than hidden.
+  const hosted = health.status === 'ready' && health.data.hosted;
+  const offered = (value: SynthesisProvider) => !hosted || (health.status === 'ready' && health.data.sources[value] === 'ready');
 
   return (
     <PageSection title="AI synthesis" source="Saved on this device">
       <SegmentedControl label="Model provider" value={provider} onChange={(value) => setProvider(SynthesisProviderSchema.parse(value))}>
-        <SegmentedControlItem value="openai" label="OpenAI" />
-        <SegmentedControlItem value="ollama" label="Local (Ollama)" />
-        <SegmentedControlItem value="anthropic" label="Anthropic" />
+        {PROVIDERS.map((item) => (
+          <SegmentedControlItem key={item.value} value={item.value} label={item.label} isDisabled={!offered(item.value)} />
+        ))}
       </SegmentedControl>
-      {validModel(model) === null ? (
+      {hosted ? (
+        <TextInput label="Model" description={description} value={model} onChange={onModel} isDisabled disabledMessage={HOSTED_MODEL_LOCK} />
+      ) : validModel(model) === null ? (
         <TextInput label="Model" description={description} value={model} onChange={onModel} status={{ type: 'error', message: INVALID_MODEL }} />
       ) : (
         <TextInput label="Model" description={description} value={model} onChange={onModel} />
       )}
       <Text type="supporting">{PROVIDER_HELP[provider]}</Text>
-      {provider === 'ollama' ? null : <KeyStatus provider={provider} />}
+      {provider === 'ollama' ? null : <KeyStatus provider={provider} health={health} />}
       <Text type="supporting">
         Live mode only: writes "Why is this moving?" and Key issues on Entity Detail from the live price, key stats and recent
         headlines. Results are cached for 30 minutes per asset and model.

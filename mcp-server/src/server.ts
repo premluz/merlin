@@ -1,19 +1,22 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { randomUUID } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { SceneSchema, type Scene, type HydratedScene } from "../../app/src/contracts/scene.ts";
 import { DataSetSchema, MissingDataSetSchema, type DataSet } from "../../app/src/contracts/data.ts";
 import { addClient, removeClient, broadcastScene } from "./sse.ts";
-import { handleDataRequest, startHistoryWarmer } from "./data/routes.ts";
+import { handleDataRequest, hosting, startHistoryWarmer } from "./data/routes.ts";
+import { createMcpHandler } from "./mcpHttp.ts";
+import { createStaticHandler } from "./staticFiles.ts";
 
 const APP_ROOT = join(dirname(new URL(import.meta.url).pathname), "..", "..", "app");
 const SCENES_DIR = join(APP_ROOT, "scenes");
 const UNIVERSE_DIR = join(APP_ROOT, "universe");
-const PORT = 8787;
+const APP_DIST = join(APP_ROOT, "dist");
+const DEFAULT_PORT = 8787;
+const PORT = Number(process.env.PORT ?? DEFAULT_PORT);
+if (!Number.isInteger(PORT) || PORT <= 0) throw new Error(`PORT must be a positive integer, got "${process.env.PORT}"`);
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, "utf-8"));
@@ -132,22 +135,15 @@ function buildServer(): McpServer {
   return server;
 }
 
-const mcpServer = buildServer();
-const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: () => randomUUID() });
-await mcpServer.connect(transport);
+const handleMcp = createMcpHandler(buildServer, hosting.hosted ? hosting.mcpToken : undefined);
+// Locally the app runs on Vite's dev server; only the hosted gateway serves the built app.
+const serveStatic = hosting.hosted ? createStaticHandler(APP_DIST) : null;
 
 const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse) => {
   const url = new URL(req.url ?? "/", `http://${req.headers.host}`);
 
   if (url.pathname === "/mcp") {
-    if (req.method === "POST") {
-      const chunks: Buffer[] = [];
-      for await (const chunk of req) chunks.push(chunk as Buffer);
-      const body = chunks.length > 0 ? JSON.parse(Buffer.concat(chunks).toString("utf-8")) : undefined;
-      await transport.handleRequest(req, res, body);
-    } else {
-      await transport.handleRequest(req, res);
-    }
+    await handleMcp(req, res);
     return;
   }
 
@@ -173,12 +169,13 @@ const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse
   }
 
   if (await handleDataRequest(req, res, url)) return;
+  if (serveStatic !== null && (await serveStatic(req, res, url))) return;
 
   res.writeHead(404).end("Not found");
 });
 
 httpServer.listen(PORT, () => {
   // eslint-disable-next-line no-console
-  console.log(`Merlin MCP server listening on http://localhost:${PORT} (MCP: /mcp, app SSE: /events, market data: /data/*)`);
+  console.log(`Merlin MCP server listening on http://localhost:${PORT} (MCP: /mcp, app SSE: /events, market data: /data/*${hosting.hosted ? ", app: /" : ""})${hosting.hosted ? " — hosted mode" : ""}`);
   startHistoryWarmer();
 });

@@ -17,9 +17,7 @@ import { useArtifactStore } from "./stores/artifactStore";
 // opened as an artifact) falls through to presentScene exactly as before
 // — Phase 9's new-scene/alert behavior is unchanged.
 export function connectLiveChannel(): () => void {
-  const url = config.liveChannel.url;
-  if (url === null) return () => {};
-  const source = new EventSource(url);
+  const source = new EventSource(config.liveChannel.url);
 
   source.onmessage = (event) => {
     const payload: unknown = JSON.parse(event.data);

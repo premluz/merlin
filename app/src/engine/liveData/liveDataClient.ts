@@ -18,7 +18,7 @@ const NEWS_CLASS_BY_ASSET_CLASS: Record<AssetClass, LiveListClass | null> = {
   "equity-token": "equity",
   "tokenized-rwa": null,
 };
-const HealthSchema = z.object({ ok: z.boolean(), sources: z.record(z.string(), z.string()) });
+const HealthSchema = z.object({ ok: z.boolean(), hosted: z.boolean(), sources: z.record(z.string(), z.string()) });
 export type GatewayHealth = z.infer<typeof HealthSchema>;
 
 export function liveAssetsPath(assetClass: LiveListClass, limit: number): string {

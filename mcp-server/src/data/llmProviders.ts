@@ -25,6 +25,9 @@ const OPENAI_REASONING_EFFORT = "minimal";
 export type LlmRequest = { model: string; system: string; user: string; schema: Record<string, unknown> };
 export type LlmClient = (req: LlmRequest) => Promise<unknown>;
 export type LlmClients = Record<SynthesisProvider, LlmClient>;
+export type LlmUsage = { provider: SynthesisProvider; model: string; inputTokens: number; outputTokens: number };
+// Set only when spend is metered (hosted gateway, Phase 29).
+export type UsageSink = (usage: LlmUsage) => void;
 type Fetch = typeof fetch;
 
 const OllamaReplySchema = z.object({ message: z.object({ content: z.string() }) });
@@ -37,6 +40,7 @@ const OpenAiReplySchema = z.object({
     finish_reason: z.string().nullable(),
     message: z.object({ content: z.string().nullable(), refusal: z.string().nullable().optional() }),
   })),
+  usage: z.object({ prompt_tokens: z.number(), completion_tokens: z.number() }).optional(),
 });
 const ErrorBodySchema = z.object({ error: z.union([z.string(), z.object({ message: z.string() })]) });
 
@@ -144,7 +148,7 @@ export function createAnthropicClient(apiKey: string | undefined, fetchImpl: Fet
 
 // strict:true: without it gpt-5-nano ignores the schema (seen live, 2026-11-19). Strict mode
 // needs every property required and objects closed; a schema that isn't fails loudly as a 400.
-export function createOpenAiClient(apiKey: string | undefined, fetchImpl: Fetch = fetch): LlmClient {
+export function createOpenAiClient(apiKey: string | undefined, fetchImpl: Fetch = fetch, onUsage?: UsageSink): LlmClient {
   return async ({ model, system, user, schema }) => {
     if (apiKey === undefined) {
       throw new GatewayError("source-unconfigured", `${OPENAI_SOURCE}: AI_KEY is not set in mcp-server/.env`, OPENAI_SOURCE);
@@ -156,7 +160,13 @@ export function createOpenAiClient(apiKey: string | undefined, fetchImpl: Fetch 
       response_format: { type: "json_schema", json_schema: { name: "output", strict: true, schema } },
     }, "not reachable");
     if (!res.ok) throw hostedFailure(OPENAI_SOURCE, "AI_KEY", res.status, await errorText(res), res.headers.get("retry-after"));
-    const choice = (await replyJson(res, OpenAiReplySchema, OPENAI_SOURCE)).choices[0];
+    const reply = await replyJson(res, OpenAiReplySchema, OPENAI_SOURCE);
+    if (onUsage !== undefined) {
+      // Charged before the checks below: a refused or cut-off reply still cost tokens.
+      if (reply.usage === undefined) throw new GatewayError("invalid-upstream-shape", `${OPENAI_SOURCE}: reply had no token usage, so its spend cannot be metered`, OPENAI_SOURCE);
+      onUsage({ provider: "openai", model, inputTokens: reply.usage.prompt_tokens, outputTokens: reply.usage.completion_tokens });
+    }
+    const choice = reply.choices[0];
     if (choice === undefined) throw new GatewayError("invalid-upstream-shape", `${OPENAI_SOURCE}: reply had no choices`, OPENAI_SOURCE);
     if (choice.message.refusal) throw new GatewayError("invalid-upstream-shape", `${OPENAI_SOURCE}: the model declined this request`, OPENAI_SOURCE);
     if (choice.finish_reason === "length") throw new GatewayError("invalid-upstream-shape", `${OPENAI_SOURCE}: output was cut off at the token limit`, OPENAI_SOURCE);
@@ -165,9 +175,9 @@ export function createOpenAiClient(apiKey: string | undefined, fetchImpl: Fetch 
   };
 }
 
-export function createLlmClients(config: GatewayConfig, fetchImpl: Fetch = fetch): LlmClients {
+export function createLlmClients(config: GatewayConfig, fetchImpl: Fetch = fetch, onUsage?: UsageSink): LlmClients {
   return {
-    openai: createOpenAiClient(config.openaiApiKey, fetchImpl),
+    openai: createOpenAiClient(config.openaiApiKey, fetchImpl, onUsage),
     ollama: createOllamaClient(config.ollamaUrl, fetchImpl),
     anthropic: createAnthropicClient(config.anthropicApiKey, fetchImpl),
   };

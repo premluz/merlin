@@ -203,7 +203,12 @@ The full phase blocks (S–1, 2–7, 8–8I, 9–21, with every work order, gate
 - A new phase order is added here as a short block (scope, gate, non-goals). When the phase closes, move its block to `archive/PHASES.md` in the same change that logs the close in `STATE.md`.
 - Every phase still ends at its gate: run `pnpm verify`, write the phase report, stop.
 
-Phases 22–26 closed 2026-11-18; Phases 27–28 closed 2026-11-19 (blocks in `archive/PHASES.md`). No phase is open.
+Phases 22–26 closed 2026-11-18; Phases 27–28 closed 2026-11-19 (blocks in `archive/PHASES.md`).
+
+### Phase 29 — Hosted on Fly.io (ordered by Prem 2026-11-20 · OPEN)
+- **Scope:** one Fly.io machine runs the gateway, which also serves the built app, so the page and `/data` + `/events` share one origin (app config: same-origin paths in production). Hosted mode (`MERLIN_HOSTED=1`): only priced, allowlisted models (OpenAI `gpt-5-nano` at $0.05 / $0.40 per 1M tokens in/out), a $1/day spend cap metered from each reply's token usage, and a per-visitor rate limit on the LLM routes; over either, the route returns `rate-limited` and live chat falls back to prepared scenes with its existing caption. Ollama reports unconfigured unless `OLLAMA_URL` is set; Settings disables providers the gateway can't serve. MCP: a transport per session (more than one external agent per process) and, when hosted, a bearer token (`MCP_TOKEN`) on `/mcp`, so only the holder can push scenes to visitors. `Dockerfile`, `.dockerignore`, `fly.toml` at the repo root.
+- **Gate:** `pnpm verify`; gateway + app unit tests (spend cap, rate limit, allowlist, static serving, MCP auth); a local production run (`MERLIN_HOSTED=1`, built app served by the gateway) passes a real-browser check of a generated scene; after Prem's `fly auth login` + `fly secrets set`, the deployed URL answers, and Yahoo/CoinGecko are checked from the Fly machine.
+- **Non-goals:** accounts/auth for visitors, custom domain, CI deploys, the Phase 30 small items.
 
 ## 9. Session protocol
 

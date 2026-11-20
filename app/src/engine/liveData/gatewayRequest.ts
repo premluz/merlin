@@ -3,7 +3,6 @@ import { ErrorEnvelopeSchema } from "../../contracts/liveData";
 import { failed, type RemoteError } from "../../contracts/remoteData";
 
 export const GATEWAY_UNREACHABLE_MESSAGE = "Gateway unreachable — start it with pnpm --filter mcp-server dev";
-export const GATEWAY_UNCONFIGURED_MESSAGE = "Gateway not configured for this build — live mode is unavailable";
 const RETRYABLE_CODES: readonly string[] = ["rate-limited", "upstream-unavailable"];
 
 export type GatewayJson = { ok: true; json: unknown } | { ok: false; error: RemoteError };
@@ -32,9 +31,7 @@ async function describeFailure(res: Response, url: string): Promise<RemoteError>
 
 /** Resolves null when aborted: an abort is the caller's own doing, not a failure. */
 export async function requestGatewayJson(path: string, signal: AbortSignal): Promise<GatewayJson | null> {
-  const base = config.gateway.url;
-  if (base === null) return { ok: false, error: failed("source-unconfigured", GATEWAY_UNCONFIGURED_MESSAGE, false) };
-  const url = `${base}${path}`;
+  const url = `${config.gateway.url}${path}`;
   let res: Response;
   try {
     res = await fetch(url, { signal });

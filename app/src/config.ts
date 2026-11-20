@@ -9,18 +9,15 @@ export const config = {
     autoOpen: true,
   },
   liveChannel: {
-    // mcp-server's SSE broadcast endpoint (Phase 9). Same-origin dev proxy
-    // is out of scope for the prototype — the demo runs both processes on
-    // localhost. null in a production build: a deployed page has no
-    // mcp-server beside it, and pointing it at the visitor's own localhost
-    // would only fail (and trigger the browser's local-network prompt).
-    url: import.meta.env.DEV ? "http://localhost:8787/events" : null,
+    // mcp-server's SSE broadcast endpoint (Phase 9). In dev the gateway runs
+    // beside Vite on its own port; a production build is served by the hosted
+    // gateway itself (Phase 29), so the path is same-origin.
+    url: import.meta.env.DEV ? "http://localhost:8787/events" : "/events",
   },
   gateway: {
-    // Phase 22 data gateway (mcp-server's /data/* routes). Same dev-only
-    // posture as liveChannel: a deployed page has no gateway beside it.
-    // null makes live mode show a "gateway not configured" error state.
-    url: import.meta.env.DEV ? "http://localhost:8787/data" : null,
+    // Phase 22 data gateway (mcp-server's /data/* routes); same dev/production
+    // split as liveChannel.
+    url: import.meta.env.DEV ? "http://localhost:8787/data" : "/data",
   },
   prototype: {
     // Nav pages that are live in the deployed prototype. 2026-10-14: only
