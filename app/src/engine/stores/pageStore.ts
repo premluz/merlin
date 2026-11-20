@@ -20,9 +20,25 @@ function isPage(value: string): value is Page {
   return (PAGES as readonly string[]).includes(value);
 }
 
-function readHashPage(): Page {
+// Entity Detail is the one page with a route param: "#entity-detail/<id>".
+const ENTITY_DETAIL_PREFIX = "entity-detail/";
+
+function entityDetailHash(entityId: string): string {
+  return `${ENTITY_DETAIL_PREFIX}${encodeURIComponent(entityId)}`;
+}
+
+function readHash(): { page: Page; entityId: string | null } {
   const hash = window.location.hash.replace(/^#/, "");
-  return isPage(hash) ? hash : "home";
+  if (hash.startsWith(ENTITY_DETAIL_PREFIX)) {
+    try {
+      const entityId = decodeURIComponent(hash.slice(ENTITY_DETAIL_PREFIX.length));
+      if (entityId !== "") return { page: "entity-detail", entityId };
+    } catch (cause) {
+      console.error(`pageStore: unreadable entity id in "#${hash}", opening Home`, cause);
+    }
+    return { page: "home", entityId: null };
+  }
+  return { page: isPage(hash) ? hash : "home", entityId: null };
 }
 
 interface PageState {
@@ -33,18 +49,16 @@ interface PageState {
   // it — not page state itself, so it never re-triggers on an unrelated
   // re-render.
   focusModule: string | null;
-  // Which entity entity-detail is currently showing (Phase 16). Not
-  // hash-encoded — this architecture has no per-page route params
-  // (§5's closed list has no router), same limitation focusModule
-  // already accepts. A hard reload while on entity-detail lands on an
-  // honest "nothing selected" empty state rather than a crash; deep
-  // linking to a specific entity isn't in this order's scope.
+  // Which entity entity-detail is currently showing (Phase 16).
+  // Hash-encoded ("#entity-detail/<id>", 2026-11-19) so a reload, the back
+  // button or a shared link lands on the same asset. A bare
+  // "#entity-detail" still lands on the "nothing selected" empty state.
   selectedEntityId: string | null;
   // Transient, one-shot (Phase 20 WO-1) — same pattern as focusModule:
   // which Entity Detail tab (and optionally which item within it) an
   // Overview preview card deep-links into. EntityDetailPage clears it
   // after reading it, so it never re-triggers on an unrelated re-render.
-  // Not hash-encoded, same limitation as selectedEntityId itself.
+  // Not hash-encoded: a shared link opens the asset's default tab.
   entityDetailTarget: { tab: string; itemId?: string } | null;
   // Per-page UI state that must survive a navigate-away/navigate-back
   // round trip (direct feedback, 2026-08-30: "back browser button from
@@ -82,9 +96,9 @@ interface PageState {
 // needed). The hash lives on the iframe's own location, never colliding
 // with Storybook's own ?id=/&globals= query params.
 export const usePageStore = create<PageState>((set) => ({
-  page: readHashPage(),
+  page: readHash().page,
   focusModule: null,
-  selectedEntityId: null,
+  selectedEntityId: readHash().entityId,
   entityDetailTarget: null,
   pageUiState: {},
   setPageUiState: (key, patch) =>
@@ -109,7 +123,7 @@ export const usePageStore = create<PageState>((set) => ({
   },
   clearFocusModule: () => set({ focusModule: null }),
   openEntityDetail: (entityId, target) => {
-    window.location.hash = "entity-detail";
+    window.location.hash = entityDetailHash(entityId);
     useArtifactStore.getState().closeStack();
     set({ page: "entity-detail", selectedEntityId: entityId, entityDetailTarget: target ?? null });
   },
@@ -123,18 +137,15 @@ export const usePageStore = create<PageState>((set) => ({
 // hash the browser already restored, set page to match. No second
 // hash-writer, no pushState/replaceState of its own — mirroring setPage's
 // own "leaving home closes the stack" rule so a restored place page
-// doesn't show a stale artifact stack. selectedEntityId is intentionally
-// NOT restored here (it was never hash-encoded — see openEntityDetail's
-// own comment on why deep-linking a specific entity is out of scope);
-// landing back on entity-detail shows whichever entity is still in
-// memory, which is the same honest limitation that already existed.
+// doesn't show a stale artifact stack. An entity-detail hash restores its
+// own entity; a bare "#entity-detail" keeps whichever entity is in memory.
 // Called once from Frame.tsx's app-lifetime effect, same pattern as
 // connectLiveChannel.
 export function connectPageHistory(): () => void {
   const handlePopstate = () => {
-    const page = readHashPage();
+    const { page, entityId } = readHash();
     if (page !== "home") useArtifactStore.getState().closeStack();
-    usePageStore.setState({ page });
+    usePageStore.setState(entityId === null ? { page } : { page, selectedEntityId: entityId });
   };
   window.addEventListener("popstate", handlePopstate);
   return () => window.removeEventListener("popstate", handlePopstate);

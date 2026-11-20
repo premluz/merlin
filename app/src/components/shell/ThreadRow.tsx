@@ -14,6 +14,7 @@ function statusDot(thread: ThreadSummary, module: string | undefined): { variant
   const { latestTurn } = thread;
   if (latestTurn.status === 'unresolved') return { variant: 'neutral', label: 'No match' };
   if (latestTurn.status === 'interrupted') return { variant: 'neutral', label: 'Interrupted' };
+  if (latestTurn.status === 'failed') return { variant: 'neutral', label: 'Failed' };
   // "Settled" is artifactRef OR inlineScene (Phase 21) — see
   // RecentSection.tsx's own comment for why artifactRef alone would leave
   // every inline-mounted turn stuck reading "Thinking…" forever.

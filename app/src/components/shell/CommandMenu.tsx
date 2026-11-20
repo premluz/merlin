@@ -19,6 +19,9 @@ import { submitQuery } from '../../engine/submitQuery';
 import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { buildCommandSource, type CommandItem, type CommandScope } from './commandMenuItems';
 import { config } from '../../config';
+import { useDataModeStore } from '../../engine/stores/dataModeStore';
+import { useLiveMarketAssets } from '../../engine/liveData/liveMarketAssets';
+import type { MarketAsset } from '../../engine/assetDiscovery';
 import styles from './CommandMenu.module.css';
 
 const SCOPES: { value: CommandScope; label: string }[] = [
@@ -29,6 +32,8 @@ const SCOPES: { value: CommandScope; label: string }[] = [
 ];
 
 const PULSE_INTENTS = new Map(Object.values(marketPulseJson as Record<string, { id: string; intent: string }>).map((card) => [card.id, card.intent]));
+
+const NO_LIVE_ASSETS: readonly MarketAsset[] = [];
 
 function isPage(value: string): value is Page {
   return (PAGES as readonly string[]).includes(value);
@@ -101,7 +106,12 @@ export function CommandMenu() {
   const inputRef = useRef<HTMLInputElement>(null);
   const resolver = useMemo(() => createActiveResolver(), []);
   const threads = useMemo(() => buildThreads(turns).slice(0, config.recent.count), [turns]);
-  const source = useMemo(() => buildCommandSource(threads, scope), [threads, scope]);
+  const dataMode = useDataModeStore((state) => state.dataMode);
+  // Fetched on first open in live mode (shared cache with Discover); until it
+  // lands, or if it fails, asset search has no rows rather than demo ones.
+  const { remote: liveMarket } = useLiveMarketAssets(dataMode === 'live' && isOpen);
+  const liveAssets = liveMarket.status === 'ready' ? liveMarket.data : NO_LIVE_ASSETS;
+  const source = useMemo(() => buildCommandSource(threads, scope, dataMode, liveAssets), [threads, scope, dataMode, liveAssets]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

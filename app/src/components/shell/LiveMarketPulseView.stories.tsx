@@ -18,7 +18,7 @@ const ASSETS = [
 ];
 const HEADLINES: LiveNewsItem[] = [
   { id: 'a', headline: 'Markets rally as inflation cools', url: 'https://example.test/a', publisher: 'Reuters', publishedAt: '2026-11-17T14:00:00.000Z', summary: 'Major indices closed higher.' },
-  { id: 'b', headline: 'Crypto volumes climb for a third day', url: 'https://example.test/b', publishedAt: '2026-11-16T09:30:00.000Z' },
+  { id: 'b', headline: 'Bitcoin and Ethereum volumes climb for a third day', url: 'https://example.test/b', publishedAt: '2026-11-16T09:30:00.000Z' },
 ];
 
 const meta: Meta<typeof LiveMarketPulseView> = {

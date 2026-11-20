@@ -1,5 +1,9 @@
+/* minmax(0, 1fr), not the implicit auto track: an auto track grows to its
+   widest unbreakable child, so one long source chip pushed the summary and
+   the chips past the panel edge in a two-column scene (seen 2026-11-19). */
 .root {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12);
 }
 
@@ -8,4 +12,10 @@
   gap: var(--space-8);
   flex-wrap: wrap;
   align-items: center;
+}
+
+/* A chip longer than the row shrinks to it (and truncates) instead of overflowing. */
+.sourceRow > * {
+  min-width: 0;
+  max-width: 100%;
 }

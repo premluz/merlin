@@ -178,3 +178,12 @@
   font-size: var(--text-11);
   font-variant-numeric: tabular-nums;
 }
+
+/* One line: a long asset name truncates rather than wrapping the pill. */
+.suggestionText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}

@@ -1,4 +1,3 @@
-import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Text } from '@astryxdesign/core/Text';
 import { getMarketAssets } from '../../engine/assetDiscovery';
 import { CATEGORY_LABELS, getMockFilledAssets } from '../../engine/assetDiscoveryMock';
@@ -23,7 +22,7 @@ const sampleAssets = getMockFilledAssets(getMarketAssets(), SKELETON_CARDS_PER_C
 
 // Live-mode Discover (Phase 22 WO-4b). The strips (movers, trending, newly
 // added) and "other tracked entities" are curated from the fictional
-// universe, not views of the live list, so they are not offered here.
+// universe, not views of the live list, so the page opens on the assets.
 export function LiveDiscoverPage() {
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const { remote, failures, retry } = useLiveMarketAssets(true);
@@ -48,9 +47,6 @@ export function LiveDiscoverPage() {
 
   return (
     <PageShell title="Discover" scrollRestoreKey="entities">
-      <PageSection title="Highlights">
-        <EmptyState title="Not available in live mode" description="Movers, trending and newly added are curated from the demo universe." />
-      </PageSection>
       {remote.status === 'empty' || remote.status === 'error' ? (
         // Keep the section frame (same title/borderless as DiscoverAssetsSection)
         // so a failed request reads as "this section failed", not a missing section.

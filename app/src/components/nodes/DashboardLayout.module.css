@@ -65,3 +65,11 @@
     grid-template-columns: 1fr !important;
   }
 }
+
+/* Each child sits in a one-track grid of its own (Astryx's GridSpan), and an
+   auto track never shrinks below its item's min-content: at phone width an
+   asset card stayed 184px in a 171px column and ran under its neighbour
+   (2026-11-19). min-width: 0 lets a child take the column it was given. */
+.grid > * > * {
+  min-width: 0;
+}

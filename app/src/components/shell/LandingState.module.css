@@ -174,3 +174,14 @@
 .liveBadge:empty {
   display: none;
 }
+
+/* Astryx caps each track at a third of the row (max: 3), which at phone width
+   is narrower than the 210px floor: the one column that fits stayed 210px wide
+   and left-aligned (2026-11-19). Below the shell's mobile breakpoint the cards
+   stack at full width. The :not(#\#) chain outranks Astryx's atomic template
+   class, as in theme.default.css. */
+@media (max-width: 768px) {
+  .suggestions:not(#\#):not(#\#):not(#\#) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

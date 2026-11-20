@@ -123,9 +123,6 @@ export function AnalystConsensus({ consensus }: AnalystConsensusProps) {
     <div className={styles.root}>
       <div className={styles.section}>
         <div className={styles.headerRow}>
-          <Text type="label" color="secondary">
-            Analyst consensus
-          </Text>
           <Text type="supporting" color="secondary" hasTabularNumbers>
             {total} analyst{total === 1 ? '' : 's'}
           </Text>

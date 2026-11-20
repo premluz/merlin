@@ -4,30 +4,16 @@ import { Text, Heading } from '@astryxdesign/core/Text';
 import { ChatComposer, ChatComposerInput } from '@astryxdesign/core/Chat';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { Grid } from '@astryxdesign/core/Grid';
-import marketPulseJson from '../../../universe/marketPulse.json';
 import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { submitQuery } from '../../engine/submitQuery';
+import { useDataModeStore } from '../../engine/stores/dataModeStore';
+import { LANDING_SUGGESTIONS } from './landingSuggestions';
+import { COMPOSER_PLACEHOLDER } from './composerCopy';
 import { LiveModeBadge } from './LiveModeBadge';
 import { ApprovalModeMenu } from './ApprovalModeMenu';
 import { useComposerBeam } from './useComposerBeam';
 import styles from './LandingState.module.css';
 import viewport from './ChatViewport.module.css';
-
-interface MarketPulseCard {
-  headline: string;
-  stake: string;
-  intent: string;
-  featured: boolean;
-}
-
-// Phase 8I: a 2-3 card echo of Market Pulse's own data (single source,
-// two renderings) — not separately authored content. Only `featured`
-// entries show here; the full set (plus anything already investigated)
-// lives on the Market Pulse page. asset-discovery-refine's own intent is
-// deliberately NOT featured — a follow-up query reads oddly as a
-// cold-start suggestion even though it's a fine standalone Market Pulse
-// card.
-const SUGGESTIONS = Object.values(marketPulseJson as Record<string, MarketPulseCard>).filter((card) => card.featured);
 
 // Reads the real, live theme value rather than guessing a duration. ms
 // only; every motion token in this codebase is authored in ms
@@ -65,6 +51,8 @@ export function LandingState() {
   const [isCollapsing, setIsCollapsing] = useState(false);
   const resolver = useMemo(() => createActiveResolver(), []);
   const upperRef = useRef<HTMLDivElement>(null);
+  const dataMode = useDataModeStore((state) => state.dataMode);
+  const suggestions = LANDING_SUGGESTIONS[dataMode];
 
   const commit = (submittedValue: string) => {
     void submitQuery(submittedValue, resolver).then(() => {
@@ -79,7 +67,7 @@ export function LandingState() {
 
     const exitMs = readMs('--motion-exit-duration');
     const staggerMs = readMs('--motion-assembly-stagger');
-    const cardsTailMs = exitMs + staggerMs * Math.max(0, SUGGESTIONS.length - 1);
+    const cardsTailMs = exitMs + staggerMs * Math.max(0, suggestions.length - 1);
     const totalMs = Math.max(cardsTailMs, exitMs);
 
     // Imperative custom-property priming, not a JSX style object — the
@@ -130,7 +118,7 @@ export function LandingState() {
               onChange={setValue}
               onSubmit={beginTransition}
               isDisabled={isSubmitting}
-              placeholder="Ask a question about the venue…"
+              placeholder={COMPOSER_PLACEHOLDER[dataMode]}
               input={<ChatComposerInput />}
               footerActions={<ApprovalModeMenu />}
             />
@@ -149,8 +137,8 @@ export function LandingState() {
                 threshold (662 total) that the original 200-vs-220 case
                 did, confirmed live via computed grid-template-columns
                 before picking it, not guessed. */}
-            <Grid columns={{ minWidth: 210, max: 3 }} gap={4} width="100%" maxWidth={680}>
-              {SUGGESTIONS.map((suggestion, index) => (
+            <Grid columns={{ minWidth: 210, max: 3 }} gap={4} width="100%" maxWidth={680} className={styles.suggestions ?? ''}>
+              {suggestions.map((suggestion, index) => (
                 <div key={suggestion.headline} className={styles.fade} style={{ transitionDelay: `calc(var(--motion-assembly-stagger) * ${index})` }}>
                   {/* panelFlat (Panel.tsx's own class, theme files) —
                       transparent background + edge-only border, no

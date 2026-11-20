@@ -68,9 +68,8 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
 
   // Browser back/forward: pageStore already writes location.hash on every
   // navigation (a history entry per page change); this is the one missing
-  // piece — reacting to popstate to sync page state back from the URL.
-  // See connectPageHistory's own comment for why it doesn't also restore
-  // selectedEntityId.
+  // piece — reacting to popstate to sync page state back from the URL,
+  // including the entity an entity-detail hash names.
   useEffect(() => connectPageHistory(), []);
 
   // Investigation threading order: activeThreadId is the single signal

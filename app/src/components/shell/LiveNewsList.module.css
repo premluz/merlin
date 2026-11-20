@@ -1,12 +1,8 @@
-.list {
-  display: grid;
-  gap: var(--space-16);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item {
-  display: grid;
-  gap: var(--space-4);
+/* The row and feed layout come from MarketPulseCard/MarketPulseFeed's own
+   modules; only the tag strip under the story is new. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding-block-start: var(--space-4);
 }

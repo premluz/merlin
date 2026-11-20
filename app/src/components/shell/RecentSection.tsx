@@ -71,9 +71,11 @@ export function RecentSection({ isCollapsed, threads, page, activeThreadId, onOp
         ? { variant: 'neutral', label: 'No match' }
         : latestTurn.status === 'interrupted'
           ? { variant: 'neutral', label: 'Interrupted' }
-          : isSettled
-            ? { variant: 'success', label: 'Answered' }
-            : { variant: 'accent', label: 'Thinking…' };
+          : latestTurn.status === 'failed'
+            ? { variant: 'neutral', label: 'Failed' }
+            : isSettled
+              ? { variant: 'success', label: 'Answered' }
+              : { variant: 'accent', label: 'Thinking…' };
     // Every thread is a real, viewable transcript now (even one whose
     // only turn is unresolved or interrupted) — clicking always lands on
     // Home showing it, never disabled. The status dot stays unconditional;

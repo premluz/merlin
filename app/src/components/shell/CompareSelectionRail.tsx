@@ -154,8 +154,10 @@ export function CompareSelectionRail({
               disabled={isFull}
               onClick={() => onAddSeries({ entityId: suggestion.entityId, metric: suggestion.metric })}
             >
-              <span>
-                <Text type="supporting" weight="semibold">{suggestion.symbol}</Text>{' '}
+              {/* The name, not the symbol: demo symbols are derived initials
+                  ("AE", "VM"), which nobody can read as an asset. */}
+              <span className={styles.suggestionText}>
+                <Text type="supporting" weight="semibold">{suggestion.name}</Text>{' '}
                 <Text type="supporting" color="secondary">{suggestion.metricLabel}</Text>
               </span>
               <PlusIcon width={14} height={14} />

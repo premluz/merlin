@@ -14,6 +14,19 @@ import { FollowUpChips } from './FollowUpChips';
 import { useScrollIntoViewOnGrow } from './ScrollAnchor';
 import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { submitQuery } from '../../engine/submitQuery';
+import { useDataModeStore, type DataMode } from '../../engine/stores/dataModeStore';
+import type { ThinkingStep } from '../../contracts/thinking';
+
+// Shown from the moment a question is sent until the resolver answers; the
+// real trail (with measured durations) replaces it. One active step, which
+// StepRow renders as its "Thinking" treatment — the label itself never shows.
+const PENDING_STEPS: ThinkingStep[] = [{ id: 'pending', kind: 'plan', label: 'Planning', durationMs: 1 }];
+
+const NO_ANSWER: Record<DataMode, string> = {
+  demo: 'No prepared investigation matches this. Demo mode only answers the prepared ones — switch Data to Live in Settings to have a screen generated.',
+  live: 'Nothing I can build answers this yet. Name a covered company or coin, or ask how the market is doing today.',
+};
+const FAILED = 'Something went wrong while answering this. Ask again to retry.';
 
 // Extracted so useScrollIntoViewOnGrow (a hook) can attach to a per-turn
 // ref — Transcript.tsx's own turn list is a plain .map() callback, which
@@ -60,6 +73,7 @@ export function Transcript() {
   const liveSkip = useTrailStore((state) => state.skip);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const resolver = useMemo(() => createActiveResolver(), []);
+  const dataMode = useDataModeStore((state) => state.dataMode);
 
   const threadTurns = useMemo(() => turns.filter((turn) => turn.threadId === activeThreadId), [turns, activeThreadId]);
 
@@ -104,6 +118,20 @@ export function Transcript() {
                 {turn.utterance}
               </ChatMessageBubble>
             </ChatMessage>
+
+            {turn.status === 'pending' && (
+              <ChatMessage sender="assistant">
+                <ThinkingTrail steps={PENDING_STEPS} activeIndex={0} isComplete={false} elapsedMs={0} skip={null} />
+              </ChatMessage>
+            )}
+
+            {(turn.status === 'unresolved' || turn.status === 'failed') && (
+              <ChatMessage sender="assistant">
+                <Text type="body" color="secondary">
+                  {turn.status === 'failed' ? FAILED : NO_ANSWER[dataMode]}
+                </Text>
+              </ChatMessage>
+            )}
 
             {turn.status === 'resolved' && (
               <ChatMessage sender="assistant">

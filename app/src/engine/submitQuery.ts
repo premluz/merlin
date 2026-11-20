@@ -1,4 +1,4 @@
-import type { IntentResolver } from "./resolver/types";
+import type { IntentResolver, ResolvedScene } from "./resolver/types";
 import { useSessionStore } from "./stores/sessionStore";
 import { cancelTrail } from "./trailPlayer";
 import { presentScene } from "./presentScene";
@@ -14,22 +14,32 @@ export async function submitQuery(query: string, resolver: IntentResolver): Prom
   const trimmed = query.trim();
   if (!trimmed) return;
 
-  const resolved = await resolver.resolve(trimmed);
+  // The turn exists before the resolver answers: live generation takes
+  // seconds, and a sent question with nothing on screen reads as a hang.
+  const session = useSessionStore.getState();
+  const pendingId = crypto.randomUUID();
+  const pendingThreadId = session.addTurn({
+    id: pendingId,
+    utterance: trimmed,
+    status: "pending",
+    trail: [],
+    trailElapsedMs: 0,
+    timestamp: Date.now(),
+  });
+  session.setActiveThread(pendingThreadId);
+
+  let resolved: ResolvedScene | null;
+  try {
+    resolved = await resolver.resolve(trimmed);
+  } catch (cause) {
+    console.error(`submitQuery: resolving "${trimmed}" failed`, cause);
+    session.setTurnStatus(pendingId, "failed");
+    cancelTrail();
+    return;
+  }
 
   if (!resolved) {
-    const threadId = useSessionStore.getState().addTurn({
-      id: crypto.randomUUID(),
-      utterance: trimmed,
-      status: "unresolved",
-      trail: [],
-      trailElapsedMs: 0,
-      timestamp: Date.now(),
-    });
-    // No sceneId, so addTurn always mints a fresh thread here — an
-    // unresolved query can never share lineage with anything. Still made
-    // active: the user typed this and expects to see the honest "no
-    // match" response, same as any other query would surface its result.
-    useSessionStore.getState().setActiveThread(threadId);
+    session.setTurnStatus(pendingId, "unresolved");
     // An unresolved turn changes nothing about which artifact is open —
     // the old single-slot architecture nulled sceneStore.activeScene
     // here, which was correct when Canvas was the only source of truth.
@@ -43,5 +53,10 @@ export async function submitQuery(query: string, resolver: IntentResolver): Prom
     return;
   }
 
+  session.removeTurn(pendingId);
   presentScene(trimmed, resolved.scene, resolved.mount);
+  // presentScene leaves the active thread alone for a Monitor-module scene;
+  // if the pending turn was that thread's only turn, nothing is left to show.
+  const after = useSessionStore.getState();
+  if (!after.turns.some((turn) => turn.threadId === after.activeThreadId)) after.setActiveThread(null);
 }

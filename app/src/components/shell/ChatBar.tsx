@@ -4,6 +4,8 @@ import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { submitQuery } from '../../engine/submitQuery';
 import { ApprovalModeMenu } from './ApprovalModeMenu';
 import { useComposerBeam } from './useComposerBeam';
+import { useDataModeStore } from '../../engine/stores/dataModeStore';
+import { COMPOSER_PLACEHOLDER } from './composerCopy';
 
 // The composer only — docked at the bottom of Frame's flex column (Frame.tsx).
 // The running query log lives in Frame's scrollable content area, not here.
@@ -21,6 +23,7 @@ export function ChatBar() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const beam = useComposerBeam(isSubmitting);
   const resolver = useMemo(() => createActiveResolver(), []);
+  const dataMode = useDataModeStore((state) => state.dataMode);
 
   const handleSubmit = async (submittedValue: string) => {
     if (!submittedValue.trim() || isSubmitting) return;
@@ -37,7 +40,7 @@ export function ChatBar() {
       onChange={setValue}
       onSubmit={handleSubmit}
       isDisabled={isSubmitting}
-      placeholder="Ask a question about the venue…"
+      placeholder={COMPOSER_PLACEHOLDER[dataMode]}
       input={<ChatComposerInput />}
       footerActions={<ApprovalModeMenu />}
     />

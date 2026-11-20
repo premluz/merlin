@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { LiveNewsItem } from "../../../app/src/contracts/liveData.ts";
-import { HydratedSceneSchema } from "../../../app/src/contracts/scene.ts";
+import { HydratedSceneSchema, type SceneNode } from "../../../app/src/contracts/scene.ts";
 import type { LlmClients, LlmRequest } from "./llmProviders.ts";
 import { createDataHandler } from "./routes.ts";
+import { layout, sceneHeader } from "./sceneAssembly.ts";
 import { bitcoinDeps, call, fakeLlm } from "./testSupport.ts";
 
 const NEWS: LiveNewsItem[] = [{ id: "n1", headline: "Bitcoin ETF inflows hit a record", url: "https://news.test/etf", publisher: "Wire", publishedAt: "2026-11-18T10:00:00.000Z" }];
@@ -42,13 +43,32 @@ function scriptedLlm(outputs: unknown[]): { calls: LlmRequest[]; clients: LlmCli
   return { calls, clients: { openai: run, ollama: run, anthropic: run } };
 }
 
+// Panels in reading order: a row of two is flattened, the intro is skipped.
+const panelsOf = (root: SceneNode): SceneNode[] => (root.children ?? []).flatMap((node) => (node.type === "panel" ? [node] : node.type === "scene-grid" ? (node.children ?? []) : []));
+const placedAs = (type: string, title: string) => ({ title, source: "", compiled: { node: { id: title, type }, data: {} } });
+
 describe("/data/scene", () => {
+  it("leads with the analysis, pairs only like or compact panels, and gives the rest a full row", () => {
+    const root = layout("intro", [
+      placedAs("asset-card-grid", "movers"),
+      placedAs("news-feed", "headlines"),
+      placedAs("trend-chart", "trend a"),
+      placedAs("trend-chart", "trend b"),
+      placedAs("data-table", "stats"),
+      placedAs("analyst-consensus", "consensus"),
+      placedAs("valuation-comparison", "valuation"),
+      placedAs("ai-rationale-rail", "analysis"),
+    ]);
+    const shape = (root.children ?? []).slice(1).map((node) => (node.type === "panel" ? node.props?.title : (node.children ?? []).map((panel) => panel.props?.title)));
+    expect(shape).toEqual(["analysis", "movers", "headlines", ["trend a", "trend b"], ["stats", "consensus"], "valuation"]);
+  });
+
   it("compiles a plan into a contract-valid scene whose panels are titled from live data, led by a cited analysis", async () => {
     const llm = scriptedLlm([PLAN, ANALYSIS]);
     const r = await call(handlerFor(llm.clients), path("how is bitcoin doing"));
     expect(r.status).toBe(200);
     const scene = HydratedSceneSchema.parse(r.json.data);
-    const panels = scene.layout.children?.[1]?.children ?? [];
+    const panels = panelsOf(scene.layout);
     expect(panels.map((p) => p.props?.title)).toEqual(["Bitcoin · AI analysis", "Bitcoin · Price trend", "Bitcoin · Recent headlines"]);
     expect(panels.map((p) => p.children?.[0]?.type)).toEqual(["ai-rationale-rail", "trend-chart", "news-feed"]);
     expect(panels[0]?.children?.[0]?.props).toMatchObject({ summary: "Bitcoin's chart and headlines show the day's activity." });
@@ -60,12 +80,32 @@ describe("/data/scene", () => {
     expect(scene.followUps).toEqual(PLAN.followUps);
   });
 
+  it("rewrites title and intro from what loaded when a planned asset is unavailable", async () => {
+    const pair = { ...PLAN, title: "Bitcoin vs NVIDIA", intro: "A side-by-side view of Bitcoin and NVIDIA.", blocks: [{ kind: "trend", entity: "bitcoin" }, { kind: "trend", entity: "us-nvda" }] };
+    const r = await call(handlerFor(scriptedLlm([pair, ANALYSIS]).clients), path("compare bitcoin and nvidia"));
+    const scene = HydratedSceneSchema.parse(r.json.data);
+    expect(scene.title).toBe("Bitcoin");
+    expect(scene.layout.children?.[0]?.props?.text).toBe("Showing Bitcoin only. Live data is unavailable right now for NVDA.");
+  });
+
+  it("keeps the model's header only when nothing it planned for is missing", () => {
+    const plan = { title: "NVIDIA vs AMD Overview", intro: "A side-by-side view of NVIDIA and AMD." };
+    const none = { substituted: 0, unavailable: [] };
+    expect(sceneHeader(plan, ["NVIDIA Corporation"], [], none)).toEqual(plan);
+    expect(sceneHeader(plan, ["NVIDIA Corporation"], [], { substituted: 1, unavailable: [] })).toEqual({
+      title: "NVIDIA Corporation",
+      intro: "Showing NVIDIA Corporation only. Anything else this question names is outside Merlin's live coverage.",
+    });
+    expect(sceneHeader(plan, ["NVIDIA Corporation"], ["amd"], none).intro).toBe("Showing NVIDIA Corporation only. Not in Merlin's live coverage: amd.");
+    expect(sceneHeader(plan, [], ["amd"], none)).toEqual({ title: plan.title, intro: "Showing market data only. Not in Merlin's live coverage: amd." });
+  });
+
   it("answers a market question from market data, leaving out what the gateway can't supply", async () => {
     const market = { ...PLAN, blocks: [{ kind: "market-movers", entity: "market" }, { kind: "market-headlines", entity: "market" }] };
     const r = await call(handlerFor(scriptedLlm([market, ANALYSIS]).clients), path("how is the market today"));
     expect(r.status).toBe(200);
     const scene = HydratedSceneSchema.parse(r.json.data);
-    const panels = scene.layout.children?.[1]?.children ?? [];
+    const panels = panelsOf(scene.layout);
     expect(panels.map((p) => p.props?.title)).toContain("Market · Biggest movers today");
     expect(panels.find((p) => p.props?.title === "Market · Biggest movers today")?.children?.[0]?.type).toBe("asset-card-grid");
     expect(scene.thinking.find((s) => s.id === "verify")?.detail).toContain("Market · Market headlines (no market headlines)");

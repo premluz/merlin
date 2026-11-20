@@ -24,7 +24,8 @@ const intentById = new Map(
   Object.entries(entitiesJson as Record<string, UniverseEntityRecord>).map(([id, record]) => [id, record.intent]),
 );
 
-const SOURCE_LABEL = { seeded: 'Seeded', manual: 'Added', alert: 'From alert' } as const;
+// Seeded rows carry no provenance label: "seeded" is how the list was built, not something a reader acts on.
+const SOURCE_LABEL = { seeded: null, manual: 'Added', alert: 'From alert' } as const;
 
 type View = 'table' | 'grid';
 const PAGE_UI_KEY = 'watchlist';
@@ -115,7 +116,7 @@ export function WatchlistPage() {
                   className={animatedItemStyles.animatedItem}
                   style={{ '--item-index': index } as React.CSSProperties}
                   label={item.label}
-                  description={`${item.status} · ${SOURCE_LABEL[item.source]}`}
+                  description={[item.status, SOURCE_LABEL[item.source]].filter((part) => part !== null).join(' · ')}
                   endContent={intent ? <Icon icon="externalLink" size="sm" /> : undefined}
                   {...(intent ? { onClick: () => void submitQuery(intent, resolver) } : {})}
                 />

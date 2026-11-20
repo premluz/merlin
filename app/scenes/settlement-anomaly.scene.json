@@ -112,13 +112,13 @@
                 "id": "sanctions-status-tag",
                 "type": "status-tag",
                 "reveal": 6,
-                "props": { "label": "Clean", "tone": "ok" }
+                "props": { "label": "Sanctions screen: clean", "tone": "ok" }
               },
               {
                 "id": "counterparty-status-tag",
                 "type": "status-tag",
                 "reveal": 7,
-                "props": { "label": "Unrated", "tone": "warn" }
+                "props": { "label": "Counterparty: unrated", "tone": "warn" }
               }
             ]
           }

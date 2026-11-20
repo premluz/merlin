@@ -3,7 +3,10 @@ import type { ThinkingStep } from "../../contracts/thinking";
 import type { HydratedScene } from "../../contracts/scene";
 import { sceneFamily } from "../sceneFamily";
 
-export type TurnStatus = "resolved" | "unresolved" | "interrupted";
+// "pending": sent, resolver not back yet, so the transcript can answer the
+// keystroke at once. "failed": the resolver threw; "unresolved": it answered
+// with nothing.
+export type TurnStatus = "pending" | "resolved" | "unresolved" | "interrupted" | "failed";
 
 // A turn is the durable record of one utterance — status is set the
 // moment the resolver answers (matches the prior ChatEntry semantics
@@ -65,6 +68,10 @@ interface SessionState {
       | { trail: ThinkingStep[]; trailElapsedMs: number; artifactRef: string }
       | { trail: ThinkingStep[]; trailElapsedMs: number; inlineScene: HydratedScene },
   ) => void;
+  setTurnStatus: (id: string, status: TurnStatus) => void;
+  // A pending turn is replaced, not edited, once its scene resolves: the
+  // resolved turn's thread comes from addTurn's own family rule.
+  removeTurn: (id: string) => void;
   setActiveThread: (threadId: string | null) => void;
   // "New investigation" — clears turns only, same as before threading.
   // Frame's hasStarted (activeThreadId !== null, cleared here too) is
@@ -85,9 +92,11 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   // applied uniformly no matter how the turn was triggered (typed query,
   // refine, entity-link, Market Pulse click, or a pushed alert) — the
   // order's own "do not invent a second lineage concept" ruled out
-  // scoping this to "only the currently active thread." An unresolved
-  // turn (no sceneId — nothing matched) always starts its own thread;
-  // there is no family to compare.
+  // scoping this to "only the currently active thread." A turn with no
+  // sceneId has no family to compare: a pending turn stays in the thread
+  // it was asked from, so a follow-up doesn't hide the conversation while
+  // it resolves (and keeps that place if it ends unresolved or failed);
+  // with no thread open it starts its own.
   //
   // Only one trail plays at a time (trailPlayer's own generation counter),
   // so submitting a new query while a previous one is still resolved-but-
@@ -103,7 +112,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     const matched = family
       ? [...get().turns].reverse().find((existing) => existing.sceneId && sceneFamily(existing.sceneId) === family)
       : undefined;
-    const threadId = matched?.threadId ?? crypto.randomUUID();
+    const askedFrom = turn.status === "pending" ? get().activeThreadId : null;
+    const threadId = matched?.threadId ?? askedFrom ?? crypto.randomUUID();
 
     set((state) => ({
       turns: [
@@ -126,6 +136,9 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     set((state) => ({
       turns: state.turns.map((turn) => (turn.id === id ? { ...turn, ...settled } : turn)),
     })),
+  setTurnStatus: (id, status) =>
+    set((state) => ({ turns: state.turns.map((turn) => (turn.id === id ? { ...turn, status } : turn)) })),
+  removeTurn: (id) => set((state) => ({ turns: state.turns.filter((turn) => turn.id !== id) })),
   setActiveThread: (threadId) => set({ activeThreadId: threadId }),
   reset: () => set({ turns: [], activeThreadId: null }),
 }));

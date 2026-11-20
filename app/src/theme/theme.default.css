@@ -452,9 +452,9 @@
   /* Asset cards: as many columns as fit at --asset-card-min-width, but never
      more than four (2026-11-07, direct order) — each track's floor is also a
      quarter of the row, so a wide pane makes cards larger instead of adding a
-     fifth. Outranks Astryx's own template (set through an inline custom
+     fifth. auto-fill (2026-11-19): a lone card keeps its size. Outranks Astryx's own template (set through an inline custom
      property it reads in an atomic class). */
-  grid-template-columns: repeat(auto-fit, minmax(max(var(--asset-card-min-width), calc((100% - 3 * var(--section-gap)) / 4)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--asset-card-min-width), calc((100% - 3 * var(--section-gap)) / 4)), 1fr));
 }
 
 .sectionGap:not(#\#):not(#\#):not(#\#) {

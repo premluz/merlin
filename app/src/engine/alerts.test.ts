@@ -13,6 +13,6 @@ describe("alerts", () => {
   it("lists the standing alerts with an entity link column, even with no session activity", () => {
     const data = buildAlertRows([], {});
     expect(data.rows).toHaveLength(Object.keys(alertsJson).length);
-    expect(data.columns.map((column) => column.type)).toEqual(["date", "entity", "string"]);
+    expect(data.columns.map((column) => column.type)).toEqual(["date", "entity", "string", "string"]);
   });
 });

@@ -14,7 +14,10 @@ interface StandingAlert {
   severity: "high" | "medium" | "low";
 }
 
-const SEVERITY_LABEL: Record<StandingAlert["severity"], string> = { high: "High", medium: "Medium", low: "Low" };
+// Leads each row as its own field, so severity is the first thing read and
+// never the part a two-line clamp cuts off.
+const SEVERITY_LABEL: Record<StandingAlert["severity"], string> = { high: "High severity", medium: "Medium severity", low: "Low severity" };
+const PUSHED_LABEL = "Pushed this session";
 
 const standing = Object.values(alertsJson as Record<string, StandingAlert>);
 
@@ -28,7 +31,8 @@ export function buildAlertRows(turns: Turn[], artifacts: Record<string, Artifact
   const rows: TableDataSet["rows"] = standing.map((alert) => ({
     date: alert.date,
     headline: { entityId: alert.entityId, label: alert.label },
-    detail: `${alert.headline} — ${alert.detail} (${SEVERITY_LABEL[alert.severity]})`,
+    severity: SEVERITY_LABEL[alert.severity],
+    detail: `${alert.headline} — ${alert.detail}`,
   }));
 
   for (const turn of turns) {
@@ -38,7 +42,8 @@ export function buildAlertRows(turns: Turn[], artifacts: Record<string, Artifact
     rows.push({
       date: new Date(turn.timestamp).toISOString().slice(0, 10),
       headline: subject ?? turn.sceneTitle ?? turn.utterance,
-      detail: `${turn.sceneTitle ?? turn.utterance} — pushed this session`,
+      severity: PUSHED_LABEL,
+      detail: turn.sceneTitle ?? turn.utterance,
     });
   }
 
@@ -47,6 +52,7 @@ export function buildAlertRows(turns: Turn[], artifacts: Record<string, Artifact
     columns: [
       { key: "date", label: "Date", type: "date" },
       { key: "headline", label: "Subject", type: "entity" },
+      { key: "severity", label: "Severity", type: "string" },
       { key: "detail", label: "Alert", type: "string" },
     ],
     rows,

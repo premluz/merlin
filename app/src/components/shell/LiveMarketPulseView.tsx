@@ -15,6 +15,8 @@ import { SectionNoticeBanner } from './SectionNoticeBanner';
 export const MOVERS_COUNT = 8;
 // Free-tier terms require visible attribution; only the sources shown here.
 const ATTRIBUTION = 'Data: CoinGecko, Finnhub';
+// Headlines render before the asset list lands; they simply carry no tags yet.
+const NO_TAG_ASSETS: MarketAsset[] = [];
 const NO_MOVERS_REASON = 'No live asset reported a 24h change.';
 const FAILURE_TITLES: Record<PartialFailure['source'], string> = {
   crypto: 'Crypto movers unavailable',
@@ -56,7 +58,7 @@ export function LiveMarketPulseView({ assets, assetFailures, headlines, onOpenDe
       </PageSection>
       <PageSection title="Market headlines">
         <AsyncState remote={headlines} sample={SAMPLE_HEADLINES} onRetry={onRetryHeadlines} emptyTitle="No market headlines">
-          {(items) => <LiveNewsList items={items} />}
+          {(items) => <LiveNewsList items={items} assets={assets.status === 'ready' ? assets.data : NO_TAG_ASSETS} />}
         </AsyncState>
       </PageSection>
       <Text type="supporting">{ATTRIBUTION}</Text>

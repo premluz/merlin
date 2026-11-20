@@ -23,7 +23,37 @@ export function SceneSummary({
 }: SceneSummaryProps) {
   return (
     <div className={styles.root}>
-      {/* Confidence pane — full width, top (2026-07-29 order, second pass).
+      {/* Summary + Recommendation row — 2 columns. Uses Panel itself now
+          (direct feedback, 2026-08-08: "these titles should be like others
+          not upper case not grey") rather than a hand-rolled Card + .kicker
+          div trying to imitate Panel's title styling in parallel — the
+          .kicker class had already drifted once (accent color, then
+          uppercase+letter-spacing on top of that) precisely because it was
+          a second implementation of the same visual idea instead of a
+          shared one. Panel's own <Text type="label"> title is what every
+          other section (confidence pane below, page sections elsewhere)
+          renders, so reusing it structurally guarantees the match instead
+          of re-copying values that can drift again. */}
+      <div className={styles.summaryRecommendationRow}>
+        {/* Summary pane — left */}
+        {investigationSummary && (
+          <Panel title="Reasoning">
+            <div className={styles.voiceFace}>
+              <Text type="body">{investigationSummary}</Text>
+            </div>
+          </Panel>
+        )}
+        {/* Recommendation pane — right */}
+        <Panel title="Recommended">
+          <div className={styles.voiceFace}>
+            <Text type="body">{recommendation}</Text>
+          </div>
+        </Panel>
+      </div>
+
+      {/* Confidence pane — full width, below the answer (2026-11-19 order:
+          the recommendation is what was asked for, so it reads first and the
+          confidence qualifies it; was on top since 2026-07-29).
           The Panel's own title carries confidenceLabel now, so the ring no
           longer needs a label underneath — just the one-word qualifier, set
           at Metric's compact value size (large/semibold) without a label
@@ -61,34 +91,6 @@ export function SceneSummary({
           </div>
         )}
       </Panel>
-
-      {/* Summary + Recommendation row — 2 columns. Uses Panel itself now
-          (direct feedback, 2026-08-08: "these titles should be like others
-          not upper case not grey") rather than a hand-rolled Card + .kicker
-          div trying to imitate Panel's title styling in parallel — the
-          .kicker class had already drifted once (accent color, then
-          uppercase+letter-spacing on top of that) precisely because it was
-          a second implementation of the same visual idea instead of a
-          shared one. Panel's own <Text type="label"> title is what every
-          other section (confidence pane above, page sections elsewhere)
-          renders, so reusing it structurally guarantees the match instead
-          of re-copying values that can drift again. */}
-      <div className={styles.summaryRecommendationRow}>
-        {/* Summary pane — left */}
-        {investigationSummary && (
-          <Panel title="Reasoning">
-            <div className={styles.voiceFace}>
-              <Text type="body">{investigationSummary}</Text>
-            </div>
-          </Panel>
-        )}
-        {/* Recommendation pane — right */}
-        <Panel title="Recommended">
-          <div className={styles.voiceFace}>
-            <Text type="body">{recommendation}</Text>
-          </div>
-        </Panel>
-      </div>
     </div>
   );
 }

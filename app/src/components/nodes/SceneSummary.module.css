@@ -50,6 +50,12 @@
   gap: var(--space-12);
 }
 
+/* A scene with no reasoning text has one pane: it takes the row, so the
+   answer is not left at half width beside an empty track. */
+.summaryRecommendationRow > :only-child {
+  grid-column: 1 / -1;
+}
+
 @container (max-width: 480px) {
   .summaryRecommendationRow {
     grid-template-columns: 1fr;

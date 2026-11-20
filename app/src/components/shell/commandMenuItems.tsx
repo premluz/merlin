@@ -4,8 +4,10 @@ import { createStaticSource } from '@astryxdesign/core/Typeahead';
 import { Icon } from '@astryxdesign/core/Icon';
 import { ArrowTrendingUpIcon, ClockIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import marketPulseJson from '../../../universe/marketPulse.json';
+import type { DataMode } from '../../engine/stores/dataModeStore';
+import { LANDING_SUGGESTIONS } from './landingSuggestions';
 import entitiesJson from '../../../universe/entities.json';
-import { getMarketAssets } from '../../engine/assetDiscovery';
+import { getMarketAssets, type MarketAsset } from '../../engine/assetDiscovery';
 import { getMockFilledAssets } from '../../engine/assetDiscoveryMock';
 import type { ThreadSummary } from '../../engine/threads';
 import type { Page } from '../../engine/stores/pageStore';
@@ -51,7 +53,16 @@ function pageItems(): CommandItem[] {
   }));
 }
 
-function suggestedItems(): CommandItem[] {
+// Live mode asks live questions (the landing's own three); the Market Pulse
+// cards state facts about the demo universe and stay in demo mode.
+function suggestedItems(dataMode: DataMode): CommandItem[] {
+  if (dataMode === 'live') {
+    return LANDING_SUGGESTIONS.live.map((suggestion) => ({
+      id: `ask:${suggestion.intent}`,
+      label: suggestion.headline,
+      auxiliaryData: { group: 'Suggested investigations', scope: 'investigations', meta: 'Live data', icon: glyph(ArrowTrendingUpIcon), keywords: [suggestion.intent] },
+    }));
+  }
   return Object.values(marketPulseJson as Record<string, MarketPulseCard>).map((card) => ({
     id: `pulse:${card.id}`,
     label: card.headline,
@@ -59,9 +70,25 @@ function suggestedItems(): CommandItem[] {
   }));
 }
 
+// Live mode searches the live list Discover shows (name or ticker), so every
+// hit opens a real detail page; the demo universe stays out of it.
+function liveAssetItems(liveAssets: readonly MarketAsset[]): CommandItem[] {
+  return liveAssets.map((asset) => ({
+    id: `asset:${asset.id}`,
+    label: asset.name,
+    auxiliaryData: {
+      group: 'Assets',
+      scope: 'assets',
+      meta: asset.symbol ?? asset.type,
+      icon: asset.logoUrl !== undefined ? <AssetLogo id={asset.id} src={asset.logoUrl} /> : <AssetLogo id={asset.id} />,
+      keywords: [asset.type, ...(asset.symbol !== undefined ? [asset.symbol] : [])],
+    },
+  }));
+}
+
 // Discover's assets (real + filler) plus every other universe entity — one
 // row per id, so anything Discover or a scene can name is searchable.
-function assetItems(): CommandItem[] {
+function demoAssetItems(): CommandItem[] {
   const seen = new Set<string>();
   const items: CommandItem[] = [];
   const add = (id: string, name: string, type: string) => {
@@ -105,10 +132,11 @@ const askItem = (query: string): CommandItem => ({
 // the opening view stays short. Typing: an "Investigate '<query>'" row first
 // (any text can become an investigation), then every match. Scope narrows
 // both views.
-export function buildCommandSource(threads: ThreadSummary[], scope: CommandScope) {
+export function buildCommandSource(threads: ThreadSummary[], scope: CommandScope, dataMode: DataMode, liveAssets: readonly MarketAsset[]) {
   const inScope = (item: CommandItem) => scope === 'all' || item.auxiliaryData?.scope === scope;
-  const searchable = [newItem, ...suggestedItems(), ...pageItems(), ...recentItems(threads), ...assetItems()].filter(inScope);
-  const start = [newItem, ...suggestedItems(), ...pageItems(), ...recentItems(threads)].filter(inScope);
+  const assets = dataMode === 'live' ? liveAssetItems(liveAssets) : demoAssetItems();
+  const searchable = [newItem, ...suggestedItems(dataMode), ...pageItems(), ...recentItems(threads), ...assets].filter(inScope);
+  const start = [newItem, ...suggestedItems(dataMode), ...pageItems(), ...recentItems(threads)].filter(inScope);
   const matcher = createStaticSource(searchable, { keywords: (item) => [item.auxiliaryData?.meta ?? '', ...(item.auxiliaryData?.keywords ?? [])] });
   return {
     async search(query: string): Promise<CommandItem[]> {

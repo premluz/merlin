@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import type { LiveNewsItem } from "../../contracts/liveData";
+import type { MarketAsset } from "../assetDiscovery";
+import { enrichNews, headlineName, MAX_NEWS_TAGS, newsSourceOf } from "./newsEnrichment";
+
+function asset(id: string, name: string, symbol: string, delta24hPercent?: number): MarketAsset {
+  return {
+    id, name, symbol, type: "Stock", category: "equity", deltaRecent: 0, sparklinePoints: [],
+    ...(delta24hPercent !== undefined ? { delta24hPercent } : {}),
+  };
+}
+
+function news(headline: string, url: string, extra: Partial<LiveNewsItem> = {}): LiveNewsItem {
+  return { id: headline, headline, url, publishedAt: "2026-11-20T06:00:00.000Z", ...extra };
+}
+
+// Names and symbols as the live gateway lists them (2026-11-20).
+const ASSETS = [
+  asset("bitcoin", "Bitcoin", "BTC", -2.6),
+  asset("ethereum", "Ethereum", "ETH", -3),
+  asset("solana", "Solana", "SOL", -2.9),
+  asset("near", "NEAR Protocol", "NEAR", -10.8),
+  asset("us-aapl", "Apple Inc.", "AAPL", -0.9),
+  asset("us-nvda", "NVIDIA Corporation", "NVDA", -3.3),
+  asset("us-meta", "Meta Platforms, Inc.", "META", -3.3),
+  asset("us-v", "Visa Inc.", "V", -3.1),
+  asset("us-ma", "Mastercard Incorporated", "MA", -2.6),
+];
+const tickersOf = (headline: string, assets = ASSETS) =>
+  enrichNews([news(headline, "https://example.test/a")], assets)[0]?.tags.map((tag) => tag.ticker);
+
+describe("headlineName", () => {
+  it.each([
+    ["Apple Inc.", "Apple"],
+    ["Meta Platforms, Inc.", "Meta"],
+    ["Amazon.com Inc", "Amazon"],
+    ["JPMorgan Chase & Co.", "JPMorgan Chase"],
+    ["Eli Lilly and Company", "Eli Lilly"],
+    ["The Procter & Gamble Company", "Procter & Gamble"],
+    ["The Home Depot, Inc.", "Home Depot"],
+    ["Costco Wholesale Corp", "Costco"],
+    ["NEAR Protocol", "NEAR Protocol"],
+  ])("%s → %s", (name, expected) => expect(headlineName(name)).toBe(expected));
+});
+
+describe("newsSourceOf", () => {
+  it("uses the article host when the feed names no publisher", () => {
+    const source = newsSourceOf(news("h", "https://www.thestreet.com/crypto/a?.tsrc=rss"));
+    expect(source?.name).toBe("thestreet.com");
+    expect(source?.logoUrl).toContain("domain=thestreet.com");
+  });
+
+  it("looks a known publisher up by name behind an aggregator link", () => {
+    const source = newsSourceOf(news("h", "https://news.google.com/rss/articles/x", { publisher: "Reuters" }));
+    expect(source).toEqual({ name: "Reuters", logoUrl: expect.stringContaining("domain=reuters.com") });
+  });
+
+  it("gives an unknown publisher behind an aggregator a name and no logo", () => {
+    expect(newsSourceOf(news("h", "https://finnhub.io/api/news?id=1", { publisher: "Barrons" }))).toEqual({ name: "Barrons" });
+  });
+
+  it("has no source for an aggregator link with no publisher", () => {
+    expect(newsSourceOf(news("h", "https://finnhub.io/api/news?id=1"))).toBeUndefined();
+  });
+});
+
+describe("enrichNews", () => {
+  it("tags by ticker and by name, in order of mention", () => {
+    expect(tickersOf("Institutions Holding ETH, SOL or Bitcoin Can Now Borrow")).toEqual(["ETH", "SOL", "BTC"]);
+  });
+
+  it("matches a company name whatever its listed casing and through a possessive", () => {
+    expect(tickersOf("Micron CEO’s Nvidia message comes with warning as Apple’s outage spreads")).toEqual(["NVDA", "AAPL"]);
+  });
+
+  it("tags a name whose ticker is too short to match on its own", () => {
+    expect(tickersOf("Hackers Leak Visa, Mastercard Customer Data")).toEqual(["V", "MA"]);
+    expect(tickersOf("Plan V for the MA market")).toEqual([]);
+  });
+
+  it("ignores a name inside another word and a lower-case common word", () => {
+    expect(tickersOf("Pineapple exports stay near record as metadata rules bite")).toEqual([]);
+  });
+
+  it("skips an asset with no 24h change and caps the tags", () => {
+    expect(tickersOf("Bitcoin slides", [asset("bitcoin", "Bitcoin", "BTC")])).toEqual([]);
+    expect(tickersOf("BTC, ETH, SOL, NEAR and AAPL all fall")).toHaveLength(MAX_NEWS_TAGS);
+  });
+
+  it("drops the publisher suffix and a summary that repeats the headline", () => {
+    const [row] = enrichNews(
+      [news("Oil prices gain - Reuters", "https://news.google.com/x", { publisher: "Reuters", summary: "Oil prices gain  Reuters" })],
+      ASSETS,
+    );
+    expect(row?.headline).toBe("Oil prices gain");
+    expect(row?.summary).toBeUndefined();
+  });
+
+  it("keeps a real summary", () => {
+    const [row] = enrichNews([news("Oil prices gain", "https://www.cnbc.com/x", { summary: "Brent rose 2%." })], ASSETS);
+    expect(row?.summary).toBe("Brent rose 2%.");
+  });
+});

@@ -3,7 +3,8 @@ import type { SynthesisProvider } from "../../../app/src/contracts/synthesis.ts"
 import { loadAsset, type DataDeps } from "./assetLoaders.ts";
 import type { Hit } from "./equityRoutes.ts";
 import { GatewayError } from "./errors.ts";
-import { assembleScene } from "./sceneAssembly.ts";
+import { equityById } from "./equityUniverse.ts";
+import { assembleScene, type Omissions } from "./sceneAssembly.ts";
 import { writeAnalysis } from "./sceneAnalysis.ts";
 import { MARKET_TARGET } from "./sceneEntities.ts";
 import { loadMarket, type MarketData } from "./sceneMarket.ts";
@@ -18,7 +19,7 @@ export const MAX_QUERY_LENGTH = 300;
 export type SceneRequest = { query: string; provider: SynthesisProvider; model: string };
 const PLAN_ATTEMPTS = 2;
 // Bump when the plan rules change, so cached scenes from older rules are never served.
-const SCENE_RULES_VERSION = 13;
+const SCENE_RULES_VERSION = 15;
 
 type PlanResult = { plan: ScenePlan; ms: number; attempts: number };
 
@@ -67,8 +68,14 @@ async function retrieve(deps: DataDeps, req: SceneRequest, plan: ScenePlan) {
     Promise.all(ids.map((id) => loadEntity(deps, id, plan.blocks.some((b) => NEWS_KINDS.has(b.kind))))),
     wantsMarket ? loadMarket(deps) : Promise.resolve(null),
   ]);
-  const entities = groundEntities(req.query, new Map(ids.map((id, i) => [id, loaded[i] ?? `live data for ${id} unavailable`])));
-  return { entities, market };
+  const loadedById = new Map(ids.map((id, i) => [id, loaded[i] ?? `live data for ${id} unavailable`]));
+  const entities = groundEntities(req.query, loadedById);
+  const failed = ids.filter((id) => typeof loadedById.get(id) === "string");
+  const omissions: Omissions = {
+    substituted: ids.filter((id) => !failed.includes(id) && typeof entities.get(id) === "string").length,
+    unavailable: failed.map((id) => equityById(id)?.symbol ?? id),
+  };
+  return { entities, market, omissions };
 }
 
 async function analyse(deps: DataDeps, req: SceneRequest, plan: ScenePlan, entities: ReadonlyMap<string, EntitySlot>, market: MarketData | null) {
@@ -102,7 +109,7 @@ async function generate(deps: DataDeps, req: SceneRequest): Promise<HydratedScen
   const { ms: planMs, attempts } = planned;
   const plan = withAnalysis(planned.plan);
   const retrieveStart = Date.now();
-  const { entities, market } = await retrieve(deps, req, plan);
+  const { entities, market, omissions } = await retrieve(deps, req, plan);
   const retrieveMs = Date.now() - retrieveStart;
   const { analysis, ms: analysisMs } = await analyse(deps, req, plan, entities, market);
 
@@ -114,7 +121,7 @@ async function generate(deps: DataDeps, req: SceneRequest): Promise<HydratedScen
   }
   const shown = [...entities.values()].flatMap((slot) => (typeof slot === "string" ? [] : [slot]));
   const timings = { planMs, retrieveMs, analysisMs, composeMs: Date.now() - composeStart, attempts };
-  return assembleScene(req.query, plan, placed, { model, timings, shown, marketSources: market?.sources ?? [], skipped });
+  return assembleScene(req.query, plan, placed, { model, timings, shown, marketSources: market?.sources ?? [], skipped, omissions });
 }
 
 // Same query asked twice (retry, follow-up chip) shares one model run.
