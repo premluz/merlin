@@ -57,3 +57,11 @@ The rulings below are a digest, written to be shorter than the originals. If a d
 
 ## Session log
 (append below: date · scope · gate result · decisions · open items — keep each entry under ~10 lines; archive the log at each phase close)
+
+### 2026-11-26 (b) · review open items · gate green (visual reruns serial under load)
+- Metric: inline styles → `Metric.module.css` (rule-4 debt cleared); new optional `tone: up|down|neutral` prop + `Toned` story; Portfolio's Total gain / Gain on cost toned.
+- Portfolio: section gap restored (AsyncState's skeleton wrapper swallowed `.paneBody`'s gap → `LivePortfolioView.module.css`); mismatch footnote pluralised.
+- PDF suites warm pdf.js once in `beforeAll` (`warmPdfJs`, 30 s) — first-test load cost was the timeout cause.
+- Baselines added: metric toned, datatable change-column, live portfolio, import dialog ×2 (25 PNGs). Dialog stories wait on `role=dialog` — portal leaves `#storybook-root` invisible.
+- Open: BTC-size gains wrap in the portfolio Gain column (column share vs. nowrap is a taste call for Prem); LivePortfolioView imports `Metric`/`MetricGrid` from `nodes/` directly (rule 2 — pre-existing).
+- Learning: an `echo $?` after a pipe reports the last stage — `tsc -b --noEmit` actually errors (TS6310); use `tsc --noEmit -p tsconfig.json`.

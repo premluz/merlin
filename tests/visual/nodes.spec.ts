@@ -55,6 +55,9 @@ const NODE_STORIES = [
   'nodes-valuationcomparison--happy',
   'nodes-panel--unequal-row',
   'nodes-signalfeed--with-severity',
+  // 2026-11-26 review: toned metric and the data-table change column.
+  'nodes-metric--toned',
+  'nodes-datatable--change-column',
 ] as const;
 
 const THEMES = ['default', 'ops-dark', 'glass', 'glass-light', 'safe-one'] as const;

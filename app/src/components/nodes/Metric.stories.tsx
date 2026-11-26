@@ -30,3 +30,7 @@ export const Partial: Story = {
 export const Empty: Story = {
   args: { label: 'RiskLens score', value: '—', detail: 'Not yet scored' },
 };
+
+export const Toned: Story = {
+  args: { label: 'Total gain', value: '+$1,240.50', tone: 'up' },
+};

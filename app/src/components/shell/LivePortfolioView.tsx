@@ -11,6 +11,7 @@ import { LiveHoldingsAccountSection } from './LiveHoldingsAccountSection';
 import { formatSignedMoney, formatSignedPercent } from './liveHoldingsTable';
 import { PageSection } from './PageSection';
 import { PageShell } from './PageShell';
+import styles from './LivePortfolioView.module.css';
 
 const IMPORT_LABEL = 'Import holdings';
 const IMPORT_ANOTHER_LABEL = 'Import another file';
@@ -41,15 +42,21 @@ function gainPercent(gain: number | null, costValue: number | null): string {
   return formatSignedPercent((gain / Math.abs(costValue)) * 100);
 }
 
+function gainTone(gain: number | null): 'up' | 'down' | 'neutral' {
+  if (gain === null || gain === 0) return 'neutral';
+  return gain > 0 ? 'up' : 'down';
+}
+
 function Summary({ holdings }: { holdings: ValuedHolding[] }) {
   const summary = summarizeHoldings(holdings);
   const total = summary.pricedCount + summary.unpricedCount;
+  const tone = gainTone(summary.gain);
   return (
     <PageSection title="Overview">
       <MetricGrid>
         <Metric label="Market value" value={formatAssetPrice(summary.marketValue)} />
-        <Metric label="Total gain" value={summary.gain === null ? NOT_AVAILABLE : formatSignedMoney(summary.gain)} />
-        <Metric label="Gain on cost" value={gainPercent(summary.gain, summary.costValue)} />
+        <Metric label="Total gain" value={summary.gain === null ? NOT_AVAILABLE : formatSignedMoney(summary.gain)} tone={tone} />
+        <Metric label="Gain on cost" value={gainPercent(summary.gain, summary.costValue)} tone={tone} />
         <Metric label="Positions priced" value={`${summary.pricedCount} of ${total}`} />
       </MetricGrid>
     </PageSection>
@@ -74,7 +81,7 @@ export function LivePortfolioView({ accounts, remote, onImport, onRemove, onOpen
     <PageShell title="Portfolio" titleEndContent={<Button label={IMPORT_ANOTHER_LABEL} variant="secondary" onClick={onImport} />}>
       <AsyncState remote={remote} sample={sample} onRetry={onRetry} emptyTitle="No holdings to value">
         {(holdings) => (
-          <>
+          <div className={styles.sections}>
             <Summary holdings={holdings} />
             {splitByAccount(accounts, holdings).map((slice, index) => {
               const account = accounts[index];
@@ -83,7 +90,7 @@ export function LivePortfolioView({ accounts, remote, onImport, onRemove, onOpen
                 <LiveHoldingsAccountSection key={account.id} account={account} holdings={slice} onRemove={onRemove} onOpenDetail={onOpenDetail} />
               );
             })}
-          </>
+          </div>
         )}
       </AsyncState>
     </PageShell>

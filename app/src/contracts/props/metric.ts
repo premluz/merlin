@@ -16,5 +16,8 @@ export const MetricPropsSchema = z.object({
   // size. Label stays quiet either way (node-vocabulary.md's own
   // wording); only the numeral's prominence scales down.
   size: z.enum(["default", "compact"]).optional(),
+  // Authored direction of the value (a gain or loss), presentation not
+  // data — same standing as status-tag's tone. Default "neutral".
+  tone: z.enum(["up", "down", "neutral"]).optional(),
 });
 export type MetricProps = z.infer<typeof MetricPropsSchema>;

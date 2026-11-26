@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { parsePdfPositions } from "./parsePdfPositions";
-import { buildEncryptedTestPdf, buildTestPdf, type TestPdfText } from "./pdfTestSupport";
+import { PDFJS_WARMUP_TIMEOUT_MS, buildEncryptedTestPdf, buildTestPdf, type TestPdfText, warmPdfJs } from "./pdfTestSupport";
 
 const COLUMNS = [40, 110, 280, 350, 450] as const;
 const SIZE = 10;
@@ -11,6 +11,8 @@ const line = (y: number, values: readonly string[]): TestPdfText[] =>
 const HEADER = ["Symbol", "Description", "Quantity", "Average Cost", "Market Value"];
 
 describe("parsePdfPositions through real pdf.js", () => {
+  beforeAll(warmPdfJs, PDFJS_WARMUP_TIMEOUT_MS);
+
   it("reads positions across two pages with a repeated header and page furniture", async () => {
     const pdf = buildTestPdf([
       [

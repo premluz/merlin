@@ -2,6 +2,8 @@
 // real pdf.js without committing binary fixtures. Helvetica is a standard
 // font, so nothing is embedded.
 
+import { parsePdfPositions } from "./parsePdfPositions";
+
 export interface TestPdfText {
   text: string;
   x: number;
@@ -59,3 +61,12 @@ export const buildTestPdf = (pages: readonly (readonly TestPdfText[])[]): Uint8A
 /** Carries an /Encrypt dictionary whose password check cannot pass. */
 export const buildEncryptedTestPdf = (): Uint8Array =>
   serialise(buildObjects([[{ text: "x", x: 10, y: 10, size: 10 }]]), `${ENCRYPT_ENTRY} /ID [${FILE_ID} ${FILE_ID}]`);
+
+// pdf.js and its in-process worker load on first use. On a loaded machine that
+// one-time cost can exceed a single test's budget, so PDF suites pay it once in
+// beforeAll under this larger budget and each test times only its own parse.
+export const PDFJS_WARMUP_TIMEOUT_MS = 30_000;
+
+export async function warmPdfJs(): Promise<void> {
+  await parsePdfPositions(buildTestPdf([[]]));
+}

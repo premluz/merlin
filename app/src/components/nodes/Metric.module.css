@@ -1,0 +1,32 @@
+.root {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.valueRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-12);
+}
+
+/* The value's colour lives on this wrapper (Text/Heading set to inherit)
+   so tone and the live-update flash are one cascade, not inline styles. */
+.value {
+  display: block;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duration-480) var(--ease-decel);
+}
+
+.up {
+  color: var(--delta-up);
+}
+
+.down {
+  color: var(--delta-down);
+}
+
+/* Last so the flash wins over a tone while it runs. */
+.updated {
+  color: var(--accent-signal);
+}

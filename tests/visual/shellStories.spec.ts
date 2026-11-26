@@ -16,6 +16,15 @@ const SHELL_STORIES = [
   'shell-sectionnoticebanner--retryable',
   'shell-staledatabanner--default',
   'shell-synthesisview--ready',
+  // 2026-11-26 review: the live portfolio.
+  'shell-liveportfolioview--priced-unpriced-and-mismatch',
+] as const;
+
+// Dialogs render in a portal, leaving #storybook-root empty (never "visible"),
+// so these wait on the dialog itself.
+const DIALOG_STORIES = [
+  'shell-importholdingsdialog--preview-with-skipped-rows',
+  'shell-importholdingsdialog--parse-error',
 ] as const;
 
 const THEMES = ['default', 'ops-dark', 'glass', 'glass-light', 'safe-one'] as const;
@@ -27,6 +36,17 @@ for (const storyId of SHELL_STORIES) {
       await page.route(GATEWAY, (route) => route.abort());
       await page.goto(`/iframe.html?id=${storyId}&globals=theme:${theme}`);
       await page.waitForSelector('#storybook-root');
+      await expect(page).toHaveScreenshot(`${storyId}-${theme}.png`);
+    });
+  }
+}
+
+for (const storyId of DIALOG_STORIES) {
+  for (const theme of THEMES) {
+    test(`${storyId} — ${theme}`, async ({ page }) => {
+      await page.route(GATEWAY, (route) => route.abort());
+      await page.goto(`/iframe.html?id=${storyId}&globals=theme:${theme}`);
+      await page.getByRole('dialog').waitFor();
       await expect(page).toHaveScreenshot(`${storyId}-${theme}.png`);
     });
   }

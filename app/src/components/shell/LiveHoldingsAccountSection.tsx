@@ -19,6 +19,13 @@ export interface LiveHoldingsAccountSectionProps {
   onOpenDetail: (id: string) => void;
 }
 
+function mismatchNote(count: number): string {
+  if (count === 1) {
+    return '1 position carries a cost in its own currency, shown with its code and not converted. Its market value counts toward the total; its gain is left out of it.';
+  }
+  return `${count} positions carry a cost in their own currency, shown with its code and not converted. Their market value counts toward the total; their gain is left out of it.`;
+}
+
 export function LiveHoldingsAccountSection({ account, holdings, onRemove, onOpenDetail }: LiveHoldingsAccountSectionProps) {
   const mismatched = holdings.filter((holding) => holding.currencyMismatch).length;
   const [isConfirming, setIsConfirming] = useState(false);
@@ -42,8 +49,7 @@ export function LiveHoldingsAccountSection({ account, holdings, onRemove, onOpen
       </div>
       {mismatched > 0 && (
         <Text type="supporting" color="secondary">
-          {mismatched} position{mismatched === 1 ? '' : 's'} carry a cost in their own currency, shown with its code and not
-          converted. Their market value counts toward the total; their gain is left out of it.
+          {mismatchNote(mismatched)}
         </Text>
       )}
       {/* Imports live for the session only, so a removed account can only come back by importing the file again. */}

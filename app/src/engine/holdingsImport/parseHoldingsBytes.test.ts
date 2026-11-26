@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import flexXml from "../../../test-fixtures/holdings/ibkr-flex-open-positions.xml?raw";
 import schwab from "../../../test-fixtures/holdings/schwab-positions.csv?raw";
 import { parseHoldingsBytes } from "./parseHoldingsBytes";
-import { buildTestPdf } from "./pdfTestSupport";
+import { PDFJS_WARMUP_TIMEOUT_MS, buildTestPdf, warmPdfJs } from "./pdfTestSupport";
 
 const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
 const formatOf = async (fileName: string, bytes: Uint8Array) => {
@@ -11,6 +11,8 @@ const formatOf = async (fileName: string, bytes: Uint8Array) => {
 };
 
 describe("parseHoldingsBytes", () => {
+  beforeAll(warmPdfJs, PDFJS_WARMUP_TIMEOUT_MS);
+
   it("routes by content: PDF bytes to the PDF reader whatever the name", async () => {
     const pdf = buildTestPdf([
       [
