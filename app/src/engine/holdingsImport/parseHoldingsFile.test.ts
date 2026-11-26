@@ -21,10 +21,10 @@ describe("parseHoldingsFile", () => {
     expect(formatOf("report.csv", markup)).toMatch(/not a table/);
   });
 
-  it("refuses PDFs with a way forward", () => {
+  it("refuses PDF-looking text that reached the text path, with a way forward", () => {
     expect(parseHoldingsFile("statement.pdf", "%PDF-1.7\n...")).toEqual({
       ok: false,
-      reason: expect.stringMatching(/PDF statements can't be read here/),
+      reason: expect.stringMatching(/no valid PDF header.*Export your positions as CSV/),
     });
   });
 

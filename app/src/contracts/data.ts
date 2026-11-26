@@ -10,7 +10,7 @@ export type UniverseRef = z.infer<typeof UniverseRefSchema>;
 const TableColumnSchema = z.object({
   key: z.string().min(1),
   label: z.string().min(1),
-  type: z.enum(["string", "number", "boolean", "date", "sparkline", "entity", "severity"]),
+  type: z.enum(["string", "number", "boolean", "date", "sparkline", "entity", "severity", "change"]),
 });
 
 // sparkline (Phase 8E): a cell may carry an inline trend instead of a
@@ -23,7 +23,7 @@ const SparklineCellSchema = z.array(z.object({ x: z.string().min(1), y: z.number
 // investigation intent (universe/entities.json) are ever authored this
 // way, so a rendered link never points nowhere ("no dead controls").
 const EntityLinkCellSchema = z.object({ entityId: z.string().min(1), label: z.string().min(1) });
-const TableCellSchema = z.union([z.string(), z.number(), z.boolean(), z.null(), SparklineCellSchema, EntityLinkCellSchema]);
+const TableCellSchema = z.union([z.string(), z.number(), z.boolean(), z.null(), SparklineCellSchema, EntityLinkCellSchema, z.object({ value: z.number().finite(), label: z.string().min(1) })]);
 
 export const TableDataSetSchema = z.object({
   kind: z.literal("table"),

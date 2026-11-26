@@ -7,14 +7,15 @@ import { EntityLink } from './EntityLink';
 import { StatusTag } from './StatusTag';
 import { SEVERITY_TAG } from './severityTone';
 import { SeveritySchema } from '../../contracts/severity';
+import type { TableDataSet } from '../../contracts/data';
+import { cellText } from './cellText';
 
 type EntityLinkCell = { entityId: string; label: string };
 
-// Widened to match TableCellSchema's Phase 8E sparkline variant (unused
-// here, type-compatibility only) and Phase 8F's entity-link variant
-// (used below — the headline column, e.g. "entity", is where a signal's
-// subject becomes a real link, per node-vocabulary.md's routing rule).
-type Row = Record<string, string | number | boolean | null | { x: string; y: number }[] | EntityLinkCell>;
+// The shared cell union. An entity headline becomes a real link (the
+// subject of a signal, per node-vocabulary.md's routing rule); every other
+// cell reads as text through cellText.
+type Row = TableDataSet['rows'][number];
 
 function isEntityLinkCell(value: unknown): value is EntityLinkCell {
   return typeof value === 'object' && value !== null && 'entityId' in value && 'label' in value;
@@ -52,18 +53,16 @@ export function SignalFeed({ title, data }: SignalFeedProps) {
         const label =
           headlineColumn?.type === 'entity' && isEntityLinkCell(headlineValue) ? (
             <EntityLink entityId={headlineValue.entityId} label={headlineValue.label} />
-          ) : headlineValue == null ? (
-            '—'
           ) : (
-            String(headlineValue)
+            cellText(headlineValue)
           );
         const severity = severityColumn ? SeveritySchema.safeParse(row[severityColumn.key]) : undefined;
         return (
           <Item
-            key={`${index}-${headlineColumn ? String(row[headlineColumn.key] ?? '') : ''}`}
+            key={`${index}-${headlineColumn ? cellText(row[headlineColumn.key]) : ''}`}
             density="compact"
             label={label}
-            description={detailColumns.map((column) => String(row[column.key] ?? '—')).join(' · ')}
+            description={detailColumns.map((column) => cellText(row[column.key])).join(' · ')}
             descriptionLines={2}
             {...(severity?.success ? { startContent: <StatusTag {...SEVERITY_TAG[severity.data]} /> } : {})}
             endContent={

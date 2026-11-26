@@ -47,6 +47,16 @@ describe("mergePositions", () => {
     expect(skipped).toEqual([{ line: 4, reason: "XYZ rows (lines 4, 9) net to zero quantity" }]);
   });
 
+  it("treats a floating-point residue of fractional lots as netted to zero", () => {
+    const { positions, skipped } = mergePositions([
+      draft(2, { symbol: "BTC", quantity: 0.1 }),
+      draft(3, { symbol: "BTC", quantity: 0.2 }),
+      draft(4, { symbol: "BTC", quantity: -0.3 }),
+    ]);
+    expect(positions).toEqual([]);
+    expect(skipped).toEqual([{ line: 2, reason: "BTC rows (lines 2, 3, 4) net to zero quantity" }]);
+  });
+
   it("skips a position the contract rejects, with the schema's reason", () => {
     const { positions, skipped } = mergePositions([draft(7, { symbol: "XYZ", quantity: 1, costBasis: -3 })]);
     expect(positions).toEqual([]);

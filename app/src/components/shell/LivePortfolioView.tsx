@@ -8,7 +8,7 @@ import { MetricGrid } from '../nodes/MetricGrid';
 import { AsyncState } from './AsyncState';
 import { formatAssetPrice } from './formatAssetPrice';
 import { LiveHoldingsAccountSection } from './LiveHoldingsAccountSection';
-import { formatSignedMoney } from './liveHoldingsTable';
+import { formatSignedMoney, formatSignedPercent } from './liveHoldingsTable';
 import { PageSection } from './PageSection';
 import { PageShell } from './PageShell';
 
@@ -35,15 +35,22 @@ function splitByAccount(accounts: ImportedAccount[], holdings: ValuedHolding[]):
   });
 }
 
+// Gain % over the cost of the rows that carry a gain, so it matches Total gain.
+function gainPercent(gain: number | null, costValue: number | null): string {
+  if (gain === null || costValue === null || costValue === 0) return NOT_AVAILABLE;
+  return formatSignedPercent((gain / Math.abs(costValue)) * 100);
+}
+
 function Summary({ holdings }: { holdings: ValuedHolding[] }) {
   const summary = summarizeHoldings(holdings);
+  const total = summary.pricedCount + summary.unpricedCount;
   return (
     <PageSection title="Overview">
       <MetricGrid>
         <Metric label="Market value" value={formatAssetPrice(summary.marketValue)} />
         <Metric label="Total gain" value={summary.gain === null ? NOT_AVAILABLE : formatSignedMoney(summary.gain)} />
-        <Metric label="Positions priced" value={summary.pricedCount} />
-        <Metric label="Positions not priced" value={summary.unpricedCount} />
+        <Metric label="Gain on cost" value={gainPercent(summary.gain, summary.costValue)} />
+        <Metric label="Positions priced" value={`${summary.pricedCount} of ${total}`} />
       </MetricGrid>
     </PageSection>
   );
@@ -56,7 +63,7 @@ export function LivePortfolioView({ accounts, remote, onImport, onRemove, onOpen
       <PageShell title="Portfolio">
         <EmptyState
           title="No holdings imported yet"
-          description="Import a positions CSV or an IBKR Flex XML export to value it at live prices. The file is read in this browser and never uploaded; holdings last for this session only."
+          description="Import a positions CSV, an IBKR Flex XML export or a PDF statement to value it at live prices. The file is read in this browser and never uploaded; holdings last for this session only."
           actions={<Button label={IMPORT_LABEL} variant="primary" onClick={onImport} />}
         />
       </PageShell>

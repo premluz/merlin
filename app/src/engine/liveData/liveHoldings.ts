@@ -68,7 +68,9 @@ export function valueHolding(position: ImportedPosition, assets: readonly LiveAs
   const marketValue = asset.price * position.quantity;
   // A cost in another currency cannot be subtracted from a dollar value.
   const gain = costValue === null || currencyMismatch ? null : marketValue - costValue;
-  const gainPct = gain === null || costValue === null || costValue === 0 ? null : (gain / costValue) * 100;
+  // A short's cost is negative (negative quantity); dividing by its magnitude
+  // keeps a profitable short's percentage positive, like its gain.
+  const gainPct = gain === null || costValue === null || costValue === 0 ? null : (gain / Math.abs(costValue)) * 100;
   const match = { assetId: asset.id, name: asset.name, price: asset.price, changePct: asset.changePct24h ?? null };
   return { position, match, marketValue, costValue, gain, gainPct, currencyMismatch };
 }

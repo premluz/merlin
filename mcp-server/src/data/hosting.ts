@@ -10,6 +10,9 @@ export const ENV_HOSTED = "MERLIN_HOSTED";
 export const ENV_MCP_TOKEN = "MCP_TOKEN";
 export const DAILY_BUDGET_USD = 1;
 export const VISITOR_LIMIT = { max: 60, windowMs: 10 * 60_000 };
+// Icon-service fetches (cache misses only): a news page shows a few dozen
+// publishers, so this allows several fresh pages per window per visitor.
+export const FAVICON_VISITOR_LIMIT = { max: 200, windowMs: 10 * 60_000 };
 const TOKENS_PER_PRICE_UNIT = 1_000_000;
 
 export type ModelPrice = { inputPerMTok: number; outputPerMTok: number };

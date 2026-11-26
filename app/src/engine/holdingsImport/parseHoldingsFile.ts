@@ -6,7 +6,9 @@ const PDF_SIGNATURE = "%PDF";
 const XML_SIGNATURES = ["<?xml", "<FlexQueryResponse"] as const;
 const MARKUP_START = "<";
 const XML_EXTENSION = /\.xml$/i;
-const PDF_REASON = "PDF statements can't be read here. Export your positions as CSV, or as an IBKR Flex Query (XML), and drop that file instead.";
+// Reached only when text starts with "%PDF" but the bytes carry no "%PDF-"
+// header (parseHoldingsBytes routes real PDFs to the PDF reader first).
+const PDF_REASON = "This file looks like a PDF but has no valid PDF header, so it may be damaged. Export your positions as CSV, or as an IBKR Flex Query (XML), and drop that file instead.";
 
 type Detection = { kind: "format"; format: HoldingsFileFormat } | { kind: "pdf" };
 

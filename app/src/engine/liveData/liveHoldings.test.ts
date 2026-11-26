@@ -67,6 +67,11 @@ describe("valueHoldings gains", () => {
     expect(free).toMatchObject({ gain: 400, gainPct: null });
     expect(loss?.gain).toBe(-200);
   });
+
+  it("gives a profitable short a positive gain percent", () => {
+    const [short] = valueHoldings([pos({ symbol: "AAPL", quantity: -2, costBasis: 250 })], ASSETS);
+    expect(short).toMatchObject({ marketValue: -400, costValue: -500, gain: 100, gainPct: 20 });
+  });
 });
 
 describe("summarizeHoldings", () => {

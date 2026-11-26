@@ -6,7 +6,7 @@ import type { DataResponse } from "./routes.ts";
 const PNG = new Uint8Array([137, 80, 78, 71]);
 const image = (body: BodyInit = PNG, type = "image/png", status = 200) => new Response(body, { status, headers: { "content-type": type } });
 
-function serve(handler: ReturnType<typeof createFaviconHandler>, domain: string) {
+function serve(handler: ReturnType<typeof createFaviconHandler>, domain: string, beforeUpstream?: () => void) {
   const out = { status: 0, headers: {} as Record<string, string>, body: undefined as string | Uint8Array | undefined };
   const res: DataResponse = {
     writeHead(status, headers) {
@@ -17,7 +17,7 @@ function serve(handler: ReturnType<typeof createFaviconHandler>, domain: string)
       out.body = body;
     },
   };
-  return handler(new URL(`http://x/data/favicon?domain=${encodeURIComponent(domain)}`), res).then(() => out);
+  return handler(new URL(`http://x/data/favicon?domain=${encodeURIComponent(domain)}`), res, beforeUpstream).then(() => out);
 }
 
 describe("parseFaviconDomain", () => {
@@ -86,5 +86,29 @@ describe("favicon route", () => {
     const handler = createFaviconHandler(async () => (calls++, image()));
     await expect(serve(handler, "127.0.0.1")).rejects.toMatchObject({ code: "bad-request" });
     expect(calls).toBe(0);
+  });
+});
+
+describe("favicon upstream sharing and limit", () => {
+  it("shares one upstream fetch between concurrent misses for a domain", async () => {
+    let calls = 0;
+    const handler = createFaviconHandler(async () => (calls++, image()));
+    const [a, b] = await Promise.all([serve(handler, "ft.com"), serve(handler, "ft.com")]);
+    expect(calls).toBe(1);
+    expect([a.status, b.status]).toEqual([200, 200]);
+  });
+
+  it("charges the visitor limit on a cache miss only, and a refusal skips the upstream", async () => {
+    let calls = 0;
+    let charged = 0;
+    const handler = createFaviconHandler(async () => (calls++, image()));
+    await serve(handler, "wsj.com", () => charged++);
+    await serve(handler, "wsj.com", () => charged++);
+    expect(charged).toBe(1);
+    const refuse = () => {
+      throw new GatewayError("rate-limited", "Too many icon requests");
+    };
+    await expect(serve(handler, "bbc.com", refuse)).rejects.toThrow("Too many icon requests");
+    expect(calls).toBe(1);
   });
 });

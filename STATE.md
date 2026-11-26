@@ -57,20 +57,3 @@ The rulings below are a digest, written to be shorter than the originals. If a d
 
 ## Session log
 (append below: date · scope · gate result · decisions · open items — keep each entry under ~10 lines; archive the log at each phase close)
-
-### 2026-11-20 · Carry-forward after archive
-- Phase 29 OPEN until Prem deploys: `brew install flyctl` → `fly auth login` → `fly launch --no-deploy` → `fly secrets set AI_KEY=… MCP_TOKEN=…` → `fly deploy`; then check Yahoo/CoinGecko from the Fly machine; set an OpenAI project budget (in-memory spend count resets on restart). Phase 30 CLOSED (details in the archived log).
-- Awaiting Prem: news-tag market-cap cutoff (6 genuine tags lost, 0 false tags either way on 210 live headlines); `SkeletonMask` deletion; proposed tokens (prose measure, `--skeleton-speed`); Phase 8 taste review before any public demo.
-- Uncommitted work from another session (holdings import, LivePortfolio*, PageOutlet.tsx) is in the tree and was not part of Phases 29–30.
-
-### 2026-11-20 · PDF statements in the holdings import (direct order) · unit + lint green, one real-browser run, test:visual not rerun
-- Prem: "Dependencies approved." Executor reading: the PDF dependency flagged in the entry above. Added `pdfjs-dist` 6.5.438 (exact pin, Apache-2.0; CLAUDE.md §5 updated) — pdf.js rather than banksheet because parsing stays in the browser. It brings the optional native `@napi-rs/canvas`, unused here.
-- Shipped (app only): `engine/holdingsImport/` `pdfText.ts` (the only pdf.js import, dynamic, legacy build — the default build needs `Promise.try`, absent in Node 22), `pdfRecords.ts` (text items → table rows by baseline and gap), `parsePdfPositions.ts`, `parseHoldingsBytes.ts` (async entry: PDF vs text); `parseCsvPositions` exposes `positionsFromRecords` so PDF rows use the CSV column mapper. Dialog accepts `.pdf`, with a best-effort note. Scanned, encrypted, corrupt or table-less PDFs are refused with a reason.
-- Gate: app 287/287, tsc clean, lint:tokens + lint:structure ok; build puts pdf.js in a lazy 501 kB chunk plus a 2.4 MB worker asset. Real app (Chromium script, own Vite on :5847, gateway :8787, live mode): a synthetic PDF dropped into the dialog gave "2 positions found", then AAPL priced with gain and an unlisted ticker shown as "No live price". test:visual not rerun (no story or baseline touched since the 255/259 run).
-- Open: no real broker PDF has been tried — tight column gaps or wrapped names skip rows or refuse the file (loud, not wrong data). Unbuilt from Prem's notes: AI synthesis over holdings, transaction-ledger aggregation, crypto wallet/exchange reads, persistence, FX, pricing beyond the top lists.
-- Raw learnings: ports 5173 and 5199 on this machine were other projects' dev servers — check the page title before driving a browser at a "running" server.
-
-### 2026-11-23 · Whole-project audit (direct order) · app 287/287, tsc + lint:tokens + lint:structure green, test:visual not rerun
-- Fixed: leaving Compare threw `Value is undefined` (series removed from an already-disposed chart; `CompareChartCanvas.tsx` now uses the `disposedCharts` guard `PriceChartCanvas` has). `liveWatchlistStore` / `dataModeStore` no longer log "stored value rejected" on a first visit with nothing stored. Deleted unreferenced `findRelatedEntities` (`entityDetail.ts`) and `sceneReferencesEntity` + its eager scene-glob index (`assetDiscovery.ts`).
-- Reported to Prem, not changed: 101 inline `style=` props in 48 non-story component files (banned 2026-07-12, no lint catches it); `pnpm verify` runs no unit tests or tsc; `@astryxdesign/theme-stone` and `d3-array` have no import; 59 tracked debug files (`.playwright-mcp/`, `Refs/`, `watch-debug-discover.png`); README still describes Meridian; hierarchy/density list in the session report.
-- Raw learnings: the gateway on :8787 was a Nov 19 process without `/data/favicon` or `hosted` in `/data/health`; Settings' health check fails validation against it. Google Chrome is not installed at the path Playwright MCP expects; the repo's own Chromium works.

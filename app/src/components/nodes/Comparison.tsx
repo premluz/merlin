@@ -2,13 +2,13 @@ import { Table, proportional } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { ComparisonProps } from '../../contracts/props/comparison';
+import type { TableDataSet } from '../../contracts/data';
+import { cellText } from './cellText';
 import styles from './Comparison.module.css';
 
-// Widened to match TableCellSchema's Phase 8E sparkline and Phase 8F
-// entity-link variants — comparison itself never authors either, this is
-// a type-compatibility match with the shared DataSet shape, not a new
-// capability here.
-type Row = Record<string, string | number | boolean | null | { x: string; y: number }[] | { entityId: string; label: string }>;
+// The shared cell union: comparison shows every variant as plain text
+// (cellText), it never renders a sparkline, link or tone of its own.
+type Row = TableDataSet['rows'][number];
 
 // "Differences carry the emphasis, similarities stay quiet" (node-vocabulary.md,
 // principle 8: emphasis is earned). An entity cell is emphasized only when
@@ -27,8 +27,8 @@ export function Comparison({ title, data }: ComparisonProps) {
     align: 'start' as const,
     renderCell: (row: Row) => {
       const value = row[column.key];
-      const display = value === null || value === undefined ? '—' : String(value);
-      const rowDiffers = index > 0 && new Set(entityColumns.map((c) => String(row[c.key] ?? ''))).size > 1;
+      const display = cellText(value);
+      const rowDiffers = index > 0 && new Set(entityColumns.map((c) => cellText(row[c.key]))).size > 1;
       return rowDiffers ? (
         <Text type="body" weight="semibold" color="primary">
           {display}

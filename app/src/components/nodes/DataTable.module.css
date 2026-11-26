@@ -26,3 +26,13 @@
   min-width: 0;
   width: 100%;
 }
+
+/* change cells: direction from the cell's numeric value, colour from the
+   same delta tokens TrendDelta uses; a flat (zero) change keeps body ink. */
+.up {
+  color: var(--delta-up);
+}
+
+.down {
+  color: var(--delta-down);
+}

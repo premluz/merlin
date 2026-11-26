@@ -8,7 +8,8 @@ const MS_PER_SEC = 1000;
 
 export type VisitorLimit = (visitor: string) => void;
 
-export function createVisitorLimit(max: number, windowMs: number, now: () => number = Date.now): VisitorLimit {
+// `what` names the limited requests in the error, e.g. "AI requests".
+export function createVisitorLimit(max: number, windowMs: number, now: () => number = Date.now, what = "AI requests"): VisitorLimit {
   const windows = new Map<string, { start: number; count: number }>();
   return (visitor) => {
     const time = now();
@@ -17,7 +18,7 @@ export function createVisitorLimit(max: number, windowMs: number, now: () => num
     const window = windows.get(visitor) ?? { start: time, count: 0 };
     if (window.count >= max) {
       const retryAfterSec = Math.max(1, Math.ceil((window.start + windowMs - time) / MS_PER_SEC));
-      throw new GatewayError("rate-limited", `Too many AI requests from this visitor; try again in ${retryAfterSec}s`, VISITOR_LIMIT_SOURCE, retryAfterSec);
+      throw new GatewayError("rate-limited", `Too many ${what} from this visitor; try again in ${retryAfterSec}s`, VISITOR_LIMIT_SOURCE, retryAfterSec);
     }
     windows.set(visitor, { start: window.start, count: window.count + 1 });
   };

@@ -42,3 +42,24 @@ export const Partial: Story = {
 export const Empty: Story = {
   args: { data: { kind: 'table', columns, rows: [] } },
 };
+
+// change column (signed, toned by value) beside an entity column (wider
+// share), with the result count turned off as Portfolio's sections do.
+export const ChangeColumn: Story = {
+  args: {
+    hasCount: false,
+    data: {
+      kind: 'table',
+      columns: [
+        { key: 'asset', label: 'Asset', type: 'entity' },
+        { key: 'value', label: 'Market value', type: 'number' },
+        { key: 'gain', label: 'Gain', type: 'change' },
+      ],
+      rows: [
+        { asset: { entityId: 'aldergate', label: 'ALDG · Aldergate Estates' }, value: '$10,004.00', gain: { value: 1204, label: '+$1,204.00 (13.68%)' } },
+        { asset: { entityId: 'vantara', label: 'VANT · Vantara Metals' }, value: '$2,501.00', gain: { value: -99, label: '-$99.00 (-3.81%)' } },
+        { asset: { entityId: 'helios', label: 'HELX · Helios Yield Fund' }, value: '$750.00', gain: { value: 0, label: '$0.00 (0.00%)' } },
+      ],
+    },
+  },
+};

@@ -56,14 +56,26 @@ async function fetchIcon(fetchImpl: FetchLike, domain: string): Promise<Icon> {
   return { type, bytes: await readCapped(res) };
 }
 
-/** Serves publisher icons through the gateway so the visitor's browser never contacts the icon service. */
+/**
+ * Serves publisher icons through the gateway so the visitor's browser never
+ * contacts the icon service. `beforeUpstream` runs only on a cache miss, so a
+ * visitor limit charges the calls that actually reach the icon service, and
+ * concurrent misses for one domain share a single upstream fetch.
+ */
 export function createFaviconHandler(fetchImpl: FetchLike = fetch, now: () => number = Date.now) {
   const cache = new Map<string, { icon: Icon; expiresAt: number }>();
-  return async function serveFavicon(url: URL, res: DataResponse): Promise<void> {
+  const inFlight = new Map<string, Promise<Icon>>();
+  const fetchShared = (domain: string): Promise<Icon> => {
+    const pending = inFlight.get(domain) ?? fetchIcon(fetchImpl, domain).finally(() => inFlight.delete(domain));
+    inFlight.set(domain, pending);
+    return pending;
+  };
+  return async function serveFavicon(url: URL, res: DataResponse, beforeUpstream?: () => void): Promise<void> {
     const domain = parseFaviconDomain(url.searchParams.get("domain"));
     let hit = cache.get(domain);
     if (hit === undefined || hit.expiresAt <= now()) {
-      hit = { icon: await fetchIcon(fetchImpl, domain), expiresAt: now() + TTL_MS };
+      if (!inFlight.has(domain)) beforeUpstream?.();
+      hit = { icon: await fetchShared(domain), expiresAt: now() + TTL_MS };
       cache.delete(domain);
       if (cache.size >= MAX_CACHED_ICONS) cache.delete(cache.keys().next().value ?? domain);
       cache.set(domain, hit);

@@ -9,3 +9,8 @@
   justify-content: flex-end;
   gap: var(--space-8);
 }
+
+.startRow {
+  display: flex;
+  justify-content: flex-start;
+}

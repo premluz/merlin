@@ -10,7 +10,7 @@ import { createEquityClients, listEquities, MAX_EQUITY_LIMIT } from "./equityRou
 import { FINNHUB_SOURCE } from "./finnhub.ts";
 import { COINGECKO_SOURCE, createCoinGeckoClient, COINGECKO_MIN_INTERVAL_MS } from "./coingecko.ts";
 import { GatewayError, HTTP_STATUS_BY_CODE, toErrorEnvelope } from "./errors.ts";
-import { assertModelOffered, DAILY_BUDGET_USD, hostedSources, loadHosting, VISITOR_LIMIT, type HostingPolicy } from "./hosting.ts";
+import { assertModelOffered, DAILY_BUDGET_USD, FAVICON_VISITOR_LIMIT, hostedSources, loadHosting, VISITOR_LIMIT, type HostingPolicy } from "./hosting.ts";
 import { createLlmClients } from "./llmProviders.ts";
 import { createNewsClient, normalizeSymbol, YAHOO_RSS_MIN_INTERVAL_MS } from "./news.ts";
 import { createRateLimiter } from "./rateLimit.ts";
@@ -127,8 +127,8 @@ async function headlines(deps: DataDeps, res: DataResponse): Promise<void> {
   send(res, 200, envelope(hit.value, hit.storedAt, hit.stale, FINNHUB_SOURCE));
 }
 
-// The hosted gateway passes its policy and a visitor limit; locally both stay open.
-export function createDataHandler(deps: DataDeps, policy: HostingPolicy = { hosted: false }, limit?: VisitorLimit) {
+// The hosted gateway passes its policy and visitor limits; locally all stay open.
+export function createDataHandler(deps: DataDeps, policy: HostingPolicy = { hosted: false }, limit?: VisitorLimit, faviconLimit?: VisitorLimit) {
   const synthesize = createSynthesizer(deps);
   const generateScene = createSceneGenerator(deps);
   const serveFavicon = createFaviconHandler();
@@ -149,7 +149,7 @@ export function createDataHandler(deps: DataDeps, policy: HostingPolicy = { host
       else if (url.pathname === "/data/assets") await listAssets(deps, url, res);
       else if (url.pathname === "/data/fundamentals") await fundamentals(deps, url, res);
       else if (url.pathname === "/data/market-news") await headlines(deps, res);
-      else if (url.pathname === "/data/favicon") await serveFavicon(url, res);
+      else if (url.pathname === "/data/favicon") await serveFavicon(url, res, () => faviconLimit?.(visitorKey(req.headers, req.socket?.remoteAddress)));
       else if (url.pathname === "/data/scene") await getScene(generateScene, url, res, policy);
       else if (assetMatch?.[1]) await getAsset(deps, decodeURIComponent(assetMatch[1]), res);
       else if (newsMatch?.[1]) await getNews(deps, decodeURIComponent(newsMatch[1]), url, res);
@@ -178,7 +178,12 @@ const gatewayDeps: DataDeps = {
 };
 
 export const handleDataRequest = hosting.hosted
-  ? createDataHandler(gatewayDeps, hosting, createVisitorLimit(VISITOR_LIMIT.max, VISITOR_LIMIT.windowMs))
+  ? createDataHandler(
+      gatewayDeps,
+      hosting,
+      createVisitorLimit(VISITOR_LIMIT.max, VISITOR_LIMIT.windowMs),
+      createVisitorLimit(FAVICON_VISITOR_LIMIT.max, FAVICON_VISITOR_LIMIT.windowMs, Date.now, "icon requests"),
+    )
   : createDataHandler(gatewayDeps);
 
 // Explicit start (called by server.ts) rather than a module side effect, so

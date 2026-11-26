@@ -102,3 +102,11 @@ describe("parseCsvPositions row reasons", () => {
     ]);
   });
 });
+
+describe("parseCsvPositions on short positions", () => {
+  it("reads a short's total cost as a positive unit cost", () => {
+    const result = expectOk(parseCsvPositions('Symbol,Quantity,Cost Basis\nXYZ,-10,"-$1,000.00"\n'));
+    expect(result.positions).toEqual([{ symbol: "XYZ", quantity: -10, costBasis: 100 }]);
+    expect(result.skipped).toEqual([]);
+  });
+});

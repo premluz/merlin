@@ -41,14 +41,16 @@ function readQuantity(raw: string, decimal: DecimalSeparator): number | string {
   return parsed.value;
 }
 
-// Per-unit cost wins; a total cost is divided by the row's own quantity.
+// Per-unit cost wins; a total cost is divided by the row's own quantity. A
+// unit cost is a price, never negative: a short's total divided by its
+// negative quantity keeps only the magnitude.
 function readCostBasis(record: CsvRecord, map: ColumnMap, quantity: number, decimal: DecimalSeparator): number | undefined | string {
   const unit = parseNumberCell(cell(record, map, "unitCost"), decimal);
   if (unit.kind === "invalid") return `average cost "${unit.raw}" is not a number`;
   if (unit.kind === "number") return unit.value;
   const total = parseNumberCell(cell(record, map, "totalCost"), decimal);
   if (total.kind === "invalid") return `total cost "${total.raw}" is not a number`;
-  return total.kind === "number" ? total.value / quantity : undefined;
+  return total.kind === "number" ? Math.abs(total.value / quantity) : undefined;
 }
 
 function readOptional(record: CsvRecord, map: ColumnMap): Pick<ImportedPosition, "isin" | "name" | "currency"> | string {

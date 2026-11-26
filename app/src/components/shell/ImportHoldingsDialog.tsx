@@ -22,6 +22,10 @@ interface Loaded {
 }
 
 const EMPTY: Loaded = { file: null, stage: { kind: 'idle' }, positions: [] };
+const FILE_EXTENSION = /\.[^.]+$/;
+
+// "schwab-positions.csv" → "schwab-positions": the label names an account, not a file.
+const defaultLabel = (fileName: string): string => fileName.replace(FILE_EXTENSION, '') || fileName;
 
 async function load(file: File): Promise<Loaded> {
   let bytes: Uint8Array;
@@ -54,10 +58,11 @@ export function ImportHoldingsDialog({ isOpen, onOpenChange, onConfirm }: Import
   const pick = (file: File | null) => {
     if (file === null) {
       setLoaded(EMPTY);
+      setLabel('');
       return;
     }
-    setLabel(file.name);
-    setLoaded({ file, stage: { kind: 'idle' }, positions: [] });
+    setLabel(defaultLabel(file.name));
+    setLoaded({ file, stage: { kind: 'reading' }, positions: [] });
     // A slower earlier read must not overwrite the newer pick.
     void load(file).then((next) => setLoaded((current) => (current.file === file ? next : current)));
   };

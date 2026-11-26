@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
@@ -10,12 +11,18 @@ import styles from './ImportHoldingsDialog.module.css';
 
 export const ACCEPTED_FILE_TYPES = '.csv,.xml,.pdf';
 const DIALOG_WIDTH = 480;
+// Positions exports are kilobytes and statements a few megabytes; anything
+// past this is not a holdings file and would only stall the parser.
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+// A PDF's page furniture can skip dozens of rows; the first few say enough.
+const SKIPPED_PREVIEW_COUNT = 5;
 const PDF_NOTE = 'PDF statements are read on a best-effort basis; a CSV or IBKR Flex export is more reliable.';
 const PRIVACY_NOTE =
   'The file is read in this browser and is not uploaded. Imported holdings are kept for this session only and are gone after a reload.';
 
 export type ImportStage =
   | { kind: 'idle' }
+  | { kind: 'reading' }
   | { kind: 'error'; reason: string }
   | { kind: 'preview'; format: HoldingsFileFormat; positionCount: number; skipped: SkippedRow[] };
 
@@ -32,6 +39,9 @@ export interface ImportHoldingsDialogViewProps {
 
 function Preview({ stage, label, onLabelChange }: { stage: Extract<ImportStage, { kind: 'preview' }>; label: string; onLabelChange: (label: string) => void }) {
   const { positionCount, skipped } = stage;
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? skipped : skipped.slice(0, SKIPPED_PREVIEW_COUNT);
+  const hidden = skipped.length - shown.length;
   return (
     <>
       <Text type="body">
@@ -40,10 +50,15 @@ function Preview({ stage, label, onLabelChange }: { stage: Extract<ImportStage, 
       </Text>
       {skipped.length > 0 && (
         <List hasDividers density="compact">
-          {skipped.map((row) => (
+          {shown.map((row) => (
             <ListItem key={`${row.line}-${row.reason}`} label={`Row ${row.line}`} description={row.reason} />
           ))}
         </List>
+      )}
+      {hidden > 0 && (
+        <div className={styles.startRow}>
+          <Button label={`Show ${hidden} more skipped row${hidden === 1 ? '' : 's'}`} variant="ghost" onClick={() => setShowAll(true)} />
+        </div>
       )}
       <TextInput label="Account label" value={label} onChange={onLabelChange} />
     </>
@@ -61,10 +76,13 @@ export function ImportHoldingsDialogView({ isOpen, onOpenChange, stage, file, la
           label="Holdings file"
           mode="dropzone"
           accept={ACCEPTED_FILE_TYPES}
+          maxSize={MAX_FILE_BYTES}
+          description={PDF_NOTE}
+          isLoading={stage.kind === 'reading'}
+          {...(stage.kind === 'error' ? { status: { type: 'error' as const } } : {})}
           value={file}
           onChange={(files) => onFileChange(Array.isArray(files) ? (files[0] ?? null) : files)}
         />
-        <Text type="supporting" color="secondary">{PDF_NOTE}</Text>
         {stage.kind === 'error' && <Banner status="error" title="Nothing was imported" description={stage.reason} />}
         {stage.kind === 'preview' && <Preview stage={stage} label={label} onLabelChange={onLabelChange} />}
         <div className={styles.footerRow}>

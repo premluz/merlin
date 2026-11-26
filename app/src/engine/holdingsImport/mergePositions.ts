@@ -8,6 +8,10 @@ export interface PositionDraft {
 
 export type RowOutcome = { kind: "position"; draft: PositionDraft } | { kind: "skipped"; row: SkippedRow };
 
+// Fractional lots summed in floating point (0.1 + 0.2 - 0.3) leave a residue
+// around 1e-17 of the lot size; anything this close to zero has netted out.
+const NET_ZERO_TOLERANCE = 1e-9;
+
 const keyOf = ({ symbol, currency }: ImportedPosition): string => `${symbol}\u0000${currency ?? ""}`;
 
 // The weighted average is only meaningful when every part has a cost and all
@@ -30,7 +34,8 @@ function mergeGroup(group: readonly PositionDraft[]): RowOutcome {
   const parts = group.map((draft) => draft.position);
   const quantity = parts.reduce((sum, part) => sum + part.quantity, 0);
   const lines = group.map((draft) => draft.line).join(", ");
-  if (quantity === 0) {
+  const largestPart = Math.max(...parts.map((part) => Math.abs(part.quantity)));
+  if (Math.abs(quantity) <= NET_ZERO_TOLERANCE * largestPart) {
     return { kind: "skipped", row: { line: first.line, reason: `${first.position.symbol} rows (lines ${lines}) net to zero quantity` } };
   }
   const { costBasis: _dropped, ...base } = first.position;

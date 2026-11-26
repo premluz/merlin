@@ -11,10 +11,34 @@ import styles from './DataTable.module.css';
 
 type SparklinePoints = { x: string; y: number }[];
 type EntityLinkCell = { entityId: string; label: string };
-type Row = Record<string, string | number | boolean | null | SparklinePoints | EntityLinkCell>;
+// change column (2026-11-26): a signed figure whose direction is read from
+// `value`, never parsed back out of the formatted `label`.
+type ChangeCell = { value: number; label: string };
+type Row = Record<string, string | number | boolean | null | SparklinePoints | EntityLinkCell | ChangeCell>;
+
+// An entity cell carries a name ("AAPL · Apple Inc.") beside short figures;
+// twice the share keeps it on one line where the figures have room to spare.
+const ENTITY_COLUMN_SHARE = 2;
+const DEFAULT_COLUMN_SHARE = 1;
+const END_ALIGNED: ReadonlySet<string> = new Set(['number', 'change']);
 
 function isEntityLinkCell(value: unknown): value is EntityLinkCell {
   return typeof value === 'object' && value !== null && 'entityId' in value && 'label' in value;
+}
+
+function isChangeCell(value: unknown): value is ChangeCell {
+  return typeof value === 'object' && value !== null && 'value' in value && typeof value.value === 'number' && 'label' in value;
+}
+
+function ChangeText({ cell }: { cell: ChangeCell }) {
+  const tone = cell.value > 0 ? styles.up : cell.value < 0 ? styles.down : undefined;
+  return (
+    <span className={tone}>
+      <Text type="body" color="inherit" hasTabularNumbers>
+        {cell.label}
+      </Text>
+    </span>
+  );
 }
 
 // Visual register adopted from Astryx's table-page template
@@ -27,7 +51,7 @@ function isEntityLinkCell(value: unknown): value is EntityLinkCell {
 // via `astryx component PowerSearch --dense`) — PowerSearch itself is
 // out of scope per this work order (no search/filter/toolbar), so the
 // count is a plain Text line rather than routed through that component.
-export function DataTable({ data }: DataTableProps) {
+export function DataTable({ data, hasCount = true }: DataTableProps) {
   if (data.rows.length === 0) {
     return <EmptyState title="No matching rows" description="No records returned for this query." />;
   }
@@ -35,8 +59,8 @@ export function DataTable({ data }: DataTableProps) {
   const columns = data.columns.map((column) => ({
     key: column.key,
     header: column.label,
-    width: proportional(1),
-    align: column.type === 'number' ? ('end' as const) : ('start' as const),
+    width: proportional(column.type === 'entity' ? ENTITY_COLUMN_SHARE : DEFAULT_COLUMN_SHARE),
+    align: END_ALIGNED.has(column.type) ? ('end' as const) : ('start' as const),
     renderCell: (row: Row) => {
       const value = row[column.key];
       if (column.type === 'sparkline') {
@@ -45,6 +69,7 @@ export function DataTable({ data }: DataTableProps) {
       if (column.type === 'entity' && isEntityLinkCell(value)) {
         return <EntityLink entityId={value.entityId} label={value.label} />;
       }
+      if (column.type === 'change' && isChangeCell(value)) return <ChangeText cell={value} />;
       if (column.type === 'severity') {
         const severity = SeveritySchema.safeParse(value);
         return severity.success ? <StatusTag {...SEVERITY_TAG[severity.data]} /> : null;
@@ -59,9 +84,11 @@ export function DataTable({ data }: DataTableProps) {
 
   return (
     <div className={styles.root}>
-      <Text type="supporting" color="secondary">
-        {data.rows.length} result{data.rows.length === 1 ? '' : 's'}
-      </Text>
+      {hasCount && (
+        <Text type="supporting" color="secondary">
+          {data.rows.length} result{data.rows.length === 1 ? '' : 's'}
+        </Text>
+      )}
       <Table<Row>
         data={data.rows}
         columns={columns}
