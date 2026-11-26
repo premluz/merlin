@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Panel } from './Panel';
+import { SceneGrid } from './SceneGrid';
 
 const meta: Meta<typeof Panel> = {
   title: 'Nodes/Panel',
@@ -28,4 +29,20 @@ export const Empty: Story = {
     title: 'Candidates ranked by yield',
     children: undefined,
   },
+};
+
+export const UnequalRow: Story = {
+  render: () => (
+    <SceneGrid columns={2}>
+      <Panel title="Short panel">
+        <p>One line.</p>
+      </Panel>
+      <Panel title="Tall panel">
+        <p>First line.</p>
+        <p>Second line.</p>
+        <p>Third line.</p>
+        <p>Fourth line.</p>
+      </Panel>
+    </SceneGrid>
+  ),
 };

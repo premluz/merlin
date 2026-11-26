@@ -1,0 +1,4 @@
+datetime;date;account_type;category;type;asset_class;name;symbol;shares;price;amount;fee;tax;currency;original_amount;original_currency;fx_rate;description;transaction_id;value_date;counterparty_name;counterparty_iban;payment_reference
+2026-03-02T00:00:00.000000Z;2026-03-02;DEFAULT;CASH;CUSTOMER_INPAYMENT;;;;;;500.000000;;;EUR;;;;Synthetic deposit;00000000-0000-0000-0000-000000000001;2026-03-02;;;
+2026-03-03T00:00:00.000000Z;2026-03-03;DEFAULT;TRADING;BUY;STOCK;Deutsche Telekom;DE0005557508;10.0000000000;25.500000;-255.00;-1.00;;EUR;;;;BUY DE0005557508;00000000-0000-0000-0000-000000000002;2026-03-05;;;
+2026-04-10T00:00:00.000000Z;2026-04-10;DEFAULT;TRADING;SELL;STOCK;Deutsche Telekom;DE0005557508;-4.0000000000;27.000000;108.00;-1.00;;EUR;;;;SELL DE0005557508;00000000-0000-0000-0000-000000000003;2026-04-14;;;

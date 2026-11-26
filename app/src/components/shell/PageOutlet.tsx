@@ -7,6 +7,7 @@ import { LiveDiscoverPage } from './LiveDiscoverPage';
 import { LiveScreenerPage } from './LiveScreenerPage';
 import { LiveWatchlistPage } from './LiveWatchlistPage';
 import { LiveMarketPulsePage } from './LiveMarketPulsePage';
+import { LivePortfolioPage } from './LivePortfolioPage';
 import { LiveModeUnavailable } from './LiveModeUnavailable';
 import { WatchlistPage } from './WatchlistPage';
 import { MarketPulsePage } from './MarketPulsePage';
@@ -19,7 +20,7 @@ import { EntityDetailPage } from './EntityDetailPage';
 import { NAV_ITEMS } from './sidebarNavItems';
 
 // Pages with no live source yet.
-const LIVE_UNAVAILABLE: readonly Page[] = ['portfolio', 'alerts'];
+const LIVE_UNAVAILABLE: readonly Page[] = ['alerts'];
 
 function pageTitle(page: Page): string {
   const label = NAV_ITEMS.find((item) => item.page === page)?.label;
@@ -62,6 +63,7 @@ function PageOutlet({ page }: { page: Page }) {
     if (page === 'screener') return <LiveScreenerPage />;
     if (page === 'watchlist') return <LiveWatchlistPage />;
     if (page === 'market-pulse') return <LiveMarketPulsePage />;
+    if (page === 'portfolio') return <LivePortfolioPage />;
   }
   return demoPage(page);
 }

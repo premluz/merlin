@@ -1,3 +1,4 @@
+import { SignalFeedPropsSchema } from "./props/signal-feed";
 import { describe, expect, it } from "vitest";
 import { AnalystConsensusSchema } from "./props/analyst-consensus";
 import { ValuationComparisonPropsSchema } from "./props/valuation-comparison";
@@ -60,5 +61,25 @@ describe("analysis tab node schemas", () => {
     const headline = { value: "+5%", label: "Revenue growth Y/Y" };
     expect(FinancialSummaryPropsSchema.safeParse({ headline, rows: [{ ...row, marker: "barA" }] }).success).toBe(true);
     expect(FinancialSummaryPropsSchema.safeParse({ headline, rows: [{ ...row, marker: "bar" }] }).success).toBe(false);
+  });
+});
+
+describe("severity column type", () => {
+  const table = (severity: string | null) => ({
+    kind: "table" as const,
+    columns: [{ key: "s", label: "Severity", type: "severity" as const }],
+    rows: [{ s: severity }],
+  });
+
+  it("accepts high, medium, low and null cells", () => {
+    for (const value of ["high", "medium", "low", null]) {
+      expect(SignalFeedPropsSchema.safeParse({ data: table(value) }).success).toBe(true);
+    }
+  });
+
+  it("rejects an unknown severity value with a path to the cell", () => {
+    const result = SignalFeedPropsSchema.safeParse({ data: table("critical") });
+    expect(result.success).toBe(false);
+    expect(!result.success && result.error.issues[0]?.path.join(".")).toBe("data.rows.0.s");
   });
 });

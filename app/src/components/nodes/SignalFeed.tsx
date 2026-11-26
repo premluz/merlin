@@ -4,6 +4,9 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { SignalFeedProps } from '../../contracts/props/signal-feed';
 import { EntityLink } from './EntityLink';
+import { StatusTag } from './StatusTag';
+import { SEVERITY_TAG } from './severityTone';
+import { SeveritySchema } from '../../contracts/severity';
 
 type EntityLinkCell = { entityId: string; label: string };
 
@@ -29,7 +32,8 @@ export function SignalFeed({ title, data }: SignalFeedProps) {
 
   const dateColumn = data.columns.find((column) => column.type === 'date');
   const otherColumns = data.columns.filter((column) => column.key !== dateColumn?.key);
-  const [headlineColumn, ...detailColumns] = otherColumns;
+  const severityColumn = otherColumns.find((column) => column.type === 'severity');
+  const [headlineColumn, ...detailColumns] = otherColumns.filter((column) => column.key !== severityColumn?.key);
 
   const rows: Row[] = dateColumn
     ? [...data.rows].sort((a, b) => String(b[dateColumn.key] ?? '').localeCompare(String(a[dateColumn.key] ?? '')))
@@ -53,6 +57,7 @@ export function SignalFeed({ title, data }: SignalFeedProps) {
           ) : (
             String(headlineValue)
           );
+        const severity = severityColumn ? SeveritySchema.safeParse(row[severityColumn.key]) : undefined;
         return (
           <Item
             key={`${index}-${headlineColumn ? String(row[headlineColumn.key] ?? '') : ''}`}
@@ -60,6 +65,7 @@ export function SignalFeed({ title, data }: SignalFeedProps) {
             label={label}
             description={detailColumns.map((column) => String(row[column.key] ?? '—')).join(' · ')}
             descriptionLines={2}
+            {...(severity?.success ? { startContent: <StatusTag {...SEVERITY_TAG[severity.data]} /> } : {})}
             endContent={
               dateColumn && row[dateColumn.key] != null ? (
                 <Timestamp value={String(row[dateColumn.key])} format="date" />

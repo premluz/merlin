@@ -4,6 +4,9 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { DataTableProps } from '../../contracts/props/data-table';
 import { Sparkline } from './Sparkline';
 import { EntityLink } from './EntityLink';
+import { StatusTag } from './StatusTag';
+import { SEVERITY_TAG } from './severityTone';
+import { SeveritySchema } from '../../contracts/severity';
 import styles from './DataTable.module.css';
 
 type SparklinePoints = { x: string; y: number }[];
@@ -41,6 +44,10 @@ export function DataTable({ data }: DataTableProps) {
       }
       if (column.type === 'entity' && isEntityLinkCell(value)) {
         return <EntityLink entityId={value.entityId} label={value.label} />;
+      }
+      if (column.type === 'severity') {
+        const severity = SeveritySchema.safeParse(value);
+        return severity.success ? <StatusTag {...SEVERITY_TAG[severity.data]} /> : null;
       }
       return (
         <Text type="body" hasTabularNumbers={column.type === 'number'}>

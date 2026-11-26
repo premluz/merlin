@@ -41,6 +41,20 @@ const NODE_STORIES = [
   'nodes-keyissuescard--happy',
   'nodes-riskreturnscatter--happy',
   'nodes-assettrendcard--happy',
+  // Phase 30: node stories that had no baseline, plus the new UnequalRow and WithSeverity states.
+  'nodes-assetcardgrid--happy',
+  'nodes-assetlogo--placeholder',
+  'nodes-barseries--happy',
+  'nodes-contributionbars--happy',
+  'nodes-earningsreportlist--happy',
+  'nodes-financialstatementchart--happy',
+  'nodes-financialsummary--happy',
+  'nodes-pricetargetchart--happy',
+  'nodes-sentimentradar--happy',
+  'nodes-sparkline--happy',
+  'nodes-valuationcomparison--happy',
+  'nodes-panel--unequal-row',
+  'nodes-signalfeed--with-severity',
 ] as const;
 
 const THEMES = ['default', 'ops-dark', 'glass', 'glass-light', 'safe-one'] as const;

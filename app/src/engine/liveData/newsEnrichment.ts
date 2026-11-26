@@ -1,3 +1,4 @@
+import { config } from "../../config";
 import type { LiveNewsItem } from "../../contracts/liveData";
 import type { MarketAsset } from "../assetDiscovery";
 
@@ -11,9 +12,9 @@ const PUBLISHER_DOMAINS: Readonly<Record<string, string>> = {
   Reuters: "reuters.com",
   CNBC: "cnbc.com",
   Yahoo: "finance.yahoo.com",
+  Benzinga: "benzinga.com",
+  SeekingAlpha: "seekingalpha.com",
 };
-const FAVICON_SERVICE_URL = "https://www.google.com/s2/favicons";
-const FAVICON_SIZE_PX = 64;
 const WWW_PREFIX = /^www\./;
 export const MAX_NEWS_TAGS = 3;
 // Shorter symbols (V, M, MA, HD) are ordinary words or initials in a headline.
@@ -23,6 +24,14 @@ const CORPORATE_SUFFIX = /(?:[,.]?\s+(?:(?:and|&)\s+)?(?:inc|incorporated|corpor
 const REGEX_SPECIALS = /[.*+?^${}()|[\]\\]/g;
 const NOT_WORD_BEFORE = "(?<![\\p{L}\\p{N}])";
 const NOT_WORD_AFTER = "(?![\\p{L}\\p{N}])";
+// A single-word name ("Rain", "Stellar", "Target") is also an ordinary word, and
+// Title Case headlines capitalise every word. Below this market cap it only
+// counts when an asset word follows it. Big names ("Apple", "Bitcoin") are
+// unambiguous in practice, so requiring a qualifier there would drop most real tags.
+export const HOUSEHOLD_NAME_MARKET_CAP_USD = 100_000_000_000;
+const ASSET_QUALIFIERS = "coin|token|crypto|price|shares?|stocks?|inc|corp|corporation|protocol|network|etf";
+const POSSESSIVE = "(?:['’]s)?";
+const WHITESPACE = /\s/;
 
 export interface NewsSource {
   name: string;
@@ -55,7 +64,8 @@ export function newsSourceOf(item: LiveNewsItem): NewsSource | undefined {
   if (name === undefined) return undefined;
   const domain = relayed ? (item.publisher === undefined ? undefined : PUBLISHER_DOMAINS[item.publisher]) : host;
   if (domain === undefined) return { name };
-  return { name, logoUrl: `${FAVICON_SERVICE_URL}?domain=${encodeURIComponent(domain)}&sz=${FAVICON_SIZE_PX}` };
+  // Through the gateway, so the visitor's browser never contacts the icon service.
+  return { name, logoUrl: `${config.gateway.url}/favicon?domain=${encodeURIComponent(domain)}` };
 }
 
 // Google News titles end in " - Publisher"; the source line already says it.
@@ -84,15 +94,21 @@ interface AssetMatcher {
   indexIn: (headline: string) => number;
 }
 
-const wholePhrase = (phrase: string, flags: string) =>
-  new RegExp(`${NOT_WORD_BEFORE}${phrase.replace(REGEX_SPECIALS, "\\$&")}${NOT_WORD_AFTER}`, flags);
+const wholePhrase = (phrase: string, flags: string, qualifier = "") =>
+  new RegExp(`${NOT_WORD_BEFORE}${phrase.replace(REGEX_SPECIALS, "\\$&")}${qualifier}${NOT_WORD_AFTER}`, flags);
+
+function nameMatcher(asset: MarketAsset, name: string): RegExp | null {
+  if (name.length < MIN_MATCH_LENGTH) return null;
+  const standsAlone = WHITESPACE.test(name) || (asset.marketCap ?? 0) >= HOUSEHOLD_NAME_MARKET_CAP_USD;
+  return standsAlone ? wholePhrase(name, "iu") : wholePhrase(name, "iu", `${POSSESSIVE}\\s+(?:${ASSET_QUALIFIERS})`);
+}
 
 function matcherOf(asset: MarketAsset): AssetMatcher | null {
   // No 24h change means no growth to show; a 0 would be invented.
   if (asset.delta24hPercent === undefined) return null;
   const name = headlineName(asset.name);
   const ticker = asset.symbol !== undefined && asset.symbol.length >= MIN_MATCH_LENGTH ? wholePhrase(asset.symbol, "u") : null;
-  const named = name.length >= MIN_MATCH_LENGTH ? wholePhrase(name, "iu") : null;
+  const named = nameMatcher(asset, name);
   if (ticker === null && named === null) return null;
   const tag: NewsAssetTag = {
     id: asset.id,

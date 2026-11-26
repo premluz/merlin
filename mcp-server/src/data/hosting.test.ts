@@ -12,7 +12,7 @@ async function hostedCall(handler: ReturnType<typeof createDataHandler>, path: s
   const out = { status: 0, body: "" };
   const res: DataResponse = {
     writeHead: (status) => void (out.status = status),
-    end: (body) => void (out.body = body ?? ""),
+    end: (body) => void (out.body = typeof body === "string" ? body : ""),
   };
   await handler({ method: "GET", headers: { "fly-client-ip": ip } }, res, new URL(path, "http://x"));
   return { status: out.status, json: JSON.parse(out.body) };

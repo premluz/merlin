@@ -17,7 +17,7 @@ export async function call(handler: ReturnType<typeof createDataHandler>, path: 
       out.headers = headers;
     },
     end(body) {
-      out.body = body ?? "";
+      out.body = typeof body === "string" ? body : "";
     },
   };
   const handled = await handler({ method: "GET" }, res, new URL(path, "http://x"));

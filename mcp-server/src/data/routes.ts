@@ -2,6 +2,7 @@ import { dirname, join } from "node:path";
 import { DEFAULT_MODEL_BY_PROVIDER, SynthesisModelSchema, SynthesisProviderSchema } from "../../../app/src/contracts/synthesis.ts";
 import { LIST_TTL_MS, loadAsset, loadCryptoList, loadNews, SUPPORTED_CLASSES, type DataDeps } from "./assetLoaders.ts";
 import { createCache } from "./cache.ts";
+import { createFaviconHandler } from "./favicon.ts";
 import { loadConfig, sourceStatuses } from "./config.ts";
 import { EQUITY_UNIVERSE, equityById } from "./equityUniverse.ts";
 import { createHistoryWarmer } from "./historyWarmer.ts";
@@ -34,7 +35,7 @@ export interface DataRequest {
 }
 export interface DataResponse {
   writeHead(status: number, headers: Record<string, string>): unknown;
-  end(body?: string): unknown;
+  end(body?: string | Uint8Array): unknown;
 }
 
 export type { DataDeps } from "./assetLoaders.ts";
@@ -130,6 +131,7 @@ async function headlines(deps: DataDeps, res: DataResponse): Promise<void> {
 export function createDataHandler(deps: DataDeps, policy: HostingPolicy = { hosted: false }, limit?: VisitorLimit) {
   const synthesize = createSynthesizer(deps);
   const generateScene = createSceneGenerator(deps);
+  const serveFavicon = createFaviconHandler();
   return async function handleDataRequest(req: DataRequest, res: DataResponse, url: URL): Promise<boolean> {
     if (!url.pathname.startsWith("/data/")) return false;
     if (req.method === "OPTIONS") {
@@ -147,6 +149,7 @@ export function createDataHandler(deps: DataDeps, policy: HostingPolicy = { host
       else if (url.pathname === "/data/assets") await listAssets(deps, url, res);
       else if (url.pathname === "/data/fundamentals") await fundamentals(deps, url, res);
       else if (url.pathname === "/data/market-news") await headlines(deps, res);
+      else if (url.pathname === "/data/favicon") await serveFavicon(url, res);
       else if (url.pathname === "/data/scene") await getScene(generateScene, url, res, policy);
       else if (assetMatch?.[1]) await getAsset(deps, decodeURIComponent(assetMatch[1]), res);
       else if (newsMatch?.[1]) await getNews(deps, decodeURIComponent(newsMatch[1]), url, res);

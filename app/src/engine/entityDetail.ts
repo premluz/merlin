@@ -172,19 +172,3 @@ export function resolveEntityDetail(id: string): EntityDetail | undefined {
 
   return undefined;
 }
-
-// Related/compare strip (Phase 16 revision): same category or same venue,
-// excluding self — venue peers for a cross-venue story (South Bow Corp ↔
-// Halberg Materials AG, both Meridian Exchange), sector peers otherwise
-// (the four Solent asset categories). Real universe entities only — mock
-// filler has no venue/category worth cross-linking.
-export function findRelatedEntities(entity: EntityDetail, count: number): { id: string; name: string; type: string }[] {
-  const related: { id: string; name: string; type: string }[] = [];
-  for (const [id, record] of Object.entries(entities)) {
-    if (id === entity.id || related.length >= count) continue;
-    const sameCategory = entity.category && record.entity.tags?.[0] === entity.category;
-    const sameVenue = entity.venue && record.venue === entity.venue;
-    if (sameCategory || sameVenue) related.push({ id, name: record.entity.name, type: record.entity.type });
-  }
-  return related;
-}

@@ -19,7 +19,7 @@ export const MAX_QUERY_LENGTH = 300;
 export type SceneRequest = { query: string; provider: SynthesisProvider; model: string };
 const PLAN_ATTEMPTS = 2;
 // Bump when the plan rules change, so cached scenes from older rules are never served.
-const SCENE_RULES_VERSION = 15;
+const SCENE_RULES_VERSION = 16;
 
 type PlanResult = { plan: ScenePlan; ms: number; attempts: number };
 

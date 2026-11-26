@@ -61,7 +61,7 @@ export function Panel({
     <Card
       variant="default"
       padding={4}
-      className={`${baseClass} cardPad${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}` : ''}`}
+      className={`${baseClass} cardPad ${styles.card}${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}` : ''}`}
       {...(glow ? { style: { '--glow-strength': 'var(--tint-subtle)', ...(glowColor ? { '--glow-color': glowColor } : {}) } as React.CSSProperties } : {})}
     >
       <div className={glow ? glowStyles.content : undefined}>

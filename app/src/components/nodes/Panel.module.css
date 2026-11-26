@@ -15,3 +15,11 @@
 .source {
   min-width: 0;
 }
+
+/* The panel fills its grid cell: the renderer's node wrapper is a stretched
+   grid item, so two panels sharing a scene-grid row end at the same height
+   instead of leaving a hole under the shorter one. Outside a grid the wrapper
+   is auto-height and this resolves to the content height. */
+.card {
+  height: 100%;
+}

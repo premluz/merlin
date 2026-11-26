@@ -57,7 +57,8 @@ export const useDataModeStore = create<DataModeState>()(
       merge: (persisted, current) => {
         const parsed = PersistedSchema.safeParse(persisted);
         if (!parsed.success) {
-          console.error(`dataMode: stored value rejected, using "${DEFAULT_DATA_MODE}"`, parsed.error.issues);
+          // Nothing stored yet (first visit) is not a rejection.
+          if (persisted !== undefined) console.error(`dataMode: stored value rejected, using "${DEFAULT_DATA_MODE}"`, parsed.error.issues);
           return current;
         }
         return { ...current, dataMode: parsed.data.dataMode };

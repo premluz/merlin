@@ -139,37 +139,6 @@ export function rankMovers(assets: MarketAsset[], count: number): MarketAsset[] 
   return [...assets].sort((a, b) => Math.abs(b.deltaRecent) - Math.abs(a.deltaRecent)).slice(0, count);
 }
 
-// Raw (unhydrated) scene fixtures, same import.meta.glob pattern
-// keywordResolver.ts already uses — scene.data entries are either a
-// DataSet or a bare { "$ref": "<universe key>" }, and refs only ever
-// appear at that top level (never nested), so a shallow scan of each
-// scene's own `data` object is enough to know which entities it cites.
-const sceneModules = import.meta.glob<unknown>("../../scenes/*.scene.json", { eager: true, import: "default" });
-
-function isUniverseRef(value: unknown): value is { $ref: string } {
-  return typeof value === "object" && value !== null && "$ref" in value && typeof (value as { $ref: unknown }).$ref === "string";
-}
-
-const entityIdsBySceneId = new Map<string, Set<string>>();
-for (const raw of Object.values(sceneModules)) {
-  if (typeof raw !== "object" || raw === null || !("id" in raw) || !("data" in raw)) continue;
-  const sceneId = String((raw as { id: unknown }).id);
-  const data = (raw as { data: unknown }).data;
-  if (typeof data !== "object" || data === null) continue;
-  const cited = new Set<string>();
-  for (const entry of Object.values(data)) {
-    if (isUniverseRef(entry) && entry.$ref in entities) cited.add(entry.$ref);
-  }
-  entityIdsBySceneId.set(sceneId, cited);
-}
-
-// Reverse lookup (Phase 16, EntityDetailPage's scoped Investigations
-// panel): does this scene's own data cite this entity via $ref. One
-// scan of the raw scene fixtures, cached at module load.
-export function sceneReferencesEntity(sceneId: string, entityId: string): boolean {
-  return entityIdsBySceneId.get(sceneId)?.has(entityId) ?? false;
-}
-
 export interface UniverseEntitySummary {
   id: string;
   name: string;

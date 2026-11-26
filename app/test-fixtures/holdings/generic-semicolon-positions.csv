@@ -1,0 +1,11 @@
+Portfolio export;;;;;;
+Stand 20.11.2026;;;;;;
+;;;;;;
+Ticker;ISIN;Name;Shares;Avg Price;Currency;Asset Class
+SAP;DE0007164600;SAP SE;12;142,35 EUR;EUR;Stock
+;IE00B4L5Y983;"iShares Core MSCI World; Acc";1.234,5;78,90;EUR;ETF
+ASML;NL0010273215;ASML Holding;3;1.050,00;EUR;Stock
+BTC;;Bitcoin;0,25;41.000;EUR;Crypto
+AAPL260116C200;;Apple call 200;2;5,10;USD;Option
+SAP;DE0007164600;SAP SE;8;152,35;EUR;Stock
+Total;;;;;;

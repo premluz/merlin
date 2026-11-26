@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { LiveNewsItem } from "../../contracts/liveData";
 import type { MarketAsset } from "../assetDiscovery";
-import { enrichNews, headlineName, MAX_NEWS_TAGS, newsSourceOf } from "./newsEnrichment";
+import { config } from "../../config";
+import { enrichNews, headlineName, HOUSEHOLD_NAME_MARKET_CAP_USD, MAX_NEWS_TAGS, newsSourceOf } from "./newsEnrichment";
 
-function asset(id: string, name: string, symbol: string, delta24hPercent?: number): MarketAsset {
+function asset(id: string, name: string, symbol: string, delta24hPercent?: number, marketCap?: number): MarketAsset {
   return {
     id, name, symbol, type: "Stock", category: "equity", deltaRecent: 0, sparklinePoints: [],
     ...(delta24hPercent !== undefined ? { delta24hPercent } : {}),
+    ...(marketCap !== undefined ? { marketCap } : {}),
   };
 }
 
@@ -15,16 +17,19 @@ function news(headline: string, url: string, extra: Partial<LiveNewsItem> = {}):
 }
 
 // Names and symbols as the live gateway lists them (2026-11-20).
+const BIG = HOUSEHOLD_NAME_MARKET_CAP_USD;
 const ASSETS = [
-  asset("bitcoin", "Bitcoin", "BTC", -2.6),
-  asset("ethereum", "Ethereum", "ETH", -3),
-  asset("solana", "Solana", "SOL", -2.9),
+  asset("bitcoin", "Bitcoin", "BTC", -2.6, 1.2e12),
+  asset("ethereum", "Ethereum", "ETH", -3, 2e11),
+  asset("solana", "Solana", "SOL", -2.9, 4e10),
   asset("near", "NEAR Protocol", "NEAR", -10.8),
-  asset("us-aapl", "Apple Inc.", "AAPL", -0.9),
-  asset("us-nvda", "NVIDIA Corporation", "NVDA", -3.3),
-  asset("us-meta", "Meta Platforms, Inc.", "META", -3.3),
-  asset("us-v", "Visa Inc.", "V", -3.1),
-  asset("us-ma", "Mastercard Incorporated", "MA", -2.6),
+  asset("rain", "Rain", "RAIN", -1, 2.6e9),
+  asset("stellar", "Stellar", "XLM", -1, 4.5e9),
+  asset("us-aapl", "Apple Inc.", "AAPL", -0.9, 5e12),
+  asset("us-nvda", "NVIDIA Corporation", "NVDA", -3.3, 3.7e12),
+  asset("us-meta", "Meta Platforms, Inc.", "META", -3.3, 1.5e12),
+  asset("us-v", "Visa Inc.", "V", -3.1, 7e11),
+  asset("us-ma", "Mastercard Incorporated", "MA", -2.6, BIG),
 ];
 const tickersOf = (headline: string, assets = ASSETS) =>
   enrichNews([news(headline, "https://example.test/a")], assets)[0]?.tags.map((tag) => tag.ticker);
@@ -47,12 +52,12 @@ describe("newsSourceOf", () => {
   it("uses the article host when the feed names no publisher", () => {
     const source = newsSourceOf(news("h", "https://www.thestreet.com/crypto/a?.tsrc=rss"));
     expect(source?.name).toBe("thestreet.com");
-    expect(source?.logoUrl).toContain("domain=thestreet.com");
+    expect(source?.logoUrl).toBe(`${config.gateway.url}/favicon?domain=thestreet.com`);
   });
 
   it("looks a known publisher up by name behind an aggregator link", () => {
     const source = newsSourceOf(news("h", "https://news.google.com/rss/articles/x", { publisher: "Reuters" }));
-    expect(source).toEqual({ name: "Reuters", logoUrl: expect.stringContaining("domain=reuters.com") });
+    expect(source).toEqual({ name: "Reuters", logoUrl: `${config.gateway.url}/favicon?domain=reuters.com` });
   });
 
   it("gives an unknown publisher behind an aggregator a name and no logo", () => {
@@ -80,6 +85,23 @@ describe("enrichNews", () => {
 
   it("ignores a name inside another word and a lower-case common word", () => {
     expect(tickersOf("Pineapple exports stay near record as metadata rules bite")).toEqual([]);
+  });
+
+  // Rain and Stellar are the shape of the live coin list's ordinary-word names.
+  it("does not tag a small asset on a capitalised ordinary word in a Title Case headline", () => {
+    expect(tickersOf("Stellar Earnings Lift Markets As Rain Delays Ease")).toEqual([]);
+    expect(tickersOf("Rain Delays Hit Retailers")).toEqual([]);
+  });
+
+  it("tags a small asset's single-word name beside an asset word, or by its ticker", () => {
+    expect(tickersOf("Rain Token Jumps After Listing")).toEqual(["RAIN"]);
+    expect(tickersOf("Stellar’s price slips")).toEqual(["XLM"]);
+    expect(tickersOf("Stellar (XLM) Slips")).toEqual(["XLM"]);
+  });
+
+  it("keeps a multi-word name and a household single-word name on their own", () => {
+    expect(tickersOf("NEAR Protocol Rallies")).toEqual(["NEAR"]);
+    expect(tickersOf("Apple Is Building an AI Agent")).toEqual(["AAPL"]);
   });
 
   it("skips an asset with no 24h change and caps the tags", () => {

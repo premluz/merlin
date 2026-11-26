@@ -1,0 +1,7 @@
+Account number;-;;;;;;
+Cash Operations;;;;;;;
+Date from (UTC);2026-01-01 00:00:00;;;;;;
+Date to (UTC);2026-06-04 17:32:50;;;;;;
+Type;Ticker;Instrument;Time;Amount;ID;Comment;Product
+Deposit;;;2026-01-02 09:00:00;1000.00;1;Synthetic deposit;
+Stock purchase;AAPL.US;Apple;2026-01-03 15:30:00;-950.40;2;OPEN BUY 5 @ 190.08;

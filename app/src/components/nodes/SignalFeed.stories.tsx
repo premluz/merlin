@@ -77,3 +77,25 @@ export const Empty: Story = {
     },
   },
 };
+
+// Alerts-page shape: severity is a real column type, rendered as a tag.
+export const WithSeverity: Story = {
+  args: {
+    title: 'Alerts',
+    data: {
+      kind: 'table',
+      columns: [
+        { key: 'date', label: 'Date', type: 'date' },
+        { key: 'subject', label: 'Subject', type: 'string' },
+        { key: 'severity', label: 'Severity', type: 'severity' },
+        { key: 'detail', label: 'Alert', type: 'string' },
+      ],
+      rows: [
+        { date: '2026-07-08', subject: 'NordBond 2029', severity: 'high', detail: 'Settlement outpaced custody confirmation' },
+        { date: '2026-07-07', subject: 'Kestrel Fund', severity: 'medium', detail: 'Concentration above threshold' },
+        { date: '2026-07-06', subject: 'Wallet 03', severity: 'low', detail: 'Routine rebalance flagged' },
+        { date: '2026-07-05', subject: 'Pushed scene', severity: null, detail: 'Pushed this session' },
+      ],
+    },
+  },
+};

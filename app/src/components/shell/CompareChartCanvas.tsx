@@ -31,6 +31,9 @@ const SCALE_MODE_MAP: Record<CompareScaleMode, PriceScaleMode> = {
 
 const toTime = (seconds: number) => seconds as UTCTimestamp;
 
+// Same guard as PriceChartCanvas: a disposed chart has already dropped its series.
+const disposedCharts = new WeakSet<IChartApi>();
+
 function sanitizePoints(series: ResolvedCompareSeries, scaleMode: CompareScaleMode) {
   const needsPositive = scaleMode !== 'absolute';
   return series.view.points
@@ -58,6 +61,7 @@ function useCompareChart(hostRef: React.RefObject<HTMLDivElement | null>) {
     return () => {
       scheme.removeEventListener('change', syncTheme);
       observer.disconnect();
+      disposedCharts.add(created);
       created.remove();
     };
   }, [hostRef]);
@@ -130,6 +134,8 @@ export function CompareChartCanvas({ seriesList, scaleMode }: CompareChartCanvas
     setHandles(map);
     syncVisibleWindow(chart, seriesList);
     return () => {
+      // The chart effect's cleanup runs first on unmount; removing series from a disposed chart throws.
+      if (disposedCharts.has(chart)) return;
       for (const line of map.values()) chart.removeSeries(line);
     };
   }, [chart, seriesList, scaleMode]);

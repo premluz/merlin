@@ -59,7 +59,8 @@ export const useLiveWatchlistStore = create<LiveWatchlistState>()(
       merge: (persisted, current) => {
         const parsed = PersistedSchema.safeParse(persisted);
         if (!parsed.success) {
-          console.error("liveWatchlist: stored value rejected, starting empty", parsed.error.issues);
+          // Nothing stored yet (first visit) is not a rejection.
+          if (persisted !== undefined) console.error("liveWatchlist: stored value rejected, starting empty", parsed.error.issues);
           return current;
         }
         return { ...current, ids: parsed.data.ids };
