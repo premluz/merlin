@@ -144,6 +144,21 @@
         "compare zenith to similar defi tokens",
         "zenith vs other governance tokens"
       ]
+    },
+    {
+      "id": "portfolio-review",
+      "file": "portfolio-review.scene.json",
+      "module": "portfolio",
+      "intents": [
+        "where did my portfolio value come from",
+        "portfolio review",
+        "review my portfolio",
+        "how is my portfolio doing",
+        "portfolio value breakdown",
+        "what is my portfolio made of",
+        "portfolio allocation",
+        "my portfolio"
+      ]
     }
   ]
 }

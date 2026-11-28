@@ -213,6 +213,20 @@ Phases 22–26 closed 2026-11-18; Phases 27–28 closed 2026-11-19 (blocks in `a
 
 Phase 30 closed 2026-11-20 (block in `archive/PHASES.md`).
 
+Phases 31–33 closed 2026-11-27 (blocks in `archive/PHASES.md`).
+
+Phase 34 closed 2026-11-28 (block in `archive/PHASES.md`).
+
+### Phase 35 — Tick-arc gauges and the Overview risk card (ordered by Prem 2026-11-28 · OPEN)
+- **Scope:** `ring-gauge` and `confidence-meter` redrawn on a shared tick-arc dial (`TickArc`); `ring-gauge` runs to twice its limit with a marker at the limit and takes optional `parts`. New `limit-summary` node. Portfolio Overview's first row becomes the Overview panel (2/3) beside a Risk card (1/3) that links to the Risk tab through `data-view-target`.
+- **Gate:** `pnpm verify`; app unit tests; regenerated baselines for every story and fixture that draws a gauge.
+- **Non-goals:** the other chart changes from the 2026-11-28 data-vis review (hero-number anatomy, radar/treemap/earnings replacements, limit ticks on `data-table` share bars), new tokens.
+
+### Phase 36 — Screener filter bar (ordered by Prem 2026-11-28 · OPEN)
+- **Scope:** the Screener's expanded Criteria panel becomes a filter bar: category as tabs with row counts, and Yield, Risk, Market cap and Jurisdiction each as one "Label: Value" pill that opens its control in a popover (Astryx `TabList`, `Popover`, `RadioList`, `CheckboxList`, `Slider`). Each filter's limitation moves into its popover. The results table drops any optional column that is empty for every row shown. Same criteria shape and filtering (`engine/screener.ts`); demo and live pages share the bar.
+- **Gate:** `pnpm verify`; app unit tests; regenerated baselines for the `ScreenerCriteriaPanel` stories.
+- **Non-goals:** Compare's list-to-chart linking and palette (next in the 2026-11-28 review), numeric min/max inputs, a distribution histogram in the range popovers, setting filters from Ask.
+
 ## 9. Session protocol
 
 Every session:

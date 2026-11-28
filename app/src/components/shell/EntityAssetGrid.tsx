@@ -7,7 +7,7 @@ import { WatchToggleButton } from './WatchToggleButton';
 import { CompareToggleButton } from './CompareToggleButton';
 import type { MarketAsset } from '../../engine/assetDiscovery';
 import { config } from '../../config';
-import { formatAssetPrice } from './formatAssetPrice';
+import { formatAssetPrice } from '../../engine/formatAssetPrice';
 import styles from './EntityAssetGrid.module.css';
 
 interface EntityAssetGridProps {

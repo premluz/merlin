@@ -112,3 +112,29 @@ describe("fetchHoldingPrices", () => {
     expect(await fetchHoldingPrices(signal)).toBeNull();
   });
 });
+
+describe("foreign-currency cost", () => {
+  const sap = { symbol: "SAP", quantity: 8, costBasis: 120, currency: "EUR", assetClass: "equity" as const };
+  const quote = [{ id: "us-sap", symbol: "SAP", name: "SAP SE", assetClass: "equity-token" as const, price: 250, sparkline: [] }];
+
+  it("is converted to dollars when a rate is known", () => {
+    const [holding] = valueHoldings([sap], quote, { date: "2026-11-27", usdPer: { USD: 1, EUR: 1.1 } });
+    expect(holding).toMatchObject({ currencyMismatch: false, convertedFrom: "EUR", marketValue: 2000 });
+    expect(holding?.costValue).toBeCloseTo(1056, 6);
+    expect(holding?.gain).toBeCloseTo(944, 6);
+  });
+
+  it("stays unconverted and flagged without a rate for that currency", () => {
+    for (const fx of [undefined, { date: "2026-11-27", usdPer: { USD: 1, GBP: 1.31 } }]) {
+      const [holding] = valueHoldings([sap], quote, fx);
+      expect(holding).toMatchObject({ currencyMismatch: true, costValue: 960, gain: null, gainPct: null });
+      expect(holding?.convertedFrom).toBeUndefined();
+    }
+  });
+
+  it("leaves a dollar cost alone", () => {
+    const [holding] = valueHoldings([{ ...sap, currency: "USD" }], quote, { date: "2026-11-27", usdPer: { USD: 1, EUR: 1.1 } });
+    expect(holding).toMatchObject({ currencyMismatch: false, costValue: 960, gain: 1040 });
+    expect(holding?.convertedFrom).toBeUndefined();
+  });
+});

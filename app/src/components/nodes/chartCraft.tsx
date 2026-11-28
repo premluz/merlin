@@ -3,6 +3,7 @@ import { ReferenceLine, XAxis, YAxis } from 'recharts';
 import { Text } from '@astryxdesign/core/Text';
 import type { TooltipContentProps } from 'recharts';
 import type { TimeSeriesProps } from '../../contracts/props/time-series';
+import { Y_AXIS_WIDTH, measuredTickClass } from './chartFrame';
 
 // Shared recharts craft primitives (Phase 8E) — NOT a registry node, just
 // plain reuse between time-series and bar-series, same precedent as
@@ -18,10 +19,11 @@ export function TabularTick({
   dy,
   fill,
   index,
-  tickFormatter,
+  tickFormatter, className,
 }: {
   x?: number;
   y?: number;
+  className?: string;
   payload?: { value: string | number };
   textAnchor: 'start' | 'middle' | 'end';
   dx: number;
@@ -52,6 +54,7 @@ export function TabularTick({
   // alignment, not just the numeric (Y) axis.
   return (
     <text
+      className={measuredTickClass(textAnchor, className)}
       x={(x ?? 0) + dx}
       y={(y ?? 0) + dy}
       fill={fill ?? 'var(--ink-muted)'}
@@ -160,9 +163,9 @@ export function ChartBleedAxes({
               domain: yAutoScale ? ['auto', 'auto'] : [0, 'auto'],
               tick: <TabularTick textAnchor="start" dx={24} dy={0} fill="var(--ink-secondary)" />,
             }
-          : { tick: <TabularTick textAnchor="end" dx={-4} dy={4} /> })}
+          : { width: Y_AXIS_WIDTH, tick: <TabularTick textAnchor="end" dx={0} dy={4} /> })}
       />
-      {rightAxisSeriesId && <YAxis yAxisId="right" orientation="right" tick={<TabularTick textAnchor="end" dx={16} dy={4} />} />}
+      {rightAxisSeriesId && <YAxis yAxisId="right" orientation="right" width={Y_AXIS_WIDTH} tick={<TabularTick textAnchor="start" dx={0} dy={4} />} />}
     </Fragment>
   );
 }
@@ -179,10 +182,7 @@ export function ChartBleedAxes({
 // event markers (e.g. a failure date) — two distinct, narrowly-typed
 // shapes rather than one generic "marker" union, since a threshold is
 // context and a named event is a fact (different registers).
-export function ChartReferenceLines({
-  referenceLines,
-  annotations,
-}: Pick<TimeSeriesProps, 'referenceLines' | 'annotations'>) {
+export function ChartReferenceLines({ referenceLines, annotations }: Pick<TimeSeriesProps, 'referenceLines' | 'annotations'>) {
   return (
     <Fragment>
       {referenceLines?.map((ref) => (

@@ -49,3 +49,18 @@ export const Empty: Story = {
     children: undefined,
   },
 };
+
+// spans: a 3 + 2 split of five tracks, then a full-width row.
+export const Spanned: Story = {
+  args: {
+    columns: 5,
+    spans: [3, 2, 'full'],
+    children: (
+      <>
+        <Block label="Wide panel" />
+        <Block label="Narrow panel" />
+        <Block label="Full row" />
+      </>
+    ),
+  },
+};

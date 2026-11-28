@@ -6,7 +6,7 @@ import type { ValuedHolding } from '../../engine/liveData/liveHoldings';
 import type { ImportedAccount } from '../../engine/stores/importedHoldingsStore';
 import { resolveClickedEntityId } from '../../engine/entityLinkClick';
 import { DataTable } from '../nodes/DataTable';
-import { buildHoldingsTable } from './liveHoldingsTable';
+import { buildHoldingsTable } from '../../engine/portfolio/liveHoldingsTable';
 import { PageSection } from './PageSection';
 
 const REMOVE_LABEL = 'Remove';
@@ -14,9 +14,11 @@ const CONFIRM_WIDTH = 400;
 
 export interface LiveHoldingsAccountSectionProps {
   account: ImportedAccount;
-  holdings: ValuedHolding[];
-  onRemove: (id: string) => void;
-  onOpenDetail: (id: string) => void;
+  holdings: readonly ValuedHolding[];
+  /** Omitted where the account cannot be removed (demo mode's built-in sample). */
+  onRemove?: (id: string) => void;
+  /** Omitted where assets have no detail page; their cells then render as plain text. */
+  onOpenDetail?: (id: string) => void;
 }
 
 function mismatchNote(count: number): string {
@@ -26,12 +28,18 @@ function mismatchNote(count: number): string {
   return `${count} positions carry a cost in their own currency, shown with its code and not converted. Their market value counts toward the total; their gain is left out of it.`;
 }
 
+function convertedNote(count: number): string {
+  const subject = count === 1 ? '1 position\u2019s cost was' : `${count} positions\u2019 costs were`;
+  return `${subject} converted to dollars at the latest ECB reference rate, so the gain shown includes currency movement since purchase.`;
+}
+
 export function LiveHoldingsAccountSection({ account, holdings, onRemove, onOpenDetail }: LiveHoldingsAccountSectionProps) {
   const mismatched = holdings.filter((holding) => holding.currencyMismatch).length;
+  const converted = holdings.filter((holding) => holding.convertedFrom !== undefined).length;
   const [isConfirming, setIsConfirming] = useState(false);
   // Visible text stays short in the header; the label names the account for
   // screen readers, since every section has a Remove button.
-  const removeButton = (
+  const removeButton = onRemove === undefined ? null : (
     <Button label={`${REMOVE_LABEL} ${account.label}`} variant="ghost" onClick={() => setIsConfirming(true)}>
       {REMOVE_LABEL}
     </Button>
@@ -42,27 +50,34 @@ export function LiveHoldingsAccountSection({ account, holdings, onRemove, onOpen
       <div
         onClick={(event) => {
           const entityId = resolveClickedEntityId(event);
-          if (entityId) onOpenDetail(entityId);
+          if (entityId && onOpenDetail !== undefined) onOpenDetail(entityId);
         }}
       >
-        <DataTable data={buildHoldingsTable(holdings)} hasCount={false} />
+        <DataTable data={buildHoldingsTable(holdings, onOpenDetail !== undefined)} hasCount={false} />
       </div>
       {mismatched > 0 && (
         <Text type="supporting" color="secondary">
           {mismatchNote(mismatched)}
         </Text>
       )}
+      {converted > 0 && (
+        <Text type="supporting" color="secondary">
+          {convertedNote(converted)}
+        </Text>
+      )}
       {/* Imports live for the session only, so a removed account can only come back by importing the file again. */}
-      <AlertDialog
-        isOpen={isConfirming}
-        onOpenChange={setIsConfirming}
-        title={`Remove ${account.label}?`}
-        description="Its positions leave this page. To see them again, import the file again."
-        actionLabel={REMOVE_LABEL}
-        actionVariant="destructive"
-        onAction={() => onRemove(account.id)}
-        width={CONFIRM_WIDTH}
-      />
+      {onRemove !== undefined && (
+        <AlertDialog
+          isOpen={isConfirming}
+          onOpenChange={setIsConfirming}
+          title={`Remove ${account.label}?`}
+          description={account.isSample === true ? 'The sample positions leave this page. You can load the sample again at any time.' : 'Its positions leave this page. To see them again, import the file again.'}
+          actionLabel={REMOVE_LABEL}
+          actionVariant="destructive"
+          onAction={() => onRemove(account.id)}
+          width={CONFIRM_WIDTH}
+        />
+      )}
     </PageSection>
   );
 }

@@ -10,7 +10,7 @@ export type UniverseRef = z.infer<typeof UniverseRefSchema>;
 const TableColumnSchema = z.object({
   key: z.string().min(1),
   label: z.string().min(1),
-  type: z.enum(["string", "number", "boolean", "date", "sparkline", "entity", "severity", "change"]),
+  type: z.enum(["string", "number", "boolean", "date", "sparkline", "entity", "severity", "change", "share"]),
 });
 
 // sparkline (Phase 8E): a cell may carry an inline trend instead of a

@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { LiveAssetSummary } from '../../contracts/liveData';
 import { ready } from '../../contracts/remoteData';
 import { valueHoldings } from '../../engine/liveData/liveHoldings';
+import { EMPTY_MARKET } from '../../engine/portfolio/portfolioMarket';
+import { buildSampleAccounts, readSamplePrices } from '../../engine/portfolio/samplePortfolio';
 import type { ImportedAccount } from '../../engine/stores/importedHoldingsStore';
 import { LivePortfolioView } from './LivePortfolioView';
 
@@ -33,12 +35,29 @@ const PRICES = [
 const meta: Meta<typeof LivePortfolioView> = {
   title: 'Shell/LivePortfolioView',
   component: LivePortfolioView,
-  args: { onImport: () => undefined, onRemove: () => undefined, onOpenDetail: () => undefined, onRetry: () => undefined },
+  args: { view: 'overview', onViewChange: () => undefined, market: EMPTY_MARKET, onImport: () => undefined, onLoadSample: () => undefined, onRemove: () => undefined, onOpenDetail: () => undefined, onRetry: () => undefined },
 };
 export default meta;
 type Story = StoryObj<typeof LivePortfolioView>;
 
 export const Empty: Story = { args: { accounts: [], remote: ready([], AS_OF) } };
+// The List view: the account table carries the unpriced and currency notes.
 export const PricedUnpricedAndMismatch: Story = {
-  args: { accounts: [ACCOUNT], remote: ready(valueHoldings(ACCOUNT.positions, PRICES), AS_OF) },
+  args: { view: 'list', accounts: [ACCOUNT], remote: ready(valueHoldings(ACCOUNT.positions, PRICES), AS_OF) },
 };
+
+// The sample portfolio through the real parsers, at its illustrative prices:
+// the overview scene with every panel, in its real vessel.
+const SAMPLE_PRICES = readSamplePrices();
+const SAMPLE_ACCOUNTS: ImportedAccount[] = buildSampleAccounts().map((account, index) => ({ id: `sample-${index}`, importedAt: IMPORTED_AT, ...account }));
+export const Sample: Story = {
+  args: {
+    accounts: SAMPLE_ACCOUNTS,
+    market: SAMPLE_PRICES.market,
+    remote: ready(valueHoldings(SAMPLE_ACCOUNTS.flatMap((account) => account.positions), SAMPLE_PRICES.assets), SAMPLE_PRICES.asOf),
+  },
+};
+
+// Phase 34: the Risk view on the same sample — gauges in all three tones
+// (HHI ok, largest position warn, crypto over its limit).
+export const SampleRisk: Story = { args: { ...Sample.args, view: 'risk' } };

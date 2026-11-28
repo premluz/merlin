@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { ContributionBarsProps } from '../../contracts/props/contribution-bars';
 import { TabularTick, TokenTooltip } from './chartCraft';
+import { CHART_MARGIN, Y_AXIS_WIDTH } from './chartFrame';
 import { getChartRevealAnimation } from './chartReveal';
 
 // "What drove this one outcome, ranked by contribution?" (node-vocabulary.md,
@@ -58,13 +59,13 @@ export function ContributionBars({ title, valueSuffix, data }: ContributionBarsP
     <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
       {title && <Text type="label">{title}</Text>}
       <ResponsiveContainer width="100%" height={rows.length * rowHeight}>
-        <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
+        <BarChart data={rows} layout="vertical" margin={CHART_MARGIN}>
           <CartesianGrid stroke="var(--edge)" horizontal={false} />
           <XAxis
             type="number"
             tick={<TabularTick textAnchor="middle" dx={0} dy={12} tickFormatter={(value) => `${value}${suffix}`} />}
           />
-          <YAxis type="category" dataKey="x" width={160} interval={0} tick={<TabularTick textAnchor="end" dx={-8} dy={4} />} />
+          <YAxis type="category" dataKey="x" width={Y_AXIS_WIDTH} interval={0} tick={<TabularTick textAnchor="end" dx={0} dy={4} />} />
           <Tooltip content={TokenTooltip} cursor={{ fill: 'var(--surface-2)' }} />
           <Bar
             dataKey="y"

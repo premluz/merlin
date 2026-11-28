@@ -1,4 +1,5 @@
 import { mergePositions, type PositionDraft, type RowOutcome } from "./mergePositions";
+import { parseIbkrLedger } from "./parseIbkrLedger";
 import { parseNumberCell } from "./parseNumber";
 import type { HoldingsParseResult, ImportedPosition, SkippedRow } from "./types";
 import { readXmlElements, type XmlAttributes } from "./xmlElements";
@@ -73,5 +74,12 @@ export function parseIbkrFlex(xml: string): HoldingsParseResult {
     else skipped.push(outcome.row);
   }
   const merged = mergePositions(drafts);
-  return { ok: true, format: "ibkr-flex-xml", positions: merged.positions, skipped: [...skipped, ...merged.skipped] };
+  const ledger = parseIbkrLedger(xml);
+  return {
+    ok: true,
+    format: "ibkr-flex-xml",
+    positions: merged.positions,
+    skipped: [...skipped, ...merged.skipped, ...ledger.skipped],
+    ...(ledger.transactions.length > 0 ? { transactions: ledger.transactions } : {}),
+  };
 }

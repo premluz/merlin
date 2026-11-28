@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
-import { Slider } from '@astryxdesign/core/Slider';
-import { Text } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
-import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
-import { DEFAULT_CRITERIA, MARKET_CAP_TIERS, RISK_BOUNDS, YIELD_BOUNDS, type ScreenerCriteria } from '../../engine/screener';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
+import { Text } from '@astryxdesign/core/Text';
+import { DEFAULT_CRITERIA, type ScreenerCriteria } from '../../engine/screener';
+import { ALL_CATEGORIES, activeCategory, categoryPatch, clearedFilter, filterValueLabel, type ScreenerFilterKey } from '../../engine/screenerFilters';
 import { CATEGORY_LABELS } from '../../engine/assetDiscoveryMock';
-import { PageSection } from './PageSection';
+import { JurisdictionControl, MarketCapControl, RiskControl, YieldControl } from './ScreenerFilterControls';
+import { ScreenerFilterPill, type ScreenerFilterWidth } from './ScreenerFilterPill';
 import styles from './ScreenerPage.module.css';
 
 interface ScreenerCriteriaPanelProps {
@@ -13,94 +13,68 @@ interface ScreenerCriteriaPanelProps {
   onChange: (patch: Partial<ScreenerCriteria>) => void;
   categories: string[];
   jurisdictions: string[];
-  /** Footer prose under the controls. */
-  note: ReactNode;
-  /** Non-null disables the Risk and Jurisdiction controls and shows this beside them. */
+  /** Rows per category tab (key `all` for the whole set); null while the rows are not loaded. */
+  counts: Record<string, number> | null;
+  /** What a filter can and cannot match, shown inside that filter's popover. */
+  notes: Partial<Record<ScreenerFilterKey, string>>;
+  /** Non-null disables the Risk and Jurisdiction pills and shows this as their value. */
   unsourcedNote: string | null;
 }
 
 const labelFor = (category: string) => CATEGORY_LABELS[category] ?? category;
 
-// Shared by the demo and live Screener so both read the same criteria. Risk and
-// Jurisdiction stay visible but disabled where a source has no such field,
-// rather than disappearing (honest controls).
-export function ScreenerCriteriaPanel({ criteria, onChange, categories, jurisdictions, note, unsourcedNote }: ScreenerCriteriaPanelProps) {
-  const isDefault = JSON.stringify(criteria) === JSON.stringify(DEFAULT_CRITERIA);
-  const isUnsourced = unsourcedNote !== null;
+function count(counts: Record<string, number> | null, tab: string) {
+  if (counts === null) return null;
   return (
-    <PageSection
-      title="Criteria"
-      actions={<Button label="Reset" variant="ghost" size="sm" isDisabled={isDefault} onClick={() => onChange(DEFAULT_CRITERIA)} />}
-    >
-      <div className={styles.criteria}>
-        <div className={styles.field}>
-          <Text type="label">Category</Text>
-          <ToggleButtonGroup label="Category" type="multiple" value={criteria.categories} onChange={(value) => onChange({ categories: value })}>
-            {categories.map((category) => (
-              <ToggleButton key={category} value={category} label={labelFor(category)}>
-                {labelFor(category)}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
-        <Slider
-          label={`Yield · ${criteria.yieldMin.toFixed(1)}% – ${criteria.yieldMax.toFixed(1)}%`}
-          min={YIELD_BOUNDS.min}
-          max={YIELD_BOUNDS.max}
-          step={0.1}
-          value={[criteria.yieldMin, criteria.yieldMax]}
-          onChange={([yieldMin, yieldMax]: [number, number]) => onChange({ yieldMin, yieldMax })}
-          valueDisplay="none"
-        />
-        <div className={styles.field}>
-          <Slider
-            label={`Risk score (RiskLens, lower is safer) · ${criteria.riskMax >= RISK_BOUNDS.max ? 'Any' : `≤ ${criteria.riskMax}`}`}
-            min={RISK_BOUNDS.min}
-            max={RISK_BOUNDS.max}
-            step={1}
-            value={criteria.riskMax}
-            onChange={(riskMax: number) => onChange({ riskMax })}
-            valueDisplay="none"
-            isDisabled={isUnsourced}
-          />
-          {isUnsourced ? <Text type="supporting" color="secondary">{unsourcedNote}</Text> : null}
-        </div>
-        <div className={styles.field}>
-          <Text type="label">Market cap</Text>
-          <ToggleButtonGroup
-            label="Market cap"
-            type="single"
-            value={String(criteria.marketCapMin)}
-            onChange={(value) => value !== null && onChange({ marketCapMin: Number(value) })}
-          >
-            {MARKET_CAP_TIERS.map((tier) => (
-              <ToggleButton key={tier.value} value={String(tier.value)} label={tier.label}>
-                {tier.label}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </div>
-        <div className={styles.field}>
-          <Text type="label">Jurisdiction</Text>
-          <ToggleButtonGroup
-            label="Jurisdiction"
-            type="multiple"
-            value={criteria.jurisdictions}
-            onChange={(value) => onChange({ jurisdictions: value })}
-            isDisabled={isUnsourced}
-          >
-            {jurisdictions.map((jurisdiction) => (
-              <ToggleButton key={jurisdiction} value={jurisdiction} label={jurisdiction}>
-                {jurisdiction}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-          {isUnsourced ? <Text type="supporting" color="secondary">{unsourcedNote}</Text> : null}
+    <Text type="supporting" color="secondary" hasTabularNumbers>
+      {counts[tab] ?? 0}
+    </Text>
+  );
+}
+
+// The Screener's criteria as a filter bar (Phase 36, supersedes the expanded
+// Criteria panel): category is a row of tabs because it decides which columns
+// mean anything; every other criterion is one pill that opens its control.
+// Shared by the demo and live Screener so both read the same criteria. Risk
+// and Jurisdiction stay visible but disabled where a source has no such
+// field, rather than disappearing (honest controls).
+export function ScreenerCriteriaPanel({ criteria, onChange, categories, jurisdictions, counts, notes, unsourcedNote }: ScreenerCriteriaPanelProps) {
+  const isDefault = JSON.stringify(criteria) === JSON.stringify(DEFAULT_CRITERIA);
+  const pill = (key: ScreenerFilterKey, label: string, width: ScreenerFilterWidth, isSourced: boolean) => ({
+    label,
+    width,
+    value: filterValueLabel(key, criteria),
+    unsourcedNote: isSourced ? null : unsourcedNote,
+    note: notes[key] ?? null,
+    onClear: () => onChange(clearedFilter(key)),
+  });
+  return (
+    <div className={styles.filterBar}>
+      <div className={styles.tabs}>
+        <TabList value={activeCategory(criteria)} onChange={(tab) => onChange(categoryPatch(tab))} aria-label="Category">
+          <Tab value={ALL_CATEGORIES} label="All" endContent={count(counts, ALL_CATEGORIES)} />
+          {categories.map((category) => (
+            <Tab key={category} value={category} label={labelFor(category)} endContent={count(counts, category)} />
+          ))}
+        </TabList>
+      </div>
+      <div className={styles.pills}>
+        <ScreenerFilterPill {...pill('yield', 'Yield', 'range', true)}>
+          <YieldControl criteria={criteria} onChange={onChange} />
+        </ScreenerFilterPill>
+        <ScreenerFilterPill {...pill('risk', 'Risk', 'range', false)}>
+          <RiskControl criteria={criteria} onChange={onChange} />
+        </ScreenerFilterPill>
+        <ScreenerFilterPill {...pill('marketCap', 'Market cap', 'list', true)}>
+          <MarketCapControl criteria={criteria} onChange={onChange} />
+        </ScreenerFilterPill>
+        <ScreenerFilterPill {...pill('jurisdiction', 'Jurisdiction', 'list', false)}>
+          <JurisdictionControl criteria={criteria} onChange={onChange} jurisdictions={jurisdictions} />
+        </ScreenerFilterPill>
+        <div className={styles.reset}>
+          <Button label="Reset" variant="ghost" size="sm" isDisabled={isDefault} onClick={() => onChange(DEFAULT_CRITERIA)} />
         </div>
       </div>
-      <Text type="supporting" color="secondary">
-        {note}
-      </Text>
-    </PageSection>
+    </div>
   );
 }

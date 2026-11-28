@@ -18,7 +18,7 @@ const NEWS_LIMIT = 20;
 export const MILLION = 1_000_000;
 const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
 const DECIMAL = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const HOUR_LABELS: Record<string, string> = { amc: "After market close", bmo: "Before market open" };
+export const HOUR_LABELS: Record<string, string> = { amc: "After market close", bmo: "Before market open" };
 
 export type TrendPoint = { t: string; price: number };
 

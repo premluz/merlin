@@ -36,3 +36,31 @@
 .down {
   color: var(--delta-down);
 }
+
+/* share cells: a quiet track with the part filled in the signal hue, then the
+   figure. The bar is an SVG so its width comes from data without a style prop. */
+.share {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.shareTrack {
+  flex: 1;
+  min-inline-size: var(--space-32);
+  block-size: var(--space-4);
+  border-radius: var(--radius-2);
+  background: var(--viz-neutral);
+  overflow: hidden;
+}
+
+.shareFill {
+  fill: var(--accent-signal);
+}
+
+/* A fixed label width keeps every row's track the same length, so the bars
+   compare down the column ("4.9%" is narrower than "22.7%"). */
+.shareLabel {
+  min-inline-size: 6ch;
+  text-align: end;
+}

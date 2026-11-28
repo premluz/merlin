@@ -24,8 +24,14 @@ async function ask(page: Page, query: string, settleMs: number) {
 // trail 7300ms + 14-node assembly ~1650ms ≈ 8.95s; asset-discovery-refine
 // trail 6050ms + exit 200ms + 11-node assembly ~1380ms ≈ 7.63s; unresolved
 // has no trail, only a 200ms exit. Both still land inside the waits below.
+// The fixed waits alone are 17.6 s and a run takes 19-21 s on its own, which
+// left too little of the default 30 s when the suite runs in parallel: all
+// five themes timed out in three full runs on 2026-11-27. (Prem, 2026-11-27.)
+const SEQUENCE_TIMEOUT_MS = 60_000;
+
 for (const theme of THEMES) {
   test(`shell — two-utterance sequence + unresolved query — ${theme}`, async ({ page }) => {
+    test.setTimeout(SEQUENCE_TIMEOUT_MS);
     await page.goto(`/iframe.html?id=shell-frame--default&globals=theme:${theme}`);
     await page.waitForSelector('#storybook-root');
 

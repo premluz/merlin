@@ -1,6 +1,6 @@
 import type { TableDataSet } from '../../contracts/data';
-import { LIVE_QUOTE_CURRENCY, type ValuedHolding } from '../../engine/liveData/liveHoldings';
-import { formatAssetPrice } from './formatAssetPrice';
+import { LIVE_QUOTE_CURRENCY, type ValuedHolding } from '../liveData/liveHoldings';
+import { formatAssetPrice } from '../formatAssetPrice';
 
 export const NO_LIVE_PRICE = 'No live price';
 const NOT_AVAILABLE = '—';
@@ -34,22 +34,25 @@ function gainCell(holding: ValuedHolding): Cell {
   return { value: holding.gain, label: `${formatSignedMoney(holding.gain)}${pct}` };
 }
 
-// A non-USD cost is shown with its own code and never converted: the engine
-// does not hold FX rates, so any dollar-looking figure here would be invented.
+// A non-USD cost is shown as the broker wrote it, with its own code, whether
+// or not a rate was found: the dollar figure derived from it lives in Gain.
 function formatCostCell(holding: ValuedHolding): string {
   const { costBasis, currency } = holding.position;
   if (costBasis === undefined) return NOT_AVAILABLE;
-  if (!holding.currencyMismatch) return formatAssetPrice(costBasis);
-  return `${costBasis.toFixed(COST_FRACTION_DIGITS)} ${currency ?? LIVE_QUOTE_CURRENCY}`;
+  const isForeign = currency !== undefined && currency.toUpperCase() !== LIVE_QUOTE_CURRENCY;
+  return isForeign ? `${costBasis.toFixed(COST_FRACTION_DIGITS)} ${currency}` : formatAssetPrice(costBasis);
 }
 
-function assetCell(holding: ValuedHolding): Cell {
+// `linkAssets` false (demo mode's sample portfolio) keeps the label but drops
+// the link: there is no live detail page behind it, and a link must lead somewhere.
+export function assetCell(holding: ValuedHolding, linkAssets: boolean): Cell {
   const { symbol, name } = holding.position;
-  if (holding.match !== null) return { entityId: holding.match.assetId, label: `${symbol} · ${holding.match.name}` };
-  return name === undefined ? symbol : `${symbol} · ${name}`;
+  if (holding.match === null) return name === undefined ? symbol : `${symbol} · ${name}`;
+  const label = `${symbol} · ${holding.match.name}`;
+  return linkAssets ? { entityId: holding.match.assetId, label } : label;
 }
 
-export function buildHoldingsTable(holdings: ValuedHolding[]): TableDataSet {
+export function buildHoldingsTable(holdings: readonly ValuedHolding[], linkAssets = true): TableDataSet {
   return {
     kind: 'table',
     columns: [
@@ -61,7 +64,7 @@ export function buildHoldingsTable(holdings: ValuedHolding[]): TableDataSet {
       { key: 'gain', label: 'Gain', type: 'change' },
     ],
     rows: holdings.map((holding) => ({
-      asset: assetCell(holding),
+      asset: assetCell(holding, linkAssets),
       quantity: formatQuantity(holding.position.quantity),
       cost: formatCostCell(holding),
       price: holding.match === null ? NO_LIVE_PRICE : formatAssetPrice(holding.match.price),

@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/visual',
   fullyParallel: true,
+  globalSetup: './tests/visual/warmStorybook.ts',
   // 'list' for terminal output (unchanged, still the primary gate-evidence
   // format per CLAUDE.md's session protocol); 'html' additionally writes a
   // real browsable report (open: 'never' — generated on every run, not

@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { BarSeriesProps } from '../../contracts/props/bar-series';
 import { TabularTick, TokenTooltip } from './chartCraft';
+import { CHART_MARGIN, Y_AXIS_WIDTH } from './chartFrame';
 import { BarFillGradient } from './softAreaFill';
 import { BAR_CAP_WIDTH, capPath, hasCappableExtent, roundedTopPath } from './barShape';
 
@@ -71,7 +72,7 @@ export function BarSeries({ title, data }: BarSeriesProps) {
     <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
       {title && <Text type="label">{title}</Text>}
       <ResponsiveContainer width="100%" height={200}>
-        <BarChart data={rows}>
+        <BarChart data={rows} margin={CHART_MARGIN}>
           <defs>
             {data.series.map((line, index) => (
               <BarFillGradient key={line.id} id={`${gradientId}-${index}`} color={SERIES_COLORS[index] ?? OVERFLOW_SERIES_COLOR} />
@@ -79,7 +80,7 @@ export function BarSeries({ title, data }: BarSeriesProps) {
           </defs>
           <CartesianGrid stroke="var(--edge)" vertical={false} />
           <XAxis dataKey="x" tick={<TabularTick textAnchor="middle" dx={0} dy={12} />} />
-          <YAxis tick={<TabularTick textAnchor="end" dx={-4} dy={4} />} />
+          <YAxis width={Y_AXIS_WIDTH} tick={<TabularTick textAnchor="end" dx={0} dy={4} />} />
           <Tooltip content={TokenTooltip} cursor={{ fill: 'var(--surface-2)' }} />
           {data.series.map((line, index) => (
             // isAnimationActive disabled — motion here is the renderer's

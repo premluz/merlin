@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Switch } from '@astryxdesign/core/Switch';
 import { Text } from '@astryxdesign/core/Text';
 import { DataModeSchema, useDataModeStore } from '../../engine/stores/dataModeStore';
 import { fetchGatewayHealth, type GatewayHealth } from '../../engine/liveData/liveDataClient';
 import { createRemoteCache } from '../../engine/liveData/remoteCache';
+import { loadSamplePortfolio, removeSamplePortfolio } from '../../engine/portfolio/samplePortfolio';
+import { useImportedHoldingsStore } from '../../engine/stores/importedHoldingsStore';
 import { useRemoteData } from '../../engine/liveData/useRemoteData';
 import { DataErrorState } from './DataErrorState';
 import { PageSection } from './PageSection';
@@ -28,6 +31,21 @@ function GatewayStatus() {
   }
 }
 
+// Live mode only: demo mode's Portfolio always shows the sample. The switch
+// reads the session's holdings, so removing the sample accounts on the
+// Portfolio page turns it off here too.
+function SamplePortfolioSwitch() {
+  const hasSample = useImportedHoldingsStore((state) => state.accounts.some((account) => account.isSample === true));
+  return (
+    <Switch
+      label="Sample portfolio"
+      description="Adds the built-in sample accounts to Portfolio, valued at live prices, alongside anything you import. Session only."
+      value={hasSample}
+      onChange={(next) => (next ? loadSamplePortfolio() : removeSamplePortfolio())}
+    />
+  );
+}
+
 export function DataModeSection() {
   const dataMode = useDataModeStore((state) => state.dataMode);
   const setDataMode = useDataModeStore((state) => state.setDataMode);
@@ -42,11 +60,11 @@ export function DataModeSection() {
         <SegmentedControlItem value="live" label="Live" />
       </SegmentedControl>
       <Text type="supporting">
-        Demo uses the built-in fictional universe. Live uses real market data for crypto on Discover and Entity Detail,
-        served by the local gateway (pnpm --filter mcp-server dev). Everything else stays demo or shows "not available in
-        live mode".
+        Demo uses the built-in fictional universe, and a sample portfolio at illustrative prices. Live uses real market
+        data, served by the gateway, and values your imported holdings at live prices. Pages with no live source say so.
       </Text>
       {dataMode === 'live' ? <GatewayStatus /> : null}
+      {dataMode === 'live' ? <SamplePortfolioSwitch /> : null}
     </PageSection>
   );
 }

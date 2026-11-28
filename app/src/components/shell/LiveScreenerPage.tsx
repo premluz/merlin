@@ -7,6 +7,7 @@ import { useLiveMarketAssets, type PartialFailure } from '../../engine/liveData/
 import { getMarketAssets, type MarketAsset } from '../../engine/assetDiscovery';
 import { getMockFilledAssets } from '../../engine/assetDiscoveryMock';
 import { DEFAULT_CRITERIA, applyCriteria, type ScreenerCriteria } from '../../engine/screener';
+import { categoryCounts } from '../../engine/screenerFilters';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { AsyncState } from './AsyncState';
 import { PageSection } from './PageSection';
@@ -23,7 +24,7 @@ const LIVE_CATEGORIES = ['crypto', 'equity'];
 const SKELETON_CARDS_PER_CATEGORY = 3;
 const ATTRIBUTION = 'Data: CoinGecko, Finnhub';
 const UNSOURCED_NOTE = 'No live source';
-const NOTE = 'Yield is the equity dividend yield; crypto has none, so it drops out once Yield is narrowed. P/E and average volume come from Finnhub and show for equities only.';
+const NOTES = { yield: 'Equity dividend yield. Crypto has none, so it drops out once this is narrowed.' };
 const FAILURE_TITLES: Record<PartialFailure['source'], string> = {
   crypto: 'Crypto assets unavailable',
   equities: 'Equities unavailable',
@@ -65,6 +66,7 @@ export function LiveScreenerPage() {
   const fundamentals = useLiveFundamentals(true);
   const fundamentalRows = fundamentals.remote.status === 'ready' ? fundamentals.remote.data : undefined;
   const toRows = (assets: MarketAsset[]) => toLiveScreenerAssets(assets, fundamentalRows);
+  const counts = remote.status === 'ready' ? categoryCounts(toRows(remote.data), criteria) : null;
 
   return (
     <PageShell title="Screener" scrollRestoreKey={LIVE_UI_KEY}>
@@ -73,8 +75,9 @@ export function LiveScreenerPage() {
         onChange={update}
         categories={LIVE_CATEGORIES}
         jurisdictions={[]}
+        counts={counts}
+        notes={NOTES}
         unsourcedNote={UNSOURCED_NOTE}
-        note={NOTE}
       />
       {failures.map((failure) => (
         <SectionNoticeBanner key={failure.source} title={FAILURE_TITLES[failure.source]} message={failure.error.message} retryable={failure.error.retryable} onRetry={retry} />

@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { TimeSeriesProps } from '../../contracts/props/time-series';
 import { ChartBleedAxes, ChartReferenceLines, TokenTooltip } from './chartCraft';
+import { CHART_MARGIN } from './chartFrame';
 import { BarFillGradient, SoftAreaGradient } from './softAreaFill';
 import { CappedBar } from './barShape';
 import revealStyles from './chartReveal.module.css';
@@ -13,6 +14,7 @@ import glowStyles from '../../theme/glow.module.css';
 // Signal hue for the primary series only (node-vocabulary.md) — additional
 // lines fall back to the viz palette, never a second accent.
 const SERIES_COLORS = ['var(--accent-signal)', 'var(--viz-2)', 'var(--viz-3)'];
+const BLEED_MARGIN = { top: 0, right: 0, bottom: 0, left: 0 };
 // Phase 12 WO-2: secondary/tertiary series gain a distinct dash pattern on
 // top of their distinct color — legible even without color (screenshots,
 // colorblind-safe), not just a duplicate visual channel. Primary series
@@ -102,7 +104,7 @@ export function TimeSeries({
           usage's 200px) — direct feedback (2026-08-17): "make the chart
           on asset detail larger height." */}
       <ResponsiveContainer width="100%" height={bleed ? (bleedHeight ?? 320) : 200} {...(bleed ? { className: revealStyles.seriesScope } : {})}>
-        <ComposedChart data={rows} {...(bleed ? { margin: { top: 0, right: 0, bottom: 0, left: 0 } } : {})}>
+        <ComposedChart data={rows} margin={bleed ? BLEED_MARGIN : CHART_MARGIN}>
           <defs>
             {/* --tint-subtle app-wide (2026-08-18 sweep), eased falloff
                 since 2026-11-12 — see softAreaFill. */}

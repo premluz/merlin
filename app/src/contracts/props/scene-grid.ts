@@ -23,7 +23,14 @@ const SceneGridColumnsSchema = z.union([
 
 // scene-grid is the stage, not a decision — its only authored knob is how
 // many columns the grid offers; content and order come from the scene tree.
+// spans (Phase 32, ruling of 2026-11-27: Prem's go-ahead to give scene-grid
+// per-child spans, which until then were dashboard-layout's alone). Index N
+// is the Nth child's column span; a child past the end spans one column.
+// Scene-authored, unlike dashboard-layout's, which stay in config.ts.
+const SceneGridSpanSchema = z.union([z.number().int().min(1).max(6), z.literal("full")]);
+
 export const SceneGridPropsSchema = z.object({
   columns: SceneGridColumnsSchema.optional(),
+  spans: z.array(SceneGridSpanSchema).min(1).optional(),
 });
 export type SceneGridProps = z.infer<typeof SceneGridPropsSchema>;

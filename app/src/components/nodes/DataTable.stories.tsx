@@ -63,3 +63,25 @@ export const ChangeColumn: Story = {
     },
   },
 };
+
+// share column: each row's part of a whole as a bar plus the figure, beside
+// a trend sparkline, as Portfolio's Largest holdings uses them.
+export const ShareColumn: Story = {
+  args: {
+    hasCount: false,
+    data: {
+      kind: 'table',
+      columns: [
+        { key: 'asset', label: 'Asset', type: 'entity' },
+        { key: 'weight', label: 'Weight', type: 'share' },
+        { key: 'value', label: 'Market value', type: 'number' },
+        { key: 'trend', label: 'Trend', type: 'sparkline' },
+      ],
+      rows: [
+        { asset: 'BTC · Bitcoin', weight: { value: 0.227, label: '22.7%' }, value: '$20,461.70', trend: [{ x: 'Mon', y: 64 }, { x: 'Tue', y: 63 }, { x: 'Wed', y: 61 }, { x: 'Thu', y: 60 }, { x: 'Fri', y: 58 }] },
+        { asset: 'MSFT · Microsoft Corporation', weight: { value: 0.114, label: '11.4%' }, value: '$10,248.00', trend: [{ x: 'Mon', y: 502 }, { x: 'Tue', y: 505 }, { x: 'Wed', y: 504 }, { x: 'Thu', y: 509 }, { x: 'Fri', y: 512 }] },
+        { asset: 'SOL · Solana', weight: { value: 0.049, label: '4.9%' }, value: '$4,413.60', trend: null },
+      ],
+    },
+  },
+};

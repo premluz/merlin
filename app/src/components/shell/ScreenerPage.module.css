@@ -1,16 +1,65 @@
-/* Screener criteria: a 12-column-feel grid of labelled controls. Category,
-   market cap and jurisdiction are chip rows (full width); the two sliders sit
-   side by side when there is room and stack below it. */
-.criteria {
+/* Screener filter bar: category tabs, then one row of filter pills with
+   Reset pushed to the far end. The pills wrap below it on a narrow page. */
+.filterBar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--space-16) var(--space-24);
-  margin-bottom: var(--space-16);
+  gap: var(--space-12);
+  min-width: 0;
 }
 
-.field {
-  display: grid;
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-8);
-  grid-column: 1 / -1;
+}
+
+/* A pill and its clear button read as one control. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pillText {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  white-space: nowrap;
+}
+
+/* Tab labels, not tab boxes, sit on the page's left edge, in line with the
+   pills and the results card below (each tab carries this much padding). */
+.tabs {
+  margin-inline-start: calc(-1 * var(--space-12));
   min-width: 0;
+}
+
+/* The popover brings its own padding; this only tops it up to the card
+   inset so the content is not doubly indented. */
+.popover {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-4);
+}
+
+/* Checkbox rows carry their own inline padding; pulling the list out by it
+   puts the boxes on the same left edge as the note and the other controls. */
+.bleedList {
+  margin-inline: calc(-1 * var(--space-8));
+}
+
+/* The slider's end labels hang below its own box; this keeps them clear
+   of whatever follows. */
+.range {
+  padding-block-end: var(--space-16);
+}
+
+.popoverNote {
+  padding-block-start: var(--space-12);
+  border-block-start: 1px solid var(--edge);
+  text-wrap: balance;
+}
+
+.reset {
+  margin-inline-start: auto;
 }

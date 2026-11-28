@@ -1,0 +1,35 @@
+.root {
+  display: grid;
+  gap: var(--space-8);
+  justify-items: center;
+}
+
+.label {
+  text-align: center;
+}
+
+/* Full width of the node, so every gauge in a row lists its parts on the
+   same left and right edges. */
+.parts {
+  display: grid;
+  gap: var(--space-4);
+  justify-self: stretch;
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-8);
+  border-block-start: 1px solid var(--edge);
+}
+
+.part {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.partLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -21,6 +21,7 @@ type Row = Record<string, string | number | boolean | null | SparklinePoints | E
 const ENTITY_COLUMN_SHARE = 2;
 const DEFAULT_COLUMN_SHARE = 1;
 const END_ALIGNED: ReadonlySet<string> = new Set(['number', 'change']);
+const FULL_SHARE = 1;
 
 function isEntityLinkCell(value: unknown): value is EntityLinkCell {
   return typeof value === 'object' && value !== null && 'entityId' in value && 'label' in value;
@@ -37,6 +38,25 @@ function ChangeText({ cell }: { cell: ChangeCell }) {
       <Text type="body" color="inherit" hasTabularNumbers>
         {cell.label}
       </Text>
+    </span>
+  );
+}
+
+// share column (Phase 31): a part of a whole. `value` is the fraction (0 to 1)
+// that sizes the bar; `label` is the figure printed beside it. Same cell
+// shape as a change cell, read by column type.
+function ShareBar({ cell }: { cell: ChangeCell }) {
+  const fraction = Math.min(FULL_SHARE, Math.max(0, cell.value));
+  return (
+    <span className={styles.share}>
+      <svg className={styles.shareTrack} viewBox={`0 0 ${FULL_SHARE} ${FULL_SHARE}`} preserveAspectRatio="none" aria-hidden="true">
+        <rect className={styles.shareFill} width={fraction} height={FULL_SHARE} />
+      </svg>
+      <span className={styles.shareLabel}>
+        <Text type="body" hasTabularNumbers>
+          {cell.label}
+        </Text>
+      </span>
     </span>
   );
 }
@@ -70,6 +90,7 @@ export function DataTable({ data, hasCount = true }: DataTableProps) {
         return <EntityLink entityId={value.entityId} label={value.label} />;
       }
       if (column.type === 'change' && isChangeCell(value)) return <ChangeText cell={value} />;
+      if (column.type === 'share' && isChangeCell(value)) return <ShareBar cell={value} />;
       if (column.type === 'severity') {
         const severity = SeveritySchema.safeParse(value);
         return severity.success ? <StatusTag {...SEVERITY_TAG[severity.data]} /> : null;

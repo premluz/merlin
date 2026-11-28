@@ -1,0 +1,743 @@
+{
+  "id": "portfolio-review",
+  "title": "Portfolio Review — Where the Value Came From",
+  "intents": [
+    "where did my portfolio value come from",
+    "portfolio review",
+    "review my portfolio",
+    "how is my portfolio doing",
+    "portfolio value breakdown",
+    "what is my portfolio made of",
+    "portfolio allocation",
+    "my portfolio"
+  ],
+  "thinking": [
+    {
+      "id": "plan",
+      "kind": "plan",
+      "label": "Scoping the review to the sample brokerage and exchange accounts",
+      "durationMs": 800
+    },
+    {
+      "id": "search",
+      "kind": "search",
+      "label": "Reading positions, trades and cash movements from PortfolioAtlas",
+      "sources": [
+        {
+          "name": "PortfolioAtlas",
+          "ref": "sample-portfolio-ledger"
+        }
+      ],
+      "durationMs": 1300
+    },
+    {
+      "id": "retrieve",
+      "kind": "retrieve",
+      "label": "Pulling current prices for all 12 holdings from MarketTape",
+      "sources": [
+        {
+          "name": "MarketTape",
+          "ref": "sample-portfolio-prices"
+        }
+      ],
+      "durationMs": 1100
+    },
+    {
+      "id": "correlate",
+      "kind": "correlate",
+      "label": "Replaying 11 trades against the reported positions to confirm the ledger is complete",
+      "detail": "Every stock position matches; the exchange account has no ledger.",
+      "durationMs": 1500
+    },
+    {
+      "id": "synthesize",
+      "kind": "synthesize",
+      "label": "Separating what was paid in from what the market, income and costs added",
+      "confidence": 0.84,
+      "durationMs": 1600
+    },
+    {
+      "id": "verify",
+      "kind": "verify",
+      "label": "Checking that deposits plus every change equals today's value",
+      "confidence": 0.93,
+      "durationMs": 900
+    }
+  ],
+  "data": {
+    "bridge": {
+      "kind": "series",
+      "series": [
+        {
+          "id": "bridge",
+          "label": "Value",
+          "points": [
+            {
+              "x": "Net deposits",
+              "y": 53500
+            },
+            {
+              "x": "Market gain",
+              "y": 4897.15
+            },
+            {
+              "x": "Dividends & interest",
+              "y": 234.22
+            },
+            {
+              "x": "Fees & taxes",
+              "y": -47.67
+            },
+            {
+              "x": "Value today",
+              "y": 58583.7
+            }
+          ]
+        }
+      ]
+    },
+    "allocation": {
+      "kind": "table",
+      "columns": [
+        {
+          "key": "class",
+          "label": "Class",
+          "type": "string"
+        },
+        {
+          "key": "sector",
+          "label": "Sector",
+          "type": "string"
+        },
+        {
+          "key": "holding",
+          "label": "Holding",
+          "type": "string"
+        },
+        {
+          "key": "value",
+          "label": "Value",
+          "type": "number"
+        }
+      ],
+      "rows": [
+        {
+          "class": "Stocks",
+          "sector": "Technology",
+          "holding": "MSFT",
+          "value": 10248
+        },
+        {
+          "class": "Stocks",
+          "sector": "Technology",
+          "holding": "AAPL",
+          "value": 8044.5
+        },
+        {
+          "class": "Stocks",
+          "sector": "Technology",
+          "holding": "NVDA",
+          "value": 4282.5
+        },
+        {
+          "class": "Stocks",
+          "sector": "Financials",
+          "holding": "JPM",
+          "value": 4526.25
+        },
+        {
+          "class": "Stocks",
+          "sector": "Consumer Staples",
+          "holding": "COST",
+          "value": 4050.4
+        },
+        {
+          "class": "Stocks",
+          "sector": "Health Care",
+          "holding": "LLY",
+          "value": 3931
+        },
+        {
+          "class": "Stocks",
+          "sector": "Energy",
+          "holding": "XOM",
+          "value": 3567
+        },
+        {
+          "class": "Stocks",
+          "sector": "Consumer Discretionary",
+          "holding": "AMZN",
+          "value": 4896
+        },
+        {
+          "class": "Stocks",
+          "sector": "Communication Services",
+          "holding": "GOOGL",
+          "value": 8740.5
+        },
+        {
+          "class": "Crypto",
+          "sector": "Crypto",
+          "holding": "BTC",
+          "value": 20461.7
+        },
+        {
+          "class": "Crypto",
+          "sector": "Crypto",
+          "holding": "ETH",
+          "value": 6736.13
+        },
+        {
+          "class": "Crypto",
+          "sector": "Crypto",
+          "holding": "SOL",
+          "value": 4413.6
+        },
+        {
+          "class": "Cash",
+          "sector": "Cash",
+          "holding": "USD",
+          "value": 6297.55
+        }
+      ]
+    },
+    "top": {
+      "kind": "table",
+      "columns": [
+        {
+          "key": "asset",
+          "label": "Asset",
+          "type": "entity"
+        },
+        {
+          "key": "weight",
+          "label": "Weight",
+          "type": "share"
+        },
+        {
+          "key": "value",
+          "label": "Market value",
+          "type": "number"
+        },
+        {
+          "key": "day",
+          "label": "24h",
+          "type": "change"
+        },
+        {
+          "key": "trend",
+          "label": "Trend",
+          "type": "sparkline"
+        }
+      ],
+      "rows": [
+        {
+          "asset": "BTC · Bitcoin",
+          "weight": {
+            "value": 0.22686036877734672,
+            "label": "22.7%"
+          },
+          "value": "$20,461.70",
+          "day": {
+            "value": -6.02,
+            "label": "-6.02%"
+          },
+          "trend": [
+            {
+              "x": "2026-11-14T21:00:00Z",
+              "y": 64527.5938
+            },
+            {
+              "x": "2026-11-15T21:00:00Z",
+              "y": 63262.2428
+            },
+            {
+              "x": "2026-11-16T21:00:00Z",
+              "y": 62842.6185
+            },
+            {
+              "x": "2026-11-17T21:00:00Z",
+              "y": 61409.0612
+            },
+            {
+              "x": "2026-11-18T21:00:00Z",
+              "y": 60233.5421
+            },
+            {
+              "x": "2026-11-19T21:00:00Z",
+              "y": 59811.4168
+            },
+            {
+              "x": "2026-11-20T21:00:00Z",
+              "y": 58462
+            }
+          ]
+        },
+        {
+          "asset": "MSFT · Microsoft Corporation",
+          "weight": {
+            "value": 0.11362032769663565,
+            "label": "11.4%"
+          },
+          "value": "$10,248.00",
+          "day": {
+            "value": 0.62,
+            "label": "+0.62%"
+          },
+          "trend": [
+            {
+              "x": "2026-11-14T21:00:00Z",
+              "y": 501.8609
+            },
+            {
+              "x": "2026-11-15T21:00:00Z",
+              "y": 506.4838
+            },
+            {
+              "x": "2026-11-16T21:00:00Z",
+              "y": 502.9673
+            },
+            {
+              "x": "2026-11-17T21:00:00Z",
+              "y": 506.694
+            },
+            {
+              "x": "2026-11-18T21:00:00Z",
+              "y": 511.7343
+            },
+            {
+              "x": "2026-11-19T21:00:00Z",
+              "y": 508.205
+            },
+            {
+              "x": "2026-11-20T21:00:00Z",
+              "y": 512.4
+            }
+          ]
+        },
+        {
+          "asset": "GOOGL · Alphabet Inc.",
+          "weight": {
+            "value": 0.09690656462065221,
+            "label": "9.7%"
+          },
+          "value": "$8,740.50",
+          "day": {
+            "value": 0.36,
+            "label": "+0.36%"
+          },
+          "trend": [
+            {
+              "x": "2026-11-14T21:00:00Z",
+              "y": 288.18
+            },
+            {
+              "x": "2026-11-15T21:00:00Z",
+              "y": 290.2733
+            },
+            {
+              "x": "2026-11-16T21:00:00Z",
+              "y": 289.1191
+            },
+            {
+              "x": "2026-11-17T21:00:00Z",
+              "y": 288.3188
+            },
+            {
+              "x": "2026-11-18T21:00:00Z",
+              "y": 291.8711
+            },
+            {
+              "x": "2026-11-19T21:00:00Z",
+              "y": 290.6748
+            },
+            {
+              "x": "2026-11-20T21:00:00Z",
+              "y": 291.35
+            }
+          ]
+        },
+        {
+          "asset": "AAPL · Apple Inc.",
+          "weight": {
+            "value": 0.08918996156865587,
+            "label": "8.9%"
+          },
+          "value": "$8,044.50",
+          "day": {
+            "value": -0.41,
+            "label": "-0.41%"
+          },
+          "trend": [
+            {
+              "x": "2026-11-14T21:00:00Z",
+              "y": 264.7088
+            },
+            {
+              "x": "2026-11-15T21:00:00Z",
+              "y": 263.9959
+            },
+            {
+              "x": "2026-11-16T21:00:00Z",
+              "y": 267.3394
+            },
+            {
+              "x": "2026-11-17T21:00:00Z",
+              "y": 266.2178
+            },
+            {
+              "x": "2026-11-18T21:00:00Z",
+              "y": 265.733
+            },
+            {
+              "x": "2026-11-19T21:00:00Z",
+              "y": 269.0703
+            },
+            {
+              "x": "2026-11-20T21:00:00Z",
+              "y": 268.15
+            }
+          ]
+        },
+        {
+          "asset": "ETH · Ethereum",
+          "weight": {
+            "value": 0.07468394523482463,
+            "label": "7.5%"
+          },
+          "value": "$6,736.13",
+          "day": {
+            "value": -9.02,
+            "label": "-9.02%"
+          },
+          "trend": [
+            {
+              "x": "2026-11-14T21:00:00Z",
+              "y": 1867.1013
+            },
+            {
+              "x": "2026-11-15T21:00:00Z",
+              "y": 1830.7942
+            },
+            {
+              "x": "2026-11-16T21:00:00Z",
+              "y": 1780.6547
+            },
+            {
+              "x": "2026-11-17T21:00:00Z",
+              "y": 1726.581
+            },
+            {
+              "x": "2026-11-18T21:00:00Z",
+              "y": 1699.2623
+            },
+            {
+              "x": "2026-11-19T21:00:00Z",
+              "y": 1648.8636
+            },
+            {
+              "x": "2026-11-20T21:00:00Z",
+              "y": 1603.84
+            }
+          ]
+        },
+        {
+          "asset": "AMZN · Amazon.com, Inc.",
+          "weight": {
+            "value": 0.054282311124387986,
+            "label": "5.4%"
+          },
+          "value": "$4,896.00",
+          "day": {
+            "value": 0.93,
+            "label": "+0.93%"
+          },
+          "trend": [
+            {
+              "x": "2026-11-14T21:00:00Z",
+              "y": 238.1323
+            },
+            {
+              "x": "2026-11-15T21:00:00Z",
+              "y": 237.9466
+            },
+            {
+              "x": "2026-11-16T21:00:00Z",
+              "y": 240.4147
+            },
+            {
+              "x": "2026-11-17T21:00:00Z",
+              "y": 242.7028
+            },
+            {
+              "x": "2026-11-18T21:00:00Z",
+              "y": 241.269
+            },
+            {
+              "x": "2026-11-19T21:00:00Z",
+              "y": 243.7732
+            },
+            {
+              "x": "2026-11-20T21:00:00Z",
+              "y": 244.8
+            }
+          ]
+        },
+        {
+          "asset": "JPM · JPMorgan Chase & Co.",
+          "weight": {
+            "value": 0.050182865753014935,
+            "label": "5.0%"
+          },
+          "value": "$4,526.25",
+          "day": {
+            "value": 0.27,
+            "label": "+0.27%"
+          },
+          "trend": [
+            {
+              "x": "2026-11-14T21:00:00Z",
+              "y": 304.1835
+            },
+            {
+              "x": "2026-11-15T21:00:00Z",
+              "y": 304.833
+            },
+            {
+              "x": "2026-11-16T21:00:00Z",
+              "y": 304.1097
+            },
+            {
+              "x": "2026-11-17T21:00:00Z",
+              "y": 301.1671
+            },
+            {
+              "x": "2026-11-18T21:00:00Z",
+              "y": 303.6409
+            },
+            {
+              "x": "2026-11-19T21:00:00Z",
+              "y": 302.865
+            },
+            {
+              "x": "2026-11-20T21:00:00Z",
+              "y": 301.75
+            }
+          ]
+        },
+        {
+          "asset": "SOL · Solana",
+          "weight": {
+            "value": 0.048933906940073296,
+            "label": "4.9%"
+          },
+          "value": "$4,413.60",
+          "day": {
+            "value": 0.21,
+            "label": "+0.21%"
+          },
+          "trend": [
+            {
+              "x": "2026-11-14T21:00:00Z",
+              "y": 77.6769
+            },
+            {
+              "x": "2026-11-15T21:00:00Z",
+              "y": 77.4203
+            },
+            {
+              "x": "2026-11-16T21:00:00Z",
+              "y": 76.1753
+            },
+            {
+              "x": "2026-11-17T21:00:00Z",
+              "y": 75.3195
+            },
+            {
+              "x": "2026-11-18T21:00:00Z",
+              "y": 75.3635
+            },
+            {
+              "x": "2026-11-19T21:00:00Z",
+              "y": 74.1097
+            },
+            {
+              "x": "2026-11-20T21:00:00Z",
+              "y": 73.56
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "layout": {
+    "id": "root",
+    "type": "scene-grid",
+    "children": [
+      {
+        "id": "portfolio-review-summary",
+        "type": "scene-summary",
+        "props": {
+          "recommendation": "The brokerage account is worth $58,583.70 against $53,500.00 paid in. The market added $4,897.15 of that, dividends and interest $234.22, and fees and taxes took $47.67. Across both accounts, Bitcoin is the largest single holding at 22.7% and fell 6.02% today, which is most of the day's $1,805.90 drop.",
+          "investigationSummary": "Twelve holdings across two accounts, valued at $90,195.13 including $6.3K cash.",
+          "confidence": 0.84,
+          "confidenceLabel": "Review confidence",
+          "sourceRefs": [
+            "PortfolioAtlas",
+            "MarketTape"
+          ],
+          "caveat": "The value bridge covers the brokerage account only: the exchange file lists positions without trades, so its deposits and gains cannot be separated. Prices are illustrative sample figures, not market data."
+        },
+        "reveal": 1
+      },
+      {
+        "id": "headline-panel",
+        "type": "panel",
+        "props": {
+          "title": "Overview"
+        },
+        "children": [
+          {
+            "id": "headline",
+            "type": "metric-grid",
+            "children": [
+              {
+                "id": "m-value",
+                "type": "metric",
+                "props": {
+                  "label": "Portfolio value",
+                  "value": "$90,195.13",
+                  "detail": "Includes $6.3K cash"
+                },
+                "reveal": 4
+              },
+              {
+                "id": "m-day",
+                "type": "metric",
+                "props": {
+                  "label": "Day change",
+                  "value": "-$1,805.90",
+                  "detail": "-2.11%",
+                  "tone": "down"
+                },
+                "reveal": 5
+              },
+              {
+                "id": "m-gain",
+                "type": "metric",
+                "props": {
+                  "label": "Unrealised gain",
+                  "value": "+$2,716.10",
+                  "detail": "+3.35% on cost",
+                  "tone": "up"
+                },
+                "reveal": 6
+              },
+              {
+                "id": "m-realised",
+                "type": "metric",
+                "props": {
+                  "label": "Realised gain",
+                  "value": "+$785.48",
+                  "detail": "As reported by the broker",
+                  "tone": "up"
+                },
+                "reveal": 7
+              }
+            ],
+            "reveal": 3
+          }
+        ],
+        "reveal": 2
+      },
+      {
+        "id": "row-value",
+        "type": "scene-grid",
+        "props": {
+          "columns": 5,
+          "spans": [
+            3,
+            2
+          ]
+        },
+        "children": [
+          {
+            "id": "bridge-panel",
+            "type": "panel",
+            "props": {
+              "title": "Where today’s value came from",
+              "source": "Sample brokerage (IBKR Flex) · since Jan 2026"
+            },
+            "children": [
+              {
+                "id": "bridge",
+                "type": "value-bridge",
+                "props": {
+                  "valuePrefix": "$"
+                },
+                "bind": {
+                  "data": "bridge"
+                },
+                "reveal": 10
+              }
+            ],
+            "reveal": 9
+          },
+          {
+            "id": "allocation-panel",
+            "type": "panel",
+            "props": {
+              "title": "Allocation",
+              "source": "Class, then sector, then holding"
+            },
+            "children": [
+              {
+                "id": "allocation",
+                "type": "allocation-sunburst",
+                "props": {
+                  "levelColumns": [
+                    "class",
+                    "sector",
+                    "holding"
+                  ],
+                  "valueColumn": "value",
+                  "valuePrefix": "$",
+                  "centerLabel": "Portfolio"
+                },
+                "bind": {
+                  "data": "allocation"
+                },
+                "reveal": 12
+              }
+            ],
+            "reveal": 11
+          }
+        ],
+        "reveal": 8
+      },
+      {
+        "id": "top-panel",
+        "type": "panel",
+        "props": {
+          "title": "Largest holdings",
+          "source": "By market value"
+        },
+        "children": [
+          {
+            "id": "top",
+            "type": "data-table",
+            "props": {
+              "hasCount": false
+            },
+            "bind": {
+              "data": "top"
+            },
+            "reveal": 14
+          }
+        ],
+        "reveal": 13
+      }
+    ],
+    "reveal": 0
+  }
+}

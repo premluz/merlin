@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import type { LiveAssetSummary } from "../../contracts/liveData";
+import type { FxRates, LiveAssetSummary } from "../../contracts/liveData";
 import { loading, ready, type RemoteData } from "../../contracts/remoteData";
 import type { ImportedPosition } from "../holdingsImport/types";
-import { fetchLiveAssets } from "./liveDataClient";
+import { fetchFxRates, fetchLiveAssets } from "./liveDataClient";
 import { LIVE_DISCOVER_LIMIT, LIVE_EQUITY_LIMIT } from "./liveMarketAssets";
 import { createRemoteCache } from "./remoteCache";
 import { useRemoteData } from "./useRemoteData";
@@ -11,7 +11,14 @@ import { useRemoteData } from "./useRemoteData";
 // Discover screener hard-codes the same currency for its live rows.
 export const LIVE_QUOTE_CURRENCY = "USD";
 
-export interface HoldingMatch { assetId: string; name: string; price: number; changePct: number | null }
+export interface HoldingMatch {
+  assetId: string;
+  name: string;
+  price: number;
+  changePct: number | null;
+  /** Recent price points, oldest first, as the list endpoint returned them. */
+  trend: { x: string; y: number }[];
+}
 
 export interface ValuedHolding {
   position: ImportedPosition;
@@ -20,8 +27,10 @@ export interface ValuedHolding {
   costValue: number | null;
   gain: number | null;
   gainPct: number | null;
-  /** True when the broker's currency differs from the live quote currency; values are NOT converted. */
+  /** True when the cost is in another currency and no rate was available, so cost and gain are not comparable. */
   currencyMismatch: boolean;
+  /** Set when the cost was converted to dollars: the broker's own currency code. */
+  convertedFrom?: string;
 }
 
 export interface HoldingsSummary {
@@ -52,31 +61,40 @@ function findAsset(position: ImportedPosition, assets: readonly LiveAssetSummary
   return null;
 }
 
-function costOf(position: ImportedPosition): number | null {
-  return position.costBasis === undefined ? null : position.costBasis * position.quantity;
-}
-
-function isMismatch(position: ImportedPosition): boolean {
+function isForeign(position: ImportedPosition): boolean {
   return position.currency !== undefined && position.currency.toUpperCase() !== LIVE_QUOTE_CURRENCY;
 }
 
-export function valueHolding(position: ImportedPosition, assets: readonly LiveAssetSummary[]): ValuedHolding {
-  const asset = findAsset(position, assets);
-  const costValue = costOf(position);
-  const currencyMismatch = isMismatch(position);
-  if (asset === null) return { position, match: null, marketValue: null, costValue, gain: null, gainPct: null, currencyMismatch };
-  const marketValue = asset.price * position.quantity;
-  // A cost in another currency cannot be subtracted from a dollar value.
-  const gain = costValue === null || currencyMismatch ? null : marketValue - costValue;
-  // A short's cost is negative (negative quantity); dividing by its magnitude
-  // keeps a profitable short's percentage positive, like its gain.
-  const gainPct = gain === null || costValue === null || costValue === 0 ? null : (gain / Math.abs(costValue)) * 100;
-  const match = { assetId: asset.id, name: asset.name, price: asset.price, changePct: asset.changePct24h ?? null };
-  return { position, match, marketValue, costValue, gain, gainPct, currencyMismatch };
+// Cost in dollars. A cost in another currency is converted at today's
+// reference rate when one is known; with no rate it stays in its own
+// currency and is flagged, never treated as dollars.
+function costOf(position: ImportedPosition, fx: FxRates | undefined): { costValue: number | null; currencyMismatch: boolean; convertedFrom?: string } {
+  if (position.costBasis === undefined) return { costValue: null, currencyMismatch: isForeign(position) };
+  const cost = position.costBasis * position.quantity;
+  if (!isForeign(position)) return { costValue: cost, currencyMismatch: false };
+  const currency = (position.currency ?? "").toUpperCase();
+  const usdPer = fx?.usdPer[currency];
+  if (usdPer === undefined) return { costValue: cost, currencyMismatch: true };
+  return { costValue: cost * usdPer, currencyMismatch: false, convertedFrom: currency };
 }
 
-export function valueHoldings(positions: ImportedPosition[], assets: readonly LiveAssetSummary[]): ValuedHolding[] {
-  return positions.map((position) => valueHolding(position, assets));
+export function valueHolding(position: ImportedPosition, assets: readonly LiveAssetSummary[], fx?: FxRates): ValuedHolding {
+  const asset = findAsset(position, assets);
+  const cost = costOf(position, fx);
+  if (asset === null) return { position, match: null, marketValue: null, gain: null, gainPct: null, ...cost };
+  const marketValue = asset.price * position.quantity;
+  // A cost still in another currency cannot be subtracted from a dollar value.
+  const gain = cost.costValue === null || cost.currencyMismatch ? null : marketValue - cost.costValue;
+  // A short's cost is negative (negative quantity); dividing by its magnitude
+  // keeps a profitable short's percentage positive, like its gain.
+  const gainPct = gain === null || cost.costValue === null || cost.costValue === 0 ? null : (gain / Math.abs(cost.costValue)) * 100;
+  const trend = asset.sparkline.map((point) => ({ x: point.t, y: point.price }));
+  const match = { assetId: asset.id, name: asset.name, price: asset.price, changePct: asset.changePct24h ?? null, trend };
+  return { position, match, marketValue, gain, gainPct, ...cost };
+}
+
+export function valueHoldings(positions: readonly ImportedPosition[], assets: readonly LiveAssetSummary[], fx?: FxRates): ValuedHolding[] {
+  return positions.map((position) => valueHolding(position, assets, fx));
 }
 
 // Totals cover priced rows only; cost and gain only rows that have both, so a
@@ -99,6 +117,8 @@ export function summarizeHoldings(holdings: ValuedHolding[]): HoldingsSummary {
 
 const PRICES_KEY = `holdings-prices:${LIVE_EQUITY_LIMIT}:${LIVE_DISCOVER_LIMIT}`;
 const pricesCache = createRemoteCache<LiveAssetSummary[]>();
+const FX_KEY = "holdings-fx";
+const fxCache = createRemoteCache<FxRates>();
 
 // A half-priced portfolio would silently understate totals, so either list
 // failing fails the whole fetch. Null (aborted) from either aborts both.
@@ -126,10 +146,15 @@ export interface LiveHoldings {
 // symbol, quantity or cost ever reaches the gateway; valuation happens here.
 export function useLiveHoldings(positions: ImportedPosition[]): LiveHoldings {
   const { remote: prices, retry } = useRemoteData(positions.length === 0 ? null : PRICES_KEY, fetchHoldingPrices, pricesCache);
+  // Rates are public and fetched only when a position needs one. Without
+  // them a foreign cost simply stays unconverted and flagged, as before.
+  const needsFx = positions.some((position) => position.currency !== undefined && position.currency.toUpperCase() !== LIVE_QUOTE_CURRENCY);
+  const { remote: fx } = useRemoteData(needsFx ? FX_KEY : null, fetchFxRates, fxCache);
   return useMemo(() => {
+    const rates = fx.status === "ready" ? fx.data : undefined;
     const remote: RemoteData<ValuedHolding[]> = prices.status === "ready"
-      ? { ...prices, data: valueHoldings(positions, prices.data) }
+      ? { ...prices, data: valueHoldings(positions, prices.data, rates) }
       : prices.status === "loading" ? loading() : prices;
     return { status: remote.status, remote, holdings: remote.status === "ready" ? remote.data : [], retry };
-  }, [prices, positions, retry]);
+  }, [prices, fx, positions, retry]);
 }

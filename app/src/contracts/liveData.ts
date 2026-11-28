@@ -86,3 +86,24 @@ export const LiveFundamentalsSchema = z.object({
   epsGrowthPct: z.number().optional(), // TTM year-over-year, when Finnhub provides it
 });
 export type LiveFundamentals = z.infer<typeof LiveFundamentalsSchema>;
+
+// Daily reference FX rates (Phase 32), restated on a US-dollar base because
+// every live price is quoted in dollars: `usdPer[code]` is what one unit of
+// that currency is worth in dollars on `date`.
+export const FxRatesSchema = z.object({
+  date: z.iso.date(),
+  usdPer: z.record(z.string().length(3), z.number().positive()),
+});
+export type FxRates = z.infer<typeof FxRatesSchema>;
+
+// The next scheduled earnings report of each covered equity (Phase 33): a
+// public list for the whole universe, so asking for it says nothing about
+// what a visitor holds. Tickers with no date in the lookahead are absent.
+export const EarningsEventSchema = z.object({
+  id: z.string().min(1),
+  symbol: z.string().min(1),
+  date: z.iso.date(),
+  time: z.string().min(1).optional(),
+  epsEstimate: z.number().optional(),
+});
+export type EarningsEvent = z.infer<typeof EarningsEventSchema>;

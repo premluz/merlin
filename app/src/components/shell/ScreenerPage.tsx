@@ -7,6 +7,7 @@ import {
   getScreenerAssets,
   type ScreenerCriteria,
 } from '../../engine/screener';
+import { categoryCounts } from '../../engine/screenerFilters';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { PageShell } from './PageShell';
 import { PageSection } from './PageSection';
@@ -20,6 +21,8 @@ const allAssets = getScreenerAssets();
 const categories = categoriesIn(allAssets);
 const jurisdictions = availableJurisdictions(allAssets);
 const riskCoverage = allAssets.filter((row) => row.riskScore !== undefined).length;
+const TRACKED_ONLY_NOTE = `Only the ${riskCoverage} tracked issuers have one.`;
+const NOTES = { yield: 'Only assets with a yield match.', marketCap: 'Only assets with a market cap match.', risk: TRACKED_ONLY_NOTE, jurisdiction: TRACKED_ONLY_NOTE };
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
@@ -46,7 +49,7 @@ export function isCriteria(value: unknown): value is ScreenerCriteria {
 // persist in pageUiState so coming back from an asset's detail page keeps the
 // screen. A row without a value for an active criterion never matches it —
 // risk score and jurisdiction exist only for the tracked issuers, and none
-// is invented for the rest; the note under the controls says so.
+// is invented for the rest; each filter's popover says so.
 export function ScreenerPage() {
   const storedCriteria = usePageStore((state) => state.pageUiState[SCREENER_UI_KEY]?.criteria);
   const setPageUiState = usePageStore((state) => state.setPageUiState);
@@ -55,6 +58,7 @@ export function ScreenerPage() {
   const update = (patch: Partial<ScreenerCriteria>) => setPageUiState(SCREENER_UI_KEY, { criteria: { ...criteria, ...patch } });
 
   const results = useMemo(() => applyCriteria(allAssets, criteria), [criteria]);
+  const counts = useMemo(() => categoryCounts(allAssets, criteria), [criteria]);
 
   return (
     <PageShell title="Screener" scrollRestoreKey={SCREENER_UI_KEY}>
@@ -63,8 +67,9 @@ export function ScreenerPage() {
         onChange={update}
         categories={categories}
         jurisdictions={jurisdictions}
+        counts={counts}
+        notes={NOTES}
         unsourcedNote={null}
-        note={`Yield and market cap apply wherever the asset has one. Risk score and jurisdiction are authored for the ${riskCoverage} tracked issuers only — assets without one don't match those filters.`}
       />
       <PageSection title="Results" source={`${results.length} of ${allAssets.length} assets`}>
         <ScreenerTable rows={results} onOpenDetail={openEntityDetail} />

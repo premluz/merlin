@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LiveAssetSummarySchema, LiveFundamentalsSchema, LiveNewsItemSchema, type LiveAssetSummary, type LiveFundamentals, type LiveNewsItem } from "../../contracts/liveData";
+import { EarningsEventSchema, FxRatesSchema, LiveAssetSummarySchema, LiveFundamentalsSchema, LiveNewsItemSchema, type EarningsEvent, type FxRates, type LiveAssetSummary, type LiveFundamentals, type LiveNewsItem } from "../../contracts/liveData";
 import { failed, ready, type RemoteData } from "../../contracts/remoteData";
 import { AssetSynthesisSchema, type AssetSynthesis, type SynthesisProvider } from "../../contracts/synthesis";
 import { TradableAssetSchema, type AssetClass, type TradableAsset } from "../../contracts/tradableAsset";
@@ -61,6 +61,20 @@ export function fetchLiveNews(path: string, signal: AbortSignal): Promise<Remote
 
 export function fetchLiveFundamentals(signal: AbortSignal): Promise<RemoteData<LiveFundamentals[]> | null> {
   return fetchGateway("/fundamentals?class=equity", z.array(LiveFundamentalsSchema), signal, NO_FUNDAMENTALS_REASON);
+}
+
+const NO_FX_REASON = "The gateway returned no exchange rates.";
+
+/** Public reference rates; the request carries no currency, so it says nothing about what is held. */
+export function fetchFxRates(signal: AbortSignal): Promise<RemoteData<FxRates> | null> {
+  return fetchGateway("/fx", FxRatesSchema, signal, NO_FX_REASON);
+}
+
+const NO_EARNINGS_REASON = "No upcoming earnings reports are scheduled.";
+
+/** The whole universe's next reports: a public list, filtered to held symbols in the browser. */
+export function fetchEarningsCalendar(signal: AbortSignal): Promise<RemoteData<EarningsEvent[]> | null> {
+  return fetchGateway("/earnings-calendar", z.array(EarningsEventSchema), signal, NO_EARNINGS_REASON);
 }
 
 export function fetchMarketNews(signal: AbortSignal): Promise<RemoteData<LiveNewsItem[]> | null> {

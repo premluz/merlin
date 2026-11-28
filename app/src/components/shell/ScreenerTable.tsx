@@ -34,6 +34,14 @@ function toRow({ asset, ticker, currency, sector, exchange, equity, live, market
   };
 }
 
+// Columns that exist for some asset classes only. One that is empty for every
+// row on screen is dropped, so a single-category screen is not mostly dashes.
+const OPTIONAL_COLUMNS = new Set(['yield', 'riskScore', 'fy1Growth', 'earningsDate', 'ebitda', 'pe', 'evSales', 'marketCap', 'avgVolume', 'exchange']);
+
+function hasValues(rows: ScreenerRow[], key: string): boolean {
+  return !OPTIONAL_COLUMNS.has(key) || rows.some((row) => row[key] !== undefined);
+}
+
 // Empty values sort last in either direction, so a column of mostly-empty
 // cells (fundamentals exist for equities only) doesn't bury the real ones.
 function compare(a: unknown, b: unknown, direction: 'asc' | 'desc'): number {
@@ -66,7 +74,7 @@ export function ScreenerTable({ rows, onOpenDetail }: ScreenerTableProps) {
       setDirection('asc');
     }
   };
-  const columns = buildScreenerColumns(onOpenDetail, buildSortableHeader(sortKey, direction, onHeaderClick));
+  const columns = buildScreenerColumns(onOpenDetail, buildSortableHeader(sortKey, direction, onHeaderClick)).filter((column) => hasValues(data, column.key));
 
   return (
     <div className={tableStyles.root}>

@@ -8,6 +8,7 @@ The rulings below are a digest, written to be shorter than the originals. If a d
 ## Current
 
 - Last logged work: 2026-11-12, chart/glow/consensus craft passes (direct orders, not numbered phases). Nothing mid-flight at the rebase.
+- Phases 31–33 (portfolio: ledger import, sample portfolio, generated overview scene, own-holdings answers, FX, income and earnings panels) closed 2026-11-27; session log in `archive/STATE-log-2026-11-27.md`. Phase 29 (Fly.io) is still open at its deploy step.
 - Phases 2–9 closed. Phases 10–21 are in `archive/PHASES.md`; their per-phase close status was **not** re-derived at the rebase — check the archive's session log before assuming a phase is open or closed.
 - Shell is v3 (pages architecture, Phase 8H): Artifacts is the only pane; nav is `pageStore` + `Sidebar`; `artifactStore` owns the stack.
 
@@ -17,6 +18,8 @@ The rulings below are a digest, written to be shorter than the originals. If a d
 - `--spec-alpha` (.14 dark / .22 light) and `--canvas-backdrop` placement/intensity are taste dials at defensible defaults, not architect-approved values (single-token changes).
 - `EntitiesPage.tsx` was 301 lines (over the 200 budget) as of the Phase 13/14 era; may have changed since. The new `lint:size` gate will report the true list.
 - `app/public/logos/` — `LOGO_FILES` needs a manual update when files are added/removed/renamed.
+
+- **Data plugs:** what is connected, what is built but not switched on (gateway restart, live browser check, Fly secrets) and what awaits a decision is kept in `data-sources.md` at the repo root.
 
 ## Standing rulings (digest)
 
@@ -46,6 +49,8 @@ The rulings below are a digest, written to be shorter than the originals. If a d
 - Routing law (Shell, `node-vocabulary.md`): investigations land in the artifact pane replacing in place; the transcript never closes.
 - Controls are disabled, not hidden, when they have nothing to act on (honest-controls principle).
 - The `workbenchStore` was folded into `artifactStore` at Phase 8H; consolidation was architect-ratified.
+- `scene-grid` takes scene-authored per-child `spans` (Prem's go-ahead, 2026-11-27; supersedes "spans are dashboard-layout's alone"). `dashboard-layout` spans stay in `config.ts`.
+- Portfolio privacy invariant: valuation, FX conversion and portfolio answers happen in the browser; the gateway is asked only for public lists (prices, fundamentals, FX), never a symbol, quantity, cost or the question.
 
 ## Pending approval
 (none open at rebase)
@@ -57,11 +62,11 @@ The rulings below are a digest, written to be shorter than the originals. If a d
 
 ## Session log
 (append below: date · scope · gate result · decisions · open items — keep each entry under ~10 lines; archive the log at each phase close)
-
-### 2026-11-26 (b) · review open items · gate green (visual reruns serial under load)
-- Metric: inline styles → `Metric.module.css` (rule-4 debt cleared); new optional `tone: up|down|neutral` prop + `Toned` story; Portfolio's Total gain / Gain on cost toned.
-- Portfolio: section gap restored (AsyncState's skeleton wrapper swallowed `.paneBody`'s gap → `LivePortfolioView.module.css`); mismatch footnote pluralised.
-- PDF suites warm pdf.js once in `beforeAll` (`warmPdfJs`, 30 s) — first-test load cost was the timeout cause.
-- Baselines added: metric toned, datatable change-column, live portfolio, import dialog ×2 (25 PNGs). Dialog stories wait on `role=dialog` — portal leaves `#storybook-root` invisible.
-- Open: BTC-size gains wrap in the portfolio Gain column (column share vs. nowrap is a taste call for Prem); LivePortfolioView imports `Metric`/`MetricGrid` from `nodes/` directly (rule 2 — pre-existing).
-- Learning: an `echo $?` after a pipe reports the last stage — `tsc -b --noEmit` actually errors (TS6310); use `tsc --noEmit -p tsconfig.json`.
+- 2026-11-28 Phase 36 (OPEN, awaiting Prem's review): Screener's Criteria panel is now a filter bar — category tabs with counts, then Yield / Risk / Market cap / Jurisdiction pills that open their control in an Astryx `Popover`; a set pill shows its value and a clear button. `ScreenerCriteriaPanel.tsx` rewritten in place (name kept, no file deleted); new `ScreenerFilterPill.tsx`, `ScreenerFilterControls.tsx`, `engine/screenerFilters.ts`. `ScreenerTable` drops optional columns empty for every row shown. Built inline, no agents (each slice was smaller than its brief).
+- Gate: `pnpm verify` exit 0, 449 of 449 visual (also the first clean full run since Phase 35's changes); app 373 unit green; `tsc -b` clean. Baselines regenerated for `shell-screenercriteriapanel--default` (5) and new `--filters-set` (5).
+- Open: category is now single-select (tabs) where it was multi-select; zero-count tabs are not dimmed; the Sector column repeats the category on a single-category tab; the live page's "P/E and average volume come from Finnhub, equities only" sentence was dropped with the note paragraph; the unsourced story has no visual baseline (as before). Phase 35 open items unchanged.
+- 2026-11-28 Chart frame review (Prem's order, no phase): every recharts axis chart now sizes its Y axis to its labels (`width="auto"`) on one shared margin (`components/nodes/chartFrame.ts`), replacing the fixed 60px gutter (160px in `contribution-bars`). Touched `chartCraft`, `BarSeries`, `ValueBridge`, `FinancialStatementChart`, `TimeSeries`, `ContributionBars`, `RiskReturnScatter`. Measured in Storybook: label gutter 0px, plot-to-edge 0px, no clipped tick on any chart story.
+- Gate: `pnpm verify` 447 of 449 — the two `shell.spec` two-utterance tests timed out under load and passed on a serial rerun; app 373 unit green; `tsc -b` clean. Baselines force-regenerated: 40 chart-node, plus renderer/shell/shellStories sets.
+- Open: `time-series` annotation labels are clipped at the top (8px) and, on the last point, at the right (13px; was 8px) — older defect, not fixed. Custom-SVG charts (`price-target-chart`, `earnings-surprise-dots`, `concentration-map`) and bleed `trend-chart` were not changed. Optical balance in real panes needs Prem's eye.
+- Learning: the visual suite passed 449/449 with every chart shifted ~35px — thin strokes stay under the 2% pixel tolerance, so a layout shift needs a measurement, not the diff.
+- 2026-11-28 Phase 36 review pass (Prem: dropdowns and optical balance): popover content no longer doubly padded (Astryx `Popover` already insets 12px); checkbox rows pulled onto the same left edge as the note; list popovers narrower than range popovers; range sliders carry end labels (`marks`); notes shortened, balanced, under a hairline; tab labels moved onto the page's left edge in line with the pills and the results card. Gate: `pnpm verify` exit 0, 449 of 449; app 373 unit green. Pills, radios, checkboxes and slider thumbs are stock Astryx — restyling them is a theme/token decision, not done.

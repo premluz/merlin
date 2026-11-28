@@ -1,0 +1,9 @@
+/* Fixed story widths: a measuring chart needs a stable box in the screenshot
+   pipeline (merlin-new-node skill, 2026-07-10). Stories only. */
+.chartFrame {
+  inline-size: 720px;
+}
+
+.ringFrame {
+  inline-size: 420px;
+}

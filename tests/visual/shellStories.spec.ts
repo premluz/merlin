@@ -13,11 +13,16 @@ const SHELL_STORIES = [
   'shell-livenewspanel--ready',
   'shell-livewatchlistview--ready',
   'shell-screenercriteriapanel--default',
+  'shell-screenercriteriapanel--filters-set',
   'shell-sectionnoticebanner--retryable',
   'shell-staledatabanner--default',
   'shell-synthesisview--ready',
   // 2026-11-26 review: the live portfolio.
   'shell-liveportfolioview--priced-unpriced-and-mismatch',
+  // Phase 31: the generated overview scene on the sample portfolio.
+  'shell-liveportfolioview--sample',
+  // Phase 34: the Risk view's limit gauges.
+  'shell-liveportfolioview--sample-risk',
 ] as const;
 
 // Dialogs render in a portal, leaving #storybook-root empty (never "visible"),
@@ -29,6 +34,14 @@ const DIALOG_STORIES = [
 
 const THEMES = ['default', 'ops-dark', 'glass', 'glass-light', 'safe-one'] as const;
 const GATEWAY = 'http://localhost:8787/**';
+// The portfolio stories mount a generated scene whose nodes are lazy chunks
+// behind one Suspense boundary, so the page is laid out before they arrive.
+// Under load a capture caught that gap (2026-11-27); these stories wait for
+// a node of the scene, which only exists once the whole scene has rendered.
+const SCENE_READY: ReadonlyMap<string, string> = new Map([
+  ['shell-liveportfolioview--sample', '[aria-label="Allocation breakdown"]'],
+  ['shell-liveportfolioview--sample-risk', '[role="img"][aria-label^="Crypto:"]'],
+]);
 
 for (const storyId of SHELL_STORIES) {
   for (const theme of THEMES) {
@@ -36,6 +49,8 @@ for (const storyId of SHELL_STORIES) {
       await page.route(GATEWAY, (route) => route.abort());
       await page.goto(`/iframe.html?id=${storyId}&globals=theme:${theme}`);
       await page.waitForSelector('#storybook-root');
+      const ready = SCENE_READY.get(storyId);
+      if (ready !== undefined) await page.locator(ready).waitFor();
       await expect(page).toHaveScreenshot(`${storyId}-${theme}.png`);
     });
   }

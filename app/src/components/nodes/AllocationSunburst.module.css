@@ -1,0 +1,70 @@
+.root {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.chart {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 260px;
+  aspect-ratio: 1 / 1;
+  justify-self: center;
+}
+
+/* Hue names the inner-ring segment; each ring further out is the same hue,
+   quieter, so a child always reads as part of its parent. */
+.ring1 {
+  fill-opacity: 1;
+}
+
+.ring2 {
+  fill-opacity: var(--viz-fill-fade);
+}
+
+.ring3 {
+  fill-opacity: var(--tint-strong);
+}
+
+.centerValue {
+  fill: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.centerLabel {
+  fill: var(--ink-secondary);
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--space-12);
+}
+
+.legendItem {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.legendLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.swatch {
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-2);
+  flex-shrink: 0;
+}
+
+.ringKey {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-12);
+}

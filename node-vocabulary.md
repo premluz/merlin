@@ -72,6 +72,11 @@ partial states, not just its happy one.
 
 **scene-grid** — answers nothing; it is the stage. Invisible when working: a grid
 container that spaces panels and carries the reveal order. If you notice it, it failed.
+Optional `spans` (Phase 32, Prem's go-ahead of 2026-11-27): index N is the Nth child's
+column span, authored in the scene; below 720px of its own width every child takes a
+full row. This SUPERSEDES the line in `dashboard-layout`'s entry that spans are that
+node's alone: what still separates the two is where layout is authored (scene JSON here,
+`config.ts` there).
 
 **panel** — "where does one thought end and the next begin?" The framing unit:
 title, optional source attribution, content slot. Hairline edge, no chrome. All
@@ -99,6 +104,8 @@ for every scene-JSON usage.
 **data-table** — "show me the evidence, row by row." The workhorse. Dense rows,
 column types respected (numerals right-aligned, tabular), status values may carry
 a status-tag inline. Comfortable at 8 rows; designed for 5–20, not paging.
+`share` column (Phase 31): a row's part of a whole, as a thin bar in the signal hue
+plus the figure; the bar is sized by the cell's own fraction, never by comparing rows.
 
 **time-series** — "how did it move?" Line chart, 1–3 series max, 90-day register.
 Axis labels quiet, the line is the message. No gradients, no area fills unless a
@@ -250,7 +257,9 @@ It's still the trust architecture made visible, and it must still look like
 an instrument, not a game HUD — the ring is drawn with the same restrained,
 tokens-only, d3-shape arc() math RingGauge's own instrument already uses
 (Phase 12), not a decorative dial. Appears beside conclusions, never decorating
-raw data (data isn't confident; the agent is).
+raw data (data isn't confident; the agent is). Phase 35 (2026-11-28): the
+ring is now the shared tick-arc dial (`TickArc`), with no limit marker —
+confidence has no ceiling to breach — and its own qualifier tones.
 
 ## Phase-adjacent — scene summary band (Scene summary band order, architect-ratified via STATE.md)
 
@@ -353,6 +362,40 @@ kind to reuse (logged in STATE.md). What IS genuinely carried over from
 `confidence-meter` is the instrument register itself — "must look like an
 instrument, not a game HUD" — applied here via the same restrained,
 single-hue, no-chrome treatment, not shared code.
+Phase 34 (2026-11-28): the Portfolio Risk view generates four of these —
+HHI, largest position, largest stock sector, crypto share — each against a
+limit the scene states in its panel source as Merlin's default, never the
+user's. Tone stays authored, but by one rule in `engine/portfolio/riskScene.ts`
+(`toneFor`: ok below 80% of the limit, warn to the limit, alert past it), so
+three gauges built from the same rule cannot disagree. The centred numeral is
+the share of the limit used (189% for crypto at 37.7% against 20%); the raw
+figure sits in the caption below it.
+Phase 35 (2026-11-28, Prem's go-ahead on the data-vis review — SUPERSEDES
+the "restrained ring/donut arc", the "arc clamps visually at a full ring" and
+the Phase 34 "centred numeral is the share of the limit" wording above): the
+gauge is a tick-arc dial that runs to twice the limit, with the limit marked
+half-way round, so a breach is drawn past the marker instead of reading as
+"full". The centre carries the real value and its limit (35.3%, limit 20%),
+not a percent-of-limit. An optional `parts` list (three at most, authored
+display strings) says what the reading is made of. The dial itself is the
+shared presentational `TickArc` (same standing as `AssetCardVisual`), also
+drawn by `confidence-meter` and `limit-summary`.
+
+**limit-summary** — node-addition test (merlin-new-node skill §0): What
+single question does it answer? "How does this stand against all its limits,
+at a glance?" Why can't an existing node answer it? `ring-gauge` is one value
+against one limit, and four of them are a page section, not a card;
+`metric-grid` shows the numbers with no headroom; `data-table`'s share bar
+has no limit mark. Why is prose insufficient? "1 of 4 limits exceeded" says
+how many, not which or by how much. A dial for the worst item (highest value
+over limit) beside one bullet row per item, each on the same twice-the-limit
+scale with a tick at the limit. Literal-prop node, facts register. The items
+are NEVER blended into one score: every row keeps its own value, limit and
+authored tone, and the headline is an authored count, not a computed rating.
+An optional `link` renders a control carrying `data-view-target` for a
+shell-level delegated listener (rule 7); scenes mounted where nothing listens
+must leave it out (honest-controls principle). First usage: the Risk card
+beside the Overview panel on the Portfolio page.
 
 **dashboard-layout** — answers nothing itself; it is a denser stage, same
 standing as `scene-grid` ("if you notice it, it failed"). Distinct from
@@ -787,6 +830,44 @@ placeholder image block per entry (no real image pipeline — same honest-
 placeholder posture as Data Sources' own public catalog). No schema
 change: still `TimelineEntry`, the image is a presentation-only
 placeholder, not authored data.
+
+## Phase 31 — Portfolio
+
+**value-bridge** — node-addition test (merlin-new-node skill §0), cited
+before any code: "How did the opening balance become the closing one?" Why
+can't an existing node answer it? `bar-series` and `time-series` plot
+independent values from a shared baseline, so a +$5K change beside a $53K
+balance is a stub, and nothing shows that the change starts where the last
+step ended. `contribution-bars` ranks independent drivers of one outcome;
+it has no opening or closing level and no running total. Why is prose
+insufficient? The claim is an addition ("deposits, plus what the market
+added, plus income, less costs, is today's value"), and a reader checks an
+addition by watching the level move, not by re-adding five figures. Reuses
+the series DataSet, one series: first point opening balance, last point
+closing balance, signed changes between, in authored order. The prop schema
+rejects a bridge that does not reconcile, so a chart that would lie about
+its own arithmetic is a FallbackNode. Balances are hatched and neutral (a
+level, not a movement); changes take the delta tones, the one place red and
+green are earned here (principle 8: change). When every level sits in the
+top half of the scale the axis starts above zero and the node says so in
+words, next to the legend. Facts register.
+
+**allocation-sunburst** — node-addition test, cited before any code: "How
+does the whole break down, and what sits inside each part?" Why can't an
+existing node answer it? `ring-chart` is one level, capped at six segments:
+it can say stocks are 58% but not which sectors or holdings make up that
+58%. `concentration-map` shows dominance among siblings on one level, with
+no nesting. Two ring-charts side by side lose the containment, which is the
+point. Why is prose insufficient? Containment and proportion at two or
+three levels at once is spatial; as text it is a nested list of
+percentages. Binds to a table DataSet, one row per leaf, one column per
+ring (inner first, at most three), same column-naming binding as
+`ring-chart`. Hue belongs to the inner-ring segment and every ring outward
+is that hue, quieter, so a child always reads as part of its parent. Each
+ring is sorted by value from twelve o'clock (d3-hierarchy partition, sorted
+first, per its own guidance). Legend carries the inner ring only: value and
+share. Encodes share, never performance, so no delta tones (same rule as
+`concentration-map`). Facts register.
 
 ## Shell (Phase 5 — frame components, NOT registry nodes; intent only, design at
 Phase 5; v2 model — Phase 8B WO-2/WO-3, architect-ratified via STATE.md;

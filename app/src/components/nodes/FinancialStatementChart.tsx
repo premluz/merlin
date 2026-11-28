@@ -3,6 +3,7 @@ import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, 
 import { Text } from '@astryxdesign/core/Text';
 import type { FinancialStatementChartProps } from '../../contracts/props/financial-statement-chart';
 import { TabularTick } from './chartCraft';
+import { CHART_MARGIN, Y_AXIS_WIDTH } from './chartFrame';
 import { CappedBar } from './barShape';
 import { BarFillGradient } from './softAreaFill';
 import { formatRevenue } from './earningsMath';
@@ -74,7 +75,7 @@ export function FinancialStatementChart({ title, subtitle, periods, bars, line, 
         )}
       </div>
       <ResponsiveContainer width="100%" height={CHART_HEIGHT} {...(settleIn ? { className: `${revealStyles.seriesScope} ${revealStyles.barScope}` } : {})}>
-        <ComposedChart data={rows}>
+        <ComposedChart data={rows} margin={CHART_MARGIN}>
           <defs>
             {bars.map((bar, index) => (
               <BarFillGradient key={bar.label} id={`${gradientId}-${index}`} color={BAR_COLORS[index] ?? OVERFLOW_BAR_COLOR} />
@@ -82,15 +83,16 @@ export function FinancialStatementChart({ title, subtitle, periods, bars, line, 
           </defs>
           <CartesianGrid stroke="var(--edge)" strokeDasharray="4 4" vertical={false} />
           <XAxis dataKey="period" tickLine={false} axisLine={false} tick={<TabularTick textAnchor="middle" dx={0} dy={14} />} />
-          <YAxis yAxisId="amount" tickLine={false} axisLine={false} tickFormatter={(value) => formatAmount(Number(value))} tick={<TabularTick textAnchor="end" dx={-4} dy={4} />} />
+          <YAxis yAxisId="amount" width={Y_AXIS_WIDTH} tickLine={false} axisLine={false} tickFormatter={(value) => formatAmount(Number(value))} tick={<TabularTick textAnchor="end" dx={0} dy={4} />} />
           {line && (
             <YAxis
               yAxisId="ratio"
               orientation="right"
+              width={Y_AXIS_WIDTH}
               tickLine={false}
               axisLine={false}
               tickFormatter={(value) => formatPercent(Number(value))}
-              tick={<TabularTick textAnchor="start" dx={4} dy={4} />}
+              tick={<TabularTick textAnchor="start" dx={0} dy={4} />}
             />
           )}
           <Tooltip content={FinancialTooltip} cursor={{ fill: 'var(--surface-hover)' }} />

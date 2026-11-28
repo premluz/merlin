@@ -111,3 +111,28 @@ describe("/data/market-news", () => {
     expect(r.body).not.toContain(SECRET);
   });
 });
+
+describe("/data/earnings-calendar", () => {
+  const recordedCalendars = () => {
+    const base = fakeFinnhub();
+    return { ...base, calendarNext: (s: string) => (FIXTURE_SYMBOLS.has(s) ? base.calendarNext(s) : Promise.reject(new Error(`no recording for ${s}`))) };
+  };
+
+  it("lists each recorded ticker's next report, soonest first, from the recorded calendars", async () => {
+    const r = await call(createDataHandler(deps({ finnhub: recordedCalendars() })), "/data/earnings-calendar");
+    expect(r.status).toBe(200);
+    expect(r.json.source).toBe("finnhub");
+    const rows: Array<{ id: string; symbol: string; date: string }> = r.json.data;
+    expect(rows.map((row) => row.symbol).sort()).toEqual(["AAPL", "JPM"]);
+    expect(rows.map((row) => row.date)).toEqual([...rows.map((row) => row.date)].sort());
+    for (const row of rows) expect(row.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("fails loud when every calendar fails, and without a key", async () => {
+    const base = fakeFinnhub();
+    const dead = await call(createDataHandler(deps({ finnhub: { ...base, calendarNext: async () => { throw new Error("upstream down"); } } })), "/data/earnings-calendar");
+    expect(dead.status).toBeGreaterThanOrEqual(500);
+    const keyless = await call(createDataHandler(deps({ finnhub: undefined })), "/data/earnings-calendar");
+    expect(keyless.json.error).toMatchObject({ code: "source-unconfigured", source: "finnhub" });
+  });
+});

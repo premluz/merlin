@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { ValuedHolding } from '../../engine/liveData/liveHoldings';
+import type { ValuedHolding } from '../liveData/liveHoldings';
 import { buildHoldingsTable, formatSignedMoney, formatSignedPercent } from './liveHoldingsTable';
 
 const holding = (over: Partial<ValuedHolding>): ValuedHolding => ({
   position: { symbol: 'AAPL', quantity: 2, costBasis: 100 },
-  match: { assetId: 'us-aapl', name: 'Apple Inc', price: 200, changePct: null },
+  match: { assetId: 'us-aapl', name: 'Apple Inc', price: 200, changePct: null, trend: [] },
   marketValue: 400,
   costValue: 200,
   gain: 200,

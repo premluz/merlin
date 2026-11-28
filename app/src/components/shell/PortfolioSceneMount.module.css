@@ -1,0 +1,12 @@
+/* A portfolio scene is a page, not an answer assembling in chat, so it takes
+   the page entrance the other pages use (AnimatedListItem: table stagger,
+   enter duration and ease, a plain fade and rise) instead of the slower
+   materialise the assembly tokens describe. Remapping the tokens here keeps
+   SceneRenderer and its keyframes unchanged. */
+.mount {
+  --motion-assembly-stagger: var(--motion-table-stagger);
+  --motion-assembly-duration: var(--motion-enter-duration);
+  --motion-assembly-ease: var(--motion-enter-ease);
+  --motion-materialize-scale: 1;
+  --motion-materialize-blur: 0px;
+}

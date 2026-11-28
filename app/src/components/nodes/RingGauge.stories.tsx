@@ -41,3 +41,20 @@ export const Empty: Story = {
     tone: 'ok',
   },
 };
+
+// A real breach: the dial is drawn past the limit marker, and the parts
+// say what the reading is made of.
+export const Breach: Story = {
+  args: {
+    label: 'Crypto',
+    value: 35.3,
+    max: 20,
+    unit: '%',
+    tone: 'alert',
+    parts: [
+      { label: 'BTC · Bitcoin', value: '23.0%' },
+      { label: 'ETH · Ethereum', value: '7.6%' },
+      { label: 'SOL · Solana', value: '4.7%' },
+    ],
+  },
+};

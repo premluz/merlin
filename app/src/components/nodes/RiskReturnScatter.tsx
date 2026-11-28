@@ -3,7 +3,13 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { RiskReturnScatterProps } from '../../contracts/props/risk-return-scatter';
 import { TabularTick } from './chartCraft';
+import { CHART_MARGIN, Y_AXIS_WIDTH } from './chartFrame';
 import styles from './RiskReturnScatter.module.css';
+
+// The shared frame, plus room for a point's label above and beside the
+// outermost points, the X-axis title below the ticks, and the rotated
+// Y-axis title, which hangs half its height left of the axis box.
+const SCATTER_MARGIN = { ...CHART_MARGIN, top: 16, right: 24, bottom: 8, left: 4 };
 
 // "How does this entity compare to its peers on two numeric axes at
 // once?" (2026-09-01, direct order, reference: "7D Return ↑ / Volume →",
@@ -58,7 +64,7 @@ export function RiskReturnScatter({ title, xAxisLabel, yAxisLabel, data, subject
     <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       <ResponsiveContainer width="100%" height={240}>
-        <ScatterChart margin={{ top: 16, right: 24, bottom: 8, left: 8 }}>
+        <ScatterChart margin={SCATTER_MARGIN}>
           <CartesianGrid stroke="var(--edge)" />
           <XAxis
             type="number"
@@ -72,7 +78,8 @@ export function RiskReturnScatter({ title, xAxisLabel, yAxisLabel, data, subject
             dataKey="y"
             name={yAxisLabel}
             label={{ value: yAxisLabel, angle: -90, position: 'insideLeft', fill: 'var(--ink-muted)', fontSize: 11 }}
-            tick={<TabularTick textAnchor="end" dx={-4} dy={4} />}
+            width={Y_AXIS_WIDTH}
+            tick={<TabularTick textAnchor="end" dx={0} dy={4} />}
           />
           <Tooltip content={ScatterTooltip} cursor={{ stroke: 'var(--edge)' }} />
           <Scatter data={data.points} isAnimationActive={false}>

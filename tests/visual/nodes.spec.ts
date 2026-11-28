@@ -25,6 +25,8 @@ const NODE_STORIES = [
   'nodes-concentrationmap--happy',
   'nodes-scenesummary--happy',
   'nodes-ringgauge--happy',
+  'nodes-ringgauge--breach',
+  'nodes-limitsummary--happy',
   'nodes-dashboardlayout--two-columns',
   'nodes-dashboardlayout--three-columns',
   'nodes-dashboardlayout--four-columns',
@@ -58,6 +60,12 @@ const NODE_STORIES = [
   // 2026-11-26 review: toned metric and the data-table change column.
   'nodes-metric--toned',
   'nodes-datatable--change-column',
+  // Phase 31: the portfolio nodes.
+  'nodes-valuebridge--happy',
+  'nodes-allocationsunburst--happy',
+  'nodes-datatable--share-column',
+  // Phase 32: scene-grid spans.
+  'nodes-scenegrid--spanned',
 ] as const;
 
 const THEMES = ['default', 'ops-dark', 'glass', 'glass-light', 'safe-one'] as const;

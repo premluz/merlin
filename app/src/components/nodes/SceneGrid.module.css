@@ -1,0 +1,25 @@
+/* Spanned grids only. A fixed column count never reflows on its own, so below
+   the breakpoint every child takes a full row. Container query on a wrapper,
+   styling the grid inside it, for the reasons DashboardLayout.module.css
+   records (a container cannot query its own size; Astryx's Grid styles need
+   !important to override). */
+.container {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+@container (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .grid > * {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* Lets a spanned child shrink to the track it was given (same fix as
+   DashboardLayout's). */
+.grid > * > * {
+  min-width: 0;
+}
