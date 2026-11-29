@@ -44,6 +44,13 @@ export function Canvas() {
     }
     const entityId = resolveClickedEntityId(event);
     if (!entityId) return;
+    // Live entities carry no investigation intent (those are demo-universe
+    // routing facts), so a live card or link opens the entity's own page,
+    // the same call Live Market Pulse's movers make (2026-11-29, direct order).
+    if (useDataModeStore.getState().dataMode === 'live') {
+      usePageStore.getState().openEntityDetail(entityId);
+      return;
+    }
     const intent = getIntentForEntity(entityId);
     if (!intent) return;
     void submitQuery(intent, resolver);

@@ -4,43 +4,6 @@
   height: 100%;
   padding: var(--space-24);
   position: relative;
-  isolation: isolate;
-}
-
-/* The one large accent wash in the app (2026-11-12, reference: Gemini's
-   onboarding card). Everywhere else glows stay small and pane-bound; this
-   is the single hero moment — the empty page waiting for a question — so
-   it alone gets a wide, edgeless field of the accent, centred behind the
-   top of the page. Same mechanism as glow.module.css: the colour at
-   full value, its presence set by a strength token through opacity. */
-.root::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  /* Light from above, not a bloom behind the composer (2026-11-12, direct
-     feedback with a reference: "subtle like that one") — a wide, low wash
-     anchored at the top edge that has faded out before it reaches the
-     greeting. */
-  background: radial-gradient(ellipse 70% 60% at 50% 0%, var(--accent-signal), transparent);
-  opacity: var(--tint-subtle);
-  pointer-events: none;
-}
-
-/* The workbench row sits --space-24 in from the sidebar (Frame.module.css
-   .row margin-left), so a wash confined to .root began that far from the
-   sidebar edge and read as a dark gap. Bleeding left by the same token
-   closes it; below the mobile breakpoint .row has no margin, so no bleed. */
-@media (min-width: 769px) {
-  .root::before {
-    left: calc(var(--space-24) * -1);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .root::before {
-    display: none;
-  }
 }
 
 /* Reflow-driven collapse, not a per-element transform to a guessed pixel
@@ -168,7 +131,7 @@
 .liveBadge {
   display: flex;
   justify-content: center;
-  margin-top: var(--space-12);
+  margin-bottom: var(--space-12);
 }
 
 .liveBadge:empty {

@@ -1,18 +1,20 @@
 import { Text } from '@astryxdesign/core/Text';
-import type { LiveNewsItem } from '../../contracts/liveData';
+import type { LiveFundamentals, LiveNewsItem } from '../../contracts/liveData';
 import { empty, type RemoteData } from '../../contracts/remoteData';
 import { getMarketAssets, type MarketAsset } from '../../engine/assetDiscovery';
 import { getMockFilledAssets } from '../../engine/assetDiscoveryMock';
 import type { PartialFailure } from '../../engine/liveData/liveMarketAssets';
 import { topMovers } from '../../engine/liveData/topMovers';
 import { AsyncState } from './AsyncState';
-import { EntityAssetGrid } from './EntityAssetGrid';
 import { LiveNewsList } from './LiveNewsList';
+import { MarketPulseMiniCardRow } from './MarketPulseMiniCardRow';
+import { MarketPulseSideColumn } from './MarketPulseSideColumn';
 import { PageSection } from './PageSection';
 import { PageShell } from './PageShell';
 import { SectionNoticeBanner } from './SectionNoticeBanner';
+import styles from './LiveMarketPulseView.module.css';
 
-export const MOVERS_COUNT = 8;
+export const MOVERS_COUNT = 4;
 // Free-tier terms require visible attribution; only the sources shown here.
 const ATTRIBUTION = 'Data: CoinGecko, Finnhub';
 // Headlines render before the asset list lands; they simply carry no tags yet.
@@ -32,9 +34,12 @@ export interface LiveMarketPulseViewProps {
   assets: RemoteData<MarketAsset[]>;
   assetFailures: PartialFailure[];
   headlines: RemoteData<LiveNewsItem[]>;
+  fundamentals: RemoteData<LiveFundamentals[]>;
   onOpenDetail: (id: string) => void;
+  onSeeAllMovers: () => void;
   onRetryAssets: () => void;
   onRetryHeadlines: () => void;
+  onRetryFundamentals: () => void;
 }
 
 // Ranking happens here, not in the hook, so a ready list with no 24h change
@@ -45,23 +50,38 @@ function toMoversRemote(remote: RemoteData<MarketAsset[]>): RemoteData<MarketAss
   return movers.length === 0 ? empty(NO_MOVERS_REASON) : { ...remote, data: movers };
 }
 
-export function LiveMarketPulseView({ assets, assetFailures, headlines, onOpenDetail, onRetryAssets, onRetryHeadlines }: LiveMarketPulseViewProps) {
+export function LiveMarketPulseView({ assets, assetFailures, headlines, fundamentals, onOpenDetail, onSeeAllMovers, onRetryAssets, onRetryHeadlines, onRetryFundamentals }: LiveMarketPulseViewProps) {
   return (
-    <PageShell title="Market Pulse" scrollRestoreKey="market-pulse" isContained>
-      <PageSection title="Top movers">
-        {assetFailures.map((failure) => (
-          <SectionNoticeBanner key={failure.source} title={FAILURE_TITLES[failure.source]} message={failure.error.message} retryable={failure.error.retryable} onRetry={onRetryAssets} />
-        ))}
-        <AsyncState remote={toMoversRemote(assets)} sample={sampleMovers} onRetry={onRetryAssets} emptyTitle="No movers">
-          {(movers) => <EntityAssetGrid assets={movers} onOpenDetail={onOpenDetail} />}
-        </AsyncState>
-      </PageSection>
-      <PageSection title="Market headlines">
-        <AsyncState remote={headlines} sample={SAMPLE_HEADLINES} onRetry={onRetryHeadlines} emptyTitle="No market headlines">
-          {(items) => <LiveNewsList items={items} assets={assets.status === 'ready' ? assets.data : NO_TAG_ASSETS} />}
-        </AsyncState>
-      </PageSection>
-      <Text type="supporting">{ATTRIBUTION}</Text>
+    <PageShell title="Market Pulse" scrollRestoreKey="market-pulse">
+      <div className={styles.layoutContainer}>
+        <div className={styles.layout}>
+          <div className={styles.main}>
+            <PageSection bordered={false}>
+              {assetFailures.map((failure) => (
+                <SectionNoticeBanner key={failure.source} title={FAILURE_TITLES[failure.source]} message={failure.error.message} retryable={failure.error.retryable} onRetry={onRetryAssets} />
+              ))}
+              <AsyncState remote={toMoversRemote(assets)} sample={sampleMovers} onRetry={onRetryAssets} emptyTitle="No movers">
+                {(movers) => <MarketPulseMiniCardRow assets={movers} onOpenDetail={onOpenDetail} />}
+              </AsyncState>
+            </PageSection>
+            <PageSection title="Market headlines" bordered={false}>
+              <AsyncState remote={headlines} sample={SAMPLE_HEADLINES} onRetry={onRetryHeadlines} emptyTitle="No market headlines">
+                {(items) => <LiveNewsList items={items} assets={assets.status === 'ready' ? assets.data : NO_TAG_ASSETS} />}
+              </AsyncState>
+            </PageSection>
+            <Text type="supporting">{ATTRIBUTION}</Text>
+          </div>
+          <MarketPulseSideColumn
+            assets={assets}
+            sampleAssets={sampleMovers}
+            fundamentals={fundamentals}
+            onOpenDetail={onOpenDetail}
+            onSeeAllMovers={onSeeAllMovers}
+            onRetryAssets={onRetryAssets}
+            onRetryFundamentals={onRetryFundamentals}
+          />
+        </div>
+      </div>
     </PageShell>
   );
 }

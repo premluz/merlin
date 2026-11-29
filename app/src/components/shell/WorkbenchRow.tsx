@@ -1,4 +1,5 @@
-import type { AnimationEvent, RefObject } from 'react';
+import { useState, type AnimationEvent, type RefObject } from 'react';
+import { HomeWash } from './HomeWash';
 import { LandingState } from './LandingState';
 import { TranscriptAndComposer } from './TranscriptAndComposer';
 import { TranscriptPaneMount } from './TranscriptPaneMount';
@@ -45,6 +46,7 @@ export function WorkbenchRow({
   toggleChatPane,
   renderPage,
 }: WorkbenchRowProps) {
+  const [isComposing, setIsComposing] = useState(false);
   return (
     <>
       <div
@@ -80,7 +82,11 @@ export function WorkbenchRow({
           style={{ display: isMaximizedStack ? 'none' : 'flex' }}
           onAnimationEnd={onContentAnimationEnd}
         >
-          {page === 'home' ? hasStarted ? <TranscriptAndComposer /> : <LandingState /> : renderPage(page)}
+          {page === 'home' ? (
+            <HomeWash isFaded={hasStarted || isComposing}>
+              {hasStarted ? <TranscriptAndComposer /> : <LandingState onComposingChange={setIsComposing} />}
+            </HomeWash>
+          ) : renderPage(page)}
         </div>
         {/* Right side: Artifacts is the ONLY pane, global across every
             page per the routing law ("pages never host scene renders")

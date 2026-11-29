@@ -1,0 +1,43 @@
+/* Publishes the card's own inset so .chart can cancel exactly that and reach
+   the card's edges (bleed.module.css's contract, as AssetCardVisual does). */
+.content {
+  display: grid;
+  gap: var(--space-4);
+  --pane-inset: var(--card-padding);
+}
+
+.headRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+/* Same baseline fix as AssetCardVisual's price row: the % text, not
+   TrendDelta's arrow SVG, sets the row's baseline. */
+.headRow :global(.astryx-text) {
+  align-self: baseline;
+}
+
+.chart {
+  margin-top: var(--space-8);
+  margin-inline: calc(-1 * var(--pane-inset, 0px));
+  margin-bottom: calc(-1 * var(--pane-inset, 0px));
+}
+
+/* The glyph's block variant is sized for the Discover card; a compact card
+   gets a shorter chart. CSS height overrides the SVG's height attribute. */
+.chart svg {
+  height: var(--space-64);
+}
+
+/* Same single-layer hover as EntityAssetGrid's cards: --surface-hover, with
+   ClickableCard's own ::after overlay neutralised so the two don't stack. */
+.card:hover {
+  background-color: var(--surface-hover);
+}
+
+.card:hover::after {
+  background-color: transparent !important;
+}

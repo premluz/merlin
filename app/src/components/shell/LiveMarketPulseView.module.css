@@ -1,0 +1,31 @@
+.layoutContainer {
+  container-type: inline-size;
+}
+
+/* The main column keeps the contained page width; the side column sits
+   outside it (2026-11-29, direct order), so the row's cap is the content
+   width plus a third of it plus the gap between them. */
+.layout {
+  --side-column-width: calc(var(--content-max-width) / 3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-column-width);
+  gap: var(--section-gap);
+  align-items: start;
+  max-width: calc(var(--content-max-width) + var(--side-column-width) + var(--section-gap));
+  margin-inline: auto;
+}
+
+.main {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+
+/* Same 860px stacking point as AssetOverviewTab: below it the main column
+   would squeeze its cards and headlines. Container queries can't take var(),
+   so this stays a raw value there too. */
+@container (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

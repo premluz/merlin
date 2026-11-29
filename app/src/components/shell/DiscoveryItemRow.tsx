@@ -19,6 +19,8 @@ export interface DiscoveryRow {
   // credit-funds have no comparable momentum metric, so this stays unset
   // there rather than showing a meaningless trend.
   deltaPercent?: number;
+  // Live mode only; absent keeps the placeholder mark.
+  logoUrl?: string;
 }
 
 // The Item row shared by every "entity + trend" list on the site
@@ -52,7 +54,7 @@ export function DiscoveryItemRow({ row, onOpenDetail }: { row: DiscoveryRow; onO
     <div className={styles.container}>
       <Item
         density="compact"
-        startContent={<AssetLogo id={row.id} />}
+        startContent={row.logoUrl !== undefined ? <AssetLogo id={row.id} src={row.logoUrl} /> : <AssetLogo id={row.id} />}
         label={row.name}
         description={row.detail}
         endContent={

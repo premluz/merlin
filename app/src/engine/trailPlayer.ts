@@ -32,7 +32,7 @@ export function playTrail(steps: ThinkingStep[], onComplete: () => void): void {
     timeoutHandle = setTimeout(() => playStep(index + 1), step.durationMs);
   }
 
-  useTrailStore.getState().start(steps, finishNow);
+  useTrailStore.getState().start(steps, finishNow, startedAt);
 
   if (steps.length === 0) {
     finishNow();

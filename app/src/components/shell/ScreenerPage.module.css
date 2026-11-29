@@ -1,9 +1,24 @@
-/* Screener filter bar: category tabs, then one row of filter pills with
-   Reset pushed to the far end. The pills wrap below it on a narrow page. */
-.filterBar {
+/* Category tabs above the results card, outside it (2026-11-29). */
+.criteria {
   display: grid;
   gap: var(--space-12);
   min-width: 0;
+}
+
+/* Screener filter bar: one row of filter pills with
+   Reset pushed to the far end. The pills wrap below it on a narrow page.
+   It heads the results card (2026-11-29, direct order: filtering
+   "incorporated into table on top", a separator line from the results), so
+   the hairline bleeds to the card's edges through --pane-inset, the inset
+   PageSection itself sets. The looser gap answers "too crowded". */
+.filterBar {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--pane-inset));
+  padding-inline: var(--pane-inset);
+  padding-block-end: var(--space-16);
+  border-block-end: 1px solid var(--edge);
 }
 
 .pills {
@@ -25,13 +40,6 @@
   align-items: baseline;
   gap: var(--space-4);
   white-space: nowrap;
-}
-
-/* Tab labels, not tab boxes, sit on the page's left edge, in line with the
-   pills and the results card below (each tab carries this much padding). */
-.tabs {
-  margin-inline-start: calc(-1 * var(--space-12));
-  min-width: 0;
 }
 
 /* The popover brings its own padding; this only tops it up to the card

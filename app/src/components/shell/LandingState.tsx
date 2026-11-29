@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { VStack } from '@astryxdesign/core/Layout';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { ChatComposer, ChatComposerInput } from '@astryxdesign/core/Chat';
@@ -44,9 +44,18 @@ function readMs(varName: string): number {
 // values the CSS transitions themselves use (readMs, below) — one source
 // of truth, so the swap can't fire before or noticeably after the eye
 // sees the motion finish.
-export function LandingState() {
+interface LandingStateProps {
+  /** True while a phrase is in the composer or a query is submitting; drives the Home wash (HomeWash.tsx). */
+  onComposingChange: (isComposing: boolean) => void;
+}
+
+export function LandingState({ onComposingChange }: LandingStateProps) {
   const [value, setValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isComposing = value.trim() !== '' || isSubmitting;
+  useEffect(() => onComposingChange(isComposing), [isComposing, onComposingChange]);
+  // Back to "waiting" when the landing goes away, so a new chat starts unfaded.
+  useEffect(() => () => onComposingChange(false), [onComposingChange]);
   const beam = useComposerBeam(isSubmitting);
   const [isCollapsing, setIsCollapsing] = useState(false);
   const resolver = useMemo(() => createActiveResolver(), []);
@@ -102,12 +111,13 @@ export function LandingState() {
         <div className={styles.group}>
           <div className={styles.collapseWrap}>
             <div className={styles.fade}>
-              <Heading level={1}>Where should we start?</Heading>
               {/* Home has no title bar until a chat starts, so the live-mode
-                  badge sits under the greeting; renders nothing in demo mode. */}
+                  badge sits above the greeting (2026-11-29, direct order);
+                  renders nothing in demo mode. */}
               <div className={styles.liveBadge}>
                 <LiveModeBadge />
               </div>
+              <Heading level={1}>Where should we start?</Heading>
             </div>
           </div>
 

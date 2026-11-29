@@ -10,7 +10,6 @@ import { DEFAULT_CRITERIA, applyCriteria, type ScreenerCriteria } from '../../en
 import { categoryCounts } from '../../engine/screenerFilters';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { AsyncState } from './AsyncState';
-import { PageSection } from './PageSection';
 import { PageShell } from './PageShell';
 import { SectionNoticeBanner } from './SectionNoticeBanner';
 import { isCriteria } from './ScreenerPage';
@@ -45,11 +44,7 @@ interface ResultsProps {
 
 function Results({ rows, criteria, onOpenDetail }: ResultsProps) {
   const results = useMemo(() => applyCriteria(rows, criteria), [rows, criteria]);
-  return (
-    <PageSection title="Results" source={`${results.length} of ${rows.length} assets`}>
-      <ScreenerTable rows={results} onOpenDetail={onOpenDetail} />
-    </PageSection>
-  );
+  return <ScreenerTable rows={results} onOpenDetail={onOpenDetail} />;
 }
 
 // Live-mode Screener (Phase 24): the demo page's criteria and table over the
@@ -70,6 +65,11 @@ export function LiveScreenerPage() {
 
   return (
     <PageShell title="Screener" scrollRestoreKey={LIVE_UI_KEY}>
+      {failures.map((failure) => (
+        <SectionNoticeBanner key={failure.source} title={FAILURE_TITLES[failure.source]} message={failure.error.message} retryable={failure.error.retryable} onRetry={retry} />
+      ))}
+      {fundamentalsNotice(fundamentals.remote, fundamentals.retry)}
+      {/* Same layout as the demo Screener: tabs above, pills head the table. */}
       <ScreenerCriteriaPanel
         criteria={criteria}
         onChange={update}
@@ -78,14 +78,11 @@ export function LiveScreenerPage() {
         counts={counts}
         notes={NOTES}
         unsourcedNote={UNSOURCED_NOTE}
-      />
-      {failures.map((failure) => (
-        <SectionNoticeBanner key={failure.source} title={FAILURE_TITLES[failure.source]} message={failure.error.message} retryable={failure.error.retryable} onRetry={retry} />
-      ))}
-      {fundamentalsNotice(fundamentals.remote, fundamentals.retry)}
-      <AsyncState remote={remote} sample={sampleAssets} onRetry={retry} emptyTitle="No live assets">
-        {(assets) => <Results rows={toRows(assets)} criteria={criteria} onOpenDetail={openEntityDetail} />}
-      </AsyncState>
+      >
+        <AsyncState remote={remote} sample={sampleAssets} onRetry={retry} emptyTitle="No live assets">
+          {(assets) => <Results rows={toRows(assets)} criteria={criteria} onOpenDetail={openEntityDetail} />}
+        </AsyncState>
+      </ScreenerCriteriaPanel>
       <Text type="supporting">{ATTRIBUTION}</Text>
     </PageShell>
   );

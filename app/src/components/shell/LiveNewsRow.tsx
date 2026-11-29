@@ -24,7 +24,7 @@ export function LiveNewsRow({ row }: { row: EnrichedNewsItem }) {
         <VStack gap={2} className={pulseStyles.entities}>
           {source !== undefined && (
             <>
-              <div className={pulseStyles.stack}>
+              <div className={`${pulseStyles.stack ?? ''} ${styles.logo ?? ''}`}>
                 {source.logoUrl !== undefined ? <Avatar size="small" src={source.logoUrl} name={source.name} alt="" /> : <Avatar size="small" name={source.name} alt="" />}
               </div>
               <Text type="supporting" color="secondary" maxLines={1}>

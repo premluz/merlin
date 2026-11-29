@@ -6,3 +6,28 @@
   gap: var(--space-8);
   padding-block-start: var(--space-4);
 }
+
+/* Headline logos sit in the rounded-square frame every entity logo uses
+   (AssetLogo's --radius-8), not Avatar's circle (2026-11-29, direct order).
+   Avatar has no shape prop, so the wrapper (.astryx-avatar, which carries the
+   pane ring) and its clipping content child are both squared here. Tag logos
+   are 16px, so they take the proportionally smaller radius. */
+.logo :global(.astryx-avatar),
+.logo :global(.astryx-avatar) > * {
+  border-radius: var(--radius-8);
+}
+
+/* No disc, ring or hairline either (2026-11-29, direct feedback: "still some
+   glow or border on images"): those exist for the demo feed's overlapping
+   stack, and a single headline logo has nothing to separate from. The
+   :not(#\#) step outranks MarketPulseCard's .stack rule, which shares this
+   element. */
+.logo:not(#\#) :global(.astryx-avatar) {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.tags :global(.astryx-avatar),
+.tags :global(.astryx-avatar) > * {
+  border-radius: var(--radius-4);
+}

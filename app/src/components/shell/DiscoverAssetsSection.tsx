@@ -2,14 +2,13 @@ import { useMemo } from 'react';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
 import { Icon } from '@astryxdesign/core/Icon';
-import { useScrollOverflow } from '@astryxdesign/core/hooks';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { EntityAssetGrid } from './EntityAssetGrid';
 import { EntityAssetTable } from './EntityAssetTable';
 import { PageSection } from './PageSection';
 import { GridViewIcon } from './GridViewIcon';
 import type { MarketAsset } from '../../engine/assetDiscovery';
-import { CATEGORY_LABELS } from '../../engine/assetDiscoveryMock';
+import { CategoryFilterScroller } from './CategoryFilterScroller';
 import styles from './DiscoverAssetsSection.module.css';
 
 interface DiscoverAssetsSectionProps {
@@ -22,41 +21,6 @@ interface DiscoverAssetsSectionProps {
 
 const ALL_CATEGORY = 'all';
 type View = 'table' | 'grid';
-
-// Category filter and view mode (2026-08-18 follow-up: view toggle moved
-// into PageSection's own `source` slot — direct feedback: "grid list view
-// should be in same line/row as title, similarly like artifacts pane has
-// options there [close and expand]" — the same title-row action-slot
-// pattern PageSection already exposes (its own comment: "byte-identical
-// to Panel... every named page section wraps in this"), not a bespoke
-// second row). Category filter stays below the title row, now horizontally
-// scrollable with fade edges (useScrollOverflow, Astryx's own installed
-// hook for exactly this job — its own doc comment: "used by Carousel for
-// fade-edge and button state") since ToggleButtonGroup itself has no
-// overflow handling and the category list can genuinely exceed the
-// pane's width (confirmed live: "equity" cut off entirely at a
-// realistic pane width with no way to reach it before this fix).
-function CategoryFilterScroller({ categories, category, onChange }: { categories: string[]; category: string; onChange: (value: string) => void }) {
-  const { scrollRef, overflowStart, overflowEnd } = useScrollOverflow();
-  return (
-    <div className={styles.wrapper}>
-      <div className={styles.scrollRow} ref={scrollRef}>
-        <ToggleButtonGroup label="Filter assets by category" type="single" value={category} onChange={(value) => onChange(value ?? ALL_CATEGORY)}>
-          <ToggleButton value={ALL_CATEGORY} label="All">
-            All
-          </ToggleButton>
-          {categories.map((cat) => (
-            <ToggleButton key={cat} value={cat} label={CATEGORY_LABELS[cat] ?? cat}>
-              {CATEGORY_LABELS[cat] ?? cat}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-      </div>
-      {overflowStart && <div className={styles.fadeStart} />}
-      {overflowEnd && <div className={styles.fadeEnd} />}
-    </div>
-  );
-}
 
 // Category filter + view mode lifted into pageStore's pageUiState (2026-08-30,
 // direct feedback: browser back to Discover should restore the selected
@@ -97,10 +61,14 @@ export function DiscoverAssetsSection({ assets, onOpenDetail, categories: catego
   return (
     // Borderless section (2026-10-25, design-constraints / director review:
     // "every section inside a rounded rectangle" — pane > box > cards was one
-    // box tier too many). The asset cards sit straight on the page pane; the
-    // title row still labels the section. Same opt-out Peers already uses.
-    <PageSection title="Discover Assets" actions={viewToggle} bordered={false}>
-      <CategoryFilterScroller categories={categories} category={category} onChange={setCategory} />
+    // box tier too many). The asset cards sit straight on the page pane.
+    // No section title: the page header already says Discover (2026-11-29,
+    // direct order), so the view toggle joins the category row instead.
+    <PageSection bordered={false}>
+      <div className={styles.filterRow}>
+        <CategoryFilterScroller categories={categories} category={category} onChange={setCategory} />
+        {viewToggle}
+      </div>
 
       {emptyCategoryTitle !== undefined && filtered.length === 0 ? (
         <EmptyState title={emptyCategoryTitle} />

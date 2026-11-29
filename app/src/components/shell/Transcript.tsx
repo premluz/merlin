@@ -10,6 +10,7 @@ import { usePageStore } from '../../engine/stores/pageStore';
 import { resolveClickedEntityId } from '../../engine/entityLinkClick';
 import { ThinkingTrail } from '../trail/ThinkingTrail';
 import { ArtifactCard } from './ArtifactCard';
+import { TrailElapsed } from './TrailElapsed';
 import { FollowUpChips } from './FollowUpChips';
 import { useScrollIntoViewOnGrow } from './ScrollAnchor';
 import { createActiveResolver } from '../../engine/resolver/activeResolver';
@@ -70,6 +71,7 @@ export function Transcript() {
   const liveActiveIndex = useTrailStore((state) => state.activeIndex);
   const liveIsComplete = useTrailStore((state) => state.isComplete);
   const liveElapsedMs = useTrailStore((state) => state.elapsedMs);
+  const liveStartedAt = useTrailStore((state) => state.startedAt);
   const liveSkip = useTrailStore((state) => state.skip);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const resolver = useMemo(() => createActiveResolver(), []);
@@ -140,9 +142,11 @@ export function Transcript() {
                     <Text type="supporting">
                       {sourceCount} source{sourceCount === 1 ? '' : 's'}
                     </Text>
-                    <Text type="supporting" color="disabled" hasTabularNumbers>
-                      {steps.length > 0 ? `${(elapsedMs / 1000).toFixed(1)}s` : '—'}
-                    </Text>
+                    {steps.length > 0 ? (
+                      <TrailElapsed startedAt={isLive ? liveStartedAt : null} isComplete={isComplete} reportedMs={elapsedMs} />
+                    ) : (
+                      <Text type="supporting" color="disabled">—</Text>
+                    )}
                   </div>
                   <ThinkingTrail
                     steps={steps}

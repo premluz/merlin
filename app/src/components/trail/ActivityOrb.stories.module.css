@@ -1,0 +1,4 @@
+.grid { display: flex; flex-direction: column; gap: var(--space-24); padding: var(--space-24); }
+.row { display: flex; align-items: center; gap: var(--space-24); }
+.name { width: var(--space-32); color: var(--ink-secondary); font-size: var(--text-12); }
+.status { display: flex; align-items: center; gap: var(--space-8); color: var(--ink-secondary); }

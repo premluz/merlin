@@ -10,7 +10,6 @@ import {
 import { categoryCounts } from '../../engine/screenerFilters';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { PageShell } from './PageShell';
-import { PageSection } from './PageSection';
 import { ScreenerCriteriaPanel } from './ScreenerCriteriaPanel';
 import { ScreenerTable } from './ScreenerTable';
 
@@ -62,6 +61,9 @@ export function ScreenerPage() {
 
   return (
     <PageShell title="Screener" scrollRestoreKey={SCREENER_UI_KEY}>
+      {/* Category tabs above one card that holds the filter pills and the
+          results: the active tab's count is the result count, so the old
+          "Results · N of M" header said nothing new. */}
       <ScreenerCriteriaPanel
         criteria={criteria}
         onChange={update}
@@ -70,10 +72,9 @@ export function ScreenerPage() {
         counts={counts}
         notes={NOTES}
         unsourcedNote={null}
-      />
-      <PageSection title="Results" source={`${results.length} of ${allAssets.length} assets`}>
+      >
         <ScreenerTable rows={results} onOpenDetail={openEntityDetail} />
-      </PageSection>
+      </ScreenerCriteriaPanel>
     </PageShell>
   );
 }

@@ -89,3 +89,10 @@
     animation: none;
   }
 }
+
+/* Hidden on both composers (2026-11-29, direct order: "hide the glow from
+   composer"). The beam stays wired, so bringing it back is deleting this rule. */
+.composerBeam > div:has([contenteditable='true'], textarea)::before,
+.composerBeam > div:has([contenteditable='true'], textarea)::after {
+  display: none;
+}
