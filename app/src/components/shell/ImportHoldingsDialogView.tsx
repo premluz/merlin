@@ -3,10 +3,12 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { FileInput } from '@astryxdesign/core/FileInput';
+import { Link } from '@astryxdesign/core/Link';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import type { HoldingsFileFormat, SkippedRow } from '../../engine/holdingsImport/types';
+import sampleFileUrl from '../../../universe/fixtures/sample-portfolio.retirement.csv?url';
 import styles from './ImportHoldingsDialog.module.css';
 
 export const ACCEPTED_FILE_TYPES = '.csv,.xml,.pdf';
@@ -17,6 +19,7 @@ export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 // A PDF's page furniture can skip dozens of rows; the first few say enough.
 const SKIPPED_PREVIEW_COUNT = 5;
 const PDF_NOTE = 'PDF statements are read on a best-effort basis; a CSV or IBKR Flex export is more reliable.';
+const SAMPLE_FILE_NAME = 'sample-retirement-account.csv';
 const PRIVACY_NOTE =
   'The file is read in this browser and is not uploaded. Imported holdings are kept for this session only and are gone after a reload.';
 
@@ -83,6 +86,9 @@ export function ImportHoldingsDialogView({ isOpen, onOpenChange, stage, file, la
           value={file}
           onChange={(files) => onFileChange(Array.isArray(files) ? (files[0] ?? null) : files)}
         />
+        <Text type="supporting" color="secondary">
+          No file to hand? <Link href={sampleFileUrl} download={SAMPLE_FILE_NAME}>Download a sample positions CSV</Link> and drop it here.
+        </Text>
         {stage.kind === 'error' && <Banner status="error" title="Nothing was imported" description={stage.reason} />}
         {stage.kind === 'preview' && <Preview stage={stage} label={label} onLabelChange={onLabelChange} />}
         <div className={styles.footerRow}>

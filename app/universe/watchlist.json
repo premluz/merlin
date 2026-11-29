@@ -10,5 +10,41 @@
     "label": "Helios Yield Fund",
     "status": "Highest-yield asset on the venue — tracked for concentration risk",
     "watchedAt": "2026-07-09T14:30:00.000Z"
+  },
+  "nordbond-2029": {
+    "entityId": "nordbond-2029",
+    "label": "NordBond 2029",
+    "status": "Kestrel now holds 11% of the float — watching for further accumulation",
+    "watchedAt": "2026-11-26T08:15:00.000Z"
+  },
+  "zenith-protocol": {
+    "entityId": "zenith-protocol",
+    "label": "Zenith Protocol",
+    "status": "Governance token on moderate liquidity — tracked for treasury and voting shifts",
+    "watchedAt": "2026-11-24T16:40:00.000Z"
+  },
+  "nexus-tech": {
+    "entityId": "nexus-tech",
+    "label": "Nexus Tech",
+    "status": "Software position under review — tracked against sector momentum",
+    "watchedAt": "2026-11-21T13:05:00.000Z"
+  },
+  "aldergate-estates": {
+    "entityId": "aldergate-estates",
+    "label": "Aldergate Estates",
+    "status": "7.2% yield on Berlin commercial property — tracked for rate sensitivity",
+    "watchedAt": "2026-11-18T10:20:00.000Z"
+  },
+  "south-bow-corp": {
+    "entityId": "south-bow-corp",
+    "label": "South Bow Corp",
+    "status": "Pipeline and export-terminal operator — tracked for energy-infrastructure exposure",
+    "watchedAt": "2026-11-12T09:45:00.000Z"
+  },
+  "kynthia-renewables": {
+    "entityId": "kynthia-renewables",
+    "label": "Kynthia Renewables",
+    "status": "Clean-energy equity — tracked against rate and policy moves",
+    "watchedAt": "2026-11-05T15:30:00.000Z"
   }
 }

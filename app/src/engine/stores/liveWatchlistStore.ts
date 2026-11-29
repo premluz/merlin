@@ -4,6 +4,11 @@ import { z } from "zod";
 
 export const LIVE_WATCHLIST_STORAGE_KEY = "merlin.liveWatchlist";
 
+// A first visit (nothing stored) opens on a filled list rather than an empty
+// page, so a demo visitor sees live prices straight away. Once anything is
+// stored, including an emptied list, the stored value wins.
+export const DEFAULT_LIVE_WATCHLIST_IDS: readonly string[] = ["bitcoin", "us-nvda", "us-tsla", "us-meta", "us-avgo", "us-nflx", "chainlink", "sui"];
+
 interface LiveWatchlistState {
   /** Live asset ids (e.g. "bitcoin", "us-aapl"), newest first. */
   ids: string[];
@@ -47,7 +52,7 @@ const guardedStorage: StateStorage = {
 export const useLiveWatchlistStore = create<LiveWatchlistState>()(
   persist(
     (set, get) => ({
-      ids: [],
+      ids: [...DEFAULT_LIVE_WATCHLIST_IDS],
       watch: (id) => set((state) => (state.ids.includes(id) ? state : { ids: [id, ...state.ids] })),
       unwatch: (id) => set((state) => (state.ids.includes(id) ? { ids: state.ids.filter((value) => value !== id) } : state)),
       isWatched: (id) => get().ids.includes(id),

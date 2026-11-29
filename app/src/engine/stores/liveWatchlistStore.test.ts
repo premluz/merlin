@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LIVE_WATCHLIST_STORAGE_KEY, useLiveWatchlistStore } from "./liveWatchlistStore";
+import { DEFAULT_LIVE_WATCHLIST_IDS, LIVE_WATCHLIST_STORAGE_KEY, useLiveWatchlistStore } from "./liveWatchlistStore";
 
 function stubStorage(initial: Record<string, string>) {
   const data = new Map(Object.entries(initial));
@@ -57,5 +57,21 @@ describe("liveWatchlistStore", () => {
     expect(useLiveWatchlistStore.getState().ids).toEqual([]);
     expect(error).toHaveBeenCalled();
     error.mockRestore();
+  });
+
+  it("opens a first visit on the default list", async () => {
+    vi.resetModules();
+    stubStorage({});
+    const fresh = await import("./liveWatchlistStore");
+    await fresh.useLiveWatchlistStore.persist.rehydrate();
+    expect(fresh.useLiveWatchlistStore.getState().ids).toEqual([...DEFAULT_LIVE_WATCHLIST_IDS]);
+  });
+
+  it("keeps a list the visitor emptied empty", async () => {
+    vi.resetModules();
+    stubStorage({ [LIVE_WATCHLIST_STORAGE_KEY]: JSON.stringify({ state: { ids: [] }, version: 0 }) });
+    const fresh = await import("./liveWatchlistStore");
+    await fresh.useLiveWatchlistStore.persist.rehydrate();
+    expect(fresh.useLiveWatchlistStore.getState().ids).toEqual([]);
   });
 });

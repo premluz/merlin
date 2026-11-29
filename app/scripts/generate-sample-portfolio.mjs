@@ -4,6 +4,8 @@
 //   universe/fixtures/sample-portfolio.ibkr-flex.xml  positions + trades + cash (IBKR Activity Flex Query)
 //   universe/fixtures/sample-portfolio.positions.csv  crypto positions (generic positions CSV)
 //   universe/fixtures/sample-portfolio.prices.json    illustrative prices for demo mode
+//   universe/fixtures/sample-portfolio.retirement.csv a second account, offered as a download in the
+//                                                     import dialog so a visitor can try the import flow
 // Everything derives from EVENTS and PRICES below, so positions always equal
 // the replayed trades. Prices are illustrative, not market data. Deterministic:
 // no clock, no Math.random. Run: node app/scripts/generate-sample-portfolio.mjs
@@ -46,6 +48,17 @@ const CRYPTO = [
   ['BTC', 'Bitcoin', 'bitcoin', 58462, -6.02, -9.4, 0.35, 52100],
   ['ETH', 'Ethereum', 'ethereum', 1603.84, -9.02, -14.1, 4.2, 2140],
   ['SOL', 'Solana', 'solana', 73.56, 0.21, -5.3, 60, 96.4],
+];
+
+// [symbol, name, quantity, average cost]: stocks the sample above does not hold,
+// so importing this file adds a visibly new account rather than duplicates.
+const RETIREMENT = [
+  ['V', 'Visa Inc.', 18, 341.2],
+  ['MA', 'Mastercard Incorporated', 8, 548.75],
+  ['PG', 'Procter & Gamble Company', 40, 158.3],
+  ['JNJ', 'Johnson & Johnson', 30, 196.4],
+  ['HD', 'Home Depot, Inc.', 12, 371.9],
+  ['WMT', 'Walmart Inc.', 55, 97.15],
 ];
 
 const buy = (date, symbol, quantity, price) => ({ date, type: 'BUY', symbol, quantity, price });
@@ -176,6 +189,12 @@ const csv = [
   '',
 ].join('\n');
 
+const retirementCsv = [
+  'Symbol,Name,Quantity,Average Cost,Currency,Asset Class',
+  ...RETIREMENT.map(([symbol, name, quantity, cost]) => `${symbol},"${name}",${quantity},${cost},USD,Stock`),
+  '',
+].join('\n');
+
 // Seven daily points that walk from the 7-day-ago price to today's, with a
 // fixed per-symbol wobble so the lines are not ruler-straight.
 function sparkline(symbol, price, changePct7d) {
@@ -203,5 +222,6 @@ const prices = {
 
 writeFileSync(join(OUT_DIR, 'sample-portfolio.ibkr-flex.xml'), xml);
 writeFileSync(join(OUT_DIR, 'sample-portfolio.positions.csv'), csv);
+writeFileSync(join(OUT_DIR, 'sample-portfolio.retirement.csv'), retirementCsv);
 writeFileSync(join(OUT_DIR, 'sample-portfolio.prices.json'), `${JSON.stringify(prices, null, 2)}\n`);
 console.log(`sample portfolio: ${positions.length} stock positions, ${trades.length} trades, ${cashRows.length} cash rows, closing cash ${balance}`);
