@@ -36,7 +36,7 @@ export function LivePortfolioView({ view, onViewChange, accounts, remote, market
       <PageShell title="Portfolio">
         <EmptyState
           title="No holdings imported yet"
-          description="Import a positions CSV, an IBKR Flex XML export or a PDF statement to value it at live prices. The file is read in this browser and never uploaded; holdings last for this session only. Or load the sample portfolio to see the page filled in."
+          description="Import a positions CSV, an IBKR Flex XML export or a PDF statement to value it at live prices. The file is read in this browser and never uploaded; holdings stay in this browser until you remove them. Or load the sample portfolio to see the page filled in."
           actions={
             <>
               <Button label={IMPORT_LABEL} variant="primary" onClick={onImport} />

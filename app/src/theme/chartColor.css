@@ -1,0 +1,22 @@
+/* Trend-chart colour (2026-12-01, Prem's order): every trend glyph — Discover
+   cards and table, the strips, Market Pulse — reads these three tokens, never
+   --delta-* directly. Two modes, chosen in Settings → Appearance:
+   - up/down (default): green/red by direction, pulled toward muted ink so a
+     page of charts reads calmer than the delta figures beside them;
+   - single: one subtle indigo for every chart, direction left to the figure.
+   Derived only from semantic tokens, so each theme's own --delta-*,
+   --accent-signal and --ink-muted carry through; :root[...] (0,2,0) beats a
+   theme file's [data-theme] (0,1,0) whatever the import order. Mixed in
+   oklab, not oklch: grey's hue is 0, and an oklch mix swings the hue toward
+   it (green went olive, indigo mauve). */
+:root {
+  --trend-up: color-mix(in oklab, var(--delta-up) 70%, var(--ink-muted));
+  --trend-down: color-mix(in oklab, var(--delta-down) 70%, var(--ink-muted));
+  --trend-flat: var(--ink-muted);
+}
+
+:root[data-chart-color='single'] {
+  --trend-up: color-mix(in oklab, var(--accent-signal) 55%, var(--ink-muted));
+  --trend-down: var(--trend-up);
+  --trend-flat: var(--trend-up);
+}

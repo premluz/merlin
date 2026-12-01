@@ -138,16 +138,19 @@ export function Transcript() {
             {turn.status === 'resolved' && (
               <ChatMessage sender="assistant">
                 <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
-                  <div style={{ display: 'flex', gap: 'var(--space-16)', alignItems: 'center' }}>
-                    <Text type="supporting">
-                      {sourceCount} source{sourceCount === 1 ? '' : 's'}
-                    </Text>
-                    {steps.length > 0 ? (
-                      <TrailElapsed startedAt={isLive ? liveStartedAt : null} isComplete={isComplete} reportedMs={elapsedMs} />
-                    ) : (
-                      <Text type="supporting" color="disabled">—</Text>
-                    )}
-                  </div>
+                  {/* Live only: once settled, the trail's own "Thought for" trigger says the time. */}
+                  {!isComplete && (
+                    <div style={{ display: 'flex', gap: 'var(--space-16)', alignItems: 'center' }}>
+                      <Text type="supporting">
+                        {sourceCount} source{sourceCount === 1 ? '' : 's'}
+                      </Text>
+                      {steps.length > 0 ? (
+                        <TrailElapsed startedAt={isLive ? liveStartedAt : null} isComplete={isComplete} reportedMs={elapsedMs} />
+                      ) : (
+                        <Text type="supporting" color="disabled">—</Text>
+                      )}
+                    </div>
+                  )}
                   <ThinkingTrail
                     steps={steps}
                     activeIndex={activeIndex}

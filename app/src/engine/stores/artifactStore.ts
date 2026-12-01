@@ -4,6 +4,9 @@ import { config } from "../../config";
 import { useSceneStore } from "./sceneStore";
 import { useSessionStore } from "./sessionStore";
 import { createPaneVisibilitySlice, type PaneVisibilityState } from "./paneVisibilitySlice";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { createBrowserStorage } from "./guardedStorage";
+import { ARTIFACTS_STORAGE_KEY, artifactsToPersist, restoreArtifacts } from "./persistedSession";
 
 export type { PaneKind } from "./paneVisibilitySlice";
 
@@ -45,7 +48,9 @@ interface ArtifactState extends PaneVisibilityState {
   reset: () => void;
 }
 
-export const useArtifactStore = create<ArtifactState>((set, get) => ({
+// The scenes behind the session's persisted turns survive a reload with them
+// (see persistedSession.ts); which artifact is open, and the pane layout, do not.
+export const useArtifactStore = create<ArtifactState>()(persist((set, get) => ({
   artifacts: {},
   openArtifactId: null,
   isStackOpen: false,
@@ -149,4 +154,22 @@ export const useArtifactStore = create<ArtifactState>((set, get) => ({
       isChatForcedOpen: false,
       isChatManuallyClosed: false,
     }),
+}), {
+  name: ARTIFACTS_STORAGE_KEY,
+  storage: createJSONStorage<Pick<ArtifactState, "artifacts" | "viewedArtifactIds">>(() => createBrowserStorage("artifacts")),
+  partialize: (state) => {
+    const artifacts = artifactsToPersist(state.artifacts, useSessionStore.getState().turns);
+    const viewedArtifactIds = Object.fromEntries(Object.keys(state.viewedArtifactIds).filter((id) => id in artifacts).map((id) => [id, true as const]));
+    return { artifacts, viewedArtifactIds };
+  },
+  merge: (persisted, current) => ({ ...current, ...restoreArtifacts(persisted) }),
+  onRehydrateStorage: () => (_state, error) => {
+    if (error !== undefined) console.error("artifacts: rehydration failed; starting empty", error);
+  },
 }));
+
+// A turn gets its artifactRef only after the artifact registered (the trail
+// plays in between), so what to keep changes when turns do: save again then.
+useSessionStore.subscribe((state, previous) => {
+  if (state.turns !== previous.turns) useArtifactStore.setState({});
+});

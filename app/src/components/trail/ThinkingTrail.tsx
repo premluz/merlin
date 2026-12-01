@@ -1,6 +1,7 @@
 import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
+import { SparklesIcon } from '@heroicons/react/24/outline';
 import type { ThinkingStep } from '../../contracts/thinking';
 import { StepRow } from './StepRow';
 import './trail.css';
@@ -8,8 +9,7 @@ import styles from './ThinkingTrail.module.css';
 
 // Synthetic, client-only terminal row appended once the trail completes
 // (direct order, 2026-08-10) — never persisted, never validated against a
-// scene fixture, never counted in the "N reasoning steps" trigger text
-// below (that stays keyed on the real `steps.length`). `kind: 'verify'` is
+// scene fixture, never shown in the trigger text below. `kind: 'verify'` is
 // a type-satisfying placeholder only: StepRow's icon is status-driven
 // (clock/check), not kind-driven, so this has zero visual effect — it
 // always renders isActive:false, so it always gets the settled check icon
@@ -47,6 +47,9 @@ interface ThinkingTrailProps {
 // settled-group pattern from the ai-chat template's ChatToolCalls
 // (.astryx-scratch/ai-chat/page.tsx: "Group header: a wrench icon with a
 // call count, clicking toggles between the summary and the full list").
+// The trigger reads "Thought for N.Ns" behind a sparkle (2026-12-01, direct
+// order: no wrench, no step count — the sources/elapsed row above it is
+// hidden once the trail completes, so the time is said once).
 // Only active while playing does the trail keep its own click-to-skip
 // handler — skip is already null once trailStore.finish() runs (or when
 // rendering a settled past turn), so the two interaction modes never
@@ -80,9 +83,9 @@ export function ThinkingTrail({ steps, activeIndex, isComplete, elapsedMs, skip 
         defaultIsOpen={false}
         trigger={
           <div className={styles.triggerHeader}>
-            <Icon icon="wrench" color="secondary" size="sm" />
+            <Icon icon={SparklesIcon} color="secondary" size="sm" />
             <Text type="supporting" color="secondary">
-              {`${steps.length} reasoning step${steps.length === 1 ? '' : 's'} · ${(elapsedMs / 1000).toFixed(1)}s`}
+              {`Thought for ${(elapsedMs / 1000).toFixed(1)}s`}
             </Text>
           </div>
         }

@@ -24,8 +24,50 @@
   border-color: var(--edge);
 }
 
+/* The count sits on the rows' own inline inset (Astryx's compact ListItem
+   pads 8px inline), so its right edge lines up with the domains under it. */
 .header {
   display: flex;
   justify-content: flex-end;
-  padding-block-end: var(--space-4);
+  padding-inline: var(--space-8);
+  /* The rows' own block padding, so the count sits as far from the card's
+     top edge as the last row's text does from its bottom edge. */
+  padding-block: var(--space-4);
+}
+
+/* Astryx draws a divider under every row; under the last one it reads as a
+   stray rule above the card's bottom padding. */
+.list > li:last-child {
+  border-block-end-width: 0;
+}
+
+/* Entrance (motion-brief.md): the card rises in once its step settles, then
+   its rows follow it on the table stagger, capped at six steps. Rows are
+   matched by position rather than wrapped, because a wrapper would break
+   Astryx List's ':last-child' divider rule (see AnimatedListItem.tsx).
+   Reduced motion zeroes --motion-rise, leaving plain fades. */
+.card {
+  animation: resultsEnter var(--motion-enter-duration) var(--motion-enter-ease) backwards;
+}
+
+.list > li {
+  animation: resultsEnter var(--motion-enter-duration) var(--motion-enter-ease) backwards;
+  animation-delay: calc(var(--motion-enter-duration) / 2 + var(--row-index, 5) * var(--motion-table-stagger));
+}
+
+.list > li:nth-child(1) { --row-index: 0; }
+.list > li:nth-child(2) { --row-index: 1; }
+.list > li:nth-child(3) { --row-index: 2; }
+.list > li:nth-child(4) { --row-index: 3; }
+.list > li:nth-child(5) { --row-index: 4; }
+
+@keyframes resultsEnter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

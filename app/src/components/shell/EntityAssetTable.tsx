@@ -3,6 +3,7 @@ import { Table } from '@astryxdesign/core/Table';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import styles from './EntityAssetTable.module.css';
 import type { MarketAsset } from '../../engine/assetDiscovery';
+import { windowAsset, type AssetRange } from '../../engine/assetRange';
 import { type Row, buildSortableHeader, buildAssetCell, buildDeltaCell, buildWatchCell } from './EntityAssetTableCells';
 import { buildCryptoColumns } from './EntityAssetTableCryptoColumns';
 import { buildBondColumns, buildRealEstateColumns, buildDefaultColumns } from './EntityAssetTableColumns';
@@ -11,6 +12,8 @@ interface EntityAssetTableProps {
   assets: MarketAsset[];
   onOpenDetail: (id: string) => void;
   category?: string;
+  /** The period every row's trend glyph and change are drawn over. */
+  range: AssetRange;
 }
 
 // Table view (default per direct feedback, 2026-07-26): same asset data,
@@ -34,7 +37,7 @@ interface EntityAssetTableProps {
 // Delta/Watch cells) and EntityAssetTableColumns.tsx (category-specific
 // sets) — split out to stay under the file budget; this file owns only
 // sort state and assembly.
-export function EntityAssetTable({ assets, onOpenDetail, category }: EntityAssetTableProps) {
+export function EntityAssetTable({ assets, onOpenDetail, category, range }: EntityAssetTableProps) {
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
 
@@ -79,10 +82,10 @@ export function EntityAssetTable({ assets, onOpenDetail, category }: EntityAsset
       ? buildBondColumns(sortableHeader)
       : isRealEstate
         ? buildRealEstateColumns(sortableHeader)
-        : buildDefaultColumns(sortableHeader, buildDeltaCell(isCryptoOrStockOrCommodity));
+        : buildDefaultColumns(sortableHeader, buildDeltaCell(range));
 
   const columns = [assetCell, ...categoryColumns, watchCell];
-  const rows: Row[] = sortedAssets.map((asset) => ({ ...asset }));
+  const rows: Row[] = sortedAssets.map((asset) => ({ ...asset, rangeWindow: windowAsset(asset, range) }));
 
   return (
     <div className={styles.root}>

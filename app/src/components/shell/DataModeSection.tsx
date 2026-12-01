@@ -32,14 +32,14 @@ function GatewayStatus() {
 }
 
 // Live mode only: demo mode's Portfolio always shows the sample. The switch
-// reads the session's holdings, so removing the sample accounts on the
+// reads the stored holdings, so removing the sample accounts on the
 // Portfolio page turns it off here too.
 function SamplePortfolioSwitch() {
   const hasSample = useImportedHoldingsStore((state) => state.accounts.some((account) => account.isSample === true));
   return (
     <Switch
       label="Sample portfolio"
-      description="Adds the built-in sample accounts to Portfolio, valued at live prices, alongside anything you import. Session only."
+      description="Adds the built-in sample accounts to Portfolio, valued at live prices, alongside anything you import. Saved on this device."
       value={hasSample}
       onChange={(next) => (next ? loadSamplePortfolio() : removeSamplePortfolio())}
     />

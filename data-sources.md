@@ -28,21 +28,20 @@ The Risk tab needs only prices and fundamentals. It fetches nothing of its own.
 
 ## 2. Built but not yet switched on
 
-- [ ] **Restart the local gateway.** The process started on 2026-11-19 on
-      :8787 predates `/data/fx` and `/data/earnings-calendar`, so both
-      answer 404 (checked 2026-11-28). Stop the old process (`kill <pid>`,
-      or Ctrl+C in its terminal), then start the gateway again. Until then
-      the live page leaves the earnings panel out and shows non-USD gains
-      as unavailable, without raising an error.
-- [ ] **Check the live Portfolio in a real browser** after the restart:
-      Overview, Risk and List against real prices; the earnings panel
-      appears; a EUR-cost position shows "converted" with a gain. Neither
-      route has been seen through the page yet, only called directly.
+- [x] **Restart the local gateway.** Done 2026-12-01: no gateway was
+      running; a fresh one on :8787 answers `/data/fx` and
+      `/data/earnings-calendar` with 200.
+- [x] **Check the live Portfolio in a real browser.** Done 2026-12-01
+      (headless Chromium against the local gateway): Overview, Risk and
+      List fill at live prices, 12 of 12 positions priced; the earnings
+      panel appears; an imported EUR-cost Bitcoin position shows a gain
+      and the "converted at the latest ECB reference rate" note.
 - [ ] **Hosted (Fly.io, Phase 29, open at its deploy step).** Prem runs
       `fly auth login` and `fly secrets set` (`AI_KEY`, `FINNHUB_API_KEY`,
       `TWELVE_DATA_API_KEY`, `SEC_USER_AGENT`, `MCP_TOKEN`). Then confirm
       that Yahoo, CoinGecko, ECB and Finnhub all answer from the Fly
       machine; shared cloud IPs are rate-limited or blocked more often.
+      The `fly` CLI is not installed on this Mac (checked 2026-12-01).
 
 ## 3. Known limits of the connected data
 

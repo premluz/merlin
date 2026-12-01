@@ -1,12 +1,20 @@
 import { create } from "zustand";
 
+export type ChartColorMode = "up-down" | "single";
+
+export function isChartColorMode(value: unknown): value is ChartColorMode {
+  return value === "up-down" || value === "single";
+}
+
 interface SettingsState {
   displayName: string;
   // Gates the bell's unseen-alert badge only — the Alerts page always lists
   // everything, so turning notifications off never hides history.
   notificationsEnabled: boolean;
+  chartColor: ChartColorMode;
   setDisplayName: (name: string) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
+  setChartColor: (mode: ChartColorMode) => void;
 }
 
 export const DEFAULT_DISPLAY_NAME = "Analyst";
@@ -17,6 +25,8 @@ export const DEFAULT_DISPLAY_NAME = "Analyst";
 export const useSettingsStore = create<SettingsState>((set) => ({
   displayName: DEFAULT_DISPLAY_NAME,
   notificationsEnabled: true,
+  chartColor: "up-down",
   setDisplayName: (name) => set({ displayName: name.trim() === "" ? DEFAULT_DISPLAY_NAME : name }),
   setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
+  setChartColor: (mode) => set({ chartColor: mode }),
 }));

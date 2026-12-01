@@ -14,6 +14,7 @@ import {
   type UserThemePresetId,
   type UserThemeScheme,
 } from '../../engine/stores/userThemeStore';
+import { isChartColorMode, useSettingsStore } from '../../engine/stores/settingsStore';
 import { readPresetHue } from './useUserTheme';
 import styles from './UserThemeDialog.module.css';
 
@@ -32,6 +33,8 @@ function isScheme(value: string): value is UserThemeScheme {
 // UserThemeDialog so Settings → Appearance and Analyst → Theme are one
 // implementation). Writes only to userThemeStore.
 export function ThemeControls() {
+  const chartColor = useSettingsStore((state) => state.chartColor);
+  const setChartColor = useSettingsStore((state) => state.setChartColor);
   const choice = useUserThemeStore((state) => state.choice);
   const scheme = useUserThemeStore((state) => state.scheme);
   const customHue = useUserThemeStore((state) => state.customHue);
@@ -116,6 +119,22 @@ export function ThemeControls() {
           {isDarkOnlyPreset(choice)
             ? 'This preset is dark only.'
             : 'Auto follows your system. Applies to Original and every preset. Session only — resets on reload.'}
+        </Text>
+      </div>
+      <div className={styles.section}>
+        <Text type="label">Charts</Text>
+        <SegmentedControl
+          label="Trend chart colour"
+          value={chartColor}
+          onChange={(value) => {
+            if (isChartColorMode(value)) setChartColor(value);
+          }}
+        >
+          <SegmentedControlItem value="up-down" label="Up / down" />
+          <SegmentedControlItem value="single" label="Single colour" />
+        </SegmentedControl>
+        <Text type="supporting" color="secondary">
+          Up / down tints each trend line green or red by direction. Single colour draws every one alike; the change beside it still says which way.
         </Text>
       </div>
       <div className={styles.section}>

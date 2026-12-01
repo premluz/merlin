@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { scaleLinear } from 'd3-scale';
 import { line as d3line, area as d3area, curveLinear, curveMonotoneX } from 'd3-shape';
 import { EdgeFadeMask, SoftAreaGradient } from './softAreaFill';
+import { findScrollableAncestor } from './findScrollableAncestor';
 import revealStyles from './chartReveal.module.css';
 import styles from './AssetTrendGlyph.module.css';
 
@@ -97,23 +98,6 @@ function generateWalk(seed: string, isUp: boolean | undefined, pointCount: numbe
   return values;
 }
 
-// Walks up from an element to the nearest ancestor that actually scrolls
-// (computed overflow-y: auto|scroll) — IntersectionObserver's `root`
-// option needs the REAL scroll container, not the browser viewport, in an
-// app whose own pages scroll an inner pane rather than the window. null
-// (IntersectionObserver's own "use the viewport" default) only as a last
-// resort, for the rare case a glyph somehow renders with no scrolling
-// ancestor at all.
-function findScrollableAncestor(el: Element): Element | null {
-  let node: Element | null = el.parentElement;
-  while (node) {
-    const overflowY = getComputedStyle(node).overflowY;
-    if (overflowY === 'auto' || overflowY === 'scroll') return node;
-    node = node.parentElement;
-  }
-  return null;
-}
-
 // vectorEffect="non-scaling-stroke" (2026-08-30): the viewBox renders far
 // smaller than a card actually draws it, so a plain strokeWidth in viewBox
 // units gets scaled UP with everything else (measured live: a ~300px-wide
@@ -146,7 +130,9 @@ export function AssetTrendGlyph({ isUp, variant, points, seed }: AssetTrendGlyph
   // reveals (caught by an in-page probe before shipping — every glyph sat
   // in the pending state indefinitely).
   const [isVisible, setIsVisible] = useState(false);
-  const color = isUp === undefined ? 'var(--ink-muted)' : isUp ? 'var(--delta-up)' : 'var(--delta-down)';
+  // --trend-* (theme/chartColor.css), not --delta-*: Settings can draw every
+  // chart in one colour without touching the delta figures.
+  const color = isUp === undefined ? 'var(--trend-flat)' : isUp ? 'var(--trend-up)' : 'var(--trend-down)';
   const isInline = variant === 'inline';
   const width = isInline ? INLINE_WIDTH : BLOCK_WIDTH;
   const height = isInline ? INLINE_HEIGHT : BLOCK_HEIGHT;

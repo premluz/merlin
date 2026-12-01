@@ -10,6 +10,7 @@ import { AsyncState } from './AsyncState';
 import { EntityAssetGrid } from './EntityAssetGrid';
 import { EntityAssetTable } from './EntityAssetTable';
 import { GridViewIcon } from './GridViewIcon';
+import { AssetListControls, useAssetRange } from './AssetRangeToggle';
 import { PageSection } from './PageSection';
 import { PageShell } from './PageShell';
 import { SkeletonReveal } from './SkeletonReveal';
@@ -78,14 +79,15 @@ function ViewToggle({ view, onChange }: { view: WatchlistViewMode; onChange: (vi
 
 function Body({ resolved, props }: { resolved: Resolved; props: LiveWatchlistViewProps }): ReactNode {
   const { view, onViewChange, onOpenDetail, onUnwatch } = props;
+  const rangeState = useAssetRange(resolved.watched);
   return (
     <>
       {resolved.watched.length > 0 && (
-        <PageSection title="Watched assets" actions={<ViewToggle view={view} onChange={onViewChange} />}>
+        <PageSection title="Watched assets" actions={<AssetListControls rangeState={rangeState}><ViewToggle view={view} onChange={onViewChange} /></AssetListControls>}>
           {view === 'table' ? (
-            <EntityAssetTable assets={resolved.watched} onOpenDetail={onOpenDetail} />
+            <EntityAssetTable assets={resolved.watched} onOpenDetail={onOpenDetail} range={rangeState.range} />
           ) : (
-            <EntityAssetGrid assets={resolved.watched} onOpenDetail={onOpenDetail} />
+            <EntityAssetGrid assets={resolved.watched} onOpenDetail={onOpenDetail} range={rangeState.range} />
           )}
         </PageSection>
       )}

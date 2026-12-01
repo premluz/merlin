@@ -64,15 +64,17 @@ function Growth({ value }: { value: number }) {
 
 function Performance({ row }: { row: ScreenerRow }) {
   if (row.price === undefined) return <Cell>{EMPTY}</Cell>;
-  const isUp = row.deltaRecent >= 0;
+  const figure = row.deltaRecent.toFixed(2);
+  // A change that rounds to zero is neither a gain nor a loss.
+  const tone = Number(figure) === 0 ? styles.pillFlat : row.deltaRecent > 0 ? styles.pillUp : styles.pillDown;
   return (
     <div className={styles.perf}>
       <Text type="body" weight="semibold" hasTabularNumbers>
         ${row.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
       </Text>
-      <span className={`${styles.pill} ${isUp ? styles.pillUp : styles.pillDown}`}>
-        {row.deltaRecent > 0 ? '+' : ''}
-        {row.deltaRecent.toFixed(2)}%
+      <span className={`${styles.pill} ${tone}`}>
+        {Number(figure) > 0 ? '+' : ''}
+        {Number(figure) === 0 ? '0.00' : figure}%
       </span>
     </div>
   );

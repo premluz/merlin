@@ -14,7 +14,7 @@ import { connectLiveChannel } from '../../engine/liveChannel';
 import { usePaneVisibility } from './usePaneVisibility';
 import { useHomeToPageSequence } from './useHomeToPageSequence';
 import { useSpecularPointer } from './useSpecularPointer';
-import { useUserSpacing, useUserTheme } from './useUserTheme';
+import { useChartColorMode, useUserSpacing, useUserTheme } from './useUserTheme';
 import { CommandMenu } from './CommandMenu';
 import { renderPage } from './PageOutlet';
 import layout from './Frame.module.css';
@@ -59,6 +59,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
   useSpecularPointer();
   useUserTheme();
   useUserSpacing();
+  useChartColorMode();
 
   // Phase 9: subscribed for the app's whole lifetime, not just once a turn
   // exists — a push_scene while still on LandingState must still land (it

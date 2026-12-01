@@ -76,3 +76,8 @@
   background-color: var(--delta-down-bg);
   color: var(--delta-down);
 }
+
+.pillFlat {
+  background-color: var(--surface-2);
+  color: var(--ink-muted);
+}

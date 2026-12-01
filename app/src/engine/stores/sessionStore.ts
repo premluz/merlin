@@ -1,7 +1,10 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { ThinkingStep } from "../../contracts/thinking";
 import type { HydratedScene } from "../../contracts/scene";
 import { sceneFamily } from "../sceneFamily";
+import { createBrowserStorage } from "./guardedStorage";
+import { restoreTurns, SESSION_STORAGE_KEY, turnsToPersist } from "./persistedSession";
 
 // "pending": sent, resolver not back yet, so the transcript can answer the
 // keystroke at once. "failed": the resolver threw; "unresolved": it answered
@@ -79,7 +82,10 @@ interface SessionState {
   reset: () => void;
 }
 
-export const useSessionStore = create<SessionState>((set, get) => ({
+// Turns survive a reload (this browser's localStorage only, nothing is sent
+// anywhere). The active thread does not: a reload lands on Home, with the
+// history in Recent and Investigations.
+export const useSessionStore = create<SessionState>()(persist((set, get) => ({
   turns: [],
   activeThreadId: null,
   // Investigation threading (architect-ordered) — the exact rule, stated
@@ -141,4 +147,15 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   removeTurn: (id) => set((state) => ({ turns: state.turns.filter((turn) => turn.id !== id) })),
   setActiveThread: (threadId) => set({ activeThreadId: threadId }),
   reset: () => set({ turns: [], activeThreadId: null }),
+}), {
+  name: SESSION_STORAGE_KEY,
+  storage: createJSONStorage<{ turns: Turn[] }>(() => createBrowserStorage("session")),
+  partialize: (state) => ({ turns: turnsToPersist(state.turns) }),
+  merge: (persisted, current) => {
+    const turns = restoreTurns(persisted);
+    return turns === undefined ? current : { ...current, turns };
+  },
+  onRehydrateStorage: () => (_state, error) => {
+    if (error !== undefined) console.error("session: rehydration failed; starting empty", error);
+  },
 }));

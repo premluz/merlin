@@ -139,3 +139,10 @@
     transform: translateY(0);
   }
 }
+
+/* End-aligns a delta inside an `align: 'end'` cell: TrendDelta is a flex
+   row, which text-align does not move. */
+.endCell {
+  display: flex;
+  justify-content: flex-end;
+}

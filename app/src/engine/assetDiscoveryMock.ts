@@ -91,6 +91,9 @@ const MOCK_SEEDS: Record<string, MockSeed[]> = {
 };
 
 const SPARKLINE_LENGTH = 14;
+// As long as the universe's own daily series, so mock filler answers the
+// same Discover ranges the real assets do.
+const HISTORY_LENGTH = 85;
 
 // Same anchor the real yield-volatility-90d fixtures end on (Phase 2
 // universe data) — mock filler's chart reads as a continuation of the
@@ -99,9 +102,9 @@ const SPARKLINE_LENGTH = 14;
 // Sparkline glyph elsewhere, actually renders x-axis tick labels).
 const SERIES_ANCHOR_DATE = new Date('2026-07-02T00:00:00Z');
 
-function formatMockDate(dayOffset: number): string {
+function formatMockDate(dayOffset: number, length: number): string {
   const date = new Date(SERIES_ANCHOR_DATE);
-  date.setUTCDate(date.getUTCDate() - (SPARKLINE_LENGTH - 1 - dayOffset));
+  date.setUTCDate(date.getUTCDate() - (length - 1 - dayOffset));
   return date.toISOString().slice(0, 10);
 }
 
@@ -135,12 +138,12 @@ function seededUnit(seed: number, step: number): number {
 // seedIndex only shifted its phase — callers that seed by an id's LENGTH
 // got the identical shape on every row. baseValue is now mixed into the
 // seed, so two rows differ whenever either input does.
-export function mockSparkline(baseValue: number, seedIndex: number): { x: string; y: number }[] {
+export function mockSparkline(baseValue: number, seedIndex: number, length: number = SPARKLINE_LENGTH): { x: string; y: number }[] {
   const seed = Math.imul(Math.round(baseValue * 100), 31) + seedIndex;
   const offsets: number[] = [];
   let velocity = 0;
   let offset = 0;
-  for (let day = 0; day < SPARKLINE_LENGTH; day++) {
+  for (let day = 0; day < length; day++) {
     velocity = velocity * WALK_MOMENTUM + (seededUnit(seed, day) - 0.5);
     offset += velocity;
     offsets.push(offset);
@@ -151,7 +154,7 @@ export function mockSparkline(baseValue: number, seedIndex: number): { x: string
   const halfRange = (Math.max(...offsets) - Math.min(...offsets)) / 2 || 1;
   return offsets.map((value, day) => {
     const wiggle = ((value - mid) / halfRange) * WIGGLE_AMPLITUDE;
-    return { x: formatMockDate(day), y: Math.round((baseValue + wiggle) * 100) / 100 };
+    return { x: formatMockDate(day, length), y: Math.round((baseValue + wiggle) * 100) / 100 };
   });
 }
 
@@ -181,8 +184,8 @@ export function getMockFilledAssets(realAssets: MarketAsset[], perCategory: numb
       // assets, price for crypto/commodities. baseValue drives the sparkline
       // generation; deltaRecent is derived from the same series.
       const baseValue = seed.price ?? seed.yield ?? 0;
-      const points = mockSparkline(baseValue, index + category.length);
-      combined.push(buildMockAsset(seed, category, index, points));
+      const history = mockSparkline(baseValue, index + category.length, HISTORY_LENGTH);
+      combined.push({ ...buildMockAsset(seed, category, index, history.slice(-SPARKLINE_LENGTH)), historyPoints: history });
     }
   }
   return combined;

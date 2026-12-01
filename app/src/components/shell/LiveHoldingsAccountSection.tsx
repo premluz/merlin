@@ -65,7 +65,7 @@ export function LiveHoldingsAccountSection({ account, holdings, onRemove, onOpen
           {convertedNote(converted)}
         </Text>
       )}
-      {/* Imports live for the session only, so a removed account can only come back by importing the file again. */}
+      {/* A removed account is gone from this browser's storage too, so it can only come back by importing the file again. */}
       {onRemove !== undefined && (
         <AlertDialog
           isOpen={isConfirming}

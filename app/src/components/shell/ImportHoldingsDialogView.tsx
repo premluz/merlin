@@ -21,7 +21,7 @@ const SKIPPED_PREVIEW_COUNT = 5;
 const PDF_NOTE = 'PDF statements are read on a best-effort basis; a CSV or IBKR Flex export is more reliable.';
 const SAMPLE_FILE_NAME = 'sample-retirement-account.csv';
 const PRIVACY_NOTE =
-  'The file is read in this browser and is not uploaded. Imported holdings are kept for this session only and are gone after a reload.';
+  'The file is read in this browser and is not uploaded. Imported holdings are kept in this browser until you remove them.';
 
 export type ImportStage =
   | { kind: 'idle' }

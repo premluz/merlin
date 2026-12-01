@@ -1,7 +1,6 @@
 import { proportional, type TableColumn } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { AssetTrendGlyph } from '../nodes/AssetTrendGlyph';
-import type { Row, SortableHeader } from './EntityAssetTableCells';
+import { renderTrendGlyph, type Row, type SortableHeader } from './EntityAssetTableCells';
 
 // Category-specific column sets (EntityAssetTable.tsx's own comment):
 // bonds/real-estate use yield-first register (yield, rating, outstanding);
@@ -12,12 +11,9 @@ import type { Row, SortableHeader } from './EntityAssetTableCells';
 // `proportional(n)` (relative share), not raw percent strings — see
 // EntityAssetTableCells.tsx's own comment on why.
 //
-// Trend column passes `seed={asset.id}` (2026-08-31, direct feedback:
-// "sparklines in table Discover Assets should also be generated like
-// those in cards") — matching AssetCardVisual.tsx's own AssetTrendGlyph
-// call exactly, so table rows draw from the same generateWalk generator
-// as card rows rather than asset.sparklinePoints (a differently-shaped
-// mockSparkline series carried on the Row itself).
+// Trend column: renderTrendGlyph draws the row's own series over the range
+// selected above the table (2026-12-01; it was a walk generated from the
+// id, which could run against the change shown beside it).
 
 // Bonds/Credit Funds: Yield, Credit Rating, Outstanding, Trend
 export function buildBondColumns(sortableHeader: SortableHeader): TableColumn<Row>[] {
@@ -55,7 +51,7 @@ export function buildBondColumns(sortableHeader: SortableHeader): TableColumn<Ro
       key: 'trend',
       header: 'Trend',
       width: proportional(14),
-      renderCell: (asset: Row) => <AssetTrendGlyph variant="inline" seed={asset.id} isUp={asset.deltaRecent >= 0} />,
+      renderCell: renderTrendGlyph,
     },
   ];
 }
@@ -96,12 +92,12 @@ export function buildRealEstateColumns(sortableHeader: SortableHeader): TableCol
       key: 'trend',
       header: 'Trend',
       width: proportional(14),
-      renderCell: (asset: Row) => <AssetTrendGlyph variant="inline" seed={asset.id} isUp={asset.deltaRecent >= 0} />,
+      renderCell: renderTrendGlyph,
     },
   ];
 }
 
-// All/View-all: Price-or-Yield, 24h Δ (deltaCell, built by the caller), Trend
+// All/View-all: Price-or-Yield, range Δ (deltaCell, built by the caller), Trend
 export function buildDefaultColumns(sortableHeader: SortableHeader, deltaCell: TableColumn<Row>): TableColumn<Row>[] {
   return [
     {
@@ -120,7 +116,7 @@ export function buildDefaultColumns(sortableHeader: SortableHeader, deltaCell: T
       key: 'trend',
       header: 'Trend',
       width: proportional(16),
-      renderCell: (asset: Row) => <AssetTrendGlyph variant="inline" seed={asset.id} isUp={asset.deltaRecent >= 0} />,
+      renderCell: renderTrendGlyph,
     },
   ];
 }

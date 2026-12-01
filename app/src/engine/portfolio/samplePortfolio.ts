@@ -5,7 +5,7 @@ import pricesJson from "../../../universe/fixtures/sample-portfolio.prices.json"
 import { EarningsEventSchema, LiveAssetSummarySchema, type LiveAssetSummary } from "../../contracts/liveData";
 import { parseHoldingsFile } from "../holdingsImport/parseHoldingsFile";
 import type { PortfolioMarket } from "./portfolioMarket";
-import { useImportedHoldingsStore, type ImportedAccountInput } from "../stores/importedHoldingsStore";
+import { hasStoredHoldings, useImportedHoldingsStore, type ImportedAccountInput } from "../stores/importedHoldingsStore";
 
 // The sample portfolio ships as broker files (scripts/generate-sample-
 // portfolio.mjs) and is read by the same parsers as a user's own import, so
@@ -55,7 +55,7 @@ export function hasSamplePortfolio(): boolean {
   return useImportedHoldingsStore.getState().accounts.some((account) => account.isSample === true);
 }
 
-/** Adds the sample accounts to the session's holdings; a second call is a no-op. */
+/** Adds the sample accounts to the stored holdings; a second call is a no-op. */
 export function loadSamplePortfolio(): void {
   if (hasSamplePortfolio()) return;
   const { addAccount } = useImportedHoldingsStore.getState();
@@ -65,4 +65,9 @@ export function loadSamplePortfolio(): void {
 export function removeSamplePortfolio(): void {
   const { accounts, removeAccount } = useImportedHoldingsStore.getState();
   for (const account of accounts) if (account.isSample === true) removeAccount(account.id);
+}
+
+/** Boot: the sample fills the page on a first visit only; once anything is stored, even a removed sample, the stored list wins. */
+export function loadSamplePortfolioOnFirstVisit(): void {
+  if (!hasStoredHoldings()) loadSamplePortfolio();
 }

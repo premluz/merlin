@@ -45,6 +45,12 @@ const NODE_STORIES = [
   'nodes-assettrendcard--happy',
   // Phase 30: node stories that had no baseline, plus the new UnequalRow and WithSeverity states.
   'nodes-assetcardgrid--happy',
+  'nodes-trenddelta--price-up',
+  'nodes-trenddelta--price-down',
+  'nodes-trenddelta--price-flat',
+  'nodes-trenddelta--yield-up',
+  'nodes-trenddelta--yield-down',
+  'nodes-trenddelta--yield-flat',
   'nodes-assetlogo--placeholder',
   'nodes-barseries--happy',
   'nodes-contributionbars--happy',

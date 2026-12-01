@@ -42,13 +42,13 @@
 
   /* Delta indicators — unchanged from every other theme (principle 8: no
      red/green performance-direction reinterpretation per-theme). */
-  --delta-up: oklch(.76 .17 148);
-  --delta-down: oklch(.68 .15 25);
+  --delta-up: oklch(.74 .17 148);
+  --delta-down: oklch(.74 .15 25);
 
   /* Muted companions for large-AREA delta fills (2026-08-16 — see
      theme.default.css's own comment for the full reasoning). */
-  --delta-up-bg: oklch(.76 .17 148 / .16);
-  --delta-down-bg: oklch(.68 .15 25 / .16);
+  --delta-up-bg: oklch(.74 .17 148 / .16);
+  --delta-down-bg: oklch(.74 .15 25 / .16);
 
   /* Tint strength — see theme.default.css's own comment for the full
      reasoning. Same values every theme uses (a structural opacity

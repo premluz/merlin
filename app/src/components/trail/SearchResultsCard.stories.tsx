@@ -31,3 +31,18 @@ export const Empty: Story = {
     results: [],
   },
 };
+
+// Publisher icons as the engine supplies them (through the gateway's favicon
+// route in the app); bundled placeholder marks here, so the story never
+// depends on the network. The last row has no logo and falls back to initials.
+export const WithLogos: Story = {
+  args: {
+    results: [
+      { id: '1', title: 'Understanding Yield Thresholds in Fixed Income Markets', domain: 'investopedia.com', logoUrl: '/logos/logoipsum-11.svg' },
+      { id: '2', title: 'SEC Filing Database — Public Company Search', domain: 'sec.gov', logoUrl: '/logos/logoipsum-23.svg' },
+      { id: '3', title: 'Bond Yield Calculator and Screener', domain: 'bloomberg.com', logoUrl: '/logos/logoipsum-357.svg' },
+      { id: '4', title: 'Credit Rating Methodology Overview', domain: 'moodys.com', logoUrl: '/logos/logoipsum-359.svg' },
+      { id: '5', title: 'Market Data & Historical Pricing', domain: 'marketwatch.com' },
+    ],
+  },
+};

@@ -135,9 +135,9 @@
      tell green from red", reference: Ondo). Was hue 160 (teal-leaning) at low
      chroma and almost the same lightness as the red, so the pair read alike.
      Now hue 145/148 with more chroma: light .54 keeps 4.6:1 on the card for
-     the small delta text; dark .76 keeps ~7.8:1. Red unchanged. All themes. */
-  --delta-up: light-dark(oklch(.54 .15 145), oklch(.76 .17 148));
-  --delta-down: light-dark(oklch(.53 .15 25), oklch(.68 .15 25));
+     the small delta text. Dark pair at one lightness, .74 (2026-12-01): hue and arrows tell them apart. */
+  --delta-up: light-dark(oklch(.54 .15 145), oklch(.74 .17 148));
+  --delta-down: light-dark(oklch(.53 .15 25), oklch(.74 .15 25));
 
   /* Muted companions for large-AREA delta fills (2026-08-16: AnalystConsensus's
      bearish/bullish bar segments read "too strong contrast" at full --delta-up/
@@ -147,8 +147,8 @@
      (~20% alpha, for a tinted area) — confirmed by reading Badge's own source
      before adding these). Authored since 2026-10-08 as the delta colours
      above at low alpha, matching the four ◆ themes. */
-  --delta-up-bg: light-dark(oklch(.54 .15 145 / .14), oklch(.76 .17 148 / .16));
-  --delta-down-bg: light-dark(oklch(.53 .15 25 / .14), oklch(.68 .15 25 / .16));
+  --delta-up-bg: light-dark(oklch(.54 .15 145 / .14), oklch(.74 .17 148 / .16));
+  --delta-down-bg: light-dark(oklch(.53 .15 25 / .14), oklch(.74 .15 25 / .16));
 
   /* Tint strength — how strongly ANY color washes over an area, decoupled
      from which color (2026-08-17, direct feedback: "subtler red/green
@@ -263,7 +263,7 @@
   --skeleton-base: var(--surface-selected);
   --skeleton-highlight: var(--surface-selected-hover);
   --skeleton-radius: var(--radius-4);
-  --edge: light-dark(oklch(0 0 0 / .06), oklch(1 0 0 / .05));
+  --edge: light-dark(oklch(0 0 0 / .06), oklch(1 0 0 / .08)); /* dark .05 -> .08 (2026-12-01): edges were near-invisible; ops-dark's value */
   --edge-highlight: transparent;
 
   /* Neumorphic shading (see tokens.base.css's --shading-raised/-pressed for

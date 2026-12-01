@@ -33,6 +33,10 @@ export interface MarketAsset {
   delta24hPercent?: number; // 24h price % for crypto/stocks
   delta7dPercent?: number; // 7d price % for crypto/stocks
   sparklinePoints: SeriesPoint[];
+  // The whole series the sparkline is the tail of, for the Discover range
+  // switcher (engine/assetRange.ts). Absent in live mode, where the 7-day
+  // sparkline is all there is.
+  historyPoints?: SeriesPoint[];
   symbol?: string; // live mode only: the exchange ticker
   logoUrl?: string; // live mode only; demo assets keep the placeholder mark
 }
@@ -98,6 +102,7 @@ export function getMarketAssets(): MarketAsset[] {
         yield: last?.y ?? 0,
         deltaRecent: last && prev ? Math.round((last.y - prev.y) * 100) / 100 : 0,
         sparklinePoints: yieldPoints.slice(-SPARKLINE_WINDOW),
+        historyPoints: yieldPoints,
       });
       continue;
     }
@@ -120,6 +125,7 @@ export function getMarketAssets(): MarketAsset[] {
       ...(lastPrice ? { price: lastPrice.y } : {}),
       deltaRecent,
       sparklinePoints: pricePoints.slice(-SPARKLINE_WINDOW),
+      historyPoints: pricePoints,
     });
   }
   return assets;

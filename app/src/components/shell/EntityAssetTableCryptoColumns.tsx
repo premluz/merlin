@@ -1,8 +1,7 @@
 import { proportional, type TableColumn } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { AssetTrendGlyph } from '../nodes/AssetTrendGlyph';
 import { TrendDelta } from '../nodes/TrendDelta';
-import type { Row, SortableHeader } from './EntityAssetTableCells';
+import { renderTrendGlyph, type Row, type SortableHeader } from './EntityAssetTableCells';
 
 // Crypto/Commodities: CMC-style columns — Price, 24h %, 7d % (with
 // sparkline), Market Cap, Volume, Circulating Supply (crypto only). Split
@@ -14,6 +13,8 @@ import type { Row, SortableHeader } from './EntityAssetTableCells';
 export function buildCryptoColumns(category: string | undefined, sortableHeader: SortableHeader): TableColumn<Row>[] {
   const columns: TableColumn<Row>[] = [
     {
+      // The delta is the change over the range selected above the table
+      // (2026-12-01; it was fixed at 24h).
       // Price + 24h delta merged into one cell (direct feedback,
       // 2026-08-01): the 24h %/7d % columns are gone as separate columns;
       // 7d % is dropped entirely, 24h's arrow+value moves underneath the
@@ -27,7 +28,7 @@ export function buildCryptoColumns(category: string | undefined, sortableHeader:
           <Text type="body" weight="semibold" hasTabularNumbers>
             {asset.price ? `$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
           </Text>
-          {asset.delta24hPercent !== undefined && <TrendDelta value={asset.delta24hPercent} />}
+          {asset.rangeWindow.delta !== undefined && <TrendDelta value={asset.rangeWindow.delta.value} unit={asset.rangeWindow.delta.unit} />}
         </div>
       ),
     },
@@ -35,7 +36,7 @@ export function buildCryptoColumns(category: string | undefined, sortableHeader:
       key: 'trend',
       header: 'Trend',
       width: proportional(9, { minWidth: 64 }),
-      renderCell: (asset: Row) => <AssetTrendGlyph variant="inline" seed={asset.id} isUp={asset.delta24hPercent === undefined ? undefined : asset.delta24hPercent >= 0} />,
+      renderCell: renderTrendGlyph,
     },
     {
       key: 'marketCap',

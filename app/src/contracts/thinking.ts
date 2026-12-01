@@ -35,10 +35,13 @@ export type ThinkingStepSource = z.infer<typeof ThinkingStepSourceSchema>;
 // per node-vocabulary.md) — untouched by this addition. `webResults` cites
 // external web pages (title + domain, no internal-system meaning) and
 // renders only in the trail's own expandable card, never as a SourceChip.
+// logoUrl: the publisher's icon, filled by the engine (never authored); the
+// card falls back to the domain's initial when it is absent or fails to load.
 export const WebResultSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   domain: z.string().min(1),
+  logoUrl: z.string().min(1).optional(),
 });
 export type WebResult = z.infer<typeof WebResultSchema>;
 

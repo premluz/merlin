@@ -9,6 +9,7 @@ import { PageSection } from './PageSection';
 import { GridViewIcon } from './GridViewIcon';
 import type { MarketAsset } from '../../engine/assetDiscovery';
 import { CategoryFilterScroller } from './CategoryFilterScroller';
+import { AssetRangeToggle, useAssetRange } from './AssetRangeToggle';
 import styles from './DiscoverAssetsSection.module.css';
 
 interface DiscoverAssetsSectionProps {
@@ -49,6 +50,8 @@ export function DiscoverAssetsSection({ assets, onOpenDetail, categories: catego
   const setCategory = (value: string) => setPageUiState(PAGE_UI_KEY, { category: value });
   const setView = (value: View) => setPageUiState(PAGE_UI_KEY, { view: value });
 
+  const rangeState = useAssetRange(assets);
+
   const filtered = category === ALL_CATEGORY ? assets : assets.filter((asset) => asset.category === category);
 
   const viewToggle = (
@@ -63,19 +66,21 @@ export function DiscoverAssetsSection({ assets, onOpenDetail, categories: catego
     // "every section inside a rounded rectangle" — pane > box > cards was one
     // box tier too many). The asset cards sit straight on the page pane.
     // No section title: the page header already says Discover (2026-11-29,
-    // direct order), so the view toggle joins the category row instead.
+    // direct order), so the view toggle joins the category row instead, with
+    // the range switcher beside it.
     <PageSection bordered={false}>
       <div className={styles.filterRow}>
         <CategoryFilterScroller categories={categories} category={category} onChange={setCategory} />
+        <AssetRangeToggle {...rangeState} />
         {viewToggle}
       </div>
 
       {emptyCategoryTitle !== undefined && filtered.length === 0 ? (
         <EmptyState title={emptyCategoryTitle} />
       ) : view === 'table' ? (
-        <EntityAssetTable assets={filtered} onOpenDetail={onOpenDetail} {...(category !== ALL_CATEGORY ? { category } : {})} />
+        <EntityAssetTable assets={filtered} onOpenDetail={onOpenDetail} range={rangeState.range} {...(category !== ALL_CATEGORY ? { category } : {})} />
       ) : (
-        <EntityAssetGrid assets={filtered} onOpenDetail={onOpenDetail} />
+        <EntityAssetGrid assets={filtered} onOpenDetail={onOpenDetail} range={rangeState.range} />
       )}
     </PageSection>
   );

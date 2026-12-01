@@ -6,6 +6,10 @@ import { AssetIdentity } from '../nodes/AssetIdentity';
 import { WatchToggleButton } from './WatchToggleButton';
 import { CompareToggleButton } from './CompareToggleButton';
 import type { MarketAsset } from '../../engine/assetDiscovery';
+import type { AssetRange, AssetWindow } from '../../engine/assetRange';
+import { AssetTrendGlyph } from '../nodes/AssetTrendGlyph';
+import { TrendDelta } from '../nodes/TrendDelta';
+import styles from './EntityAssetTable.module.css';
 
 // Astryx's Table<T> constrains T to Record<string, unknown> — MarketAsset
 // (a plain domain interface, engine/assetDiscovery.ts) has no index
@@ -14,6 +18,7 @@ import type { MarketAsset } from '../../engine/assetDiscovery';
 // constraint on an existing type without touching its source, which is
 // shared by grid/strips/other consumers that have no need for this.
 export interface Row extends MarketAsset {
+  rangeWindow: AssetWindow;
   [key: string]: unknown;
 }
 
@@ -76,29 +81,34 @@ export function buildAssetCell(onOpenDetail: (id: string) => void, sortableHeade
   };
 }
 
-// Delta cell (directional for crypto/commodities, muted for others) — used
-// only by the default/all-category column set; crypto's own 24h/7d
-// columns (EntityAssetTableColumns.tsx) are distinct metrics, not this.
-export function buildDeltaCell(isCryptoOrStockOrCommodity: boolean): TableColumn<Row> {
+// Trend glyph over the row's range window — the same points its delta is
+// computed from, so the two cannot disagree. A row with no series for the
+// range falls back to a walk generated from its id.
+export function renderTrendGlyph(asset: Row): ReactNode {
+  const { points, delta } = asset.rangeWindow;
+  // The window's own direction, yields included: the chart says which way
+  // the line went; the bps figure beside a yield stays neutral (TrendDelta).
+  // A change that rounds to zero draws undirected, like its grey figure.
+  const isUp = delta === undefined || delta.value === 0 ? undefined : delta.value > 0;
+  const series = points.length >= 2 ? { points } : { seed: asset.id };
+  return <AssetTrendGlyph variant="inline" isUp={isUp} {...series} />;
+}
+
+// Change over the selected range, used only by the default/all-category
+// column set. TrendDelta owns the unit and colour rules (percent and
+// directional for a price, basis points and neutral for a yield).
+export function buildDeltaCell(range: AssetRange): TableColumn<Row> {
   return {
     key: 'delta',
-    header: '24h Δ',
+    header: `${range} Δ`,
     width: proportional(18),
     align: 'end',
     renderCell: (asset: Row) => {
-      const isUp = asset.deltaRecent >= 0;
-      const sign = asset.deltaRecent > 0 ? '+' : '';
-      // Text's own `color` prop has no semantic success/error member (only
-      // primary/secondary/disabled/placeholder/accent/inherit) — a direct
-      // CSS-var style is the workaround, same as the crypto column set.
-      const deltaColor = isCryptoOrStockOrCommodity ? (isUp ? 'var(--delta-up)' : 'var(--delta-down)') : undefined;
+      const delta = asset.rangeWindow.delta;
+      if (delta === undefined) return <Text type="supporting" color="secondary">—</Text>;
       return (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 'var(--space-4)' }}>
-          <Icon icon={isUp ? 'arrowUp' : 'arrowDown'} size="sm" color={isUp ? 'success' : 'error'} />
-          <Text type="supporting" color={deltaColor ? 'inherit' : 'secondary'} style={deltaColor ? { color: deltaColor } : undefined} hasTabularNumbers>
-            {sign}
-            {asset.deltaRecent.toFixed(2)}pp
-          </Text>
+        <div className={styles.endCell}>
+          <TrendDelta value={delta.value} unit={delta.unit} />
         </div>
       );
     },

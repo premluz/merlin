@@ -1,11 +1,12 @@
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { DashboardLayout } from '../nodes/DashboardLayout';
-import { AssetCardVisual } from '../nodes/AssetCardVisual';
+import { AssetCardVisual, type AssetCardVisualRow } from '../nodes/AssetCardVisual';
 import { AnimatedListItem } from './AnimatedListItem';
 import { WatchToggleButton } from './WatchToggleButton';
 import { CompareToggleButton } from './CompareToggleButton';
 import type { MarketAsset } from '../../engine/assetDiscovery';
+import { quotesPrice, windowAsset, type AssetRange } from '../../engine/assetRange';
 import { config } from '../../config';
 import { formatAssetPrice } from '../../engine/formatAssetPrice';
 import styles from './EntityAssetGrid.module.css';
@@ -13,7 +14,11 @@ import styles from './EntityAssetGrid.module.css';
 interface EntityAssetGridProps {
   assets: MarketAsset[];
   onOpenDetail: (id: string) => void;
+  /** The period every card's chart and change are drawn over. */
+  range: AssetRange;
 }
+
+const YIELD_LABEL = 'Yield';
 
 // Direct feedback (2026-07-20): a plain directional triangle next to the
 // delta, reversing this file's earlier "no color-coded delta" stance —
@@ -31,20 +36,16 @@ interface EntityAssetGridProps {
 // browsing and assistant generation"). This function only maps
 // MarketAsset's own category/price/yield split onto AssetCardVisual's
 // plain, engine-agnostic row shape.
-function assetToCardRow(asset: MarketAsset): { id: string; name: string; type: string; formattedValue: string; deltaPercent?: number; logoUrl?: string } {
+function assetToCardRow(asset: MarketAsset, range: AssetRange): AssetCardVisualRow {
   // Stocks are priced, not yield-register: an equity has no yield, so the
-  // yield branch rendered a fabricated-looking "—%". Equities fall back to
-  // deltaRecent (demo price path has no 24h field); the other priced
-  // categories keep delta24hPercent alone so their rendering is unchanged.
-  const showsPrice = asset.category === 'crypto' || asset.category === 'commodities' || asset.category === 'asset' || asset.category === 'equity';
-  const primaryValue = showsPrice ? asset.price : asset.yield;
-  const priceDelta = asset.category === 'equity' ? (asset.delta24hPercent ?? asset.deltaRecent) : asset.delta24hPercent;
-  const deltaPercent = showsPrice ? priceDelta : (asset.deltaRecent ?? 0);
-  const formattedValue = showsPrice
-    ? formatAssetPrice(primaryValue)
-    : `${primaryValue?.toFixed(1) ?? '—'}%`;
-  return { id: asset.id, name: asset.name, type: asset.type, formattedValue,
-    ...(deltaPercent !== undefined ? { deltaPercent } : {}),
+  // yield branch rendered a fabricated-looking "—%" (quotesPrice).
+  const priced = quotesPrice(asset);
+  const { points, delta } = windowAsset(asset, range);
+  return { id: asset.id, name: asset.name, type: asset.type,
+    formattedValue: priced ? formatAssetPrice(asset.price) : `${asset.yield?.toFixed(1) ?? '—'}%`,
+    ...(priced ? {} : { valueLabel: YIELD_LABEL }),
+    ...(delta !== undefined ? { delta } : {}),
+    ...(points.length > 0 ? { points } : {}),
     ...(asset.logoUrl !== undefined ? { logoUrl: asset.logoUrl } : {}),
   };
 }
@@ -70,7 +71,7 @@ function assetToCardRow(asset: MarketAsset): { id: string; name: string; type: s
 // second") — click opens EntityDetailPage regardless of whether the
 // entity carries an investigation intent; Investigate itself moved to
 // that page's own header action.
-export function EntityAssetGrid({ assets, onOpenDetail }: EntityAssetGridProps) {
+export function EntityAssetGrid({ assets, onOpenDetail, range }: EntityAssetGridProps) {
   if (assets.length === 0) {
     return <EmptyState title="No assets in this category" description="Try a different filter." />;
   }
@@ -85,7 +86,7 @@ export function EntityAssetGrid({ assets, onOpenDetail }: EntityAssetGridProps) 
                 "change position on card bottom left corner not top right"). */}
             <div className={`${styles.cardWrapper} watchHoverReveal`}>
               <ClickableCard label={`Open ${asset.name}`} variant="default" padding={4} className="cardSurface1 cardPad" onClick={() => onOpenDetail(asset.id)}>
-                <AssetCardVisual {...assetToCardRow(asset)} />
+                <AssetCardVisual {...assetToCardRow(asset, range)} />
               </ClickableCard>
               <div className={styles.watchSlot}>
                 <WatchToggleButton entityId={asset.id} name={asset.name} />

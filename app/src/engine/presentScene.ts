@@ -8,7 +8,7 @@ import { getModuleForScene } from "./sceneModule";
 import { getAlertSubjectEntity } from "./alertSubjectEntity";
 import { useWatchlistStore } from "./stores/watchlistStore";
 import { config } from "../config";
-import { mockSearchResultsFor } from "./mockSearchResults";
+import { withSearchResults } from "./mockSearchResults";
 
 // Shared by submitQuery.ts (typed queries, after the resolver succeeds)
 // and liveChannel.ts (Phase 9 MCP push — a scene that arrives already
@@ -57,9 +57,7 @@ export function presentScene(utterance: string, scene: HydratedScene, mount: Sce
   // reused for both the live play and the persisted trail below, so a
   // re-viewed settled turn still shows the results card, not just the
   // live play.
-  const thinkingWithMocks = scene.thinking.map((step) =>
-    step.kind === "search" && !step.webResults ? { ...step, webResults: mockSearchResultsFor(step.kind) } : step,
-  );
+  const thinkingWithMocks = scene.thinking.map(withSearchResults);
 
   playTrail(thinkingWithMocks, () => {
     // INLINE (Phase 21): settle directly with the hydrated scene, never

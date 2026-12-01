@@ -1,4 +1,5 @@
-import type { StepKind, WebResult } from "../contracts/thinking";
+import type { StepKind, ThinkingStep, WebResult } from "../contracts/thinking";
+import { config } from "../config";
 
 // Placeholder web-search results for search-kind trail steps (direct
 // order, 2026-08-10) — deliberately generic, not scenario-aware. Populates
@@ -16,4 +17,16 @@ const MOCK_RESULTS: WebResult[] = [
 
 export function mockSearchResultsFor(kind: StepKind): WebResult[] {
   return kind === "search" ? MOCK_RESULTS : [];
+}
+
+// Through the gateway's favicon route, so the visitor's browser never
+// contacts the icon service itself (same path as the news panel's logos).
+function withLogo(result: WebResult): WebResult {
+  return result.logoUrl !== undefined ? result : { ...result, logoUrl: `${config.gateway.url}/favicon?domain=${encodeURIComponent(result.domain)}` };
+}
+
+/** Search steps without results get the placeholders; every result gets a logo. */
+export function withSearchResults(step: ThinkingStep): ThinkingStep {
+  if (step.kind !== "search") return step;
+  return { ...step, webResults: (step.webResults ?? mockSearchResultsFor(step.kind)).map(withLogo) };
 }

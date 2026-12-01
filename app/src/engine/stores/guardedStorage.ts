@@ -29,3 +29,21 @@ export function createGuardedStorage(label: string): StateStorage {
     },
   };
 }
+
+// For stores most unit tests touch indirectly: outside a browser there is no
+// storage to keep, so the store runs in memory without logging a failure on
+// every write. In a browser it is createGuardedStorage exactly; `window` is
+// checked per call so a test can stub it and exercise persistence.
+export function createBrowserStorage(label: string): StateStorage {
+  const guarded = createGuardedStorage(label);
+  const inBrowser = () => typeof window !== "undefined";
+  return {
+    getItem: (name) => (inBrowser() ? guarded.getItem(name) : null),
+    setItem: (name, value) => {
+      if (inBrowser()) guarded.setItem(name, value);
+    },
+    removeItem: (name) => {
+      if (inBrowser()) guarded.removeItem(name);
+    },
+  };
+}

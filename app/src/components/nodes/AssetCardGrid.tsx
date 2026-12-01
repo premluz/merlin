@@ -60,7 +60,7 @@ export function AssetCardGrid({ data }: AssetCardGridProps) {
             className="cardSurface1 cardPad"
             data-entity-id={entity.id}
           >
-            <AssetCardVisual id={entity.id} name={entity.name} type={entity.type} formattedValue={entity.value} deltaPercent={entity.deltaPercent} />
+            <AssetCardVisual id={entity.id} name={entity.name} type={entity.type} formattedValue={entity.value} delta={{ value: entity.deltaPercent, unit: 'percent' }} />
           </ClickableCard>
         ))}
       </DashboardLayout>

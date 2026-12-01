@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { SPACING_BOUNDS, TITLE_GAP_BOUNDS, isDarkOnlyPreset, useUserThemeStore } from '../../engine/stores/userThemeStore';
+import { useSettingsStore } from '../../engine/stores/settingsStore';
 
 // Applies the user theme to <html>, same sanctioned channel as Frame's own
 // data-theme write: attributes plus one numeric custom property. No colour is
@@ -89,4 +90,15 @@ export function readPresetHue(presetId: string): number {
   const hue = Number.parseFloat(getComputedStyle(probe).getPropertyValue('--user-hue'));
   probe.remove();
   return Number.isFinite(hue) ? hue : 250;
+}
+
+// Trend-chart colour mode (theme/chartColor.css). The default removes the
+// attribute, so the stylesheet's :root values stay the source.
+export function useChartColorMode(): void {
+  const chartColor = useSettingsStore((state) => state.chartColor);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (chartColor === 'up-down') root.removeAttribute('data-chart-color');
+    else root.setAttribute('data-chart-color', chartColor);
+  }, [chartColor]);
 }

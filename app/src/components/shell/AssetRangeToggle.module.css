@@ -1,0 +1,7 @@
+/* Range switcher and view toggle as the one end-aligned item a section
+   title row has room for. */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}

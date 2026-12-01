@@ -20,9 +20,14 @@ export interface AssetCardVisualRow {
   // component has no opinion on price vs. yield formatting, same reason
   // it takes no category enum.
   formattedValue: string;
-  // Absent when the source has no 24h change (live mode) — the delta is
-  // omitted rather than shown as a fabricated 0%.
-  deltaPercent?: number;
+  // Names the figure when it is not a price ("Yield").
+  valueLabel?: string;
+  // Change over the same period the chart draws. Absent when the source has
+  // none — the delta is omitted rather than shown as a fabricated 0%.
+  delta?: { value: number; unit: 'percent' | 'bps' };
+  // The series for that period. Absent or too short, the chart falls back to
+  // a walk generated from the id.
+  points?: { x: string; y: number }[];
   // Live mode only; absent keeps the placeholder mark.
   logoUrl?: string;
 }
@@ -51,9 +56,16 @@ export interface AssetCardVisualRow {
 //    name; the price is the name's size. The chart then fills the rest of
 //    the card edge-to-edge.
 //
-// Delta reads as a bare percentage — no dollar figure (that survives only
-// on Entity Detail's own price header, which has the room for it).
-export function AssetCardVisual({ id, name, type, formattedValue, deltaPercent, logoUrl }: AssetCardVisualRow) {
+// Delta reads as a bare figure — no dollar amount (that survives only on
+// Entity Detail's own price header, which has the room for it). A yield's
+// change stays neutral; its chart follows Settings' chart colour like every
+// other trend glyph.
+export function AssetCardVisual({ id, name, type, formattedValue, valueLabel, delta, points, logoUrl }: AssetCardVisualRow) {
+  // The window's own direction, yields included: the chart says which way
+  // the line went; the bps figure beside a yield stays neutral (TrendDelta).
+  // A change that rounds to zero draws undirected, like its grey figure.
+  const isUp = delta === undefined || delta.value === 0 ? undefined : delta.value > 0;
+  const series = points !== undefined && points.length >= 2 ? { points } : { seed: id };
   return (
     <div className={styles.cardContent}>
       {logoUrl !== undefined ? (
@@ -62,13 +74,18 @@ export function AssetCardVisual({ id, name, type, formattedValue, deltaPercent, 
         <AssetIdentity id={id} name={name} type={type} />
       )}
       <div className={styles.priceRow}>
+        {valueLabel !== undefined && (
+          <Text type="supporting" color="secondary">
+            {valueLabel}
+          </Text>
+        )}
         <Text type="body" weight="semibold" hasTabularNumbers>
           {formattedValue}
         </Text>
-        {deltaPercent !== undefined && <TrendDelta value={deltaPercent} />}
+        {delta !== undefined && <TrendDelta value={delta.value} unit={delta.unit} />}
       </div>
       <Card variant="default" padding={0} className={styles.chartPane ?? ''}>
-        <AssetTrendGlyph variant="block" seed={id} isUp={deltaPercent === undefined ? undefined : deltaPercent >= 0} />
+        <AssetTrendGlyph variant="block" isUp={isUp} {...series} />
       </Card>
     </div>
   );

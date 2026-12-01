@@ -14,6 +14,7 @@ import { PageSection } from './PageSection';
 import { EntityAssetGrid } from './EntityAssetGrid';
 import { EntityAssetTable } from './EntityAssetTable';
 import { GridViewIcon } from './GridViewIcon';
+import { AssetListControls, useAssetRange } from './AssetRangeToggle';
 import animatedItemStyles from './AnimatedListItem.module.css';
 
 interface UniverseEntityRecord {
@@ -75,6 +76,8 @@ export function WatchlistPage() {
     return { marketAssets: resolved, plainRows: plain };
   }, [rows]);
 
+  const rangeState = useAssetRange(marketAssets);
+
   if (rows.length === 0) {
     return (
       <PageShell title="Watchlist">
@@ -87,10 +90,12 @@ export function WatchlistPage() {
   }
 
   const viewToggle = (
-    <ToggleButtonGroup label="Switch view" type="single" value={view} onChange={(value) => setView(value === 'table' ? 'table' : 'grid')}>
-      <ToggleButton value="table" label="Table view" isIconOnly icon={<Icon icon="viewColumns" size="sm" />} />
-      <ToggleButton value="grid" label="Grid view" isIconOnly icon={<Icon icon={GridViewIcon} size="sm" />} />
-    </ToggleButtonGroup>
+    <AssetListControls rangeState={rangeState}>
+      <ToggleButtonGroup label="Switch view" type="single" value={view} onChange={(value) => setView(value === 'table' ? 'table' : 'grid')}>
+        <ToggleButton value="table" label="Table view" isIconOnly icon={<Icon icon="viewColumns" size="sm" />} />
+        <ToggleButton value="grid" label="Grid view" isIconOnly icon={<Icon icon={GridViewIcon} size="sm" />} />
+      </ToggleButtonGroup>
+    </AssetListControls>
   );
 
   return (
@@ -98,9 +103,9 @@ export function WatchlistPage() {
       {marketAssets.length > 0 && (
         <PageSection title="Watched assets" actions={viewToggle}>
           {view === 'table' ? (
-            <EntityAssetTable assets={marketAssets} onOpenDetail={openEntityDetail} />
+            <EntityAssetTable assets={marketAssets} onOpenDetail={openEntityDetail} range={rangeState.range} />
           ) : (
-            <EntityAssetGrid assets={marketAssets} onOpenDetail={openEntityDetail} />
+            <EntityAssetGrid assets={marketAssets} onOpenDetail={openEntityDetail} range={rangeState.range} />
           )}
         </PageSection>
       )}
