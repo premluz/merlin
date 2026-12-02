@@ -57,11 +57,11 @@ describe('compareStore — cross-app input parsing and stable slot assignment', 
       ['nordbond-2029', 2],
     ]);
 
-    useCompareStore.getState().addSeries('meridian-logistics');
+    useCompareStore.getState().addSeries('us-ups');
     expect(useCompareStore.getState().demoItems.map((item) => [item.entityId, item.colorSlot])).toEqual([
       ['south-bow-corp', 0],
       ['nordbond-2029', 2],
-      ['meridian-logistics', 1],
+      ['us-ups', 1],
     ]);
   });
 

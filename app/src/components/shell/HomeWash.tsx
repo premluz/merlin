@@ -8,8 +8,8 @@ interface HomeWashProps {
 
 // The Home page's accent wash, wrapped around whichever Home content is
 // showing (landing or transcript) rather than drawn inside LandingState
-// (2026-11-29, direct order: fade "very calmly" as text is entered and the
-// composer moves down). Inside LandingState it unmounted the moment the query
+// (2026-11-29, direct order: fade "very calmly" as the composer moves down;
+// since 2026-12-02 on submit, not on typing). Inside LandingState it unmounted the moment the query
 // committed, cutting the fade off mid-way; out here it outlives that swap, so
 // the fade always runs its full length.
 export function HomeWash({ isFaded, children }: HomeWashProps) {

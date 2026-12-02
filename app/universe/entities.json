@@ -437,11 +437,11 @@
     },
     "venue": "Solent Markets"
   },
-  "halberg-materials": {
+  "us-vmc": {
     "kind": "entity",
     "entity": {
-      "id": "halberg-materials",
-      "name": "Halberg Materials AG",
+      "id": "us-vmc",
+      "name": "Vulcan Materials Company",
       "type": "Equity \u2014 Listed Common Stock",
       "attributes": [
         {
@@ -458,7 +458,8 @@
         "unreasoned"
       ]
     },
-    "venue": "Meridian Exchange"
+    "venue": "NYSE",
+    "symbol": "VMC"
   },
   "south-bow-corp": {
     "kind": "entity",
@@ -498,7 +499,8 @@
       ]
     },
     "venue": "Meridian Exchange",
-    "intent": "why did south bow corp move on the capacity expansion filing"
+    "intent": "why did south bow corp move on the capacity expansion filing",
+    "symbol": "SOBO"
   },
   "solent-stablecoin": {
     "kind": "entity",
@@ -509,7 +511,7 @@
       "attributes": [
         {
           "label": "Price",
-          "value": "$1.0024"
+          "value": "$1.0001"
         },
         {
           "label": "Liquidity",
@@ -657,32 +659,32 @@
       ]
     }
   },
-  "meridian-logistics": {
+  "us-ups": {
     "kind": "entity",
     "entity": {
-      "id": "meridian-logistics",
-      "name": "Meridian Logistics",
+      "id": "us-ups",
+      "name": "United Parcel Service, Inc.",
       "type": "Equity \u2014 Transportation & Logistics",
       "attributes": [
         {
           "label": "Price",
-          "value": "$28.45"
+          "value": "$96.10"
         },
         {
           "label": "Sector",
-          "value": "Transportation & Logistics"
+          "value": "Integrated Freight & Logistics"
         },
         {
           "label": "Exchange",
-          "value": "Meridian Exchange"
+          "value": "NYSE"
         },
         {
           "label": "Market cap",
-          "value": "$3.2B"
+          "value": "$81B"
         },
         {
           "label": "Dividend yield",
-          "value": "2.8%"
+          "value": "6.8%"
         },
         {
           "label": "RiskLens score",
@@ -694,34 +696,35 @@
         "logistics-transport"
       ]
     },
-    "venue": "Meridian Exchange"
+    "venue": "NYSE",
+    "symbol": "UPS"
   },
-  "kynthia-renewables": {
+  "us-nee": {
     "kind": "entity",
     "entity": {
-      "id": "kynthia-renewables",
-      "name": "Kynthia Renewables",
-      "type": "Equity \u2014 Clean Energy",
+      "id": "us-nee",
+      "name": "NextEra Energy, Inc.",
+      "type": "Equity \u2014 Utilities & Renewables",
       "attributes": [
         {
           "label": "Price",
-          "value": "$52.18"
+          "value": "$81.40"
         },
         {
           "label": "Sector",
-          "value": "Renewable Energy"
+          "value": "Electric Utilities & Renewables"
         },
         {
           "label": "Exchange",
-          "value": "Meridian Exchange"
+          "value": "NYSE"
         },
         {
           "label": "Market cap",
-          "value": "$5.8B"
+          "value": "$167B"
         },
         {
           "label": "Dividend yield",
-          "value": "1.9%"
+          "value": "2.9%"
         },
         {
           "label": "RiskLens score",
@@ -733,18 +736,19 @@
         "renewables"
       ]
     },
-    "venue": "Meridian Exchange"
+    "venue": "NYSE",
+    "symbol": "NEE"
   },
-  "valiant-pharma": {
+  "us-lly": {
     "kind": "entity",
     "entity": {
-      "id": "valiant-pharma",
-      "name": "Valiant Pharma",
+      "id": "us-lly",
+      "name": "Eli Lilly and Company",
       "type": "Equity \u2014 Pharmaceuticals",
       "attributes": [
         {
           "label": "Price",
-          "value": "$67.82"
+          "value": "$786.20"
         },
         {
           "label": "Sector",
@@ -752,15 +756,15 @@
         },
         {
           "label": "Exchange",
-          "value": "Meridian Exchange"
+          "value": "NYSE"
         },
         {
           "label": "Market cap",
-          "value": "$12.4B"
+          "value": "$745B"
         },
         {
           "label": "Dividend yield",
-          "value": "1.2%"
+          "value": "0.8%"
         },
         {
           "label": "RiskLens score",
@@ -772,34 +776,35 @@
         "pharma"
       ]
     },
-    "venue": "Meridian Exchange"
+    "venue": "NYSE",
+    "symbol": "LLY"
   },
-  "nexus-tech": {
+  "us-msft": {
     "kind": "entity",
     "entity": {
-      "id": "nexus-tech",
-      "name": "Nexus Tech",
-      "type": "Equity \u2014 Software & Services",
+      "id": "us-msft",
+      "name": "Microsoft Corporation",
+      "type": "Equity \u2014 Software & Cloud",
       "attributes": [
         {
           "label": "Price",
-          "value": "$156.24"
+          "value": "$512.40"
         },
         {
           "label": "Sector",
-          "value": "Software & IT Services"
+          "value": "Software & Cloud Services"
         },
         {
           "label": "Exchange",
-          "value": "Meridian Exchange"
+          "value": "NASDAQ"
         },
         {
           "label": "Market cap",
-          "value": "$18.9B"
+          "value": "$3.81T"
         },
         {
           "label": "Dividend yield",
-          "value": "0.8%"
+          "value": "0.7%"
         },
         {
           "label": "RiskLens score",
@@ -811,34 +816,35 @@
         "software"
       ]
     },
-    "venue": "Meridian Exchange"
+    "venue": "NASDAQ",
+    "symbol": "MSFT"
   },
-  "beacon-retail": {
+  "us-wmt": {
     "kind": "entity",
     "entity": {
-      "id": "beacon-retail",
-      "name": "Beacon Retail",
+      "id": "us-wmt",
+      "name": "Walmart Inc.",
       "type": "Equity \u2014 Retail & Consumer",
       "attributes": [
         {
           "label": "Price",
-          "value": "$19.56"
+          "value": "$103.20"
         },
         {
           "label": "Sector",
-          "value": "Retail & Consumer Goods"
+          "value": "Discount & General Retail"
         },
         {
           "label": "Exchange",
-          "value": "Meridian Exchange"
+          "value": "NASDAQ"
         },
         {
           "label": "Market cap",
-          "value": "$2.1B"
+          "value": "$826B"
         },
         {
           "label": "Dividend yield",
-          "value": "3.5%"
+          "value": "0.9%"
         },
         {
           "label": "RiskLens score",
@@ -850,34 +856,35 @@
         "retail"
       ]
     },
-    "venue": "Meridian Exchange"
+    "venue": "NASDAQ",
+    "symbol": "WMT"
   },
-  "forge-mining": {
+  "us-fcx": {
     "kind": "entity",
     "entity": {
-      "id": "forge-mining",
-      "name": "Forge Mining",
+      "id": "us-fcx",
+      "name": "Freeport-McMoRan Inc.",
       "type": "Equity \u2014 Metals & Mining",
       "attributes": [
         {
           "label": "Price",
-          "value": "$34.71"
+          "value": "$42.70"
         },
         {
           "label": "Sector",
-          "value": "Metals & Mining"
+          "value": "Copper & Gold Mining"
         },
         {
           "label": "Exchange",
-          "value": "Meridian Exchange"
+          "value": "NYSE"
         },
         {
           "label": "Market cap",
-          "value": "$4.5B"
+          "value": "$61B"
         },
         {
           "label": "Dividend yield",
-          "value": "4.2%"
+          "value": "1.4%"
         },
         {
           "label": "RiskLens score",
@@ -889,6 +896,7 @@
         "mining"
       ]
     },
-    "venue": "Meridian Exchange"
+    "venue": "NYSE",
+    "symbol": "FCX"
   }
 }

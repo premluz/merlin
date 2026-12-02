@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Text } from '@astryxdesign/core/Text';
 import type { LiveFundamentals, LiveNewsItem } from '../../contracts/liveData';
 import { empty, type RemoteData } from '../../contracts/remoteData';
@@ -40,6 +41,10 @@ export interface LiveMarketPulseViewProps {
   onRetryAssets: () => void;
   onRetryHeadlines: () => void;
   onRetryFundamentals: () => void;
+  // Demo mode only: the agent's surfaced signals, between movers and headlines.
+  surfaced?: ReactNode;
+  // Demo mode names its data as illustrative instead of crediting live feeds.
+  attribution?: string;
 }
 
 // Ranking happens here, not in the hook, so a ready list with no 24h change
@@ -50,7 +55,7 @@ function toMoversRemote(remote: RemoteData<MarketAsset[]>): RemoteData<MarketAss
   return movers.length === 0 ? empty(NO_MOVERS_REASON) : { ...remote, data: movers };
 }
 
-export function LiveMarketPulseView({ assets, assetFailures, headlines, fundamentals, onOpenDetail, onSeeAllMovers, onRetryAssets, onRetryHeadlines, onRetryFundamentals }: LiveMarketPulseViewProps) {
+export function LiveMarketPulseView({ assets, assetFailures, headlines, fundamentals, onOpenDetail, onSeeAllMovers, onRetryAssets, onRetryHeadlines, onRetryFundamentals, surfaced, attribution = ATTRIBUTION }: LiveMarketPulseViewProps) {
   return (
     <PageShell title="Market Pulse" scrollRestoreKey="market-pulse">
       <div className={styles.layoutContainer}>
@@ -64,12 +69,17 @@ export function LiveMarketPulseView({ assets, assetFailures, headlines, fundamen
                 {(movers) => <MarketPulseMiniCardRow assets={movers} onOpenDetail={onOpenDetail} />}
               </AsyncState>
             </PageSection>
+            {surfaced !== undefined && (
+              <PageSection title="Surfaced signals" bordered={false}>
+                {surfaced}
+              </PageSection>
+            )}
             <PageSection title="Market headlines" bordered={false}>
               <AsyncState remote={headlines} sample={SAMPLE_HEADLINES} onRetry={onRetryHeadlines} emptyTitle="No market headlines">
                 {(items) => <LiveNewsList items={items} assets={assets.status === 'ready' ? assets.data : NO_TAG_ASSETS} />}
               </AsyncState>
             </PageSection>
-            <Text type="supporting">{ATTRIBUTION}</Text>
+            <Text type="supporting">{attribution}</Text>
           </div>
           <MarketPulseSideColumn
             assets={assets}

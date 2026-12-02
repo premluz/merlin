@@ -6,6 +6,7 @@ import { ApprovalModeMenu } from './ApprovalModeMenu';
 import { useComposerBeam } from './useComposerBeam';
 import { useDataModeStore } from '../../engine/stores/dataModeStore';
 import { COMPOSER_PLACEHOLDER } from './composerCopy';
+import { ComposerDisclaimer } from './ComposerDisclaimer';
 
 // The composer only — docked at the bottom of Frame's flex column (Frame.tsx).
 // The running query log lives in Frame's scrollable content area, not here.
@@ -34,15 +35,18 @@ export function ChatBar() {
   };
 
   return (
-    <ChatComposer
-      {...beam}
-      value={value}
-      onChange={setValue}
-      onSubmit={handleSubmit}
-      isDisabled={isSubmitting}
-      placeholder={COMPOSER_PLACEHOLDER[dataMode]}
-      input={<ChatComposerInput />}
-      footerActions={<ApprovalModeMenu />}
-    />
+    <>
+      <ChatComposer
+        {...beam}
+        value={value}
+        onChange={setValue}
+        onSubmit={handleSubmit}
+        isDisabled={isSubmitting}
+        placeholder={COMPOSER_PLACEHOLDER[dataMode]}
+        input={<ChatComposerInput />}
+        footerActions={<ApprovalModeMenu />}
+      />
+      <ComposerDisclaimer />
+    </>
   );
 }

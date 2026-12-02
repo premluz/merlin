@@ -23,10 +23,10 @@
     "status": "Governance token on moderate liquidity — tracked for treasury and voting shifts",
     "watchedAt": "2026-11-24T16:40:00.000Z"
   },
-  "nexus-tech": {
-    "entityId": "nexus-tech",
-    "label": "Nexus Tech",
-    "status": "Software position under review — tracked against sector momentum",
+  "us-msft": {
+    "entityId": "us-msft",
+    "label": "Microsoft Corporation",
+    "status": "Largest software weight in the book — tracked against cloud capex guidance",
     "watchedAt": "2026-11-21T13:05:00.000Z"
   },
   "aldergate-estates": {
@@ -41,10 +41,10 @@
     "status": "Pipeline and export-terminal operator — tracked for energy-infrastructure exposure",
     "watchedAt": "2026-11-12T09:45:00.000Z"
   },
-  "kynthia-renewables": {
-    "entityId": "kynthia-renewables",
-    "label": "Kynthia Renewables",
-    "status": "Clean-energy equity — tracked against rate and policy moves",
+  "us-nee": {
+    "entityId": "us-nee",
+    "label": "NextEra Energy, Inc.",
+    "status": "Regulated utility with a renewables pipeline — tracked against rate moves",
     "watchedAt": "2026-11-05T15:30:00.000Z"
   }
 }

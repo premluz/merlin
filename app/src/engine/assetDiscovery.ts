@@ -5,7 +5,11 @@ import type { DataSet } from "../contracts/data";
 interface UniverseEntityRecord {
   entity: { id: string; name: string; type: string; tags?: string[] };
   intent?: string;
+  symbol?: string;
 }
+
+// Daily series: the point seven back is a week ago.
+const WEEK_POINTS = 7;
 
 interface SeriesPoint {
   x: string;
@@ -37,8 +41,8 @@ export interface MarketAsset {
   // switcher (engine/assetRange.ts). Absent in live mode, where the 7-day
   // sparkline is all there is.
   historyPoints?: SeriesPoint[];
-  symbol?: string; // live mode only: the exchange ticker
-  logoUrl?: string; // live mode only; demo assets keep the placeholder mark
+  symbol?: string; // the exchange ticker; demo assets carry one when the asset is real
+  logoUrl?: string; // live mode only; demo assets resolve their mark by id in AssetLogo
 }
 
 // Entities that carry a real yield-volatility series (asset-discovery's own
@@ -50,7 +54,7 @@ export interface MarketAsset {
 // assets. Hand-verified: each series' last point equals the matching
 // entity's own "Yield" attribute exactly (5.8/7.2/6.4/9.1%), so yield below
 // is read from the series, not duplicated/re-authored from `attributes`.
-const MARKET_ENTITY_IDS = ["nordbond-2029", "aldergate-estates", "helios-yield-fund", "vantara-metals", "south-bow-corp", "solent-stablecoin", "zenith-protocol", "meridian-logistics", "kynthia-renewables", "valiant-pharma", "nexus-tech", "beacon-retail", "forge-mining"] as const;
+const MARKET_ENTITY_IDS = ["nordbond-2029", "aldergate-estates", "helios-yield-fund", "vantara-metals", "south-bow-corp", "solent-stablecoin", "zenith-protocol", "us-ups", "us-nee", "us-lly", "us-msft", "us-wmt", "us-fcx"] as const;
 
 // Last 14 points (~2 weeks of the series' daily cadence) — enough for a
 // sparkline glyph to read as a real trend without dragging in the full
@@ -70,8 +74,8 @@ function getYieldPoints(entityId: string): SeriesPoint[] {
 // a yield-volatility one — getYieldPoints() above only ever matched
 // bonds/real-estate/credit-funds (nordbond-2029, aldergate-estates,
 // helios-yield-fund), so every other market entity (South Bow Corp,
-// Zenith Protocol, Solent Stablecoin, Meridian Logistics, Kynthia
-// Renewables, Valiant Pharma, Nexus Tech, Beacon Retail, Forge Mining)
+// Zenith Protocol, Solent Stablecoin and the six real-name equities,
+// UPS through Freeport-McMoRan)
 // silently fell through to deltaRecent: 0 and no sparkline — confirmed by
 // checking datasets.json directly: no entity has both keys, so this is
 // the SECOND lookup to try, not a merge. vantara-metals (commodities) has
@@ -116,14 +120,20 @@ export function getMarketAssets(): MarketAsset[] {
     const lastPrice = pricePoints[pricePoints.length - 1];
     const prevPrice = pricePoints[pricePoints.length - 2];
     const deltaRecent = lastPrice && prevPrice && prevPrice.y !== 0 ? Math.round(((lastPrice.y - prevPrice.y) / prevPrice.y) * 10000) / 100 : 0;
+    const weekAgo = pricePoints[pricePoints.length - 1 - WEEK_POINTS];
     assets.push({
       id,
       name: record.entity.name,
       type: record.entity.type,
       category: record.entity.tags?.[0] ?? "asset",
       ...(record.intent !== undefined ? { intent: record.intent } : {}),
+      ...(record.symbol !== undefined ? { symbol: record.symbol } : {}),
       ...(lastPrice ? { price: lastPrice.y } : {}),
       deltaRecent,
+      // The same 24h/7d pair the mock filler and live assets carry, so a
+      // universe asset can rank as a Market Pulse mover and tag a headline.
+      ...(lastPrice ? { delta24hPercent: deltaRecent } : {}),
+      ...(lastPrice && weekAgo && weekAgo.y !== 0 ? { delta7dPercent: Math.round(((lastPrice.y - weekAgo.y) / weekAgo.y) * 10000) / 100 } : {}),
       sparklinePoints: pricePoints.slice(-SPARKLINE_WINDOW),
       historyPoints: pricePoints,
     });

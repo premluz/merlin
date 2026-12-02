@@ -1,0 +1,7 @@
+/* Sits just under the composer, close enough to read as its caption.
+   Centred here: Astryx Text's own `justify` sets text-align on an inline
+   span, where it has no effect. */
+.disclaimer {
+  padding-block-start: var(--space-8);
+  text-align: center;
+}

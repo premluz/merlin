@@ -3,14 +3,20 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { MarketPulseItem } from './MarketPulseCard';
 import { MarketPulseFeed } from './MarketPulseFeed';
 import marketPulseJson from '../../../universe/marketPulse.json';
+import { ready } from '../../contracts/remoteData';
+import { demoFundamentals, demoHeadlines, demoMarketAssets } from '../../engine/demoMarketPulse';
 import { useSessionStore } from '../../engine/stores/sessionStore';
 import { useArtifactStore } from '../../engine/stores/artifactStore';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { submitQuery } from '../../engine/submitQuery';
 import { createActiveResolver } from '../../engine/resolver/activeResolver';
-import { PageShell } from './PageShell';
+import { LiveMarketPulseView } from './LiveMarketPulseView';
 
 const cards = Object.values(marketPulseJson as Record<string, MarketPulseItem & { featured: boolean }>);
+const DEMO_ATTRIBUTION = 'Demo data: illustrative prices and headlines, not market data.';
+const NO_FAILURES: never[] = [];
+// Demo data never fails, so there is nothing to retry.
+const noRetry = () => undefined;
 
 // Page (Phase 8I, content corrected same day) — the agent's own
 // surfaced-but-not-yet-investigated observations, authored per-session
@@ -36,6 +42,7 @@ export function MarketPulsePage() {
   const turns = useSessionStore((state) => state.turns);
   const setOpenArtifact = useArtifactStore((state) => state.setOpenArtifact);
   const setPage = usePageStore((state) => state.setPage);
+  const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const resolver = useMemo(() => createActiveResolver(), []);
 
   const artifactRefByIntent = useMemo(() => {
@@ -63,19 +70,44 @@ export function MarketPulsePage() {
     }
   }
 
+  // Demo Market Pulse (2026-12-02): the live page's movers, headlines and
+  // sectors from universe data, with the agent's surfaced signals between
+  // them. Read once per visit, so headline times stay put while it is open.
+  const demo = useMemo(() => {
+    const asOf = new Date();
+    const stamp = asOf.toISOString();
+    return {
+      assets: ready(demoMarketAssets(), stamp),
+      headlines: ready(demoHeadlines(asOf), stamp),
+      fundamentals: ready(demoFundamentals(), stamp),
+    };
+  }, []);
+
   return (
-    <PageShell title="Market Pulse" isContained>
-      {cards.length === 0 ? (
-        <EmptyState title="Nothing surfaced yet" description="The agent hasn't flagged anything new this session." />
-      ) : (
-        // Vertical feed in one date-grouped pane (2026-11-06, direct order —
-        // was a 2-column card grid); see MarketPulseFeed.tsx.
-        <MarketPulseFeed
-          items={cards}
-          isInvestigated={(card) => artifactRefByIntent.has(card.intent)}
-          onSelect={handleClick}
-        />
-      )}
-    </PageShell>
+    <LiveMarketPulseView
+      assets={demo.assets}
+      assetFailures={NO_FAILURES}
+      headlines={demo.headlines}
+      fundamentals={demo.fundamentals}
+      onOpenDetail={openEntityDetail}
+      onSeeAllMovers={() => setPage('screener')}
+      onRetryAssets={noRetry}
+      onRetryHeadlines={noRetry}
+      onRetryFundamentals={noRetry}
+      attribution={DEMO_ATTRIBUTION}
+      surfaced={
+        cards.length === 0 ? (
+          <EmptyState title="Nothing surfaced yet" description="The agent hasn't flagged anything new this session." />
+        ) : (
+          // Vertical feed in one date-grouped pane (2026-11-06, direct order —
+          // was a 2-column card grid); see MarketPulseFeed.tsx.
+          <MarketPulseFeed
+            items={cards}
+            isInvestigated={(card) => artifactRefByIntent.has(card.intent)}
+            onSelect={handleClick}
+          />
+        )
+      }
+    />
   );
 }

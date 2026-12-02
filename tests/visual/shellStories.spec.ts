@@ -26,6 +26,9 @@ const SHELL_STORIES = [
   'shell-liveportfolioview--sample',
   // Phase 34: the Risk view's limit gauges.
   'shell-liveportfolioview--sample-risk',
+  // 2026-12-01: what a page or the whole shell shows when its render throws.
+  'shell-rendererrorstate--page',
+  'shell-rendererrorstate--app',
 ] as const;
 
 // Dialogs render in a portal, leaving #storybook-root empty (never "visible"),

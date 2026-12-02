@@ -1,9 +1,21 @@
 {
-  "south-bow-corp": { "sector": "Energy", "fy1GrowthPct": 6.4, "earningsDate": "2026-11-03", "earningsIsEstimate": true, "ebitda": 1170000000, "pe": 15.6, "evSales": 4.5, "avgVolume": 900000 },
-  "meridian-logistics": { "sector": "Industrials", "fy1GrowthPct": 4.1, "earningsDate": "2026-10-29", "earningsIsEstimate": true, "ebitda": 410000000, "pe": 17.8, "evSales": 1.6, "avgVolume": 1100000 },
-  "kynthia-renewables": { "sector": "Utilities", "fy1GrowthPct": 18.7, "earningsDate": "2026-11-05", "earningsIsEstimate": true, "ebitda": 330000000, "pe": 41.2, "evSales": 5.9, "avgVolume": 2400000 },
-  "valiant-pharma": { "sector": "Healthcare", "fy1GrowthPct": 3.2, "earningsDate": "2026-11-06", "earningsIsEstimate": false, "ebitda": 1540000000, "pe": 13.8, "evSales": 3.2, "avgVolume": 3800000 },
-  "nexus-tech": { "sector": "Technology", "fy1GrowthPct": 22.6, "earningsDate": "2026-11-12", "earningsIsEstimate": true, "ebitda": 1050000000, "pe": 38.5, "evSales": 7.4, "avgVolume": 5200000 },
-  "beacon-retail": { "sector": "Consumer Cyclical", "fy1GrowthPct": -2.3, "earningsDate": null, "earningsIsEstimate": false, "ebitda": 280000000, "pe": 9.4, "evSales": 0.62, "avgVolume": 640000 },
-  "forge-mining": { "sector": "Basic Materials", "fy1GrowthPct": 11.8, "earningsDate": "2026-11-04", "earningsIsEstimate": true, "ebitda": 980000000, "pe": 11.2, "evSales": 2.4, "avgVolume": 1900000 }
+  "south-bow-corp": {"sector": "Energy", "fy1GrowthPct": 6.4, "earningsDate": "2026-11-03", "earningsIsEstimate": true, "ebitda": 1170000000, "pe": 15.6, "evSales": 4.5, "avgVolume": 900000},
+  "us-ups": {"sector": "Industrials", "fy1GrowthPct": -2.8, "earningsDate": "2027-01-28", "earningsIsEstimate": true, "ebitda": 11600000000, "pe": 14.6, "evSales": 1.3, "avgVolume": 6900000},
+  "us-nee": {"sector": "Utilities", "fy1GrowthPct": 8.1, "earningsDate": "2027-01-23", "earningsIsEstimate": true, "ebitda": 17000000000, "pe": 26.1, "evSales": 6.8, "avgVolume": 9800000},
+  "us-lly": {"sector": "Healthcare", "fy1GrowthPct": 32.4, "earningsDate": "2027-02-05", "earningsIsEstimate": true, "ebitda": 30000000000, "pe": 51.3, "evSales": 13.8, "avgVolume": 3600000},
+  "us-msft": {"sector": "Technology", "fy1GrowthPct": 14.2, "earningsDate": "2027-01-27", "earningsIsEstimate": true, "ebitda": 160000000000, "pe": 36.8, "evSales": 12.9, "avgVolume": 21000000},
+  "us-wmt": {"sector": "Consumer Defensive", "fy1GrowthPct": 4.6, "earningsDate": "2027-02-19", "earningsIsEstimate": true, "ebitda": 42000000000, "pe": 38.5, "evSales": 1.2, "avgVolume": 18000000},
+  "us-fcx": {"sector": "Basic Materials", "fy1GrowthPct": 12.5, "earningsDate": "2027-01-22", "earningsIsEstimate": true, "ebitda": 10400000000, "pe": 31.2, "evSales": 2.9, "avgVolume": 13500000},
+  "us-aapl": {"sector": "Technology", "fy1GrowthPct": 7.8, "earningsDate": "2027-01-29", "earningsIsEstimate": true, "ebitda": 140000000000, "pe": 36.2, "evSales": 9.4, "avgVolume": 50000000},
+  "us-nvda": {"sector": "Technology", "fy1GrowthPct": 38.5, "earningsDate": "2027-02-25", "earningsIsEstimate": true, "ebitda": 125000000000, "pe": 41.7, "evSales": 21.6, "avgVolume": 180000000},
+  "us-amzn": {"sector": "Consumer Cyclical", "fy1GrowthPct": 10.9, "earningsDate": "2027-02-04", "earningsIsEstimate": true, "ebitda": 150000000000, "pe": 34.1, "evSales": 3.6, "avgVolume": 42000000},
+  "us-googl": {"sector": "Communication Services", "fy1GrowthPct": 12.4, "earningsDate": "2027-02-03", "earningsIsEstimate": true, "ebitda": 165000000000, "pe": 28.9, "evSales": 8.7, "avgVolume": 30000000},
+  "us-meta": {"sector": "Communication Services", "fy1GrowthPct": 15.3, "earningsDate": "2027-01-28", "earningsIsEstimate": true, "ebitda": 105000000000, "pe": 27.4, "evSales": 8.9, "avgVolume": 12000000},
+  "us-tsla": {"sector": "Consumer Cyclical", "fy1GrowthPct": 9.6, "earningsDate": "2027-01-27", "earningsIsEstimate": true, "ebitda": 13000000000, "pe": 182.0, "evSales": 13.1, "avgVolume": 95000000},
+  "us-avgo": {"sector": "Technology", "fy1GrowthPct": 24.1, "earningsDate": "2026-12-11", "earningsIsEstimate": true, "ebitda": 38000000000, "pe": 63.5, "evSales": 24.8, "avgVolume": 22000000},
+  "us-jpm": {"sector": "Financial Services", "fy1GrowthPct": 5.2, "earningsDate": "2027-01-13", "earningsIsEstimate": true, "ebitda": 92000000000, "pe": 15.1, "evSales": 4.9, "avgVolume": 9000000},
+  "us-v": {"sector": "Financial Services", "fy1GrowthPct": 10.8, "earningsDate": "2027-01-29", "earningsIsEstimate": true, "ebitda": 29000000000, "pe": 32.6, "evSales": 16.4, "avgVolume": 6500000},
+  "us-xom": {"sector": "Energy", "fy1GrowthPct": -3.1, "earningsDate": "2027-01-30", "earningsIsEstimate": true, "ebitda": 62000000000, "pe": 16.8, "evSales": 1.5, "avgVolume": 15000000},
+  "us-cost": {"sector": "Consumer Defensive", "fy1GrowthPct": 7.4, "earningsDate": "2026-12-11", "earningsIsEstimate": true, "ebitda": 14000000000, "pe": 52.3, "evSales": 1.6, "avgVolume": 2100000},
+  "us-nflx": {"sector": "Communication Services", "fy1GrowthPct": 16.2, "earningsDate": "2027-01-20", "earningsIsEstimate": true, "ebitda": 12500000000, "pe": 44.9, "evSales": 10.2, "avgVolume": 40000000}
 }

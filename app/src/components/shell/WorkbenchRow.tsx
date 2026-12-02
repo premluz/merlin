@@ -46,7 +46,7 @@ export function WorkbenchRow({
   toggleChatPane,
   renderPage,
 }: WorkbenchRowProps) {
-  const [isComposing, setIsComposing] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   return (
     <>
       <div
@@ -83,8 +83,8 @@ export function WorkbenchRow({
           onAnimationEnd={onContentAnimationEnd}
         >
           {page === 'home' ? (
-            <HomeWash isFaded={hasStarted || isComposing}>
-              {hasStarted ? <TranscriptAndComposer /> : <LandingState onComposingChange={setIsComposing} />}
+            <HomeWash isFaded={hasStarted || isSubmitting}>
+              {hasStarted ? <TranscriptAndComposer /> : <LandingState onSubmittingChange={setIsSubmitting} />}
             </HomeWash>
           ) : renderPage(page)}
         </div>

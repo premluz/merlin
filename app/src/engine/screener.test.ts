@@ -55,7 +55,7 @@ describe("screener", () => {
 
   it("uses the authored ticker for fixtures and a derived one elsewhere", () => {
     const byId = new Map(all.map((row) => [row.asset.id, row]));
-    expect(byId.get("south-bow-corp")?.ticker).toBe("SBOW");
+    expect(byId.get("south-bow-corp")?.ticker).toBe("SOBO");
     expect(byId.get("zenith-protocol")?.ticker).toBe("ZNTH");
     for (const row of all) expect(row.ticker.length).toBeGreaterThan(0);
   });

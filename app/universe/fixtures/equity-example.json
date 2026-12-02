@@ -1,6 +1,6 @@
 {
   "id": "south-bow-corp",
-  "symbol": "SBOW",
+  "symbol": "SOBO",
   "name": "South Bow Corp",
   "assetClass": "equity-token",
   "priceHeader": {
@@ -4682,7 +4682,7 @@
     "classSpecificFields": [
       {
         "label": "Symbol",
-        "value": "SBOW"
+        "value": "SOBO"
       },
       {
         "label": "Exchange",
@@ -4843,18 +4843,18 @@
   },
   "related": [
     {
-      "id": "halberg-materials",
-      "name": "Halberg Materials AG",
+      "id": "us-vmc",
+      "name": "Vulcan Materials Company",
       "assetClass": "equity-token"
     },
     {
-      "id": "meridian-logistics",
-      "name": "Meridian Logistics",
+      "id": "us-ups",
+      "name": "United Parcel Service, Inc.",
       "assetClass": "equity-token"
     },
     {
-      "id": "kynthia-renewables",
-      "name": "Kynthia Renewables",
+      "id": "us-nee",
+      "name": "NextEra Energy, Inc.",
       "assetClass": "equity-token"
     }
   ],

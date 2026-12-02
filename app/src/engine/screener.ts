@@ -15,7 +15,8 @@ interface UniverseEntityRecord {
   venue?: string;
 }
 
-// Authored fictional fundamentals (universe/equityFundamentals.json) exist
+// Authored demo fundamentals (universe/equityFundamentals.json; approximate
+// for the real-name equities, invented for South Bow) exist
 // only for equities; bonds, funds, commodities and crypto have none, and
 // none is invented for them — their cells render empty.
 export interface EquityFundamentals {

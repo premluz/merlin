@@ -6,6 +6,9 @@ import type { MarketAsset } from "./assetDiscovery";
 // it tests and reads standalone.
 
 export interface MockSeed {
+  // Real assets carry their live id and ticker; fictional rows have neither.
+  id?: string;
+  symbol?: string;
   name: string;
   type: string;
   yield?: number;
@@ -16,6 +19,9 @@ export interface MockSeed {
   creditRating?: string;
   distributionFrequency?: string;
   outstanding?: string;
+  // Share of the price the mock history swings by, when the default is wrong
+  // for the asset (a stablecoin).
+  swingRatio?: number;
 }
 
 type SeriesPoint = MarketAsset["sparklinePoints"][number];
@@ -47,12 +53,16 @@ export function buildMockAsset(
 ): MarketAsset {
   const last = points[points.length - 1];
   const prev = points[points.length - 2];
+  const priceDeltas = priceDeltasFrom(seed, points);
   return {
-    id: `mock-${category}-${index}`,
+    id: seed.id ?? `mock-${category}-${index}`,
+    ...(seed.symbol !== undefined ? { symbol: seed.symbol } : {}),
     name: seed.name,
     type: seed.type,
     category,
-    deltaRecent: last && prev ? Math.round((last.y - prev.y) * 100) / 100 : 0,
+    // Yield rows move in points; price rows in percent, as the universe's own
+    // price assets do (a dollar move would rank a $59,000 coin as the mover).
+    deltaRecent: priceDeltas.delta24hPercent ?? (last && prev ? Math.round((last.y - prev.y) * 100) / 100 : 0),
     sparklinePoints: points,
     // Yield-based categories: yield value read from the yield series.
     ...(seed.yield !== undefined ? { yield: last?.y ?? seed.yield } : {}),
@@ -64,7 +74,7 @@ export function buildMockAsset(
           ...(seed.circulatingSupply !== undefined ? { circulatingSupply: seed.circulatingSupply } : {}),
         }
       : {}),
-    ...priceDeltasFrom(seed, points),
+    ...priceDeltas,
     ...(seed.marketCap !== undefined ? { marketCap: seed.marketCap } : {}),
     // Bond/RE attributes
     ...(seed.creditRating !== undefined ? { creditRating: seed.creditRating } : {}),

@@ -11,6 +11,5 @@
 .footer {
   display: flex;
   justify-content: center;
-  padding: var(--space-4);
-  border-top: 1px solid var(--edge);
+  padding: var(--space-4) var(--space-4) var(--space-12);
 }

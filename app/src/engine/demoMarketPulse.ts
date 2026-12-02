@@ -1,0 +1,67 @@
+import { z } from "zod";
+import marketNewsJson from "../../universe/marketNews.json";
+import fundamentalsJson from "../../universe/equityFundamentals.json";
+import type { LiveFundamentals, LiveNewsItem } from "../contracts/liveData";
+import { getMarketAssets, type MarketAsset } from "./assetDiscovery";
+import { getMockFilledAssets } from "./assetDiscoveryMock";
+
+// Demo-mode Market Pulse (2026-12-02): the same movers, headlines and sector
+// panels the live page draws, fed from the universe instead of the gateway.
+// Nothing here is market data: the page says so in its attribution line.
+
+// Discover's own fill, so a mover or a headline tag opens a card you can browse.
+const CARDS_PER_CATEGORY = 12;
+// Headlines link to a news search for their own words: an aggregator host, so
+// no favicon is fetched for an invented wire.
+const NEWS_SEARCH_URL = "https://news.google.com/search?q=";
+const TIME_PATTERN = /^(\d{2}):(\d{2})$/;
+
+const DemoHeadlineSchema = z.object({
+  headline: z.string().min(1),
+  summary: z.string().min(1),
+  publisher: z.string().min(1),
+  daysAgo: z.number().int().min(0),
+  time: z.string().regex(TIME_PATTERN),
+});
+const DemoHeadlinesSchema = z.record(z.string(), DemoHeadlineSchema);
+type DemoHeadline = z.infer<typeof DemoHeadlineSchema>;
+
+const FundamentalsSchema = z.record(z.string(), z.object({ sector: z.string().min(1), pe: z.number(), avgVolume: z.number() }));
+
+const headlines = DemoHeadlinesSchema.parse(marketNewsJson);
+const fundamentals = FundamentalsSchema.parse(fundamentalsJson);
+
+// The live page lists only what the gateway serves: crypto and equities.
+const PULSE_CATEGORIES: ReadonlySet<string> = new Set(["crypto", "equity"]);
+
+export function demoMarketAssets(): MarketAsset[] {
+  return getMockFilledAssets(getMarketAssets(), CARDS_PER_CATEGORY).filter((asset) => PULSE_CATEGORIES.has(asset.category));
+}
+
+// Dated relative to `now`, like the surfaced cards' `daysAgo`, so the feed
+// always reads as today's. An item timed later than now today is clamped to now.
+function publishedAt(item: DemoHeadline, now: Date): string {
+  const match = TIME_PATTERN.exec(item.time);
+  if (match === null) throw new Error(`demoMarketPulse: bad time "${item.time}" on "${item.headline}"`);
+  const date = new Date(now);
+  date.setDate(date.getDate() - item.daysAgo);
+  date.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  return new Date(Math.min(date.getTime(), now.getTime())).toISOString();
+}
+
+export function demoHeadlines(now: Date): LiveNewsItem[] {
+  return Object.entries(headlines)
+    .map(([id, item]) => ({
+      id,
+      headline: item.headline,
+      url: `${NEWS_SEARCH_URL}${encodeURIComponent(item.headline)}`,
+      publisher: item.publisher,
+      publishedAt: publishedAt(item, now),
+      summary: item.summary,
+    }))
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+}
+
+export function demoFundamentals(): LiveFundamentals[] {
+  return Object.entries(fundamentals).map(([id, row]) => ({ id, sector: row.sector, pe: row.pe, avgVolume: row.avgVolume }));
+}

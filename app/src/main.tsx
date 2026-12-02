@@ -11,6 +11,8 @@ import './theme/theme.safe-one.css';
 import './theme/theme.user.css';
 import './theme/chartColor.css';
 import { Frame } from './components/shell/Frame';
+import { ErrorBoundary } from './components/shell/ErrorBoundary';
+import { RenderErrorState } from './components/shell/RenderErrorState';
 import { isTheme, type Theme } from './components/ThemeSwitch/ThemeSwitch';
 import { loadSamplePortfolioOnFirstVisit } from './engine/portfolio/samplePortfolio';
 import { useUserThemeStore } from './engine/stores/userThemeStore';
@@ -43,4 +45,13 @@ if (container === null) {
   throw new Error('main.tsx: #root element missing from index.html');
 }
 
-createRoot(container).render(<Frame initialTheme={initialTheme()} />);
+// Last line of defence: if the shell itself throws, show a reload card
+// instead of a blank page. Pages have their own boundary (PageOutlet.tsx).
+createRoot(container).render(
+  <ErrorBoundary
+    label="app"
+    fallback={(error) => <RenderErrorState scope="app" error={error} onRetry={() => window.location.reload()} />}
+  >
+    <Frame initialTheme={initialTheme()} />
+  </ErrorBoundary>,
+);

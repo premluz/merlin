@@ -32,10 +32,10 @@ const otherEntities = entities.filter(({ entity }) => !marketAssetById.has(entit
 // load instead. Category-isolated per node-vocabulary rule (2026-07-30):
 // Trending is a momentum-framed surface, scoped to crypto/stocks only —
 // excludes fixed-income/real-estate/credit-funds. Three diverse equities
-// (south-bow-corp, meridian-logistics, kynthia-renewables) curated for
+// (south-bow-corp, us-ups, us-nee) curated for
 // narrative variety and to differentiate from Notable Movers' top-3 and
 // Newly Added's rotation — each strip has distinct entities visible.
-const TRENDING_ENTITY_IDS = ['south-bow-corp', 'meridian-logistics', 'kynthia-renewables'] as const;
+const TRENDING_ENTITY_IDS = ['south-bow-corp', 'us-ups', 'us-nee'] as const;
 
 // Kestrel Holdings carries no chart series (it's a counterparty, not a
 // priced asset) — chartValue() has nothing to match against for it, so
@@ -120,7 +120,7 @@ function trendingValue(detail: EntityDetail): string {
 // were rendering blank. Reuses assetDiscoveryMock.ts's own seeded-sine
 // generator, not a second implementation. Anchor priority: (1) an
 // explicitly curated value below, kept for the entities it was chosen
-// for (Kestrel's tie to its own real "11%" fact; Halberg/Mira Voss, which
+// for (Kestrel's tie to its own real "11%" fact; Vulcan Materials/Mira Voss, which
 // have no numeric fact at all, arbitrary but fixed); (2) the real value
 // already being displayed, parsed back to a number, so the fabricated
 // trend at least agrees with a fact already shown instead of inventing an
@@ -130,11 +130,11 @@ function trendingValue(detail: EntityDetail): string {
 // the mock too.
 const MOCK_SPARKLINE_ANCHOR: Record<string, number> = {
   'kestrel-holdings': 11,
-  'halberg-materials': 24.5,
+  'us-vmc': 291.6,
   'mira-voss': 3.1,
 };
 const MOCK_VALUE_UNIT: Record<string, '$' | '%'> = {
-  'halberg-materials': '$',
+  'us-vmc': '$',
 };
 const DEFAULT_MOCK_ANCHOR = 50;
 
@@ -179,7 +179,7 @@ function withMockFallback(
 // coexists safely with the nested Watch/Investigate IconButtons already
 // in endContent, same mechanism ClickableCard already relies on
 // elsewhere on this page. Closes a real gap this order's own gate
-// surfaced live: Halberg Materials AG and South Bow Corp had no click
+// surfaced live: Vulcan Materials and South Bow Corp had no click
 // path to their own detail pages at all until this. No Buy/Sell/Trade
 // action anywhere on this page, no wallet connect, no price-action
 // framing as an invitation to transact: deltas are informational only

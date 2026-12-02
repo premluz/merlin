@@ -1,16 +1,13 @@
-.list {
+/* Same inset as MarketMoversRail's .rows, so the two side panels line up. */
+.rows {
   display: grid;
-  gap: var(--space-12);
+  padding: var(--space-8);
 }
 
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-}
-
-.name {
-  display: grid;
-  min-width: 0;
+/* Astryx's Item renders its label/description column as a button with a
+   space-4 gap when clickable (the movers rows) but as a plain span with no
+   gap when not (these rows), so the two lists drifted 4px per row. Matching
+   the gap here gives the same line spacing and the same 48px row. */
+.row > span {
+  row-gap: var(--space-4);
 }

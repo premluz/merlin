@@ -4,7 +4,7 @@ import { resolveTradableAsset } from "./tradableAsset";
 describe("resolveTradableAsset template fallback", () => {
   it("keeps the golden fixtures as authored", () => {
     expect(resolveTradableAsset("zenith-protocol")?.name).toBe("Zenith Protocol");
-    expect(resolveTradableAsset("south-bow-corp")?.symbol).toBe("SBOW");
+    expect(resolveTradableAsset("south-bow-corp")?.symbol).toBe("SOBO");
   });
 
   it("retargets the crypto template onto a crypto entity", () => {

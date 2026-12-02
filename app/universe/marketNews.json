@@ -1,0 +1,100 @@
+{
+  "mn-btc-etf-outflows": {
+    "headline": "Bitcoin steadies near $59,400 as spot ETF outflows ease",
+    "summary": "Net redemptions from US spot funds shrank for a third straight session, and funding rates on perpetual futures drifted back to flat.",
+    "publisher": "LedgerWatch",
+    "daysAgo": 0,
+    "time": "09:12"
+  },
+  "mn-zenith-buyback": {
+    "headline": "Zenith Protocol holds its post-vote gains as the ZIP-14 buyback begins",
+    "summary": "The first treasury purchases settled on-chain overnight; liquidity on the main pools is still thinner than before the vote.",
+    "publisher": "LedgerWatch",
+    "daysAgo": 0,
+    "time": "08:40"
+  },
+  "mn-treasury-yields": {
+    "headline": "Treasury yields drift lower ahead of next week's Fed decision",
+    "summary": "The 10-year eased for a second session as futures priced a higher chance of a hold, with the dollar little changed against the euro.",
+    "publisher": "MarketTape",
+    "daysAgo": 0,
+    "time": "07:30"
+  },
+  "mn-ether-staking": {
+    "headline": "Ether outpaces Bitcoin as staking deposits pick up",
+    "summary": "New validator deposits rose to their highest in a month, while the ETH/BTC ratio recovered part of November's slide.",
+    "publisher": "LedgerWatch",
+    "daysAgo": 0,
+    "time": "11:20"
+  },
+  "mn-apple-weekly": {
+    "headline": "Apple extends its weekly gain as megacap tech breadth improves",
+    "summary": "More than half of the largest technology names closed higher on the week, the broadest advance since early October.",
+    "publisher": "MarketTape",
+    "daysAgo": 0,
+    "time": "10:05"
+  },
+  "mn-bnb-volumes": {
+    "headline": "BNB slips as exchange-token volumes cool after a busy November",
+    "summary": "Spot turnover across the major venues fell back toward its three-month average after last month's spike.",
+    "publisher": "LedgerWatch",
+    "daysAgo": 0,
+    "time": "12:45"
+  },
+  "mn-ai-infrastructure": {
+    "headline": "Nvidia and Alphabet edge up as AI infrastructure names stabilise",
+    "summary": "Chip and cloud stocks recovered part of the week's losses as investors looked past capex worries to next year's order books.",
+    "publisher": "MarketTape",
+    "daysAgo": 1,
+    "time": "16:10"
+  },
+  "mn-lilly-pricing": {
+    "headline": "Eli Lilly eases from its highs as investors weigh drug-pricing talks",
+    "summary": "Healthcare was the weakest sector in the session; analysts said positioning in the large obesity-drug names had become crowded.",
+    "publisher": "MarketTape",
+    "daysAgo": 1,
+    "time": "14:35"
+  },
+  "mn-solana-memecoins": {
+    "headline": "Solana and Dogecoin extend their weekly slide as memecoin trading fades",
+    "summary": "On-chain memecoin volumes fell to a four-month low, weighing on the networks that host most of that activity.",
+    "publisher": "LedgerWatch",
+    "daysAgo": 1,
+    "time": "12:20"
+  },
+  "mn-ups-peak-season": {
+    "headline": "UPS lags transport peers as peak-season parcel volumes come in light",
+    "summary": "Freight and logistics names were mixed as early holiday shipping data pointed to a softer December than last year.",
+    "publisher": "MarketTape",
+    "daysAgo": 1,
+    "time": "10:50"
+  },
+  "mn-copper-freeport": {
+    "headline": "Copper climbs to a three-week high, lifting Freeport-McMoRan",
+    "summary": "Tighter concentrate supply and a softer dollar pushed the metal higher, and the large diversified miners followed.",
+    "publisher": "MarketTape",
+    "daysAgo": 2,
+    "time": "15:40"
+  },
+  "mn-walmart-holiday": {
+    "headline": "Walmart's holiday traffic holds firm as shoppers trade down",
+    "summary": "Card-spending trackers show discount and warehouse retailers taking share from department stores through the first holiday weekend.",
+    "publisher": "MarketTape",
+    "daysAgo": 2,
+    "time": "13:15"
+  },
+  "mn-microsoft-capex": {
+    "headline": "Microsoft slips as investors parse a heavier cloud capex schedule",
+    "summary": "The stock has trailed the Nasdaq 100 over the week as estimates for next year's data-centre spending moved higher again.",
+    "publisher": "MarketTape",
+    "daysAgo": 2,
+    "time": "11:05"
+  },
+  "mn-stablecoin-reporting": {
+    "headline": "Stablecoin issuers prepare for monthly reserve reporting as the 2027 deadline nears",
+    "summary": "Tether and other large issuers are expanding attestation schedules ahead of the new disclosure rules.",
+    "publisher": "CompliancePulse",
+    "daysAgo": 2,
+    "time": "09:30"
+  }
+}

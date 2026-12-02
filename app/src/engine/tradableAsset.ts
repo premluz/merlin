@@ -6,7 +6,7 @@ import { resolveEntityDetail } from "./entityDetail";
 // Phase 20 WO-1: replaces entityDetail.ts's resolveEntityDetail. Two
 // golden fixtures only (the schema's own acceptance test, per the phase
 // order) — every other entity in the universe (mock-filled Discover grid
-// cards, unmigrated real entities like Halberg Materials/NordBond) has no
+// cards, unmigrated real entities like Vulcan Materials/NordBond) has no
 // TradableAsset fixture yet, by design at this proof-of-concept stage.
 // Template fallback (2026-10-14, direct order — supersedes the 2026-08-15
 // "not yet available" empty state): any other entity Discover can surface

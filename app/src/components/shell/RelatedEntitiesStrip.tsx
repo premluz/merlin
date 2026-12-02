@@ -27,7 +27,7 @@ interface RelatedEntity {
 // `related` field only ever carried {id, name, assetClass} (no price
 // data authored there), so this is a real data join at render time, not
 // a passthrough. An entity outside MARKET_ENTITY_IDS (e.g. South Bow
-// Corp's own related "halberg-materials," which findMarketAsset can't
+// Corp's own related "us-vmc," which findMarketAsset can't
 // resolve) still renders — DiscoveryItemRow already handles an absent
 // sparklinePoints/deltaPercent honestly (no fabricated glyph or number),
 // same "never fabricate" posture as every other row on this page — it

@@ -63,7 +63,7 @@ function seedSeries(ids: readonly string[]): CompareSeriesRef[] {
   return list;
 }
 
-const DEFAULT_DEMO_IDS = ['south-bow-corp', 'zenith-protocol', 'meridian-logistics', 'nordbond-2029'] as const;
+const DEFAULT_DEMO_IDS = ['south-bow-corp', 'zenith-protocol', 'us-ups', 'nordbond-2029'] as const;
 const DEFAULT_LIVE_IDS = ['bitcoin', 'ethereum'] as const;
 
 export interface CompareState {

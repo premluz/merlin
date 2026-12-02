@@ -11,6 +11,7 @@ import { LANDING_SUGGESTIONS } from './landingSuggestions';
 import { COMPOSER_PLACEHOLDER } from './composerCopy';
 import { LiveModeBadge } from './LiveModeBadge';
 import { ApprovalModeMenu } from './ApprovalModeMenu';
+import { ComposerDisclaimer } from './ComposerDisclaimer';
 import { useComposerBeam } from './useComposerBeam';
 import styles from './LandingState.module.css';
 import viewport from './ChatViewport.module.css';
@@ -45,17 +46,16 @@ function readMs(varName: string): number {
 // of truth, so the swap can't fire before or noticeably after the eye
 // sees the motion finish.
 interface LandingStateProps {
-  /** True while a phrase is in the composer or a query is submitting; drives the Home wash (HomeWash.tsx). */
-  onComposingChange: (isComposing: boolean) => void;
+  /** True once a query is submitted; drives the Home wash (HomeWash.tsx). Typing alone leaves the wash on (2026-12-02). */
+  onSubmittingChange: (isSubmitting: boolean) => void;
 }
 
-export function LandingState({ onComposingChange }: LandingStateProps) {
+export function LandingState({ onSubmittingChange }: LandingStateProps) {
   const [value, setValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const isComposing = value.trim() !== '' || isSubmitting;
-  useEffect(() => onComposingChange(isComposing), [isComposing, onComposingChange]);
+  useEffect(() => onSubmittingChange(isSubmitting), [isSubmitting, onSubmittingChange]);
   // Back to "waiting" when the landing goes away, so a new chat starts unfaded.
-  useEffect(() => () => onComposingChange(false), [onComposingChange]);
+  useEffect(() => () => onSubmittingChange(false), [onSubmittingChange]);
   const beam = useComposerBeam(isSubmitting);
   const [isCollapsing, setIsCollapsing] = useState(false);
   const resolver = useMemo(() => createActiveResolver(), []);
@@ -132,6 +132,7 @@ export function LandingState({ onComposingChange }: LandingStateProps) {
               input={<ChatComposerInput />}
               footerActions={<ApprovalModeMenu />}
             />
+            <ComposerDisclaimer />
           </div>
 
           <div className={styles.collapseWrap}>

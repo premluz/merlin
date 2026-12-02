@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { REAL_LOGO_FILES } from './assetLogoFiles';
 import styles from './AssetLogo.module.css';
 
 // Matches the six --viz-N swatch rules in AssetLogo.module.css.
@@ -71,7 +72,11 @@ const SIZES = { default: styles.default ?? '', large: styles.large ?? '' } as co
 
 // Exported so other logo surfaces (the stacked Avatar group on Market Pulse)
 // show the same mark an entity has everywhere else.
+// A real asset shows its own brand mark; the fictional cast keeps a hashed
+// placeholder.
 export function assetLogoSrc(id: string): string {
+  const real = REAL_LOGO_FILES.get(id);
+  if (real !== undefined) return `/logos/assets/${real}`;
   return `/logos/${LOGO_FILES[hashToIndex(id, LOGO_FILES.length)]}`;
 }
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Merlin's mark: an M drawn as one stroke on a rounded tile. Ink and tile
+       swap with the browser's colour scheme so the tab icon reads on light
+       and dark tab strips alike. Outside app/src, so outside lint:tokens. -->
+  <style>
+    .tile { fill: #18181b; }
+    .ink { stroke: #fafafa; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #fafafa; }
+      .ink { stroke: #18181b; }
+    }
+  </style>
+  <rect class="tile" width="32" height="32" rx="7" />
+  <polyline class="ink" points="9,23 9,10 16,18 23,10 23,23" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

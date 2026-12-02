@@ -9,6 +9,9 @@ import { LiveWatchlistPage } from './LiveWatchlistPage';
 import { LiveMarketPulsePage } from './LiveMarketPulsePage';
 import { LivePortfolioPage } from './LivePortfolioPage';
 import { LiveModeUnavailable } from './LiveModeUnavailable';
+import { ErrorBoundary } from './ErrorBoundary';
+import { RenderErrorState } from './RenderErrorState';
+import { PageShell } from './PageShell';
 import { WatchlistPage } from './WatchlistPage';
 import { MarketPulsePage } from './MarketPulsePage';
 import { PortfolioPage } from './PortfolioPage';
@@ -68,6 +71,25 @@ function PageOutlet({ page }: { page: Page }) {
   return demoPage(page);
 }
 
+// The pane's accessible name only (PageShell); pageTitle() covers gated pages
+// alone and would throw inside the fallback for Settings or Entity Detail.
+const PAGE_ERROR_TITLE = 'Page error';
+
+// One broken page shows an error card and leaves the sidebar working;
+// navigating to another page (resetKey) clears it.
 export function renderPage(page: Page): ReactNode {
-  return page === 'home' ? null : <PageOutlet page={page} />;
+  if (page === 'home') return null;
+  return (
+    <ErrorBoundary
+      label={`page:${page}`}
+      resetKey={page}
+      fallback={(error, reset) => (
+        <PageShell title={PAGE_ERROR_TITLE}>
+          <RenderErrorState scope="page" error={error} onRetry={reset} />
+        </PageShell>
+      )}
+    >
+      <PageOutlet page={page} />
+    </ErrorBoundary>
+  );
 }
