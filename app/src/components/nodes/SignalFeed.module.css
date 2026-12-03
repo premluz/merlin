@@ -1,0 +1,7 @@
+/* One column for every row's severity tag, as wide as the widest label
+   ("Medium"): hugging its own label, each tag started its row's headline at
+   a different x and the list lost its left edge (2026-12-02, UI review). */
+.severity {
+  display: inline-flex;
+  min-inline-size: var(--space-64);
+}

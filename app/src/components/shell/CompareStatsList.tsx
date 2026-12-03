@@ -157,7 +157,7 @@ export function CompareStatsList({ seriesList, period, onAddSeries, onRemoveEnti
   return (
     <div className={styles.section} data-testid="compare-stats-list">
       <div className={styles.sectionHeader}>
-        <Text type="large" weight="semibold">Compared Assets</Text>
+        <Text type="large" weight="semibold">Compared assets</Text>
         <span className={styles.shortcutHint}>
           <Text type="supporting" color="secondary">Press</Text>
           <Kbd keys="[" />

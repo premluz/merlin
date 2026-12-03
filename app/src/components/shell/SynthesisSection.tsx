@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import hug from './SegmentedHug.module.css';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { DEFAULT_MODEL_BY_PROVIDER, SynthesisProviderSchema, type SynthesisProvider } from '../../contracts/synthesis';
@@ -52,7 +53,7 @@ export function SynthesisSection() {
 
   return (
     <PageSection title="AI synthesis" source="Saved on this device">
-      <SegmentedControl label="Model provider" value={provider} onChange={(value) => setProvider(SynthesisProviderSchema.parse(value))}>
+      <SegmentedControl label="Model provider" className={hug.hug} value={provider} onChange={(value) => setProvider(SynthesisProviderSchema.parse(value))}>
         {PROVIDERS.map((item) => (
           <SegmentedControlItem key={item.value} value={item.value} label={item.label} isDisabled={!offered(item.value)} />
         ))}

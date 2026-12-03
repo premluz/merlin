@@ -12,7 +12,6 @@ import { PortfolioViewSwitch, type PortfolioView } from './PortfolioViewSwitch';
 const IMPORT_LABEL = 'Import holdings';
 const IMPORT_ANOTHER_LABEL = 'Import another file';
 const LOAD_SAMPLE_LABEL = 'Load sample portfolio';
-const SAMPLE_NOTE = 'Sample accounts are illustrative holdings, valued here at live prices.';
 
 export interface LivePortfolioViewProps {
   view: PortfolioView;
@@ -57,7 +56,7 @@ export function LivePortfolioView({ view, onViewChange, accounts, remote, market
     >
       <AsyncState remote={remote} sample={sample} onRetry={onRetry} emptyTitle="No holdings to value">
         {(holdings) => (
-          <PortfolioBody view={view} accounts={accounts} holdings={holdings} market={market} asOf={asOf} sampleNote={SAMPLE_NOTE} onRemove={onRemove} onOpenDetail={onOpenDetail} onViewChange={onViewChange} />
+          <PortfolioBody view={view} accounts={accounts} holdings={holdings} market={market} asOf={asOf} onRemove={onRemove} onOpenDetail={onOpenDetail} onViewChange={onViewChange} />
         )}
       </AsyncState>
     </PageShell>

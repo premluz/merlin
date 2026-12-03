@@ -45,7 +45,7 @@ function PillText({ label, value, isSet }: { label: string; value: string; isSet
 export function ScreenerFilterPill({ label, value, unsourcedNote, note, onClear, width, children }: ScreenerFilterPillProps) {
   if (unsourcedNote !== null) {
     return (
-      <Button label={`${label}: ${unsourcedNote}`} variant="secondary" size="sm" isDisabled>
+      <Button label={`${label}: ${unsourcedNote}`} variant="ghost" size="sm" isDisabled>
         <PillText label={label} value={unsourcedNote} isSet={false} />
       </Button>
     );
@@ -73,7 +73,7 @@ export function ScreenerFilterPill({ label, value, unsourcedNote, note, onClear,
         }
       >
         {(trigger) => (
-          <Button {...trigger} label={`${label}: ${shown}`} variant="secondary" size="sm" endContent={<ChevronDownIcon width={ICON_SIZE} height={ICON_SIZE} />}>
+          <Button {...trigger} label={`${label}: ${shown}`} variant="ghost" size="sm" endContent={<ChevronDownIcon width={ICON_SIZE} height={ICON_SIZE} />}>
             <PillText label={label} value={shown} isSet={isSet} />
           </Button>
         )}

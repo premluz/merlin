@@ -25,19 +25,18 @@ const TOP_COLUMNS = 3;
 const TOP_SPANS = [2, 1];
 const RISK_TARGET = 'risk';
 const HALVES = { minWidth: 360, max: 2 };
-const COMPACT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 const SINCE = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 type Tone = 'up' | 'down' | 'neutral';
-interface MetricSpec { label: string; value: string; detail?: string; tone?: Tone }
+interface MetricSpec { label: string; value: string; hint?: string; tone?: Tone }
 
 const toneOf = (value: number | null): Tone => (value === null || value === 0 ? 'neutral' : value > 0 ? 'up' : 'down');
 const signedOrDash = (value: number | null): string => (value === null ? NOT_AVAILABLE : formatSignedMoney(value));
-const compactMoney = (value: number): string => `${CURRENCY_PREFIX}${COMPACT.format(value)}`;
 
-function valueDetail(figures: PortfolioFigures): string {
-  const cash = figures.ledger?.cash ?? 0;
-  return cash > 0 ? `Includes ${compactMoney(cash)} cash` : 'Positions at market';
+// Amount and percent on one line, as Asset Detail's price header shows them.
+function withPercent(amount: number | null, percent: number | null): string {
+  const shown = signedOrDash(amount);
+  return amount === null || percent === null ? shown : `${shown} (${formatSignedPercent(percent)})`;
 }
 
 function headlineMetrics(figures: PortfolioFigures): MetricSpec[] {
@@ -46,29 +45,19 @@ function headlineMetrics(figures: PortfolioFigures): MetricSpec[] {
     ? null
     : (figures.unrealizedGain / figures.costValue) * PERCENT;
   return [
-    { label: 'Portfolio value', value: formatAssetPrice(figures.totalValue), detail: valueDetail(figures) },
-    {
-      label: 'Day change',
-      value: signedOrDash(figures.dayChange),
-      tone: toneOf(figures.dayChange),
-      ...(figures.dayChangePct === null ? {} : { detail: formatSignedPercent(figures.dayChangePct) }),
-    },
-    {
-      label: 'Unrealised gain',
-      value: signedOrDash(figures.unrealizedGain),
-      tone: toneOf(figures.unrealizedGain),
-      ...(gainPct === null ? {} : { detail: `${formatSignedPercent(gainPct)} on cost` }),
-    },
+    { label: 'Portfolio value', value: formatAssetPrice(figures.totalValue) },
+    { label: 'Day change', value: withPercent(figures.dayChange, figures.dayChangePct), tone: toneOf(figures.dayChange) },
+    { label: 'Unrealised gain', value: withPercent(figures.unrealizedGain, gainPct), tone: toneOf(figures.unrealizedGain), hint: 'Percent is on cost' },
     { label: 'Positions priced', value: `${figures.pricedCount} of ${total}` },
   ];
 }
 
 function ledgerMetrics(ledger: LedgerFigures): MetricSpec[] {
   return [
-    { label: 'Net deposits', value: formatAssetPrice(ledger.netDeposits), detail: 'Paid in, less withdrawn' },
-    { label: 'Realised gain', value: formatSignedMoney(ledger.realizedGain), tone: toneOf(ledger.realizedGain), detail: 'As reported by the broker' },
-    { label: 'Dividends & interest', value: formatAssetPrice(ledger.income), detail: 'Before tax' },
-    { label: 'Fees & taxes', value: formatAssetPrice(ledger.costs), detail: 'Trade commissions not included' },
+    { label: 'Net deposits', value: formatAssetPrice(ledger.netDeposits), hint: 'Paid in, less withdrawn' },
+    { label: 'Realised gain', value: formatSignedMoney(ledger.realizedGain), tone: toneOf(ledger.realizedGain), hint: 'As reported by the broker' },
+    { label: 'Dividends & interest', value: formatAssetPrice(ledger.income), hint: 'Before tax' },
+    { label: 'Fees & taxes', value: formatAssetPrice(ledger.costs), hint: 'Trade commissions not included' },
   ];
 }
 
@@ -83,7 +72,7 @@ function numberReveals(node: SceneNode, next = { value: 0 }): void {
 function sceneBuilder() {
   const node = (id: string, type: string, rest: Omit<SceneNode, 'id' | 'type' | 'reveal'> = {}): SceneNode => ({ id, type, ...rest });
   const metricGrid = (id: string, metrics: MetricSpec[]): SceneNode =>
-    node(id, 'metric-grid', { children: metrics.map((metric, index) => node(`${id}-${index}`, 'metric', { props: { ...metric } })) });
+    node(id, 'metric-grid', { children: metrics.map((metric, index) => node(`${id}-${index}`, 'metric', { props: { ...metric, size: 'compact' } })) });
   const panel = (id: string, title: string, child: SceneNode, source?: string): SceneNode =>
     node(id, 'panel', { props: { title, ...(source === undefined ? {} : { source }) }, children: [child] });
   return { node, metricGrid, panel };
@@ -149,7 +138,7 @@ export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boo
     const source = ledgerSource(ledger);
     const bridge = panel('bridge-panel', 'Where today’s value came from', node('bridge', 'value-bridge', { props: { valuePrefix: CURRENCY_PREFIX }, bind: { data: 'bridge' } }), source);
     const book = panel('book-panel', 'Book value over time', node('book', 'time-series', { props: { variant: 'bar' }, bind: { data: 'book' } }), 'Cash plus positions at cost, $ thousands');
-    root.children = [...lead, top, row('row-value', [bridge, allocation()], [WIDE, NARROW]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
+    root.children = [...lead, top, row('row-value', [allocation(), bridge], [NARROW, WIDE]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
   }
   numberReveals(root);
   return { id: opening?.id ?? SCENE_ID, title: opening?.title ?? 'Portfolio', intents: [], thinking: opening?.thinking ?? [], data: portfolioDataSets(input), layout: root };

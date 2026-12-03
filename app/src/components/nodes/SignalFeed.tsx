@@ -9,6 +9,7 @@ import { SEVERITY_TAG } from './severityTone';
 import { SeveritySchema } from '../../contracts/severity';
 import type { TableDataSet } from '../../contracts/data';
 import { cellText } from './cellText';
+import styles from './SignalFeed.module.css';
 
 type EntityLinkCell = { entityId: string; label: string };
 
@@ -64,7 +65,7 @@ export function SignalFeed({ title, data }: SignalFeedProps) {
             label={label}
             description={detailColumns.map((column) => cellText(row[column.key])).join(' · ')}
             descriptionLines={2}
-            {...(severity?.success ? { startContent: <StatusTag {...SEVERITY_TAG[severity.data]} /> } : {})}
+            {...(severity?.success ? { startContent: <span className={styles.severity}><StatusTag {...SEVERITY_TAG[severity.data]} /></span> } : {})}
             endContent={
               dateColumn && row[dateColumn.key] != null ? (
                 <Timestamp value={String(row[dateColumn.key])} format="date" />

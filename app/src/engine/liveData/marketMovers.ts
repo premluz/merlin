@@ -45,3 +45,33 @@ export function sectorChanges(assets: MarketAsset[], fundamentals: LiveFundament
     .map(([sector, { total, count }]) => ({ sector, count, averagePercent: total / count }))
     .sort((a, b) => b.averagePercent - a.averagePercent);
 }
+
+export type SentimentMood = "bullish" | "neutral" | "bearish";
+
+export interface MarketSentiment {
+  /** Share of moving assets that rose, 0–1. */
+  score: number;
+  mood: SentimentMood;
+  advancers: number;
+  decliners: number;
+}
+
+// The share of risers that reads as a lean one way; between the two it is a mixed market.
+const BULLISH_FROM = 0.6;
+const BEARISH_TO = 0.4;
+
+/**
+ * Market Pulse sentiment (2026-12-03, direct order): breadth of the tracked
+ * assets' 24h changes, the share that rose among those that moved. There is
+ * no survey or options feed behind it, and the card says so. Assets with no
+ * 24h change, or a flat one, are left out; with none left there is no reading.
+ */
+export function marketSentiment(assets: MarketAsset[]): MarketSentiment | null {
+  const advancers = assets.filter((asset) => (asset.delta24hPercent ?? 0) > 0).length;
+  const decliners = assets.filter((asset) => (asset.delta24hPercent ?? 0) < 0).length;
+  const moved = advancers + decliners;
+  if (moved === 0) return null;
+  const score = advancers / moved;
+  const mood: SentimentMood = score >= BULLISH_FROM ? "bullish" : score <= BEARISH_TO ? "bearish" : "neutral";
+  return { score, mood, advancers, decliners };
+}

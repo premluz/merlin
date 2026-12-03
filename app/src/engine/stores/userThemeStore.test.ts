@@ -4,8 +4,8 @@ import { SPACING_BOUNDS, TITLE_GAP_BOUNDS, isDarkOnlyPreset, useUserThemeStore }
 describe("userThemeStore", () => {
   beforeEach(() => useUserThemeStore.getState().reset());
 
-  it("starts on the Original theme, scheme following the system", () => {
-    expect(useUserThemeStore.getState()).toMatchObject({ choice: null, scheme: "auto" });
+  it("starts on the Original theme, in the dark scheme", () => {
+    expect(useUserThemeStore.getState()).toMatchObject({ choice: null, scheme: "dark" });
   });
 
   it("a preset pick and a hue drag are distinct choices", () => {

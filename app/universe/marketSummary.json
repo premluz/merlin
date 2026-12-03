@@ -1,0 +1,30 @@
+{
+  "sentimentLine": "Mixed and slightly cautious: megacap technology and copper are firmer, while healthcare, exchange tokens and memecoin-linked networks weigh on the tape.",
+  "topics": [
+    {
+      "headline": "Megacap tech steadies as AI infrastructure names recover",
+      "body": "Apple extended its weekly gain as breadth across the largest technology names improved to its widest since early October. Nvidia and Alphabet edged up as chip and cloud stocks recovered part of the week's losses. Microsoft was the exception, slipping as investors parsed a heavier cloud capex schedule.",
+      "sourceIds": ["mn-apple-weekly", "mn-ai-infrastructure", "mn-microsoft-capex"]
+    },
+    {
+      "headline": "Zenith Protocol holds its gains as the ZIP-14 buyback begins",
+      "body": "The first treasury purchases under ZIP-14 settled on-chain overnight and the token kept its post-vote gains. Liquidity on the main pools is still thinner than before the vote, so the move rests on less depth than its size suggests.",
+      "sourceIds": ["mn-zenith-buyback"]
+    },
+    {
+      "headline": "Bitcoin steadies while Ether leads and exchange tokens cool",
+      "body": "Bitcoin held near $59,400 as redemptions from US spot funds shrank for a third straight session. Ether outpaced it as staking deposits rose to a one-month high. BNB slipped as exchange-token volumes fell back toward their three-month average, and Solana and Dogecoin extended their weekly slide as memecoin trading faded.",
+      "sourceIds": ["mn-btc-etf-outflows", "mn-ether-staking", "mn-bnb-volumes", "mn-solana-memecoins"]
+    },
+    {
+      "headline": "Healthcare is the weakest sector as Lilly eases",
+      "body": "Eli Lilly came off its highs as investors weighed drug-pricing talks, and healthcare was the weakest sector in the session. Analysts described positioning in the large obesity-drug names as crowded.",
+      "sourceIds": ["mn-lilly-pricing"]
+    },
+    {
+      "headline": "Yields drift lower ahead of the Fed, copper climbs",
+      "body": "The 10-year Treasury yield eased for a second session as futures priced a higher chance of a hold next week, with the dollar little changed. Copper reached a three-week high on tighter concentrate supply, lifting Freeport-McMoRan.",
+      "sourceIds": ["mn-treasury-yields", "mn-copper-freeport"]
+    }
+  ]
+}

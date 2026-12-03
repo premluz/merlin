@@ -1,0 +1,6 @@
+/* A segmented control placed in a grid hugs its segments (2026-12-02, UI
+   review): stretched, its track ran the card's full width behind two or
+   three left-aligned options and read as an empty field (Settings). */
+.hug {
+  justify-self: start;
+}

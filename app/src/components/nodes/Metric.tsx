@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Text } from '@astryxdesign/core/Text';
 import { Heading } from '@astryxdesign/core/Heading';
+import { Icon } from '@astryxdesign/core/Icon';
+import { Tooltip } from '@astryxdesign/core/Tooltip';
+import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import type { MetricProps } from '../../contracts/props/metric';
 import { Sparkline } from './Sparkline';
 import styles from './Metric.module.css';
@@ -16,7 +19,7 @@ const TONE_CLASS = { up: styles.up, down: styles.down, neutral: '' } as const;
 // numeral second/below. node-vocabulary.md's "big numeral, quiet label"
 // describes relative visual WEIGHT, not DOM order — numeral stays large
 // and bold, label stays small and secondary; only which one leads changed.
-export function Metric({ label, value, unit, detail, trend, size = 'default', tone = 'neutral' }: MetricProps) {
+export function Metric({ label, value, unit, detail, hint, trend, size = 'default', tone = 'neutral' }: MetricProps) {
   // Live-mutation flash (liveChannel's update-in-place push, 2026-07-25):
   // a literal-prop node has no continuous quantity to sweep like
   // ring-gauge's arc — a numeral just changes — so "animate to new
@@ -36,9 +39,18 @@ export function Metric({ label, value, unit, detail, trend, size = 'default', to
 
   return (
     <div className={styles.root}>
-      <Text type="label" color="secondary" display="block">
-        {label}
-      </Text>
+      <div className={styles.labelRow}>
+        <Text type="label" color="secondary">
+          {label}
+        </Text>
+        {hint && (
+          <Tooltip content={hint}>
+            <button type="button" className={styles.hint} aria-label={`About ${label}: ${hint}`}>
+              <Icon icon={InformationCircleIcon} size="xsm" />
+            </button>
+          </Tooltip>
+        )}
+      </div>
       <div className={styles.valueRow}>
         <span className={[styles.value, TONE_CLASS[tone], isUpdated ? styles.updated : ''].filter(Boolean).join(' ')}>
           {size === 'compact' ? (

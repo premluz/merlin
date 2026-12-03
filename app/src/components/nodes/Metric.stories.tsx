@@ -31,6 +31,10 @@ export const Empty: Story = {
   args: { label: 'RiskLens score', value: '—', detail: 'Not yet scored' },
 };
 
+export const WithHint: Story = {
+  args: { label: 'Net deposits', value: '$53,500.00', hint: 'Paid in, less withdrawn' },
+};
+
 export const Toned: Story = {
   args: { label: 'Total gain', value: '+$1,240.50', tone: 'up' },
 };

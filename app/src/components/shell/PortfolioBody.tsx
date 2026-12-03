@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { Text } from '@astryxdesign/core/Text';
 import type { ValuedHolding } from '../../engine/liveData/liveHoldings';
 import type { PortfolioAccountView } from '../../engine/portfolio/portfolioFigures';
 import type { PortfolioMarket } from '../../engine/portfolio/portfolioMarket';
@@ -17,8 +16,6 @@ export interface PortfolioBodyProps {
   holdings: readonly ValuedHolding[];
   market: PortfolioMarket;
   asOf: string;
-  /** Shown above the overview when any account is the built-in sample. */
-  sampleNote: string;
   onRemove?: (id: string) => void;
   onOpenDetail?: (id: string) => void;
   onViewChange?: (view: PortfolioView) => void;
@@ -36,7 +33,7 @@ function splitByAccount(accounts: readonly ImportedAccount[], holdings: readonly
 // The portfolio itself, shared by demo and live, in one of three views over
 // the same holdings: the overview scene, the risk scene, or one holdings
 // table per account.
-export function PortfolioBody({ view, accounts, holdings, market, asOf, sampleNote, onRemove, onOpenDetail, onViewChange }: PortfolioBodyProps) {
+export function PortfolioBody({ view, accounts, holdings, market, asOf, onRemove, onOpenDetail, onViewChange }: PortfolioBodyProps) {
   const slices = useMemo(() => splitByAccount(accounts, holdings), [accounts, holdings]);
   const views = useMemo(
     () =>
@@ -53,7 +50,6 @@ export function PortfolioBody({ view, accounts, holdings, market, asOf, sampleNo
   const optional = { ...(onRemove === undefined ? {} : { onRemove }), ...detail };
   return (
     <div className={styles.sections}>
-      {accounts.some((account) => account.isSample === true) && <Text type="supporting" color="secondary">{sampleNote}</Text>}
       {view === 'overview' && <PortfolioOverview accounts={views} market={market} asOf={asOf} {...detail} {...openRisk} />}
       {view === 'risk' && <PortfolioRisk holdings={holdings} market={market} {...detail} />}
       {view === 'list' &&

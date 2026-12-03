@@ -120,7 +120,7 @@ export function EntityDiscoveryStrips({ movers, trending, newlyAdded, onOpenDeta
     <PageSection key="trending" title="Trending">
       <DiscoveryStripList rows={trending} emptyLabel="Nothing cited yet this session." onOpenDetail={onOpenDetail} startIndex={movers.length} />
     </PageSection>,
-    <PageSection key="newlyAdded" title="Newly Added">
+    <PageSection key="newlyAdded" title="Newly added">
       <DiscoveryStripList rows={newlyAdded} emptyLabel="Nothing to show." onOpenDetail={onOpenDetail} startIndex={movers.length + trending.length} />
     </PageSection>,
   ];

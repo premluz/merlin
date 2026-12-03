@@ -17,6 +17,7 @@ import {
 import { isChartColorMode, useSettingsStore } from '../../engine/stores/settingsStore';
 import { readPresetHue } from './useUserTheme';
 import styles from './UserThemeDialog.module.css';
+import hug from './SegmentedHug.module.css';
 
 const ORIGINAL = 'original';
 const HUE_MAX = 360;
@@ -106,6 +107,7 @@ export function ThemeControls() {
         <Text type="label">Scheme</Text>
         <SegmentedControl
           label="Colour scheme"
+          className={hug.hug}
           value={scheme}
           onChange={(value) => {
             if (isScheme(value)) setScheme(value);
@@ -125,6 +127,7 @@ export function ThemeControls() {
         <Text type="label">Charts</Text>
         <SegmentedControl
           label="Trend chart colour"
+          className={hug.hug}
           value={chartColor}
           onChange={(value) => {
             if (isChartColorMode(value)) setChartColor(value);

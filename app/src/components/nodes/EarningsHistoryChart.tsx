@@ -49,7 +49,7 @@ export function EarningsHistoryChart({ title, points, variant }: EarningsHistory
 
   return (
     <div className={styles.root}>
-      <Text type="label">{title ?? 'Earnings Trends'}</Text>
+      <Text type="label">{title ?? 'Earnings trends'}</Text>
       {current && (
         <div className={styles.subHeader}>
           <Text type="body" weight="medium">

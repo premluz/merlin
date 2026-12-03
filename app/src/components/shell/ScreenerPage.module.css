@@ -56,6 +56,32 @@
   margin-inline: calc(-1 * var(--space-8));
 }
 
+/* Astryx's RadioListItem zeroes its Item's padding and radius, so the global
+   .astryx-item hover filled a square band flush with the radio dot. The fill
+   moves to an outset layer with Item's own radius: it reads like every other
+   hover row, and the rows keep their size and spacing. */
+.popover :global(.astryx-radio-list-item) :global(.astryx-item) {
+  position: relative;
+  isolation: isolate;
+}
+
+.popover :global(.astryx-radio-list-item) :global(.astryx-item):hover {
+  background-color: transparent;
+}
+
+.popover :global(.astryx-radio-list-item) :global(.astryx-item)::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-4)) calc(-1 * var(--space-8));
+  z-index: -1;
+  border-radius: var(--radius-10);
+  pointer-events: none;
+}
+
+.popover :global(.astryx-radio-list-item) :global(.astryx-item):hover::before {
+  background-color: var(--color-overlay-hover);
+}
+
 /* The slider's end labels hang below its own box; this keeps them clear
    of whatever follows. */
 .range {

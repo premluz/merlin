@@ -1,0 +1,38 @@
+/* Three across on a wide page, fewer as it narrows (no fourth column: six
+   presets split 3 + 3). The floor is wide enough for a two-line description
+   beside the icon tile. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(calc(var(--space-64) * 4), calc((100% - 2 * var(--space-8)) / 3)), 1fr));
+  gap: var(--space-8);
+}
+
+/* The card's own padding is pulled back out, so the icon tiles sit on the
+   section title's left edge while the hover fill still surrounds the row. */
+.card {
+  margin-inline: calc(-1 * var(--space-8));
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: start;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-48);
+  block-size: var(--space-48);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-8);
+  background: var(--surface-1);
+  color: var(--ink-secondary);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}

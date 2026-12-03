@@ -17,6 +17,8 @@ const SHELL_STORIES = [
   'shell-livewatchlistview--ready',
   'shell-screenercriteriapanel--default',
   'shell-screenercriteriapanel--filters-set',
+  'shell-screenerpresets--demo',
+  'shell-screenerpresets--some-empty',
   'shell-sectionnoticebanner--retryable',
   'shell-staledatabanner--default',
   'shell-synthesisview--ready',

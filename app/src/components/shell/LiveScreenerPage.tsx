@@ -8,12 +8,14 @@ import { getMarketAssets, type MarketAsset } from '../../engine/assetDiscovery';
 import { getMockFilledAssets } from '../../engine/assetDiscoveryMock';
 import { DEFAULT_CRITERIA, applyCriteria, type ScreenerCriteria } from '../../engine/screener';
 import { categoryCounts } from '../../engine/screenerFilters';
+import { LIVE_PRESETS, presetCriteria } from '../../engine/screenerPresets';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { AsyncState } from './AsyncState';
 import { PageShell } from './PageShell';
 import { SectionNoticeBanner } from './SectionNoticeBanner';
 import { isCriteria } from './ScreenerPage';
 import { ScreenerCriteriaPanel } from './ScreenerCriteriaPanel';
+import { ScreenerPresets } from './ScreenerPresets';
 import { ScreenerTable } from './ScreenerTable';
 
 // Separate from the demo page's key: a stored Risk/Jurisdiction criterion
@@ -62,6 +64,7 @@ export function LiveScreenerPage() {
   const fundamentalRows = fundamentals.remote.status === 'ready' ? fundamentals.remote.data : undefined;
   const toRows = (assets: MarketAsset[]) => toLiveScreenerAssets(assets, fundamentalRows);
   const counts = remote.status === 'ready' ? categoryCounts(toRows(remote.data), criteria) : null;
+  const isUnfiltered = JSON.stringify(criteria) === JSON.stringify(DEFAULT_CRITERIA);
 
   return (
     <PageShell title="Screener" scrollRestoreKey={LIVE_UI_KEY}>
@@ -69,6 +72,7 @@ export function LiveScreenerPage() {
         <SectionNoticeBanner key={failure.source} title={FAILURE_TITLES[failure.source]} message={failure.error.message} retryable={failure.error.retryable} onRetry={retry} />
       ))}
       {fundamentalsNotice(fundamentals.remote, fundamentals.retry)}
+      {isUnfiltered && <ScreenerPresets presets={LIVE_PRESETS} rows={remote.status === 'ready' ? toRows(remote.data) : null} onApply={(preset) => setPageUiState(LIVE_UI_KEY, { criteria: presetCriteria(preset) })} />}
       {/* Same layout as the demo Screener: tabs above, pills head the table. */}
       <ScreenerCriteriaPanel
         criteria={criteria}

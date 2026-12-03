@@ -121,7 +121,7 @@ export function InvestigationsPage() {
             value={query}
             onChange={setQuery}
             placeholder="Search investigations…"
-            size="sm"
+            size="md"
           />
         </div>
       </div>

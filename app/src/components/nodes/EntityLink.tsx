@@ -9,10 +9,12 @@ import styles from './EntityLink.module.css';
 // direction (contracts ← registry ← renderer ← engine ← app). Facts
 // register (principle 2): no color change, no permanent decoration —
 // underline appears on hover only, emphasis is earned (principle 8).
+// A real <button> so the keyboard can reach it: Enter/Space fire the same
+// click the delegated listener already reads (was a span, mouse-only).
 export function EntityLink({ entityId, label }: { entityId: string; label: string }) {
   return (
-    <span data-entity-id={entityId} className={styles.link}>
+    <button type="button" data-entity-id={entityId} className={styles.link}>
       {label}
-    </span>
+    </button>
   );
 }

@@ -4,7 +4,7 @@ import type { MarketPulseItem } from './MarketPulseCard';
 import { MarketPulseFeed } from './MarketPulseFeed';
 import marketPulseJson from '../../../universe/marketPulse.json';
 import { ready } from '../../contracts/remoteData';
-import { demoFundamentals, demoHeadlines, demoMarketAssets } from '../../engine/demoMarketPulse';
+import { demoFundamentals, demoHeadlines, demoMarketAssets, demoMarketSummary } from '../../engine/demoMarketPulse';
 import { useSessionStore } from '../../engine/stores/sessionStore';
 import { useArtifactStore } from '../../engine/stores/artifactStore';
 import { usePageStore } from '../../engine/stores/pageStore';
@@ -13,7 +13,6 @@ import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { LiveMarketPulseView } from './LiveMarketPulseView';
 
 const cards = Object.values(marketPulseJson as Record<string, MarketPulseItem & { featured: boolean }>);
-const DEMO_ATTRIBUTION = 'Demo data: illustrative prices and headlines, not market data.';
 const NO_FAILURES: never[] = [];
 // Demo data never fails, so there is nothing to retry.
 const noRetry = () => undefined;
@@ -80,6 +79,7 @@ export function MarketPulsePage() {
       assets: ready(demoMarketAssets(), stamp),
       headlines: ready(demoHeadlines(asOf), stamp),
       fundamentals: ready(demoFundamentals(), stamp),
+      summary: ready(demoMarketSummary(asOf), stamp),
     };
   }, []);
 
@@ -89,12 +89,14 @@ export function MarketPulsePage() {
       assetFailures={NO_FAILURES}
       headlines={demo.headlines}
       fundamentals={demo.fundamentals}
+      summary={demo.summary}
+      onRetrySummary={noRetry}
       onOpenDetail={openEntityDetail}
       onSeeAllMovers={() => setPage('screener')}
       onRetryAssets={noRetry}
       onRetryHeadlines={noRetry}
       onRetryFundamentals={noRetry}
-      attribution={DEMO_ATTRIBUTION}
+      attribution={null}
       surfaced={
         cards.length === 0 ? (
           <EmptyState title="Nothing surfaced yet" description="The agent hasn't flagged anything new this session." />

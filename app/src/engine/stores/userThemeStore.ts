@@ -60,7 +60,8 @@ interface UserThemeState {
 // it to the document, so the maths stays in theme.user.css.
 export const useUserThemeStore = create<UserThemeState>((set) => ({
   choice: null,
-  scheme: "auto",
+  // Dark by default (2026-12-03, direct order); "auto" stays a choice.
+  scheme: "dark",
   customHue: 250,
   cardPadding: SPACING_BOUNDS.default,
   sectionGap: SPACING_BOUNDS.default,

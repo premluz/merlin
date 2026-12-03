@@ -1,0 +1,30 @@
+/* Dial beside its reading. The first track is TickArc's own small-dial cap
+   (TickArc.module.css .sm): the dial fills its container, so an auto track
+   would have nothing to size from. */
+.root {
+  display: grid;
+  grid-template-columns: calc(var(--space-64) + var(--space-48) + var(--space-8)) minmax(0, 1fr);
+  gap: var(--space-16);
+  align-items: center;
+}
+
+.reading {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Agent prose takes the voice face (three-voice type system); the dial's
+   own figures above stay in the UI and data faces. */
+.voice {
+  font-family: var(--face-voice);
+}

@@ -16,7 +16,7 @@ type Story = StoryObj<typeof EarningsHistoryChart>;
 // project precedent — component itself stays responsive.
 export const Happy: Story = {
   args: {
-    title: 'Earnings Trends',
+    title: 'Earnings trends',
     points: [
       { period: 'Q3 2025', epsActual: 0.61, epsEstimate: 0.58, revenue: 612000000, reportedAt: '2025-11-04' },
       { period: 'Q4 2025', epsActual: 0.64, epsEstimate: 0.63, revenue: 634000000, reportedAt: '2026-02-10' },
@@ -30,7 +30,7 @@ export const Happy: Story = {
 // just the flattering case.
 export const Partial: Story = {
   args: {
-    title: 'Earnings Trends',
+    title: 'Earnings trends',
     points: [
       { period: 'Q1 2026', epsActual: 0.52, epsEstimate: 0.65, revenue: 590000000, reportedAt: '2026-05-05' },
       { period: 'Q2 2026', epsActual: 0.67, epsEstimate: 0.64, revenue: 661000000, reportedAt: '2026-07-28' },
@@ -40,7 +40,7 @@ export const Partial: Story = {
 
 export const Empty: Story = {
   args: {
-    title: 'Earnings Trends',
+    title: 'Earnings trends',
     points: [],
   },
 };

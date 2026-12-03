@@ -15,6 +15,11 @@
   margin-inline: auto;
 }
 
+/* The class filter governs both columns, so it spans them. */
+.filter {
+  grid-column: 1 / -1;
+}
+
 .main {
   display: grid;
   gap: var(--section-gap);

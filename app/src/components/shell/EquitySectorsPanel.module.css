@@ -1,7 +1,7 @@
-/* Same inset as MarketMoversRail's .rows, so the two side panels line up. */
+/* No inset of its own: the PageSection around it pads the pane, and its
+   .cardPad rule bleeds each row's hover fill back out to the title's edge. */
 .rows {
   display: grid;
-  padding: var(--space-8);
 }
 
 /* Astryx's Item renders its label/description column as a button with a

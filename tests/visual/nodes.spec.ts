@@ -66,6 +66,8 @@ const NODE_STORIES = [
   // 2026-11-26 review: toned metric and the data-table change column.
   'nodes-metric--toned',
   'nodes-datatable--change-column',
+  // 2026-12-03: a metric's qualifier behind an info icon.
+  'nodes-metric--with-hint',
   // Phase 31: the portfolio nodes.
   'nodes-valuebridge--happy',
   'nodes-allocationsunburst--happy',

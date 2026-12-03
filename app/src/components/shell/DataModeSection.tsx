@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import hug from './SegmentedHug.module.css';
 import { Switch } from '@astryxdesign/core/Switch';
 import { Text } from '@astryxdesign/core/Text';
 import { DataModeSchema, useDataModeStore } from '../../engine/stores/dataModeStore';
@@ -53,6 +54,7 @@ export function DataModeSection() {
     <PageSection title="Data" source="Saved on this device">
       <SegmentedControl
         label={MODE_LABEL}
+        className={hug.hug}
         value={dataMode}
         onChange={(value) => setDataMode(DataModeSchema.parse(value))}
       >

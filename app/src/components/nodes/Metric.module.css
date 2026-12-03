@@ -3,6 +3,28 @@
   gap: var(--space-4);
 }
 
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* A bare icon trigger: no button chrome, quiet until pointed at. */
+.hint {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  cursor: help;
+  transition: color var(--duration-200) var(--ease-standard);
+}
+
+.hint:hover,
+.hint:focus-visible {
+  color: var(--ink-secondary);
+}
+
 .valueRow {
   display: flex;
   align-items: flex-end;

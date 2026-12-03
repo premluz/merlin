@@ -1,0 +1,9 @@
+.root {
+  display: grid;
+  gap: var(--space-12);
+}
+
+/* The paragraph under an open headline; the bottom space separates it from the next row. */
+.body {
+  padding-block-end: var(--space-12);
+}

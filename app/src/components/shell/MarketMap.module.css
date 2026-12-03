@@ -1,0 +1,77 @@
+/* Holds the map's floor height before the first measurement, so the pane
+   does not jump when the drawing arrives. */
+.root {
+  min-width: 0;
+  min-height: calc(var(--space-64) * 4 + var(--space-24));
+}
+
+.map {
+  display: block;
+}
+
+.groupLabel {
+  fill: var(--ink-secondary);
+  font-family: var(--font-ui);
+}
+
+/* rx as a CSS property so the radius comes from the token scale. */
+.groupClip {
+  rx: var(--radius-4);
+}
+
+.cell {
+  cursor: pointer;
+  outline: none;
+}
+
+/* Two tints each way plus flat, all from the existing delta tokens. The
+   strong step stops at the soft token, not the full one, so --ink-primary
+   stays readable on every cell in every theme. */
+.fill {
+  fill: var(--surface-2);
+  stroke: transparent;
+  stroke-width: var(--space-2);
+  transition: stroke var(--duration-200) var(--ease-standard);
+}
+
+.up .fill {
+  fill: var(--delta-up-bg);
+}
+
+.upStrong .fill {
+  fill: var(--delta-up-soft);
+}
+
+.down .fill {
+  fill: var(--delta-down-bg);
+}
+
+.downStrong .fill {
+  fill: var(--delta-down-soft);
+}
+
+.flat .fill {
+  fill: var(--viz-neutral);
+}
+
+.cell:hover .fill {
+  stroke: var(--edge-highlight);
+}
+
+.cell:focus-visible .fill {
+  stroke: var(--accent-signal);
+}
+
+.symbol {
+  fill: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.delta {
+  fill: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}

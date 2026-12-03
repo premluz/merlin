@@ -9,6 +9,9 @@ export const MetricPropsSchema = z.object({
   value: z.union([z.string(), z.number()]),
   unit: z.string().min(1).optional(),
   detail: z.string().min(1).optional(),
+  // A qualifier the reader may want but need not see (2026-12-03, direct
+  // order): behind an info icon beside the label instead of a third line.
+  hint: z.string().min(1).optional(),
   trend: z.array(z.object({ x: z.string().min(1), y: z.number() })).optional(),
   // "compact" (2026-07-27, EntityDetailPage's About section — dense,
   // many-facts grids where display-3's full hero size doesn't fit six to

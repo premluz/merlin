@@ -61,7 +61,7 @@ export function KeyIssuesCard({ title, issues }: KeyIssuesCardProps) {
                 <Text type="body">{issue.bullishView.text}</Text>
                 <div className={styles.sourceRow}>
                   {issue.bullishView.sources.map((source) => (
-                    <SourceChip key={source.ref} name={source.name} />
+                    <SourceChip key={`${source.name}:${source.ref}`} name={source.name} />
                   ))}
                 </div>
               </div>
@@ -75,7 +75,7 @@ export function KeyIssuesCard({ title, issues }: KeyIssuesCardProps) {
                 <Text type="body">{issue.bearishView.text}</Text>
                 <div className={styles.sourceRow}>
                   {issue.bearishView.sources.map((source) => (
-                    <SourceChip key={source.ref} name={source.name} />
+                    <SourceChip key={`${source.name}:${source.ref}`} name={source.name} />
                   ))}
                 </div>
               </div>

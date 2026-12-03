@@ -586,7 +586,7 @@
             "PortfolioAtlas",
             "MarketTape"
           ],
-          "caveat": "The value bridge covers the brokerage account only: the exchange file lists positions without trades, so its deposits and gains cannot be separated. Prices are illustrative sample figures, not market data."
+          "caveat": "The value bridge covers the brokerage account only: the exchange file lists positions without trades, so its deposits and gains cannot be separated."
         },
         "reveal": 1
       },

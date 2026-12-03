@@ -1,7 +1,9 @@
 import { z } from "zod";
 import marketNewsJson from "../../universe/marketNews.json";
+import marketSummaryJson from "../../universe/marketSummary.json";
 import fundamentalsJson from "../../universe/equityFundamentals.json";
 import type { LiveFundamentals, LiveNewsItem } from "../contracts/liveData";
+import { MarketSummarySchema, type MarketSummary } from "../contracts/marketSummary";
 import { getMarketAssets, type MarketAsset } from "./assetDiscovery";
 import { getMockFilledAssets } from "./assetDiscoveryMock";
 
@@ -64,4 +66,29 @@ export function demoHeadlines(now: Date): LiveNewsItem[] {
 
 export function demoFundamentals(): LiveFundamentals[] {
   return Object.entries(fundamentals).map(([id, row]) => ({ id, sector: row.sector, pe: row.pe, avgVolume: row.avgVolume }));
+}
+
+const DemoSummarySchema = z.object({
+  sentimentLine: z.string().min(1),
+  topics: z.array(z.object({ headline: z.string().min(1), body: z.string().min(1), sourceIds: z.array(z.string().min(1)).min(1) })).min(1),
+});
+const summary = DemoSummarySchema.parse(marketSummaryJson);
+
+/**
+ * The demo's authored market summary (2026-12-03): written by hand from the
+ * demo headlines above, and each topic cites the headlines it rests on by id.
+ * It carries no `generatedBy`, so the page labels it as demo text, not model output.
+ */
+export function demoMarketSummary(now: Date): MarketSummary {
+  const byId = new Map(demoHeadlines(now).map((item) => [item.id, item]));
+  const topics = summary.topics.map((topic) => ({
+    headline: topic.headline,
+    body: topic.body,
+    sources: topic.sourceIds.map((id) => {
+      const item = byId.get(id);
+      if (item === undefined) throw new Error(`demoMarketPulse: summary topic "${topic.headline}" cites unknown headline "${id}"`);
+      return { name: item.publisher ?? item.headline, ref: item.url };
+    }),
+  }));
+  return MarketSummarySchema.parse({ sentimentLine: summary.sentimentLine, topics, asOf: now.toISOString() });
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MarketAsset } from "../assetDiscovery";
-import { rankMovers, sectorChanges } from "./marketMovers";
+import { marketSentiment, rankMovers, sectorChanges } from "./marketMovers";
 
 function asset(id: string, delta24hPercent: number | undefined, volume?: number): MarketAsset {
   return {
@@ -45,5 +45,22 @@ describe("sectorChanges", () => {
       { sector: "Technology", count: 2, averagePercent: 5 },
       { sector: "Energy", count: 1, averagePercent: -5 },
     ]);
+  });
+});
+
+describe("marketSentiment", () => {
+  it("reads the share of risers among assets that moved, skipping flat and unknown", () => {
+    // a +3, b -5, c +7, e -1 moved; d (unknown) and f (flat) do not count.
+    expect(marketSentiment(ASSETS)).toEqual({ score: 0.5, mood: "neutral", advancers: 2, decliners: 2 });
+  });
+
+  it("leans bullish or bearish at the thresholds", () => {
+    expect(marketSentiment([asset("a", 1), asset("b", 2), asset("c", 3), asset("d", -1), asset("e", -2)])?.mood).toBe("bullish");
+    expect(marketSentiment([asset("a", -1), asset("b", -2), asset("c", -3), asset("d", 1), asset("e", 2)])?.mood).toBe("bearish");
+  });
+
+  it("gives no reading when nothing moved", () => {
+    expect(marketSentiment([asset("d", undefined), asset("f", 0)])).toBeNull();
+    expect(marketSentiment([])).toBeNull();
   });
 });

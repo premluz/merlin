@@ -21,7 +21,7 @@ export function AiRationaleRail({ summary, sources, asOf }: AiRationaleRailProps
       <Text type="body">{summary}</Text>
       <div className={styles.sourceRow}>
         {sources.map((source) => (
-          <SourceChip key={source.ref} name={source.name} />
+          <SourceChip key={`${source.name}:${source.ref}`} name={source.name} />
         ))}
       </div>
       <Text type="supporting" color="secondary">

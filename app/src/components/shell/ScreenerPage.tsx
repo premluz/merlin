@@ -8,9 +8,11 @@ import {
   type ScreenerCriteria,
 } from '../../engine/screener';
 import { categoryCounts } from '../../engine/screenerFilters';
+import { DEMO_PRESETS, presetCriteria } from '../../engine/screenerPresets';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { PageShell } from './PageShell';
 import { ScreenerCriteriaPanel } from './ScreenerCriteriaPanel';
+import { ScreenerPresets } from './ScreenerPresets';
 import { ScreenerTable } from './ScreenerTable';
 
 export const SCREENER_UI_KEY = 'screener';
@@ -55,12 +57,15 @@ export function ScreenerPage() {
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const criteria = isCriteria(storedCriteria) ? storedCriteria : DEFAULT_CRITERIA;
   const update = (patch: Partial<ScreenerCriteria>) => setPageUiState(SCREENER_UI_KEY, { criteria: { ...criteria, ...patch } });
+  // Starting points only while nothing is set; Reset brings them back.
+  const isUnfiltered = JSON.stringify(criteria) === JSON.stringify(DEFAULT_CRITERIA);
 
   const results = useMemo(() => applyCriteria(allAssets, criteria), [criteria]);
   const counts = useMemo(() => categoryCounts(allAssets, criteria), [criteria]);
 
   return (
     <PageShell title="Screener" scrollRestoreKey={SCREENER_UI_KEY}>
+      {isUnfiltered && <ScreenerPresets presets={DEMO_PRESETS} rows={allAssets} onApply={(preset) => setPageUiState(SCREENER_UI_KEY, { criteria: presetCriteria(preset) })} />}
       {/* Category tabs above one card that holds the filter pills and the
           results: the active tab's count is the result count, so the old
           "Results · N of M" header said nothing new. */}
