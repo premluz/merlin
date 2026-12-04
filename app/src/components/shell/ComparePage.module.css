@@ -173,8 +173,11 @@
   gap: var(--space-4);
 }
 
+/* Fills the card beside the selection rail, which is usually the taller
+   column; 360px is the floor when the rail is short or stacked above. */
 .chartHost {
-  height: 360px;
+  flex: 1;
+  min-height: 360px;
   font-size: var(--text-11);
   font-variant-numeric: tabular-nums;
 }

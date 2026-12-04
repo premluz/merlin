@@ -1,7 +1,7 @@
 /* Category tabs above the results card, outside it (2026-11-29). */
 .criteria {
   display: grid;
-  gap: var(--space-12);
+  gap: var(--section-gap);
   min-width: 0;
 }
 

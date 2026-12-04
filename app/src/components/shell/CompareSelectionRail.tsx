@@ -103,7 +103,7 @@ export function CompareSelectionRail({
   return (
     <div className={styles.selectionRail}>
       <div className={styles.railHeader}>
-        <Text type="body" weight="semibold">Graph selection</Text>
+        <Text type="label">Graph selection</Text>
         <Text type="supporting" color="secondary" hasTabularNumbers>{`${seriesList.length}/${MAX_COMPARE_SERIES}`}</Text>
       </div>
 

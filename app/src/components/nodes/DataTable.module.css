@@ -11,20 +11,15 @@
   min-width: 0;
 }
 
-/* Astryx's own Table wrapper is a grid item here and defaults to
-   min-width:auto like any other grid item, refusing to shrink below its
-   content's intrinsic width. min-width:0 alone wasn't enough (confirmed
-   live: wrapper still rendered at 559px inside a 527px parent) — as a
-   block element with its own overflow-x:auto, it shrink-wraps its content
-   width by default; width:100% is needed to make it actually fill (then
-   shrink with) its grid track, at which point overflow-x:auto correctly
-   takes over scrolling the table itself. No existing Astryx stylesheet
-   rule sets width/min-width on this class (confirmed via direct
-   stylesheet inspection), so this is a plain override, no
-   specificity-inflation fight needed. */
+/* Astryx's Table wrapper bleeds into its card's padding with a negative
+   inline margin, so the first and last cells' own padding lines their text
+   up with the card's content edge. As a grid item it stretches to the track
+   plus that bleed; min-width:0 lets it shrink with the pane so its own
+   overflow-x:auto scrolls the table. No width here: width:100% pinned it to
+   the track, which left the bleed on the start side only (table 16px left
+   of the card's content and 16px short at the end, 2026-12-03). */
 .root :global(.astryx-table-scroll-wrapper) {
   min-width: 0;
-  width: 100%;
 }
 
 /* change cells: direction from the cell's numeric value, colour from the
