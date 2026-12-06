@@ -4,6 +4,7 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { MetadataList, MetadataListItem } from '@astryxdesign/core/MetadataList';
 import { StatusTag } from './StatusTag';
 import type { EntityHeaderProps } from '../../contracts/props/entity-header';
+import styles from './EntityHeader.module.css';
 
 // Vocabulary: "3-5 key attributes" — display cap, not a data-shape limit;
 // entities may carry more attributes for other views (dossiers, tables).
@@ -34,8 +35,8 @@ export function EntityHeader({ data, status }: EntityHeaderProps) {
   const attributes = [...derivativeAttributes, ...entity.attributes].slice(0, MAX_DISPLAYED_ATTRIBUTES);
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)' }}>
+    <div className={styles.root}>
+      <div className={styles.titleRow}>
         <Heading level={2}>{entity.name}</Heading>
         {status && <StatusTag label={status.label} tone={status.tone} />}
         {/* Watch action (Phase 8G WO-2): rule 7's escape hatch, same
@@ -47,19 +48,7 @@ export function EntityHeader({ data, status }: EntityHeaderProps) {
           data-watch-entity-id={entity.id}
           data-watch-label={entity.name}
           aria-label={`Watch ${entity.name}`}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 'var(--space-4)',
-            marginLeft: 'auto',
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            color: 'var(--ink-secondary)',
-            fontSize: 'var(--text-13)',
-            letterSpacing: 'var(--tracking-13)',
-            cursor: 'pointer',
-          }}
+          className={styles.watch}
         >
           <Icon icon="checkDouble" size="xsm" />
           Watch

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LiveNewsItemSchema } from "../contracts/liveData";
-import { demoFundamentals, demoHeadlines, demoMarketAssets } from "./demoMarketPulse";
+import { demoFundamentals, demoHeadlines, demoMarketAssets, demoMarketSummary } from "./demoMarketPulse";
 
 const NOW = new Date("2026-12-02T18:00:00");
 
@@ -31,5 +31,12 @@ describe("demo Market Pulse data", () => {
     for (const asset of demoMarketAssets().filter((row) => row.category === "equity")) {
       expect(sectors.get(asset.id), asset.id).toBeDefined();
     }
+  });
+
+  it("preserves article titles alongside publisher names in demo summary sources", () => {
+    const summary = demoMarketSummary(NOW);
+    const sources = summary.topics.flatMap((topic) => topic.sources);
+    expect(sources.length).toBeGreaterThan(0);
+    expect(sources.some((source) => source.title !== undefined && source.title !== source.name)).toBe(true);
   });
 });

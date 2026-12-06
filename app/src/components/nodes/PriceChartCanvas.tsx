@@ -145,5 +145,6 @@ export function PriceChartCanvas({ points, compare, visibleFrom, isIntraday, cha
     else chart.timeScale().setVisibleRange({ from: toTime(visibleFrom), to: toTime(last.time) });
   }, [chart, seriesSet, points, visibleFrom]);
 
-  return <div ref={hostRef} className={styles.host} />;
+  // skullet-block: the loading skeleton draws the chart as one block, not its canvas layers.
+  return <div ref={hostRef} className={styles.host} skullet-block="" />;
 }

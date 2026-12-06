@@ -45,21 +45,24 @@ export function analysisFacts(entities: readonly LoadedEntity[], market: MarketD
   // Numbers come from names and bodies only, never the "[i]" index labels.
   const citable: string[] = [];
   const add = (source: FactSource, body: string) => {
-    blocks.push(`[${sources.length}] ${source.name}\n${body}`);
-    citable.push(source.name, body);
+    const heading = source.title ?? source.name;
+    blocks.push(`[${sources.length}] ${heading}\n${body}`);
+    citable.push(heading, body);
     sources.push(source);
   };
+  const fromNews = (item: { headline: string; publisher?: string; url: string }): FactSource =>
+    item.publisher ? { name: item.publisher, title: item.headline, ref: item.url } : { name: item.headline, ref: item.url };
   for (const { asset, source, news } of entities) {
     add({ name: `${asset.name} market data (${source})`, ref: `/data/asset/${asset.id}` }, assetLines(asset).join("\n"));
     news
       .filter((item) => isNamedIn(`${item.headline} ${item.summary ?? ""}`, asset))
       .slice(0, HEADLINES_PER_ENTITY)
-      .forEach((item) => add({ name: item.headline, ref: item.url }, item.summary ?? item.headline));
+      .forEach((item) => add(fromNews(item), item.summary ?? item.headline));
   }
   if (market !== null) {
     const movers = topMovers(market.movers);
     if (movers.length > 0) add({ name: "Biggest movers today", ref: "/data/assets" }, movers.map((m) => `${m.name}: ${m.changePct24h ?? 0}% at ${m.price}`).join("\n"));
-    market.headlines.slice(0, MARKET_HEADLINES).forEach((item) => add({ name: item.headline, ref: item.url }, item.summary ?? item.headline));
+    market.headlines.slice(0, MARKET_HEADLINES).forEach((item) => add(fromNews(item), item.summary ?? item.headline));
   }
   return { sources, prompt: blocks.join("\n\n"), numbers: numbersIn(citable.join("\n")) };
 }

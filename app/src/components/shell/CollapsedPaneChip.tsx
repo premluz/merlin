@@ -2,6 +2,7 @@ import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
 import { useArtifactStore } from '../../engine/stores/artifactStore';
+import styles from './CollapsedPaneChip.module.css';
 
 const PANE_LABELS: Record<string, string> = {
   transcript: 'Transcript',
@@ -16,17 +17,7 @@ export function CollapsedPaneChip({ pane }: { pane: string }) {
   const setCollapsedPane = useArtifactStore((state) => state.setCollapsedPane);
   const label = PANE_LABELS[pane] ?? pane;
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 'var(--space-8)',
-        width: '48px',
-        flexShrink: 0,
-      }}
-    >
+    <div className={styles.root}>
       <IconButton
         label={`Restore ${label}`}
         tooltip={`Restore ${label}`}
@@ -35,7 +26,7 @@ export function CollapsedPaneChip({ pane }: { pane: string }) {
         size="sm"
         onClick={() => setCollapsedPane(pane, false)}
       />
-      <Text type="label" color="secondary" style={{ writingMode: 'vertical-rl' }}>
+      <Text type="label" color="secondary" className={styles.label}>
         {label}
       </Text>
     </div>

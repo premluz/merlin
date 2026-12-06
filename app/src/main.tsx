@@ -10,6 +10,8 @@ import './theme/theme.glass-light.css';
 import './theme/theme.safe-one.css';
 import './theme/theme.user.css';
 import './theme/chartColor.css';
+import './theme/astryx-list.css';
+import './theme/astryx-rows.css';
 import { Frame } from './components/shell/Frame';
 import { ErrorBoundary } from './components/shell/ErrorBoundary';
 import { RenderErrorState } from './components/shell/RenderErrorState';

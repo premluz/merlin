@@ -9,6 +9,7 @@ import { submitQuery } from '../../engine/submitQuery';
 import { getIntentForEntity } from '../../engine/entityIntent';
 import { resolveClickedCompareId, resolveClickedEntityId } from '../../engine/entityLinkClick';
 import { useCompareStore } from '../../engine/stores/compareStore';
+import { useArtifactStore } from '../../engine/stores/artifactStore';
 import { useDataModeStore } from '../../engine/stores/dataModeStore';
 import { usePageStore } from '../../engine/stores/pageStore';
 import { FollowUpChips } from './FollowUpChips';
@@ -44,6 +45,15 @@ export function Canvas() {
     }
     const entityId = resolveClickedEntityId(event);
     if (!entityId) return;
+    // A generated scene is compiled from live data by the gateway, so its
+    // cards carry live ids: they open the live asset page even after the
+    // toggle moved to Demo, where those ids have no investigation and most
+    // aren't in the demo universe (2026-12-05, Prem's choice).
+    const { artifacts, openArtifactId } = useArtifactStore.getState();
+    if (openArtifactId !== null && artifacts[openArtifactId]?.module === 'generated') {
+      usePageStore.getState().openEntityDetail(entityId, undefined, { live: true });
+      return;
+    }
     // Live entities carry no investigation intent (those are demo-universe
     // routing facts), so a live card or link opens the entity's own page,
     // the same call Live Market Pulse's movers make (2026-11-29, direct order).
@@ -58,7 +68,9 @@ export function Canvas() {
 
   useEffect(() => {
     if (activeScene === displayedScene) return;
-    if (displayedScene === null) {
+    // A live revision of the scene already shown (liveChannel's patch path)
+    // swaps in place: fading out to show the same screen again reads as a flicker.
+    if (displayedScene === null || activeScene?.id === displayedScene.id) {
       setDisplayedScene(activeScene);
       return;
     }

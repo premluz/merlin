@@ -40,7 +40,19 @@ const NODE_STORIES = [
   'nodes-airationalerail--happy',
   'nodes-trendchart--happy',
   'nodes-trendchart--bar',
+  'nodes-trendchart--with-price-header',
+  // Phase 37: every commentary variant and state.
+  'nodes-commentary--inline-note',
+  'nodes-commentary--summary',
+  'nodes-commentary--finding',
+  'nodes-commentary--quiet',
+  'nodes-commentary--generating',
+  'nodes-commentary--stale',
+  'nodes-commentary--no-source',
   'nodes-keyissuescard--happy',
+  // 2026-12-05: citations as a publisher-icon stack with a count.
+  'nodes-sourcestack--happy',
+  'nodes-sourcestack--single',
   'nodes-riskreturnscatter--happy',
   'nodes-assettrendcard--happy',
   // Phase 30: node stories that had no baseline, plus the new UnequalRow and WithSeverity states.

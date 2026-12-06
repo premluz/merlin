@@ -2,6 +2,7 @@ import { HydratedSceneSchema } from "../contracts/scene";
 import { presentScene } from "./presentScene";
 import { config } from "../config";
 import { useArtifactStore } from "./stores/artifactStore";
+import { createAlertQueue, flushWhenIdle } from "./alertQueue";
 
 // Phase 9: subscribes to mcp-server's SSE broadcast. A pushed scene enters
 // the transcript exactly like a typed query (presentScene.ts), except the
@@ -18,6 +19,8 @@ import { useArtifactStore } from "./stores/artifactStore";
 // — Phase 9's new-scene/alert behavior is unchanged.
 export function connectLiveChannel(): () => void {
   const source = new EventSource(config.liveChannel.url);
+  const alerts = createAlertQueue((scene) => presentScene(`Alert — ${scene.title}`, scene));
+  const stopFlushing = flushWhenIdle(alerts);
 
   source.onmessage = (event) => {
     const payload: unknown = JSON.parse(event.data);
@@ -37,12 +40,15 @@ export function connectLiveChannel(): () => void {
       useArtifactStore.getState().patchOpenArtifactScene(parsed.data);
       return;
     }
-    presentScene(`Alert — ${parsed.data.title}`, parsed.data);
+    alerts.push(parsed.data);
   };
 
   source.onerror = (event) => {
     console.error("liveChannel: SSE connection error", event);
   };
 
-  return () => source.close();
+  return () => {
+    stopFlushing();
+    source.close();
+  };
 }

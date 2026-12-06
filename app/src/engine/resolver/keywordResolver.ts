@@ -1,17 +1,7 @@
-import type { IntentResolver, SceneMount } from "./types";
+import type { IntentResolver } from "./types";
 import { SceneSchema } from "../../contracts/scene";
 import { hydrateScene, loadUniverse } from "../../contracts/hydrate";
-import manifestJson from "../../../scenes/manifest.json";
-
-interface ManifestEntry {
-  id: string;
-  file: string;
-  module: string;
-  intents: string[];
-  // mount (Phase 21, 2026-08-30): optional, defaults to "artifact" when
-  // omitted — every scene authored before this phase is unaffected.
-  mount?: SceneMount;
-}
+import { manifestEntries, type ManifestEntry } from "../sceneManifest";
 
 const sceneModules = import.meta.glob<unknown>("../../../scenes/*.scene.json", {
   eager: true,
@@ -55,15 +45,16 @@ function exactScore(queryTokens: string[], intentTokens: string[]): number {
 
 function createManifestResolver(score: (queryTokens: string[], intentTokens: string[]) => number, threshold: number): IntentResolver {
   const universe = loadUniverse();
-  const entries = (manifestJson as { scenes: ManifestEntry[] }).scenes;
+  // Intents are fixed for the app's lifetime, so they are tokenised once.
+  const entries = manifestEntries.map((entry) => ({ entry, intentTokens: entry.intents.map(tokenize) }));
 
   return {
     async resolve(query: string) {
       const queryTokens = tokenize(query);
       let best: { entry: ManifestEntry; score: number } | undefined;
 
-      for (const entry of entries) {
-        const entryScore = Math.max(...entry.intents.map((intent) => score(queryTokens, tokenize(intent))));
+      for (const { entry, intentTokens } of entries) {
+        const entryScore = Math.max(...intentTokens.map((tokens) => score(queryTokens, tokens)));
         if (!best || entryScore > best.score) {
           best = { entry, score: entryScore };
         }

@@ -5,9 +5,12 @@ import { Button } from '@astryxdesign/core/Button';
 import { Icon } from '@astryxdesign/core/Icon';
 import glowStyles from '../../theme/glow.module.css';
 import styles from './PanelWithAction.module.css';
+import { AiMark } from '../nodes/AiMark';
 
 interface PanelWithActionProps {
   title: string;
+  /** The whole panel is AI-written: the AI mark sits beside the title (2026-12-05). */
+  isAiWritten?: boolean;
   actionLabel: string;
   onAction: () => void;
   children: ReactNode;
@@ -43,7 +46,7 @@ interface PanelWithActionProps {
 // panelFlat) rather than importing Panel, since Panel's title row has no
 // action slot and adding one would require a ReactNode prop on a registry
 // node's Zod schema — not possible, not attempted.
-export function PanelWithAction({ title, actionLabel, onAction, children, glow, glowColor }: PanelWithActionProps) {
+export function PanelWithAction({ title, isAiWritten = false, actionLabel, onAction, children, glow, glowColor }: PanelWithActionProps) {
   return (
     <Card
       variant="default"
@@ -53,7 +56,10 @@ export function PanelWithAction({ title, actionLabel, onAction, children, glow, 
     >
       <div className={glow ? glowStyles.content : undefined}>
         <div className={styles.headerRow}>
-          <Text type="label">{title}</Text>
+          <Text type="label">
+            {isAiWritten && <AiMark />}
+            {title}
+          </Text>
           <Button
             label={actionLabel}
             variant="ghost"

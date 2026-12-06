@@ -1,0 +1,24 @@
+.pane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 200px;
+  height: 80px;
+  flex-shrink: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
+  animation-duration: var(--motion-enter-duration);
+  animation-timing-function: var(--motion-enter-ease);
+  animation-fill-mode: forwards;
+}
+
+.frame {
+  width: 300px;
+  border: 1px dashed var(--edge);
+  padding: var(--space-8);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-16);
+}

@@ -68,6 +68,8 @@
      where small text would need 4.5:1. Dark schemes already read amber,
      so they reuse the text value. */
   --accent-warn-mark: var(--accent-warn);
+  --ai-mark-from: var(--accent-signal);
+  --ai-mark-to: oklch(.80 .11 220);
   --viz-neutral: color-mix(in oklch, var(--ink-primary) 24%, transparent);
   /* Delta colours at mid strength, for a proportion bar whose segments must
      tell apart at a glance (2026-11-12, direct feedback: the consensus bar
@@ -100,6 +102,7 @@
   --viz-4: oklch(.75 .14 285);
   --viz-5: oklch(.75 .14 25);
   --viz-6: oklch(.75 .14 115);
+  --viz-grid: oklch(1 0 0 / .04);
 
   /* Voice beam palette — source colors converted to OKLCH; scoped to the
      decorative composer glow. */

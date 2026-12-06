@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AssetPriceHeaderPropsSchema } from "./asset-price-header.ts";
 
 // New registry node (node-vocabulary.md, Phase 20) — extends time-series
 // in spirit, not in schema: time-series is a BIND node (data resolves via
@@ -46,5 +47,9 @@ export const TrendChartPropsSchema = z.object({
   // Line (default) or bar read of the primary series (2026-11-18, direct
   // order: "have switch for bar chart"), passed to time-series's variant.
   chartType: z.enum(["line", "bar"]).optional(),
+  // The asset's price read above the chart, period selector on its row —
+  // the same one-card price + chart Entity Detail shows (2026-12-05, direct
+  // order: generated scenes put price and chart in separate cards).
+  priceHeader: AssetPriceHeaderPropsSchema.optional(),
 });
 export type TrendChartProps = z.infer<typeof TrendChartPropsSchema>;

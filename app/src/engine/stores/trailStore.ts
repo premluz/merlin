@@ -16,7 +16,6 @@ interface TrailActions {
   start: (steps: ThinkingStep[], skip: () => void, startedAt: number) => void;
   setActiveIndex: (index: number, elapsedMs: number) => void;
   finish: (elapsedMs: number) => void;
-  clear: () => void;
 }
 
 const idle: TrailState = { steps: [], activeIndex: -1, isComplete: false, elapsedMs: 0, startedAt: null, skip: null };
@@ -26,5 +25,4 @@ export const useTrailStore = create<TrailState & TrailActions>((set) => ({
   start: (steps, skip, startedAt) => set({ steps, activeIndex: -1, isComplete: false, elapsedMs: 0, startedAt, skip }),
   setActiveIndex: (activeIndex, elapsedMs) => set({ activeIndex, elapsedMs }),
   finish: (elapsedMs) => set({ isComplete: true, elapsedMs, skip: null }),
-  clear: () => set({ ...idle }),
 }));

@@ -148,3 +148,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.voice {
+  font-family: var(--face-voice);
+}

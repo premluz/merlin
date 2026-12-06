@@ -170,3 +170,12 @@
 .sparkline5 {
   color: var(--viz-6);
 }
+
+/* Direction triangle beside a stat: green up, red down (2026-12-05). */
+.up {
+  color: var(--delta-up);
+}
+
+.down {
+  color: var(--delta-down);
+}

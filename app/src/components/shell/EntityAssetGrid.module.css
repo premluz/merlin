@@ -13,7 +13,7 @@
 
 /* Reveals WatchToggleButton's own hidden [data-watch-trigger] state on
    hover/keyboard-focus of the card (2026-09-02, direct feedback: "this
-   icon should be visible on hovered card") — prefers-hover:none
+   icon should be visible on hovered card") — hover:none
    (WatchToggleButton.module.css's own media query) already keeps it
    visible on touch regardless of this rule. */
 .cardWrapper:hover [data-watch-trigger],
@@ -62,4 +62,18 @@
 
 .cardWrapper:hover :global(.astryx-card.cardSurface1)::after {
   background-color: transparent !important;
+}
+
+/* The buttons sit over the sparkline (bottom-left by direct order,
+   2026-09-02), so they carry the card's own colour as an opaque backing and
+   the line passes behind them instead of through the icon. Every theme's
+   card fill has --pane-surface-solid as its opaque twin. Astryx paints its
+   ghost hover as a background-image, so that feedback still layers on top;
+   a hovered card adds --surface-hover, and the backing follows it. */
+.watchSlot > * {
+  background-color: var(--pane-surface-solid);
+}
+
+.cardWrapper:hover .watchSlot > * {
+  background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
 }

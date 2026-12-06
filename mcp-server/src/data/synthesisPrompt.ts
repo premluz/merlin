@@ -52,8 +52,10 @@ function clip(text: string, max: number): string {
 }
 
 export function buildSources(asset: TradableAsset, marketSource: string, news: LiveNewsItem[]): ThinkingStepSource[] {
-  const market = { name: `${marketSource} market data`, ref: `${marketSource}:${asset.id}` };
-  const headlines = news.slice(0, MAX_HEADLINES).map((item) => ({ name: item.publisher ?? item.headline, ref: item.url }));
+  const market: ThinkingStepSource = { name: `${marketSource} market data`, ref: `${marketSource}:${asset.id}` };
+  const headlines: ThinkingStepSource[] = news.slice(0, MAX_HEADLINES).map((item) =>
+    item.publisher ? { name: item.publisher, title: item.headline, ref: item.url } : { name: item.headline, ref: item.url },
+  );
   return [market, ...headlines];
 }
 

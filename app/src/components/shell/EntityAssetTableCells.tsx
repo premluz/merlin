@@ -36,21 +36,12 @@ export function buildSortableHeader(sortKey: string | null, sortDir: 'asc' | 'de
   return (key, label) => (
     <button
       onClick={() => onHeaderClick(key)}
-      style={{
-        background: 'none',
-        border: 'none',
-        padding: 0,
-        cursor: 'pointer',
-        color: 'inherit',
-        fontSize: 'inherit',
-        fontWeight: 'inherit',
-        whiteSpace: 'nowrap',
-      }}
+      className={styles.sortButton}
       type="button"
     >
       {label}
       {sortKey === key && (
-        <Icon icon={sortDir === 'asc' ? 'arrowUp' : 'arrowDown'} size="sm" style={{ marginLeft: 'var(--space-4)', color: 'var(--accent-signal)' }} />
+        <Icon icon={sortDir === 'asc' ? 'arrowUp' : 'arrowDown'} size="sm" className={styles.sortIcon} />
       )}
     </button>
   );
@@ -69,7 +60,7 @@ export function buildAssetCell(onOpenDetail: (id: string) => void, sortableHeade
       <button
         type="button"
         onClick={() => onOpenDetail(asset.id)}
-        style={{ display: 'block', width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textAlign: 'left' }}
+        className={styles.nameButton}
       >
         {asset.logoUrl !== undefined ? (
           <AssetIdentity id={asset.id} name={asset.name} type={asset.type} logoUrl={asset.logoUrl} />

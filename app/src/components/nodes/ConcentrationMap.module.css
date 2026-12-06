@@ -1,0 +1,13 @@
+.root {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.canvas {
+  aspect-ratio: 100 / 50; /* mirrors VIEW_WIDTH / VIEW_HEIGHT in ConcentrationMap.tsx */
+  display: block;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+}

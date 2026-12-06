@@ -18,13 +18,23 @@
   gap: var(--space-12);
 }
 
-.summary {
-  display: grid;
-  gap: var(--space-4);
+/* Advancers and decliners as direction marks in the delta colours (2026-12-05, direct order). */
+.counts {
+  display: flex;
+  gap: var(--space-12);
 }
 
-/* Agent prose takes the voice face (three-voice type system); the dial's
-   own figures above stay in the UI and data faces. */
-.voice {
-  font-family: var(--face-voice);
+.up,
+.down {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.up {
+  color: var(--delta-up);
+}
+
+.down {
+  color: var(--delta-down);
 }

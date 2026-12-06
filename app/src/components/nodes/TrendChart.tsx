@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Text } from '@astryxdesign/core/Text';
 import type { TrendChartProps } from '../../contracts/props/trend-chart';
+import { AssetPriceHeader } from './AssetPriceHeader';
 import { PriceChartCanvas } from './PriceChartCanvas';
 import { buildPeriodView, toChartPoints, trendDirection } from './priceChartData';
 import glowStyles from '../../theme/glow.module.css';
@@ -51,6 +52,7 @@ export function TrendChart({
   compareSeries,
   hidePeriodSelector,
   bleedHeight, chartType,
+  priceHeader,
   activePeriod: controlledPeriod,
   onPeriodChange,
 }: TrendChartProps & {
@@ -72,6 +74,13 @@ export function TrendChart({
   );
   const trend = trendDirection(view.points, view.visibleFrom);
   const trendColor = TREND_TOKEN[trend];
+  const periodSelector = (
+    <SegmentedControl label="Period" size="sm" value={activePeriod} onChange={(value) => setActivePeriod(value as TrendChartProps['periods'][number])}>
+      {periods.map((period) => (
+        <SegmentedControlItem key={period} value={period} label={periodLabel(period)} />
+      ))}
+    </SegmentedControl>
+  );
 
   return (
     // Pane-level glow (Phase 21 amendment, 2026-08-15): colored by the
@@ -100,17 +109,16 @@ export function TrendChart({
             the 16px per side that read as "full bleed isn't working").
             Now nothing clips between the chart and the pane edge, because
             the clipping box IS the pane-edge box. */}
-        {!isControlled && (title || !hidePeriodSelector) && (
+        {!isControlled && priceHeader !== undefined && (
+          <div className={styles.headerInset}>
+            {hidePeriodSelector ? <AssetPriceHeader {...priceHeader} /> : <AssetPriceHeader {...priceHeader} periodSelector={periodSelector} />}
+          </div>
+        )}
+        {!isControlled && priceHeader === undefined && (title || !hidePeriodSelector) && (
           <div className={styles.headerInset}>
             <div className={styles.headerRow}>
               {title && <Text type="label">{title}</Text>}
-              {!hidePeriodSelector && (
-                <SegmentedControl label="Period" size="sm" value={activePeriod} onChange={(value) => setActivePeriod(value as TrendChartProps['periods'][number])}>
-                  {periods.map((period) => (
-                    <SegmentedControlItem key={period} value={period} label={periodLabel(period)} />
-                  ))}
-                </SegmentedControl>
-              )}
+              {!hidePeriodSelector && periodSelector}
             </div>
           </div>
         )}

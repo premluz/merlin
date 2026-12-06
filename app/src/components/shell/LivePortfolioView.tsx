@@ -7,7 +7,7 @@ import type { ImportedAccount } from '../../engine/stores/importedHoldingsStore'
 import { AsyncState } from './AsyncState';
 import { PageShell } from './PageShell';
 import { PortfolioBody } from './PortfolioBody';
-import { PortfolioViewSwitch, type PortfolioView } from './PortfolioViewSwitch';
+import { PortfolioToolbar, type PortfolioView } from './PortfolioViewSwitch';
 
 const IMPORT_LABEL = 'Import holdings';
 const IMPORT_ANOTHER_LABEL = 'Import another file';
@@ -49,11 +49,8 @@ export function LivePortfolioView({ view, onViewChange, accounts, remote, market
   const sample = valueHoldings(accounts.flatMap((account) => account.positions), []);
   const asOf = remote.status === 'ready' ? remote.asOf : new Date(0).toISOString();
   return (
-    <PageShell
-      title="Portfolio"
-      titleStartContent={<PortfolioViewSwitch view={view} onChange={onViewChange} />}
-      titleEndContent={<Button label={IMPORT_ANOTHER_LABEL} variant="secondary" onClick={onImport} />}
-    >
+    <PageShell title="Portfolio">
+      <PortfolioToolbar view={view} onChange={onViewChange} endContent={<Button label={IMPORT_ANOTHER_LABEL} variant="secondary" onClick={onImport} />} />
       <AsyncState remote={remote} sample={sample} onRetry={onRetry} emptyTitle="No holdings to value">
         {(holdings) => (
           <PortfolioBody view={view} accounts={accounts} holdings={holdings} market={market} asOf={asOf} onRemove={onRemove} onOpenDetail={onOpenDetail} onViewChange={onViewChange} />

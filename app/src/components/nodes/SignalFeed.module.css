@@ -5,3 +5,9 @@
   display: inline-flex;
   min-inline-size: var(--space-64);
 }
+
+.root {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}

@@ -4,6 +4,7 @@ import { fetchAssetSynthesis, synthesisPath } from "./liveDataClient";
 import { createRemoteCache } from "./remoteCache";
 import { useRemoteData } from "./useRemoteData";
 import { resolveLiveSampleAsset } from "./useLiveAsset";
+import { withRemoteSynthesisIcons } from "./sourceIcons";
 
 // Module-level: both detail panels and later revisits share one entry per
 // asset+model, so a model run is paid for once per gateway TTL.
@@ -23,7 +24,7 @@ export function useAssetSynthesis(id: string | null) {
   const key = id === null || model === null ? null : synthesisPath(id, provider, model);
   const { remote, retry } = useRemoteData(
     key,
-    (signal) => (key === null ? Promise.resolve(null) : fetchAssetSynthesis(key, signal)),
+    (signal) => (key === null ? Promise.resolve(null) : fetchAssetSynthesis(key, signal).then(withRemoteSynthesisIcons)),
     synthesisCache,
   );
   return { remote, retry, provider, model };

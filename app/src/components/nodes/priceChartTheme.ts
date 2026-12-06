@@ -71,7 +71,7 @@ export function readPriceChartTheme(host: HTMLElement): PriceChartTheme {
   const hostStyle = getComputedStyle(host);
   return {
     ink: color('--ink-secondary'),
-    grid: color('--edge'),
+    grid: color('--viz-grid'),
     crosshair: color('--ink-muted'),
     labelSurface: color('--surface-3'),
     up: color('--delta-up'),

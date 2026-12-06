@@ -64,15 +64,11 @@
   --font-weight-normal: 450;
   --font-data: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
   --font-variant-data: tabular-nums;
-  /* Voice face (Phase 8E typography audit, Prem's ◆ ruling: three-voice
-     system; Merriweather per direct feedback, superseding the original
-     Crimson choice) — reserved for the agent's interpretive prose only
-     (findings, recommendations); never numerals, never labels, never data.
-     Actually loaded as a web font now (.storybook/preview-head.html) —
-     Crimson never was, so this stack's fallback tail is kept as a
-     genuine safety net (a blocked/slow font request), not the only
-     thing actually rendering. */
-  --font-voice: "Merriweather", Georgia, "Times New Roman", serif;
+  /* Voice face: the agent's interpretive prose (findings, recommendations).
+     No serif any more (direct order, 2026-12-05: "no serif anymore",
+     superseding Merriweather, 2026-07-16): it resolves to the UI face. The
+     token stays so the prose keeps one hook if it ever gets its own face. */
+  --font-voice: var(--font-ui);
 
   /* Type ramp — dense-data bias, 13 is body */
   --text-11: 11px;

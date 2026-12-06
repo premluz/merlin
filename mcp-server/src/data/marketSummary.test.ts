@@ -6,7 +6,7 @@ import { createCache } from "./cache.ts";
 import { sourceStatuses } from "./config.ts";
 import { fakeFinnhub } from "./equityFixtures.ts";
 import type { LlmClients } from "./llmProviders.ts";
-import { MAX_SUMMARY_HEADLINES } from "./marketSummary.ts";
+import { balancedHeadlines, MAX_SUMMARY_HEADLINES } from "./marketSummary.ts";
 import { createDataHandler, type DataDeps } from "./routes.ts";
 import { call, fakeLlm } from "./testSupport.ts";
 
@@ -44,6 +44,7 @@ describe("/data/market-summary", () => {
     expect(r.json.data.topics[0].body).toBe("Indices fell. Yields rose.");
     expect(r.json.data.topics[0].sources).toHaveLength(2);
     expect(r.json.data.topics[0].sources[0].ref).toMatch(/^https?:\/\//);
+    expect(r.json.data.topics[0].sources[0].title).toBeTruthy();
   });
 
   it("shows the model numbered headlines only, capped", async () => {
@@ -74,5 +75,24 @@ describe("/data/market-summary", () => {
     expect(noLlm.json.error.code).toBe("source-unconfigured");
     const noFeed = await call(createDataHandler(deps(fakeLlm(GOOD_OUTPUT).clients, { finnhub: undefined })), PATH);
     expect(noFeed.json.error.code).toBe("source-unconfigured");
+  });
+});
+
+describe("balancedHeadlines", () => {
+  const item = (id: string, publisher?: string) => ({ id, headline: id, url: `https://example.test/${id}`, publishedAt: "2026-12-05T00:00:00.000Z", ...(publisher === undefined ? {} : { publisher }) });
+
+  it("takes headlines in turn across publishers, keeping newest-first order", () => {
+    const news = [item("r1", "Reuters"), item("r2", "Reuters"), item("r3", "Reuters"), item("c1", "CNBC"), item("r4", "Reuters"), item("c2", "CNBC")];
+    expect(balancedHeadlines(news, 4).map((n) => n.id)).toEqual(["r1", "r2", "c1", "c2"]);
+  });
+
+  it("fills the cap from the larger publisher once a smaller one runs out", () => {
+    const news = [item("r1", "Reuters"), item("c1", "CNBC"), item("r2", "Reuters"), item("r3", "Reuters")];
+    expect(balancedHeadlines(news, 3).map((n) => n.id)).toEqual(["r1", "c1", "r2"]);
+  });
+
+  it("groups unattributed headlines as one lane and returns everything under the cap", () => {
+    const news = [item("a"), item("b"), item("r1", "Reuters")];
+    expect(balancedHeadlines(news, 10).map((n) => n.id)).toEqual(["a", "b", "r1"]);
   });
 });

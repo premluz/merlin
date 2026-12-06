@@ -30,7 +30,7 @@ import styles from './WatchToggleButton.module.css';
 // watched, so an added item's filled bookmark doesn't disappear the
 // moment the pointer leaves (a state a user set is a fact, not a hover
 // affordance). Always visible on any pointer that can't hover (mobile,
-// touch) via a prefers-hover:none media query, per the order's own "on
+// touch) via a hover:none media query, per the order's own "on
 // mobile visible of course."
 export function WatchToggleButton({ entityId, name, isAlwaysVisible = false }: { entityId: string; name: string; isAlwaysVisible?: boolean }) {
   const { isWatched, toggle } = useWatchToggle(entityId, name);

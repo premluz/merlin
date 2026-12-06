@@ -23,7 +23,9 @@ export function EntityDetailPage() {
   const clearEntityDetailTarget = usePageStore((state) => state.clearEntityDetailTarget);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
 
-  const isLive = useDataModeStore((state) => state.dataMode === 'live');
+  const isLiveMode = useDataModeStore((state) => state.dataMode === 'live');
+  const entityDetailLive = usePageStore((state) => state.entityDetailLive);
+  const isLive = isLiveMode || entityDetailLive;
 
   const asset = selectedEntityId && !isLive ? resolveTradableAsset(selectedEntityId) : undefined;
 
@@ -46,7 +48,7 @@ export function EntityDetailPage() {
         entityId={selectedEntityId}
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        onOpenRelated={openEntityDetail}
+        onOpenRelated={(id) => openEntityDetail(id, undefined, { live: entityDetailLive })}
       />
     );
   }

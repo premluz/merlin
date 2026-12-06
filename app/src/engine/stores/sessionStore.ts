@@ -112,7 +112,10 @@ export const useSessionStore = create<SessionState>()(persist((set, get) => ({
   // every "isThinking"/"pulsing" check forever, alongside the genuinely
   // active new turn. Marking it "interrupted" here, the one place a turn
   // can be superseded, keeps every consumer honest without each one
-  // re-deriving "is this actually still in flight."
+  // re-deriving "is this actually still in flight." A pending turn
+  // supersedes nothing: it has no trail yet, and if it ends unresolved or
+  // failed the earlier trail plays on and settles. Only the resolved turn
+  // that starts the next trail interrupts.
   addTurn: (turn) => {
     const family = turn.sceneId ? sceneFamily(turn.sceneId) : null;
     const matched = family
@@ -129,7 +132,7 @@ export const useSessionStore = create<SessionState>()(persist((set, get) => ({
         // new query started; inlineScene is the other honest "this one
         // finished" signal, mirroring artifactRef exactly).
         ...state.turns.map((existing) =>
-          existing.status === "resolved" && !existing.artifactRef && !existing.inlineScene
+          turn.status !== "pending" && existing.status === "resolved" && !existing.artifactRef && !existing.inlineScene
             ? { ...existing, status: "interrupted" as const }
             : existing,
         ),

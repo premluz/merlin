@@ -191,7 +191,11 @@
 }
 
 .paneBody {
-  padding: var(--space-16) calc(var(--space-16) * (1 - var(--page-aligned, 0)));
+  /* No top padding under a title row: the row's own 12px block padding is the
+     gap on both sides of it, so the header sits evenly between the top bar
+     and the first block (2026-12-05, direct order). .paneBodyNoTitleRow sets
+     its own top. */
+  padding: 0 calc(var(--space-16) * (1 - var(--page-aligned, 0))) var(--space-16);
   /* Publishes this pane's own inset for bleed.module.css's sake (see that
      file's contract) — a child applying bleed's .inline/.blockEnd cancels
      exactly this padding without hardcoding the token itself, so the two

@@ -19,6 +19,10 @@
   padding-inline: var(--pane-inset);
   padding-block-end: var(--space-16);
   border-block-end: 1px solid var(--edge);
+  /* Cancels PageSection's gap below the hairline, so the table's heading row
+     sits directly under it and its text centres between that line and the
+     heading's own line (2026-12-05). */
+  margin-block-end: calc(-1 * var(--section-gap));
 }
 
 .pills {

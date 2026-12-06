@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { z } from "zod";
@@ -9,14 +10,31 @@ const STALE_SERVABLE_CODES = new Set(["rate-limited", "upstream-unavailable"]);
 
 type Stored = { value: unknown; storedAt: number };
 
+// Every visitor question is its own scene key, so the memory map is capped
+// (least recently used goes first); an evicted entry is still on disk.
+export const MEMORY_ENTRY_LIMIT = 500;
+
+// Keys carry visitor text (a scene key holds the whole question), so the
+// readable part is capped under the 255-byte filename limit and the hash of
+// the full key keeps keys that sanitise to the same text apart.
+const READABLE_PREFIX_LENGTH = 100;
+
 function safeName(key: string): string {
-  return `${key.replace(/[^a-zA-Z0-9._-]/g, "_")}.json`;
+  const readable = key.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, READABLE_PREFIX_LENGTH);
+  return `${readable}-${createHash("sha256").update(key).digest("hex")}.json`;
 }
 
 // Memory first, disk second so a restarted gateway can still serve stale
 // data while the upstream is down. A corrupt disk entry is a miss, logged.
-export function createCache(dir: string, now: () => number = Date.now) {
+export function createCache(dir: string, now: () => number = Date.now, memoryLimit = MEMORY_ENTRY_LIMIT) {
   const memory = new Map<string, Stored>();
+
+  function remember(key: string, entry: Stored): void {
+    memory.delete(key);
+    memory.set(key, entry);
+    const oldest = memory.keys().next();
+    if (memory.size > memoryLimit && oldest.done !== true) memory.delete(oldest.value);
+  }
   mkdirSync(dir, { recursive: true });
 
   function load<T extends z.ZodType>(key: string, schema: T): { value: z.infer<T>; storedAt: number } | null {
@@ -28,7 +46,7 @@ export function createCache(dir: string, now: () => number = Date.now) {
       console.error(`cache: entry "${key}" no longer matches its schema, ignoring`);
       return null;
     }
-    memory.set(key, raw);
+    remember(key, raw);
     return { value: parsed.data, storedAt: raw.storedAt };
   }
 
@@ -53,7 +71,7 @@ export function createCache(dir: string, now: () => number = Date.now) {
 
   function store(key: string, value: unknown): number {
     const entry = { value, storedAt: now() };
-    memory.set(key, entry);
+    remember(key, entry);
     writeFileSync(join(dir, safeName(key)), JSON.stringify(entry));
     return entry.storedAt;
   }

@@ -176,7 +176,7 @@ export function LandingState({ onSubmittingChange }: LandingStateProps) {
                           to headline/stake. Body size, not supporting: the
                           serif voice face doesn't hold up below 14px
                           (2026-11-07 typography review). */}
-                      <Text type="body" color="secondary" style={{ fontFamily: 'var(--face-voice)' }}>
+                      <Text type="body" color="secondary" className={styles.voice}>
                         {suggestion.stake}
                       </Text>
                     </VStack>

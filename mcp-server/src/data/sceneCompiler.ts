@@ -19,7 +19,7 @@ export type LoadedEntity = { asset: TradableAsset; source: string; news: LiveNew
 export type CompiledBlock = { node: SceneNode; data: Record<string, DataSet> };
 export const BLOCK_TITLE: Record<BlockKind, string> = {
   price: "Price",
-  trend: "Price trend",
+  trend: "Price",
   "key-stats": "Key statistics",
   "analyst-consensus": "Analyst consensus",
   earnings: "Earnings history",
@@ -49,7 +49,7 @@ function literalFor(kind: BlockKind, asset: TradableAsset): Literal | string {
     case "price":
       return { type: "asset-price-header", schema: AssetPriceHeaderPropsSchema, props: asset.priceHeader };
     case "trend":
-      return { type: "trend-chart", schema: TrendChartPropsSchema, props: asset.trendChart };
+      return { type: "trend-chart", schema: TrendChartPropsSchema, props: { ...asset.trendChart, priceHeader: asset.priceHeader } };
     case "analyst-consensus":
       return asset.analystConsensus === undefined
         ? "no analyst coverage reported"

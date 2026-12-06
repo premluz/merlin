@@ -59,6 +59,10 @@ export function presentScene(utterance: string, scene: HydratedScene, mount: Sce
   // live play.
   const thinkingWithMocks = scene.thinking.map(withSearchResults);
 
+  // A generated scene's trail is the gateway's real timings, already waited
+  // out while the turn was pending.
+  const pacing = getModuleForScene(scene.id) === "generated" ? "recorded" : "authored";
+
   playTrail(thinkingWithMocks, () => {
     // INLINE (Phase 21): settle directly with the hydrated scene, never
     // touching the artifact store at all — no registerArtifact, no
@@ -107,5 +111,5 @@ export function presentScene(utterance: string, scene: HydratedScene, mount: Sce
       const subject = getAlertSubjectEntity(scene);
       if (subject) useWatchlistStore.getState().watch(subject.entityId, subject.label, "alert");
     }
-  });
+  }, pacing);
 }

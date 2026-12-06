@@ -47,7 +47,7 @@ export function SignalFeed({ title, data }: SignalFeedProps) {
     // this whole grid track (and the Panel/dashboard-layout cell it sits
     // in) wider than its allotted space, expanding the pane rather than
     // adapting to it (reported live, screenshotted).
-    <div style={{ display: 'grid', gap: 'var(--space-4)', minWidth: 0 }}>
+    <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       {rows.map((row, index) => {
         const headlineValue = headlineColumn ? row[headlineColumn.key] : undefined;

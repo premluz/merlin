@@ -16,6 +16,8 @@ const PUBLISHER_DOMAINS: Readonly<Record<string, string>> = {
   SeekingAlpha: "seekingalpha.com",
 };
 const WWW_PREFIX = /^www\./;
+// Sources also cite feeds by id ("coingecko:bitcoin"); only a web link has a publisher.
+const WEB_LINK = /^https?:\/\//;
 export const MAX_NEWS_TAGS = 3;
 // Shorter symbols (V, M, MA, HD) are ordinary words or initials in a headline.
 const MIN_MATCH_LENGTH = 3;
@@ -66,6 +68,15 @@ export function newsSourceOf(item: LiveNewsItem): NewsSource | undefined {
   if (domain === undefined) return { name };
   // Through the gateway, so the visitor's browser never contacts the icon service.
   return { name, logoUrl: `${config.gateway.url}/favicon?domain=${encodeURIComponent(domain)}` };
+}
+
+/** A cited link's publisher icon, through the gateway. Behind a relay host the publisher is looked up by `name`, as for news items; unknown, it gets none. */
+export function sourceIconUrl(ref: string, name: string): string | undefined {
+  if (!WEB_LINK.test(ref)) return undefined;
+  const host = hostOf(ref);
+  if (host === undefined || host === "") return undefined;
+  const domain = AGGREGATOR_HOSTS.has(host) ? PUBLISHER_DOMAINS[name] : host;
+  return domain === undefined ? undefined : `${config.gateway.url}/favicon?domain=${encodeURIComponent(domain)}`;
 }
 
 // Google News titles end in " - Publisher"; the source line already says it.

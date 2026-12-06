@@ -39,14 +39,14 @@ export function AssetOverviewSideColumn({ asset, isLive, onOpenTab }: AssetOverv
 
       {asset.aiRationale ? (
         <AnimatedListItem index={4} pageEnterOffset="mid">
-          <PanelWithAction title="Why is this moving?" actionLabel="See all" onAction={() => onOpenTab('news')}>
+          <PanelWithAction title="Why is this moving?" isAiWritten actionLabel="See all" onAction={() => onOpenTab('news')}>
             <AiRationaleRail summary={asset.aiRationale.summary} sources={asset.aiRationale.sources} asOf={asset.aiRationale.asOf} />
           </PanelWithAction>
         </AnimatedListItem>
       ) : (
         isLive && (
           <AnimatedListItem index={4} pageEnterOffset="mid">
-            <PanelWithAction title="Why is this moving?" actionLabel="See all" onAction={() => onOpenTab('news')}>
+            <PanelWithAction title="Why is this moving?" isAiWritten actionLabel="See all" onAction={() => onOpenTab('news')}>
               <LiveWhyMoving assetId={asset.id} />
             </PanelWithAction>
           </AnimatedListItem>

@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { GeoPanelProps } from '../../contracts/props/geo-panel';
 import { vizToken } from './vizPalette';
+import styles from './GeoPanel.module.css';
 
 const POINT_RADIUS = 0.014;
 
@@ -13,7 +14,6 @@ const POINT_RADIUS = 0.014;
 // has no built-in width cap — inside a full-width scene-grid column it
 // would otherwise stretch into an oversized square (same fixed-dimension
 // precedent as TimeSeries' chart height and EntityGraph's canvas height).
-const MAX_WIDTH = 360;
 
 export function GeoPanel({ title, data }: GeoPanelProps) {
   if (data.points.length === 0) {
@@ -21,7 +21,7 @@ export function GeoPanel({ title, data }: GeoPanelProps) {
   }
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)', maxWidth: MAX_WIDTH }}>
+    <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       <AspectRatio ratio={1}>
         <svg viewBox="0 0 1 1" width="100%" height="100%" role="img" aria-label={title ?? 'Geographic panel'}>

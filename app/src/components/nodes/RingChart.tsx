@@ -2,6 +2,7 @@ import { arc, pie } from 'd3-shape';
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { RingChartProps } from '../../contracts/props/ring-chart';
+import styles from './RingChart.module.css';
 
 const VIEW_SIZE = 100;
 const CENTER = VIEW_SIZE / 2;
@@ -52,13 +53,13 @@ export function RingChart({ title, data, labelColumn, valueColumn, valueSuffix }
   const arcs = pieGenerator(rows);
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+    <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-16)' }}>
+      <div className={styles.body}>
         <svg
           viewBox={`0 0 ${VIEW_SIZE} ${VIEW_SIZE}`}
           width="100%"
-          style={{ maxWidth: '120px', aspectRatio: '1 / 1', display: 'block', flexShrink: 0 }}
+          className={styles.canvas}
           role="img"
           aria-label={title ?? 'Allocation breakdown'}
         >
@@ -90,10 +91,10 @@ export function RingChart({ title, data, labelColumn, valueColumn, valueSuffix }
             })}
           </g>
         </svg>
-        <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+        <div className={styles.legend}>
           {rows.map((row, index) => (
-            <div key={row.label} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
-              <svg width="10" height="10" style={{ flexShrink: 0 }} aria-hidden="true">
+            <div key={row.label} className={styles.legendRow}>
+              <svg width="10" height="10" className={styles.swatch} aria-hidden="true">
                 <circle cx="5" cy="5" r="5" fill={SEGMENT_COLORS[index % SEGMENT_COLORS.length]} />
               </svg>
               <Text type="supporting" hasTabularNumbers display="block">

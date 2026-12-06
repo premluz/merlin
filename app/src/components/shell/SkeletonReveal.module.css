@@ -5,3 +5,10 @@
   --skullet-highlight: var(--skeleton-highlight);
   --skullet-radius: var(--skeleton-radius);
 }
+
+/* The bones layer has no z-index of its own, so a sticky PaneTitleBar
+   (z-index 4, opaque gradient) inside the loading content painted over it
+   and the page header drew no bones. One step above that bar. */
+.root :global([skullet-layer]) {
+  z-index: 5;
+}

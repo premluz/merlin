@@ -45,6 +45,13 @@ export const config = {
     minWidth: 360,
     maxWidth: 720,
   },
+  trail: {
+    // Longest any one step of a recorded trail (a generated scene's real
+    // plan/retrieve/analyse timings) is held on screen. The visitor already
+    // waited that time while the gateway worked; replaying it in full
+    // doubled the time to an answer.
+    recordedStepMs: 300,
+  },
   recent: {
     // How many turns Sidebar's Recent list shows before "View all" is the
     // only way to see more (Phase 8H) — a nav aid, not the investigation

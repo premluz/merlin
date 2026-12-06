@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Card } from '@astryxdesign/core/Card';
 import { Text } from '@astryxdesign/core/Text';
+import styles from './PageSection.module.css';
 
 // Shell-level counterpart to nodes/Panel.tsx, NOT a re-export of it: Panel
 // is a registered registry node (Zod-validated, mounted only through
@@ -22,25 +23,6 @@ import { Text } from '@astryxdesign/core/Text';
 // Visual output is deliberately byte-identical to Panel — same Card
 // variant/padding/class, same title row, same content grid — so the two
 // components read as one system despite being architecturally separate.
-const contentStyle: CSSProperties = {
-  display: 'grid',
-  gap: 'var(--section-gap)',
-  minWidth: 0,
-  ['--container-padding-block-start' as string]: '0px',
-  ['--container-padding-block-end' as string]: '0px',
-  // Publishes this pane's own inset for bleed.module.css's sake (see that
-  // file's contract) — kept identical to Panel.tsx's own line, since this
-  // component's whole purpose is to be visually byte-identical to Panel
-  // (see the comment above); a bleeding child must behave the same inside
-  // either one.
-  ['--pane-inset' as string]: 'var(--card-padding)',
-};
-
-// A borderless section draws no box, so it takes no padding either (2026-10-26,
-// direct feedback: Discover Assets sat 16px further in than the page header).
-// The inset it publishes follows, so bleeding children still cancel exactly it.
-const borderlessContentStyle: CSSProperties = { ...contentStyle, ['--pane-inset' as string]: '0px' };
-
 interface PageSectionProps {
   title?: ReactNode;
   source?: ReactNode;
@@ -71,13 +53,13 @@ export function PageSection({ title, source, actions, bordered = true, children 
   return (
     <Card variant="default" padding={bordered ? 4 : 0} className={bordered ? 'panelFlat cardPad' : 'panelFlatNoBorder'}>
       {(title ?? source ?? actions) && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--card-title-gap)' }}>
+        <div className={styles.titleRow}>
           {title && <Text type="label">{title}</Text>}
           {source && <Text type="supporting">{source}</Text>}
           {actions}
         </div>
       )}
-      <div style={bordered ? contentStyle : borderlessContentStyle}>{children}</div>
+      <div className={bordered ? styles.content : `${styles.content} ${styles.contentBorderless}`}>{children}</div>
     </Card>
   );
 }

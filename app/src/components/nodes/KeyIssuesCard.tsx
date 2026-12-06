@@ -4,8 +4,10 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Icon } from '@astryxdesign/core/Icon';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { KeyIssuesCardProps } from '../../contracts/props/key-issues-card';
-import { SourceChip } from '../trail/SourceChip';
+import { SourceStack } from './SourceStack';
 import glowStyles from '../../theme/glow.module.css';
+import { TriangleDownIcon } from './TriangleDownIcon';
+import { TriangleUpIcon } from './TriangleUpIcon';
 import styles from './KeyIssuesCard.module.css';
 
 // "What are the live, contested arguments for and against this asset
@@ -25,7 +27,7 @@ import styles from './KeyIssuesCard.module.css';
 // TrendChart's own --delta-up/--delta-down line color, not a silent
 // reversal. Astryx Badge's non-semantic `green`/`red` palette variants
 // (not `success`/`error`, which would layer on unwanted tone semantics
-// beyond "which side of the argument") pair an arrowUp/arrowDown icon
+// beyond "which side of the argument") pair an up/down triangle
 // with the "Bullish"/"Bearish" label as one unit. Each pane also gets its
 // own subtle top-left glow matching its badge color — glow.module.css's
 // existing primitive, reused (its own gate required proving reuse
@@ -41,48 +43,61 @@ import styles from './KeyIssuesCard.module.css';
 // highlight of the pane, bottom glow, not the top-left corner") — this
 // reverses the 2026-11-06 removal noted above; the panes now light from
 // the same edge as the trend chart and every glowing Panel.
+type Issue = KeyIssuesCardProps['issues'][number];
+
+function IssueBody({ issue }: { issue: Issue }) {
+  return (
+    <div className={styles.issueBody}>
+      <div
+        className={`${styles.viewColumn} ${styles.bullish} ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}`}
+      >
+        <div className={glowStyles.content}>
+          <Badge variant="green" icon={<Icon icon={TriangleUpIcon} size="xsm" />} label="Bullish" />
+          <Text type="body">{issue.bullishView.text}</Text>
+          <div className={styles.sourceRow}>
+            <SourceStack sources={issue.bullishView.sources} />
+          </div>
+        </div>
+      </div>
+      <div
+        className={`${styles.viewColumn} ${styles.bearish} ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}`}
+      >
+        <div className={glowStyles.content}>
+          <Badge variant="red" icon={<Icon icon={TriangleDownIcon} size="xsm" />} label="Bearish" />
+          <Text type="body">{issue.bearishView.text}</Text>
+          <div className={styles.sourceRow}>
+            <SourceStack sources={issue.bearishView.sources} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function KeyIssuesCard({ title, issues }: KeyIssuesCardProps) {
   if (issues.length === 0) {
     return <EmptyState title="No key issues" description="No contested topics authored for this asset." />;
   }
 
+  // One topic has nothing to fold away, so it is shown open, without the accordion (2026-12-05).
+  const single = issues.length === 1 ? issues[0] : undefined;
   return (
     <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
-      {issues.map((issue, index) => (
-        <Collapsible key={issue.topic} trigger={<Text type="body" weight="medium">{issue.topic}</Text>} defaultIsOpen={index === 0}>
-          <div className={styles.issueBody}>
-            <div
-              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}`}
-              style={{ '--glow-color': 'var(--delta-up)', '--glow-strength': 'var(--tint-subtle)' } as React.CSSProperties}
-            >
-              <div className={glowStyles.content}>
-                <Badge variant="green" icon={<Icon icon="arrowUp" size="xsm" />} label="Bullish" />
-                <Text type="body">{issue.bullishView.text}</Text>
-                <div className={styles.sourceRow}>
-                  {issue.bullishView.sources.map((source) => (
-                    <SourceChip key={`${source.name}:${source.ref}`} name={source.name} />
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div
-              className={`${styles.viewColumn} ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}`}
-              style={{ '--glow-color': 'var(--delta-down)', '--glow-strength': 'var(--tint-subtle)' } as React.CSSProperties}
-            >
-              <div className={glowStyles.content}>
-                <Badge variant="red" icon={<Icon icon="arrowDown" size="xsm" />} label="Bearish" />
-                <Text type="body">{issue.bearishView.text}</Text>
-                <div className={styles.sourceRow}>
-                  {issue.bearishView.sources.map((source) => (
-                    <SourceChip key={`${source.name}:${source.ref}`} name={source.name} />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </Collapsible>
-      ))}
+      {single !== undefined ? (
+        <div className={styles.single}>
+          <Text type="body" weight="medium">
+            {single.topic}
+          </Text>
+          <IssueBody issue={single} />
+        </div>
+      ) : (
+        issues.map((issue, index) => (
+          <Collapsible key={issue.topic} trigger={<Text type="body" weight="medium">{issue.topic}</Text>} defaultIsOpen={index === 0}>
+            <IssueBody issue={issue} />
+          </Collapsible>
+        ))
+      )}
     </div>
   );
 }

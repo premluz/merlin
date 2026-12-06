@@ -1,0 +1,43 @@
+/* Hoverable rows inside cards (2026-12-05, direct order): the hover fill sits
+   a small step in from the card's border, never flush with it, and the row's
+   text stays on the card's content edge. Kept out of theme.default.css, which
+   may only shrink (lint-structure baseline); holds for every theme. */
+
+/* Collapsible trigger rows (the Market summary list). Astryx pins the trigger
+   at width:100%, so a negative margin alone only shifted it left: its fill
+   touched the card's left border and stopped 32px short on the right,
+   pulling the chevron inward. Bleed by --space-8 on both sides, widen by the
+   same, pad by the same: fill inset --space-8 from the border, headline and
+   chevron on the content edges. Capped at --card-padding (2026-11-07 rule). */
+.cardPad .astryx-collapsible > button {
+  --row-bleed: min(var(--space-8), var(--card-padding));
+  width: calc(100% + 2 * var(--row-bleed));
+  margin-inline: calc(-1 * var(--row-bleed));
+  padding-inline: var(--row-bleed);
+}
+
+/* Table body rows: dividers run the table's full width, and the hovered row
+   fills edge to edge, square (2026-12-05, direct order: "not rounded but full
+   row"), with the dividers above and below it hidden so the fill reads as one
+   seamless row. The fill is on the cells, which also replaces Astryx's own
+   row hover. */
+.astryx-table-body > .astryx-table-row:hover {
+  background-color: transparent;
+}
+
+.astryx-table-body > .astryx-table-row:hover > .astryx-table-cell {
+  background: var(--surface-hover);
+  border-bottom-color: transparent;
+}
+
+.astryx-table-body > .astryx-table-row:has(+ .astryx-table-row:hover) > .astryx-table-cell {
+  border-bottom-color: transparent;
+}
+
+/* Table headings (2026-12-05, direct order: centre them vertically): equal
+   space above and below the label, so it sits in the middle of its row
+   whatever line or card edge lies above it. Astryx's 4px read as cramped
+   against the heading's own bottom line. */
+.astryx-table-header-cell {
+  padding-block: var(--space-8);
+}

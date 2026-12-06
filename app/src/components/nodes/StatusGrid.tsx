@@ -3,6 +3,7 @@ import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { StatusGridProps } from '../../contracts/props/status-grid';
+import styles from './StatusGrid.module.css';
 
 const TONE_TO_VARIANT = {
   ok: 'success',
@@ -23,14 +24,14 @@ export function StatusGrid({ title, data, labelColumn, toneColumn }: StatusGridP
   }
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+    <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       <Grid columns={{ minWidth: 140 }} gap={3}>
         {data.rows.map((row, index) => {
           const label = String(row[labelColumn] ?? '—');
           const tone = row[toneColumn] as keyof typeof TONE_TO_VARIANT;
           return (
-            <div key={index} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
+            <div key={index} className={styles.item}>
               <StatusDot variant={TONE_TO_VARIANT[tone]} label={label} />
               <Text type="supporting" display="block">
                 {label}

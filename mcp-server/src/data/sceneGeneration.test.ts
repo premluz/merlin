@@ -69,7 +69,7 @@ describe("/data/scene", () => {
     expect(r.status).toBe(200);
     const scene = HydratedSceneSchema.parse(r.json.data);
     const panels = panelsOf(scene.layout);
-    expect(panels.map((p) => p.props?.title)).toEqual(["Bitcoin · AI analysis", "Bitcoin · Price trend", "Bitcoin · Recent headlines"]);
+    expect(panels.map((p) => p.props?.title)).toEqual(["Bitcoin · AI analysis", "Bitcoin · Price", "Bitcoin · Recent headlines"]);
     expect(panels.map((p) => p.children?.[0]?.type)).toEqual(["ai-rationale-rail", "trend-chart", "news-feed"]);
     expect(panels[0]?.children?.[0]?.props).toMatchObject({ summary: "Bitcoin's chart and headlines show the day's activity." });
     expect(scene.layout.children?.[0]).toMatchObject({ type: "text-block", props: { text: PLAN.intro } });

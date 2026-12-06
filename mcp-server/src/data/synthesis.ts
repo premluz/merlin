@@ -13,7 +13,7 @@ export const SYNTHESIS_TTL_MS = 30 * 60_000;
 const NEWS_CLASS: Record<AssetClass, string | null> = { "crypto-native": "crypto", "equity-token": "equity", "tokenized-rwa": null };
 
 // Bump when prompt or filtering rules change, so older cached output is never served.
-const SYNTHESIS_RULES_VERSION = 3;
+const SYNTHESIS_RULES_VERSION = 4;
 
 export type SynthesisRequest = { id: string; provider: SynthesisProvider; model: string };
 

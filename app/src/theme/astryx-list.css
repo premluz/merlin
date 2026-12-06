@@ -1,0 +1,9 @@
+/* List's hasDividers draws a line under every row, the last included; inside
+   a card that last line sat one padding above the card's own edge and read as
+   a second border (2026-12-05). Dividers separate rows, so the last row has
+   none. Uses the same stable astryx-list-item hook as the List hover rule in
+   theme.default.css; kept out of that file because it may only shrink
+   (lint-structure baseline), and it holds for every theme. */
+.astryx-list-item:last-child {
+  border-bottom-width: 0;
+}

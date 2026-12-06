@@ -1,8 +1,8 @@
 import { Text } from '@astryxdesign/core/Text';
 import { Timestamp } from '@astryxdesign/core/Timestamp';
 import type { AiRationaleRailProps } from '../../contracts/props/ai-rationale-rail';
-import { SourceChip } from '../trail/SourceChip';
 import styles from './AiRationaleRail.module.css';
+import { SourceStack } from './SourceStack';
 
 // "Why is this asset moving, in the agent's own words, backed by named
 // sources?" (node-vocabulary.md, Phase 20) — one scripted summary
@@ -20,9 +20,7 @@ export function AiRationaleRail({ summary, sources, asOf }: AiRationaleRailProps
     <div className={styles.root}>
       <Text type="body">{summary}</Text>
       <div className={styles.sourceRow}>
-        {sources.map((source) => (
-          <SourceChip key={`${source.name}:${source.ref}`} name={source.name} />
-        ))}
+        <SourceStack sources={sources} />
       </div>
       <Text type="supporting" color="secondary">
         As of <Timestamp value={asOf} format="date" />

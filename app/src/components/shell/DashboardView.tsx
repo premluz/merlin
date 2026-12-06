@@ -3,6 +3,7 @@ import { DashboardSummaryHeader } from './DashboardSummaryHeader';
 import { DashboardLayout } from '../nodes/DashboardLayout';
 import { resolveClickedEntityId } from '../../engine/entityLinkClick';
 import { usePageStore } from '../../engine/stores/pageStore';
+import styles from './DashboardView.module.css';
 
 interface DashboardHeaderData {
   recommendation: string;
@@ -56,7 +57,7 @@ export function DashboardView({ header, children, columns, spans }: DashboardVie
   };
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-16)' }} onClick={handleClick}>
+    <div className={styles.root} onClick={handleClick}>
       <DashboardSummaryHeader {...header} />
       <DashboardLayout {...(columns !== undefined ? { columns } : {})} {...(spans !== undefined ? { spans } : {})}>
         {children}

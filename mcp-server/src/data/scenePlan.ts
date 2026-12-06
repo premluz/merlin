@@ -26,7 +26,7 @@ export type BlockKind = (typeof BLOCK_KINDS)[number];
 
 export const BLOCK_HELP: Record<BlockKind, string> = {
   price: "last price, day change and day range",
-  trend: "interactive price chart",
+  trend: "last price and day change above an interactive price chart (includes price; no separate price block needed)",
   "key-stats": "table of key statistics (market cap, volume, P/E, ...)",
   "analyst-consensus": "analyst ratings and price targets (equities only)",
   earnings: "EPS actual vs estimate over recent quarters (equities only)",

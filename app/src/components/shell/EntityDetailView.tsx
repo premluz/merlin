@@ -113,14 +113,14 @@ export function EntityDetailView({ asset, activeTab: requestedTab, onTabChange, 
         <>
           {asset.aiRationale ? (
             <AnimatedListItem index={0}>
-              <Panel title="Why is this moving?">
+              <Panel title="Why is this moving?" isAiWritten>
                 <AiRationaleRail summary={asset.aiRationale.summary} sources={asset.aiRationale.sources} asOf={asset.aiRationale.asOf} />
               </Panel>
             </AnimatedListItem>
           ) : (
             isLive && (
               <AnimatedListItem index={0}>
-                <Panel title="Why is this moving?">
+                <Panel title="Why is this moving?" isAiWritten>
                   <LiveWhyMoving assetId={asset.id} />
                 </Panel>
               </AnimatedListItem>

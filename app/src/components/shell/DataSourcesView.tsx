@@ -9,6 +9,7 @@ import { useSessionStore } from '../../engine/stores/sessionStore';
 import { useDataSourceConnectionStore } from '../../engine/stores/dataSourceConnectionStore';
 import { ConnectSourceDialog, type CatalogEntry } from './ConnectSourceDialog';
 import { PageSection } from './PageSection';
+import styles from './DataSourcesView.module.css';
 
 interface UniverseSourceRecord {
   name: string;
@@ -65,7 +66,7 @@ export function DataSourcesView() {
                 label={source.name}
                 description={source.description}
                 endContent={
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
+                  <div className={styles.endContent}>
                     {source.status !== 'Active' && <Badge variant="warning" label={source.status} />}
                     <Text type="supporting" hasTabularNumbers>
                       {source.lastSync} · {count === 0 ? 'Not yet cited' : `Cited in ${count}`}
@@ -94,7 +95,7 @@ export function DataSourcesView() {
       )}
 
       <PageSection>
-        <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+        <div className={styles.notice}>
           <Text type="supporting" color="secondary">
             Public catalog — a design preview of an integration flow, wired to nothing real; nothing
             connected here reaches a live feed, and nothing persists after a session reset.

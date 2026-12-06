@@ -65,3 +65,22 @@
   flex-wrap: wrap;
   gap: var(--space-4);
 }
+
+/* Doubled with .viewColumn: glow.module.css's .root sets these same
+   properties at one class of specificity, and stylesheet order between
+   modules is not guaranteed. */
+.viewColumn.bullish {
+  --glow-color: var(--delta-up);
+  --glow-strength: var(--tint-subtle);
+}
+
+.viewColumn.bearish {
+  --glow-color: var(--delta-down);
+  --glow-strength: var(--tint-subtle);
+}
+
+/* A lone topic, shown open without the accordion. */
+.single {
+  display: grid;
+  gap: var(--space-8);
+}

@@ -181,19 +181,29 @@
             "type": "ring-gauge",
             "reveal": 9,
             "props": { "label": "Risk limit utilization", "value": 21, "max": 25, "unit": "€M", "tone": "warn" }
+          },
+          {
+            "id": "risk-limit-commentary",
+            "type": "commentary",
+            "reveal": 10,
+            "props": {
+              "variant": "inline",
+              "agent": "Risk monitor",
+              "text": "The 5-year EUR swap and the Kestrel-linked risk reversal take up most of the limit in use, so growth in either moves the book closest to a breach."
+            }
           }
         ]
       },
       {
         "id": "position-status-panel",
         "type": "panel",
-        "reveal": 10,
+        "reveal": 11,
         "props": { "title": "Position status" },
         "children": [
           {
             "id": "position-status-grid",
             "type": "status-grid",
-            "reveal": 11,
+            "reveal": 12,
             "props": { "labelColumn": "position", "toneColumn": "tone" },
             "bind": { "data": "position-status-table" }
           }
@@ -202,13 +212,13 @@
       {
         "id": "counterparty-exposure-panel",
         "type": "panel",
-        "reveal": 12,
+        "reveal": 13,
         "props": { "title": "Exposure by counterparty" },
         "children": [
           {
             "id": "counterparty-exposure-ring-chart",
             "type": "ring-chart",
-            "reveal": 13,
+            "reveal": 14,
             "props": { "labelColumn": "counterparty", "valueColumn": "exposure", "valueSuffix": "M" },
             "bind": { "data": "counterparty-exposure-table" }
           }
@@ -217,13 +227,13 @@
       {
         "id": "top-contributors-panel",
         "type": "panel",
-        "reveal": 14,
+        "reveal": 15,
         "props": { "title": "Top contributors by exposure" },
         "children": [
           {
             "id": "top-contributors-bar-series",
             "type": "bar-series",
-            "reveal": 15,
+            "reveal": 16,
             "props": { "valueSuffix": "M" },
             "bind": { "data": "top-contributors-series" }
           }
@@ -232,13 +242,13 @@
       {
         "id": "flagged-positions-panel",
         "type": "panel",
-        "reveal": 16,
+        "reveal": 17,
         "props": { "title": "Flagged positions" },
         "children": [
           {
             "id": "flagged-positions-signal-feed",
             "type": "signal-feed",
-            "reveal": 17,
+            "reveal": 18,
             "bind": { "data": "flagged-positions-table" }
           }
         ]

@@ -1,5 +1,7 @@
 import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
+import { TriangleDownIcon } from './TriangleDownIcon';
+import { TriangleUpIcon } from './TriangleUpIcon';
 import styles from './TrendDelta.module.css';
 
 interface TrendDeltaProps {
@@ -43,7 +45,7 @@ export function TrendDelta({ value, unit = 'percent' }: TrendDeltaProps) {
   const tone = unit === 'bps' ? styles.neutral : isUp ? styles.up : styles.down;
   return (
     <div className={`${styles.root} ${tone}`}>
-      <Icon icon={isUp ? 'arrowUp' : 'arrowDown'} size="sm" color="inherit" />
+      <Icon icon={isUp ? TriangleUpIcon : TriangleDownIcon} size="sm" color="inherit" />
       <Text type="supporting" color="inherit" hasTabularNumbers>
         {isUp ? '+' : ''}
         {figure}

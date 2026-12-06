@@ -5,7 +5,6 @@ import { submitQuery } from "./submitQuery";
 
 // presentScene's own choreography (trail, artifact stack) is not under test;
 // here it only has to add the resolved turn, as the real one does.
-vi.mock("./trailPlayer", () => ({ cancelTrail: vi.fn() }));
 vi.mock("./presentScene", () => ({
   presentScene: vi.fn((utterance: string) => {
     const session = useSessionStore.getState();
@@ -61,6 +60,28 @@ describe("submitQuery", () => {
     const resolved: ResolvedScene = { scene, mount: "artifact" };
     await submitQuery("answer me", resolverOf(Promise.resolve(resolved)));
     expect(useSessionStore.getState().turns).toMatchObject([{ id: "resolved-turn", status: "resolved" }]);
+  });
+
+  it("drops an older answer that arrives after a newer one is shown", async () => {
+    const scene = { id: "scene-a", title: "A", intents: [], thinking: [], data: {}, layout: { id: "root", type: "scene-grid" } };
+    const older = deferred<ResolvedScene | null>();
+    const first = submitQuery("slow question", resolverOf(older.promise));
+    await submitQuery("fast question", resolverOf(Promise.resolve({ scene, mount: "artifact" })));
+    older.settle({ scene, mount: "artifact" });
+    await first;
+    expect(useSessionStore.getState().turns.map((turn) => [turn.utterance, turn.status])).toEqual([
+      ["slow question", "interrupted"],
+      ["fast question", "resolved"],
+    ]);
+  });
+
+  it.each([
+    ["unresolved", () => Promise.resolve(null)],
+    ["failed", () => Promise.reject(new Error("gateway down"))],
+  ] as const)("leaves an earlier turn's playing answer alone when a new query ends %s", async (ending, answer) => {
+    useSessionStore.getState().addTurn({ id: "playing", utterance: "earlier", status: "resolved", sceneId: "scene-b", trail: [], trailElapsedMs: 0, timestamp: 0 });
+    await submitQuery("later", { resolve: answer });
+    expect(statuses()).toEqual(["resolved", ending]);
   });
 
   it("keeps a follow-up's pending turn in the thread it was asked from", async () => {

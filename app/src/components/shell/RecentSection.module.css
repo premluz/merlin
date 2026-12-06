@@ -44,3 +44,7 @@
 .statusDot :global(.astryx-statusdot) {
   opacity: 0.45;
 }
+
+.empty {
+  padding: 0 var(--space-16) var(--space-12);
+}

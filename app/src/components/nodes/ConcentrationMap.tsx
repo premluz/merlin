@@ -2,6 +2,7 @@ import { hierarchy, treemap, treemapSquarify } from 'd3-hierarchy';
 import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { ConcentrationMapProps } from '../../contracts/props/concentration-map';
+import styles from './ConcentrationMap.module.css';
 
 const VIEW_WIDTH = 100;
 const VIEW_HEIGHT = 50;
@@ -105,12 +106,12 @@ export function ConcentrationMap({ title, data, labelColumn, valueColumn, valueS
   });
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+    <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       <svg
         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
         width="100%"
-        style={{ aspectRatio: `${VIEW_WIDTH} / ${VIEW_HEIGHT}`, display: 'block' }}
+        className={styles.canvas}
         role="img"
         aria-label={title ?? 'Concentration map'}
       >
@@ -157,7 +158,7 @@ export function ConcentrationMap({ title, data, labelColumn, valueColumn, valueS
                       x={cell.x + 2}
                       y={cell.y + 10}
                       fontSize={VALUE_FONT_SIZE}
-                      style={{ fontVariantNumeric: 'tabular-nums' }}
+                      className={styles.value}
                       fill="var(--ink-secondary)"
                     >
                       {cell.valueLabel}

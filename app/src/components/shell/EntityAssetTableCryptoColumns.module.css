@@ -1,0 +1,5 @@
+.priceCell {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-4);
+}

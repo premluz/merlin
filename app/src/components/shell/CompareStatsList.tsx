@@ -4,12 +4,12 @@ import { IconButton } from '@astryxdesign/core/IconButton';
 import { Kbd } from '@astryxdesign/core/Kbd';
 import { Text } from '@astryxdesign/core/Text';
 import {
-  ArrowDownRightIcon,
-  ArrowUpRightIcon,
   PlusIcon,
   TrashIcon,
 } from '@heroicons/react/24/outline';
 import { Panel } from '../nodes/Panel';
+import { TriangleDownIcon } from '../nodes/TriangleDownIcon';
+import { TriangleUpIcon } from '../nodes/TriangleUpIcon';
 import { periodLabel } from '../nodes/TrendChart';
 import type { TrendPeriod } from '../nodes/priceChartData';
 import type { ResolvedCompareSeries } from '../../engine/compareData';
@@ -77,11 +77,12 @@ function SeriesMiniSparkline({ points, slot }: { points: { x: string; y: number 
 }
 
 function DeltaCell({ value }: { value: number }) {
-  const Arrow = value >= 0 ? ArrowUpRightIcon : ArrowDownRightIcon;
+  const isUp = value >= 0;
+  const Arrow = isUp ? TriangleUpIcon : TriangleDownIcon;
   return (
     <span className={styles.statCell}>
       <Text type="supporting" hasTabularNumbers>{formatSignedPct(value)}</Text>
-      <Arrow width={12} height={12} />
+      <Arrow width={12} height={12} className={isUp ? styles.up : styles.down} />
     </span>
   );
 }

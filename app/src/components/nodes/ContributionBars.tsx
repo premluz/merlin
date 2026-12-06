@@ -6,6 +6,7 @@ import type { ContributionBarsProps } from '../../contracts/props/contribution-b
 import { TabularTick, TokenTooltip } from './chartCraft';
 import { CHART_MARGIN, Y_AXIS_WIDTH } from './chartFrame';
 import { getChartRevealAnimation } from './chartReveal';
+import styles from './ContributionBars.module.css';
 
 // "What drove this one outcome, ranked by contribution?" (node-vocabulary.md,
 // Phase 21 follow-up) — bar-series compares bar HEIGHTS across categories/
@@ -56,7 +57,7 @@ export function ContributionBars({ title, valueSuffix, data }: ContributionBarsP
   const rowHeight = 44;
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+    <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       <ResponsiveContainer width="100%" height={rows.length * rowHeight}>
         <BarChart data={rows} layout="vertical" margin={CHART_MARGIN}>

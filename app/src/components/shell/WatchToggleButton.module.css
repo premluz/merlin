@@ -4,7 +4,7 @@
    this component's stable [data-watch-trigger] attribute rather than a
    CSS-module hashed class name, which can't be targeted from outside
    this file). Touch/no-hover pointers always see it (order's own "on
-   mobile visible of course") — prefers-hover:none is the correct signal,
+   mobile visible of course") — hover:none is the correct signal,
    not a viewport-width guess: a touch laptop or a mouse-driven narrow
    window shouldn't flip this, only the actual absence of a hover-capable
    pointer should. */
@@ -17,7 +17,7 @@
   opacity: 1;
 }
 
-@media (prefers-hover: none) {
+@media (hover: none) {
   .trigger {
     opacity: 1;
   }

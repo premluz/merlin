@@ -1,7 +1,8 @@
 import { pixel, type TableColumn } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
-import { ArrowDownRightIcon, ArrowUpRightIcon } from '@heroicons/react/24/outline';
 import { AssetLogo } from '../nodes/AssetLogo';
+import { TriangleDownIcon } from '../nodes/TriangleDownIcon';
+import { TriangleUpIcon } from '../nodes/TriangleUpIcon';
 import type { ReactNode } from 'react';
 import { WatchToggleButton } from './WatchToggleButton';
 import { CompareToggleButton } from './CompareToggleButton';
@@ -51,7 +52,7 @@ function numeric(value: number | undefined, format: (n: number) => string): Reac
 
 function Growth({ value }: { value: number }) {
   const isUp = value >= 0;
-  const Arrow = isUp ? ArrowUpRightIcon : ArrowDownRightIcon;
+  const Arrow = isUp ? TriangleUpIcon : TriangleDownIcon;
   return (
     <span className={`${styles.growth} ${isUp ? styles.up : styles.down}`}>
       <Text type="supporting" color="inherit" hasTabularNumbers>

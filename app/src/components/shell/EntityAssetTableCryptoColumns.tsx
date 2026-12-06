@@ -2,6 +2,7 @@ import { proportional, type TableColumn } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { TrendDelta } from '../nodes/TrendDelta';
 import { renderTrendGlyph, type Row, type SortableHeader } from './EntityAssetTableCells';
+import styles from './EntityAssetTableCryptoColumns.module.css';
 
 // Crypto/Commodities: CMC-style columns — Price, 24h %, 7d % (with
 // sparkline), Market Cap, Volume, Circulating Supply (crypto only). Split
@@ -24,7 +25,7 @@ export function buildCryptoColumns(category: string | undefined, sortableHeader:
       width: proportional(12, { minWidth: 90 }),
       align: 'end',
       renderCell: (asset: Row) => (
-        <div style={{ display: 'grid', justifyItems: 'end', gap: 'var(--space-4)' }}>
+        <div className={styles.priceCell}>
           <Text type="body" weight="semibold" hasTabularNumbers>
             {asset.price ? `$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
           </Text>

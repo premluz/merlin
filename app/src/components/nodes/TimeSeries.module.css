@@ -1,0 +1,17 @@
+.root {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.statStrip {
+  display: flex;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+
+/* Doubled selector: glow.module.css's .root sets --glow-strength at one
+   class of specificity, and stylesheet order between modules is not
+   guaranteed, so a single class could lose to that default. */
+.glow.glow {
+  --glow-strength: var(--tint-subtle);
+}

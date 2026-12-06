@@ -87,7 +87,7 @@ export function demoMarketSummary(now: Date): MarketSummary {
     sources: topic.sourceIds.map((id) => {
       const item = byId.get(id);
       if (item === undefined) throw new Error(`demoMarketPulse: summary topic "${topic.headline}" cites unknown headline "${id}"`);
-      return { name: item.publisher ?? item.headline, ref: item.url };
+      return item.publisher ? { name: item.publisher, title: item.headline, ref: item.url } : { name: item.headline, ref: item.url };
     }),
   }));
   return MarketSummarySchema.parse({ sentimentLine: summary.sentimentLine, topics, asOf: now.toISOString() });

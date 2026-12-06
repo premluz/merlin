@@ -1,6 +1,6 @@
 import { PageShell } from './PageShell';
 import { DemoPortfolioView } from './DemoPortfolioView';
-import { PortfolioViewSwitch, usePortfolioView } from './PortfolioViewSwitch';
+import { PortfolioToolbar, usePortfolioView } from './PortfolioViewSwitch';
 
 // Demo-mode Portfolio. Holdings and the Portfolio and Risk dashboards were
 // consolidated into views of one page (2026-10-25). Phase 34: all three views
@@ -11,7 +11,8 @@ import { PortfolioViewSwitch, usePortfolioView } from './PortfolioViewSwitch';
 export function PortfolioPage() {
   const [view, setView] = usePortfolioView();
   return (
-    <PageShell title="Portfolio" titleStartContent={<PortfolioViewSwitch view={view} onChange={setView} />}>
+    <PageShell title="Portfolio">
+      <PortfolioToolbar view={view} onChange={setView} />
       <DemoPortfolioView view={view} />
     </PageShell>
   );

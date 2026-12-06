@@ -1,0 +1,10 @@
+.root {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}

@@ -17,6 +17,7 @@ import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { submitQuery } from '../../engine/submitQuery';
 import { useDataModeStore, type DataMode } from '../../engine/stores/dataModeStore';
 import type { ThinkingStep } from '../../contracts/thinking';
+import styles from './Transcript.module.css';
 
 // Shown from the moment a question is sent until the resolver answers; the
 // real trail (with measured durations) replaces it. One active step, which
@@ -97,7 +98,7 @@ export function Transcript() {
   if (threadTurns.length === 0) return null;
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-24)' }}>
+    <div className={styles.root}>
       {threadTurns.map((turn, index) => {
         // Neither settled slot populated (Phase 21 — see sessionStore.ts's
         // own comment on why artifactRef alone under-counts "still live"
@@ -114,7 +115,7 @@ export function Transcript() {
         const isLastTurn = index === threadTurns.length - 1;
 
         return (
-          <div key={turn.id} style={{ display: 'grid', gap: 'var(--space-12)' }}>
+          <div key={turn.id} className={styles.turn}>
             <ChatMessage sender="user">
               <ChatMessageBubble>
                 {turn.utterance}
@@ -137,10 +138,10 @@ export function Transcript() {
 
             {turn.status === 'resolved' && (
               <ChatMessage sender="assistant">
-                <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+                <div className={styles.stack}>
                   {/* Live only: once settled, the trail's own "Thought for" trigger says the time. */}
                   {!isComplete && (
-                    <div style={{ display: 'flex', gap: 'var(--space-16)', alignItems: 'center' }}>
+                    <div className={styles.row}>
                       <Text type="supporting">
                         {sourceCount} source{sourceCount === 1 ? '' : 's'}
                       </Text>

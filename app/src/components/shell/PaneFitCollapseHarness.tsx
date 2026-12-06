@@ -3,6 +3,7 @@ import { useArtifactStore } from '../../engine/stores/artifactStore';
 import { usePaneFitCollapse } from './usePaneFitCollapse';
 import { CollapsedPaneChip } from './CollapsedPaneChip';
 import './ArtifactStackMount.css';
+import styles from './PaneFitCollapseHarness.module.css';
 
 const PANE_IDS = ['pane-a', 'pane-b'] as const;
 
@@ -47,19 +48,9 @@ function AnimatedPane({ show, label, paneId }: { show: boolean; label: string; p
   return (
     <div
       data-pane={paneId}
+      className={styles.pane}
       style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: 200,
-        height: 80,
-        flexShrink: 0,
-        background: 'var(--surface-2)',
-        border: '1px solid var(--edge)',
         animationName: isExiting ? 'merlin-panel-slide-out' : 'merlin-panel-slide-in',
-        animationDuration: 'var(--motion-enter-duration)',
-        animationTimingFunction: 'var(--motion-enter-ease)',
-        animationFillMode: 'forwards',
       }}
       onAnimationEnd={isExiting ? handleExitEnd : undefined}
     >
@@ -87,8 +78,8 @@ export function PaneFitCollapseHarness() {
     // Fixed at 300px — deliberately narrower than both fake panes'
     // combined 200+200+16 gap (416px), so overflow (and therefore a
     // collapse) is forced regardless of viewport or story canvas width.
-    <div style={{ width: 300, border: '1px dashed var(--edge)', padding: 'var(--space-8)' }}>
-      <div ref={rowRef} style={{ display: 'flex', gap: 'var(--space-16)' }}>
+    <div className={styles.frame}>
+      <div ref={rowRef} className={styles.row}>
         {/* Siblings, not a ternary swap — matches Frame.tsx's real
             pattern exactly. AnimatedPane owns its OWN exit-then-unmount
             lifecycle (stays mounted, mid-animation, for a beat after

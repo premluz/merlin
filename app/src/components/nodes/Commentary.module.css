@@ -1,0 +1,71 @@
+.root {
+  display: grid;
+  gap: var(--space-8);
+}
+
+/* Agent prose takes the voice face (principle 2, Phase 37). */
+.voice {
+  font-family: var(--face-voice);
+}
+
+/* Written before the data last changed: still readable, visibly older. */
+.stale {
+  color: var(--ink-muted);
+}
+
+/* A breach or anomaly: the one variant that earns emphasis (principle 8),
+   carried by a warn edge, not a fill. */
+.finding {
+  padding-inline-start: var(--space-12);
+  border-inline-start: var(--space-2) solid var(--accent-warn);
+}
+
+.pointBody {
+  padding-block-end: var(--space-12);
+}
+
+.lineLong,
+.lineShort {
+  block-size: var(--space-12);
+}
+
+.lineLong {
+  inline-size: 100%;
+}
+
+.lineShort {
+  inline-size: 60%;
+}
+
+/* Same control as limit-summary's link: data-view-target, shell listener. */
+.link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-signal);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: var(--space-2) solid var(--accent-signal);
+  outline-offset: var(--space-2);
+}
+
+.prose {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.footer {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}

@@ -7,6 +7,7 @@ import { TabularTick, TokenTooltip } from './chartCraft';
 import { CHART_MARGIN, Y_AXIS_WIDTH } from './chartFrame';
 import { BarFillGradient } from './softAreaFill';
 import { BAR_CAP_WIDTH, capPath, hasCappableExtent, roundedTopPath } from './barShape';
+import styles from './BarSeries.module.css';
 
 // Signal hue for the primary series only, same rule as time-series —
 // additional series fall back to the viz palette, never a second accent.
@@ -69,7 +70,7 @@ export function BarSeries({ title, data }: BarSeriesProps) {
   });
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+    <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       <ResponsiveContainer width="100%" height={200}>
         <BarChart data={rows} margin={CHART_MARGIN}>

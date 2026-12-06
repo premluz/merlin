@@ -47,11 +47,16 @@ export function ScrollAnchor({ children }: { children: ReactNode }) {
     (state) => state.turns.filter((turn) => turn.threadId === state.activeThreadId).length,
   );
   const trailActiveIndex = useTrailStore((state) => state.activeIndex);
+  // A turn that settles without a trail (unresolved, failed) swaps its pending
+  // row for a longer reply; nothing above changes, so its status is watched.
+  const lastTurnStatus = useSessionStore(
+    (state) => state.turns.findLast((turn) => turn.threadId === state.activeThreadId)?.status,
+  );
 
   useEffect(() => {
     const el = ref.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [activeScene, activeThreadTurnCount, trailActiveIndex]);
+  }, [activeScene, activeThreadTurnCount, trailActiveIndex, lastTurnStatus]);
 
   return (
     <div ref={ref} className={styles.scroll} data-scroll-anchor="true">

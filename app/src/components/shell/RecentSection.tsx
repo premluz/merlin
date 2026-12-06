@@ -128,7 +128,7 @@ export function RecentSection({ isCollapsed, threads, page, activeThreadId, onOp
         </div>
       }
     >
-      {threads.length === 0 ? <div style={{ padding: '0 var(--space-16) var(--space-12)' }}>{emptyState}</div> : threads.map(renderThreadRow)}
+      {threads.length === 0 ? <div className={styles.empty}>{emptyState}</div> : threads.map(renderThreadRow)}
       {viewAllItem}
     </SideNavSection>
   );

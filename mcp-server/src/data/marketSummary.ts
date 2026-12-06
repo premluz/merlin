@@ -15,7 +15,7 @@ export const MAX_SUMMARY_HEADLINES = 20;
 export const MAX_TOPICS = 6;
 const MAX_ITEM_SUMMARY_CHARS = 280;
 // Bump when the prompt or filtering rules change, so older cached output is never served.
-const RULES_VERSION = 1;
+const RULES_VERSION = 3;
 
 export type MarketSummaryRequest = { provider: SynthesisProvider; model: string };
 
@@ -37,9 +37,30 @@ const SYSTEM_PROMPT = [
   "Write in a neutral, factual register. Never give investment advice, recommendations or price targets.",
   `topics: up to ${MAX_TOPICS} distinct market stories, most market-moving first. Each has a headline of at most ten words and a body of two or three sentences, and cites the [index] numbers of the headlines it rests on.`,
   "sentiment: one sentence on the overall market mood these headlines show, naming what drives it.",
-  "Merge headlines about the same story into one topic. Skip headlines that are not market news.",
+  "Merge headlines about the same story into one topic, citing every publisher that reported it. Skip headlines that are not market news.",
   "If the headlines are thin or mixed, say so rather than speculating.",
 ].join(" ");
+
+// The feed can be dominated by one wire (16 of the newest 20 were Reuters on
+// 2026-12-05), and newest-first alone would hand the model one publisher.
+// Taking headlines in turn across publishers keeps each one's newest stories
+// and gives the summary a mix to cite; the result stays newest first.
+export function balancedHeadlines(news: LiveNewsItem[], max: number): LiveNewsItem[] {
+  const queues = new Map<string, number[]>();
+  news.forEach((item, i) => {
+    const key = item.publisher ?? "";
+    queues.set(key, [...(queues.get(key) ?? []), i]);
+  });
+  const picked: number[] = [];
+  const lanes = [...queues.values()];
+  for (let round = 0; picked.length < max && lanes.some((lane) => round < lane.length); round++) {
+    for (const lane of lanes) {
+      const index = lane[round];
+      if (index !== undefined && picked.length < max) picked.push(index);
+    }
+  }
+  return picked.sort((a, b) => a - b).flatMap((i) => news[i] ?? []);
+}
 
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max)}…` : text);
 
@@ -80,9 +101,11 @@ export function toMarketSummary(raw: unknown, sources: ThinkingStepSource[], req
 async function generate(deps: DataDeps, req: MarketSummaryRequest): Promise<MarketSummary> {
   const llm = deps.llm;
   if (llm === undefined) throw new GatewayError("source-unconfigured", "market-summary: no model providers configured on this gateway", MARKET_SUMMARY_SOURCE);
-  const news = (await marketNews(deps)).value.slice(0, MAX_SUMMARY_HEADLINES);
+  const news = balancedHeadlines((await marketNews(deps)).value, MAX_SUMMARY_HEADLINES);
   if (news.length === 0) throw new GatewayError("upstream-unavailable", "market-summary: the headline feed returned nothing to summarise", MARKET_SUMMARY_SOURCE);
-  const sources = news.map((item) => ({ name: item.publisher ?? item.headline, ref: item.url }));
+  const sources: ThinkingStepSource[] = news.map((item) =>
+    item.publisher ? { name: item.publisher, title: item.headline, ref: item.url } : { name: item.headline, ref: item.url },
+  );
   const raw = await llm[req.provider]({ model: req.model, system: SYSTEM_PROMPT, user: userPrompt(news), schema: outputJsonSchema() });
   return toMarketSummary(raw, sources, req, new Date().toISOString());
 }

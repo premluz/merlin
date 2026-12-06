@@ -1,0 +1,97 @@
+/* Negative margin keeps the first icon aligned with the text above at rest
+   while letting the whole trigger highlight as a rounded pane on hover. */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  justify-self: start;
+  padding: var(--space-4) var(--space-8);
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-8));
+  border: 0;
+  border-radius: var(--radius-8);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--motion-enter-duration) var(--motion-enter-ease);
+}
+
+.trigger:hover {
+  background-color: var(--surface-hover);
+}
+
+.trigger:focus-visible {
+  outline: var(--space-2) solid var(--accent-signal);
+  outline-offset: var(--space-2);
+  border-radius: var(--radius-8);
+}
+
+/* Publisher icons sit on the card's own surface with a ring, the same
+   treatment as the asset logo stack on Market Pulse cards. */
+.trigger :global(.astryx-avatar) {
+  background-color: var(--surface-1);
+  box-shadow: 0 0 0 var(--space-2) var(--surface-1), inset 0 0 0 1px var(--edge);
+}
+
+.trigger :global(.astryx-avatar) img,
+.list :global(.astryx-avatar) img {
+  box-sizing: border-box;
+  padding: var(--space-2);
+  object-fit: contain;
+}
+
+/* 4px list inset + 8px item padding = 12px optical content inset, so the
+   hover pane wraps each row cleanly without pushing content inward. */
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  /* A long citation list (a dozen headlines) scrolls inside the popover
+     instead of running down the page (2026-12-05): about five rows, never
+     more than half the window. overscroll stops the scroll chaining to the
+     page behind. A short list is untouched. */
+  max-block-size: min(calc(5 * var(--space-64)), 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-8);
+  border-radius: var(--radius-8);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--motion-enter-duration) var(--motion-enter-ease);
+}
+
+.item:hover {
+  background-color: var(--surface-hover);
+}
+
+.item:focus-visible {
+  outline: var(--space-2) solid var(--accent-signal);
+  outline-offset: calc(-1 * var(--space-2));
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title,
+.publisher {
+  min-width: 0;
+}

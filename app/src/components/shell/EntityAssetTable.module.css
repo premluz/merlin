@@ -6,16 +6,18 @@
    instead of being pinned to the table content's intrinsic width;
    overflow:auto then correctly takes over scrolling the table itself.
 
-   No padding-inline (removed 2026-10-04): it existed as a gutter for the
-   rounded row hover, but Astryx's table wrapper also bleeds -16px left
-   (below), and this element's overflow clipped that bleed — cutting off
-   the hover's left rounded corners while the right ones showed. With the
-   bleed neutralized, the card's own padding is the gutter, so the hover
-   bar spans the content box exactly as Notable movers' Item hover does. */
+   2026-12-05 (direct order: table lines run the card's full width, no gap
+   at the sides): this element takes Astryx's container bleed itself, out
+   to the card's border, because its own overflow would clip the inner
+   wrapper's bleed (neutralized below). The first and last cells' padding
+   (Astryx, from the same container variables) keeps text on the card's
+   content edge. */
 .root {
-  width: 100%;
-  max-width: 100%;
+  --bleed-start: var(--container-padding-inline-start, 0px);
+  --bleed-end: var(--container-padding-inline-end, 0px);
+  width: calc(100% + var(--bleed-start) + var(--bleed-end));
   min-width: 0;
+  margin-inline: calc(-1 * var(--bleed-start)) calc(-1 * var(--bleed-end));
   overflow: auto;
 }
 
@@ -38,7 +40,7 @@
    row hover/keyboard-focus (2026-09-02, direct feedback: "this icon
    should be visible on hovered card or row of table") — a native <tr>
    is itself the hoverable element, so this needs no wrapper class the
-   way the card grid's own .cardWrapper does. prefers-hover:none
+   way the card grid's own .cardWrapper does. hover:none
    (WatchToggleButton.module.css's own media query) already keeps it
    visible on touch regardless of this rule. */
 .root tbody tr:hover [data-watch-trigger],
@@ -46,50 +48,8 @@
   opacity: 1;
 }
 
-/* Rounded, inset row-hover shape matching Notable Movers/Trending's own
-   Item hover (2026-09-02, direct feedback: "table hover should have
-   rounding same as notable movers trending items there on hover,
-   rounded rectangle, but... the rounding sides are outside not exactly
-   as table row" — offset FROM the row's own left/right edges, not
-   flush). A <tr> background always fills edge-to-edge (no way to inset
-   a row's own background-box), so this repaints the highlight on each
-   <td> instead: Astryx's own row hover neutralized to transparent here,
-   .root's own horizontal padding creates the gutter each cell's
-   background respects (a background never paints past its own box), and
-   only the first/last cell in a row get the outer two corners rounded —
-   the middle cells stay square, reading as one continuous rounded bar
-   because they all share the identical highlight color with no visible
-   seam between them. */
-/* 2026-10-04 (direct feedback: table hover should match Notable movers'
-   own rounded hover, without row dividers cutting through it): fill is
-   --surface-hover (the same overlay Item/ListItem hover paints), not
-   --surface-2, which in glass-light is near-white and vanished while the
-   row's own square Astryx hover showed through. Radius --radius-10
-   matches Item's own. The hovered row's divider and the divider of the
-   row above it are hidden, so the highlight reads as one free-standing
-   rounded bar. */
-.root :global(.astryx-table-row):hover {
-  background-color: transparent;
-}
-
-.root :global(.astryx-table-row):hover :global(.astryx-table-cell) {
-  background: var(--surface-hover);
-  border-bottom-color: transparent;
-}
-
-.root :global(.astryx-table-row):has(+ :global(.astryx-table-row):hover) :global(.astryx-table-cell) {
-  border-bottom-color: transparent;
-}
-
-.root :global(.astryx-table-row):hover :global(.astryx-table-cell):first-child {
-  border-top-left-radius: var(--radius-10);
-  border-bottom-left-radius: var(--radius-10);
-}
-
-.root :global(.astryx-table-row):hover :global(.astryx-table-cell):last-child {
-  border-top-right-radius: var(--radius-10);
-  border-bottom-right-radius: var(--radius-10);
-}
+/* Row hover and divider hiding: the shared table-row rule in
+   theme/astryx-rows.css (2026-12-05). */
 
 /* Table rows entrance animation: each row fades in and slides up with
    staggered delay based on its position. Uses nth-child selector to apply
@@ -145,4 +105,30 @@
 .endCell {
   display: flex;
   justify-content: flex-end;
+}
+
+.sortButton {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.sortIcon {
+  margin-left: var(--space-4);
+  color: var(--accent-signal);
+}
+
+.nameButton {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
 }

@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react';
 import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
 import { usePageStore } from '../../engine/stores/pageStore';
+import styles from './PortfolioViewSwitch.module.css';
 
 export type PortfolioView = 'overview' | 'risk' | 'list';
 
@@ -37,5 +39,19 @@ export function PortfolioViewSwitch({ view, onChange }: PortfolioViewSwitchProps
         </ToggleButton>
       ))}
     </ToggleButtonGroup>
+  );
+}
+
+export interface PortfolioToolbarProps extends PortfolioViewSwitchProps {
+  endContent?: ReactNode;
+}
+
+/** The view switch as the page's first row, where Market Pulse and Screener keep their tabs, with an optional action at the far end. */
+export function PortfolioToolbar({ view, onChange, endContent }: PortfolioToolbarProps) {
+  return (
+    <div className={styles.toolbar}>
+      <PortfolioViewSwitch view={view} onChange={onChange} />
+      {endContent}
+    </div>
   );
 }

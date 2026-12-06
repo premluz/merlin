@@ -1,0 +1,16 @@
+/* The narrow-card rule below reads the card's width, not the viewport's. */
+.root {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+/* Below two 160px tracks Astryx's grid drops to one metric per row, which
+   stacked the Portfolio overview's eight figures into a whole phone screen
+   (2026-12-05). Two columns hold down to 140px each, enough for a signed
+   figure and its percentage on one line. Container queries take no custom
+   properties, hence the literal widths: 2 x 140 + gap, and 2 x 160 + gap. */
+@container (min-width: 296px) and (max-width: 335px) {
+  .grid:not(#\#):not(#\#):not(#\#) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

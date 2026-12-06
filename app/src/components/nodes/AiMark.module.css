@@ -1,0 +1,30 @@
+.root {
+  display: inline-flex;
+  /* Centres the glyph on the cap height, measured beside a 14px title (within
+     0.2px); `middle` centres on the x-height and read as sitting low (2026-12-05). */
+  vertical-align: -0.125em;
+  margin-inline-end: var(--space-4);
+}
+
+/* Holds the gradient only. Not display:none: a gradient inside a hidden
+   SVG is not painted by every engine. */
+.defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+
+/* Sized by the text it sits in, so it matches body and label alike. */
+.glyph {
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+.from {
+  stop-color: var(--ai-mark-from);
+}
+
+.to {
+  stop-color: var(--ai-mark-to);
+}

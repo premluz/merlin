@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { TradableAssetSchema, type TradableAsset } from "../../../app/src/contracts/tradableAsset.ts";
 import { compareTrend, compileBlock, type LoadedEntity } from "./sceneCompiler.ts";
 import { moversCards, topMovers } from "./sceneMarket.ts";
+import { placeBlocks } from "./scenePlacement.ts";
 
 const golden = (name: string): TradableAsset =>
   TradableAssetSchema.parse(JSON.parse(readFileSync(join(import.meta.dirname, "../../../app/universe/fixtures", name), "utf-8")));
@@ -24,6 +25,23 @@ describe("Phase 28 block compilation", () => {
 
   it("leaves out equity-only panels for a coin, with the reason", () => {
     expect(compileBlock({ kind: "financials", entity: CRYPTO.asset.id }, "b0", CRYPTO)).toEqual({ ok: false, reason: "no financial statements reported" });
+  });
+
+  it("puts the asset's price read on its trend card and drops a separate price card for it", () => {
+    const blocks = [
+      { kind: "price" as const, entity: EQUITY.asset.id },
+      { kind: "trend" as const, entity: EQUITY.asset.id },
+      { kind: "price" as const, entity: CRYPTO.asset.id },
+    ];
+    const { placed } = placeBlocks({
+      plan: { title: "t", intro: "i", answerable: true, notCovered: [], blocks, followUps: [] },
+      entities: new Map([[EQUITY.asset.id, EQUITY], [CRYPTO.asset.id, CRYPTO]]),
+      market: null,
+      analysis: null,
+      modelName: "m",
+    });
+    expect(placed.map((p) => p.compiled.node.type)).toEqual(["trend-chart", "asset-price-header"]);
+    expect(placed[0]?.compiled.node.props?.priceHeader).toEqual(EQUITY.asset.priceHeader);
   });
 
   it("passes the asset's price-move timeline through", () => {

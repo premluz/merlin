@@ -869,6 +869,35 @@ first, per its own guidance). Legend carries the inner ring only: value and
 share. Encodes share, never performance, so no delta tones (same rule as
 `concentration-map`). Facts register.
 
+## Phase 37 — Commentary
+
+**commentary** — node-addition test (merlin-new-node skill §0), cited
+before any code: "Why did this number move, what is unusual about it, and
+what should I watch?" Why can't an existing node answer it? `text-block` is
+free prose with no author, freshness or state: it can't say who wrote it,
+how old it is, or that the data has moved on since. `scene-summary` and
+`recommendation` speak for the whole scene, not for the one chart they sit
+under. Why is prose insufficient? It is prose, but prose with provenance:
+the reader must be able to tell AI text from authored text at a glance, see
+how fresh it is, and see when it is stale, everywhere in the product, in one
+form. Literal props; four variants: inline note (one or two sentences under
+a chart or gauge), summary (headlines that open to a paragraph; the whole
+section is AI, so the mark goes beside the section title the caller owns),
+finding (a breach or anomaly; the one variant that earns emphasis, a warn
+edge, principle 8, with an optional `data-view-target` link, rule 7), quiet
+(nothing, or one muted line). States: generating (skeleton, not a spinner),
+stale ("Commentary is from 9:30", prose dimmed), no source (said plainly).
+Only where a number needs interpreting; never restates visible figures;
+describes, never recommends; figures in the text come from the same data as
+the chart (the generator's duty). Text is capped at 320 characters.
+Principle 2 extension (Phase 37 order, 2026-12-05): commentary prose takes
+the voice face, with the `AiMark` sparkle (gradient `--ai-mark-from` to
+`--ai-mark-to`) on its own line above it. Provenance is the `SourceStack`
+below: distinct publisher icons plus "N sources", opening the full list
+(direct order 2026-12-05, replacing the author · model · time · count line;
+the author stays as the generating state's accessible name). Ask about this, Pin, Hide and the stale refresh are not rendered until
+their listeners exist (principle 11); slice 2.
+
 ## Shell (Phase 5 — frame components, NOT registry nodes; intent only, design at
 Phase 5; v2 model — Phase 8B WO-2/WO-3, architect-ratified via STATE.md;
 sidebar — Phase 8C, architect-ratified via STATE.md)

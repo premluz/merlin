@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { NewsFeedProps } from '../../contracts/props/news-feed';
 import { SourceChip } from '../trail/SourceChip';
+import styles from './NewsFeed.module.css';
 
 type Row = Record<string, string | number | boolean | null>;
 
@@ -35,7 +36,7 @@ export function NewsFeed({ title, data }: NewsFeedProps) {
     // instead of each Item's own natural (wider) content size. Confirmed
     // live: without this, an Item's row could render wider than its grid
     // cell and bleed past the panel edge at narrow widths.
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-4)' }}>
+    <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       {rows.map((row, index) => {
         const headline = headlineColumn ? row[headlineColumn.key] : undefined;
@@ -59,7 +60,7 @@ export function NewsFeed({ title, data }: NewsFeedProps) {
               // enough to overflow past the panel edge at narrow widths
               // (confirmed live). Stacking halves that floor to whichever
               // of the two is wider, instead of their sum.
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 'var(--space-4)' }}>
+              <div className={styles.meta}>
                 {source != null && <SourceChip name={String(source)} />}
                 {dateColumn && row[dateColumn.key] != null && <Timestamp value={String(row[dateColumn.key])} format="date" />}
               </div>

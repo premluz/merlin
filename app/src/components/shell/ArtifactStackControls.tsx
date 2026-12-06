@@ -1,5 +1,6 @@
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
+import styles from './ArtifactStackControls.module.css';
 
 interface ArtifactStackControlsProps {
   isMaximized: boolean;
@@ -16,7 +17,7 @@ export function ArtifactStackControls({ isMaximized, toggleMaximize, toggleStack
       <IconButton
         label={isMaximized ? 'Restore' : 'Maximize'}
         tooltip={isMaximized ? 'Restore' : 'Maximize'}
-        icon={<Icon icon="arrowsUpDown" size="sm" style={{ transform: 'rotate(45deg)' }} />}
+        icon={<Icon icon="arrowsUpDown" size="sm" className={styles.maximizeIcon} />}
         variant={isMaximized ? 'primary' : 'ghost'}
         onClick={toggleMaximize}
       />

@@ -1,4 +1,4 @@
-import { Suspense, createElement, type ComponentType, type ReactNode } from 'react';
+import { Suspense, createElement, memo, type ComponentType, type ReactNode } from 'react';
 import type { HydratedScene, SceneNode } from '../contracts/scene';
 import { registry } from '../registry/registry';
 import { resolveBindings } from './bindings';
@@ -9,12 +9,19 @@ interface SceneRendererProps {
   scene: HydratedScene;
 }
 
-export function SceneRenderer({ scene }: SceneRendererProps) {
+function renderScene({ scene }: SceneRendererProps) {
   return <Suspense fallback={null}>{renderNode(scene.layout, scene.data)}</Suspense>;
 }
 
+// Memoised on the scene object: every node's props are schema-validated on
+// render, and the mount points re-render often for reasons unrelated to the
+// scene (each trail step in the transcript, each resize tick of the stack).
+export const SceneRenderer = memo(renderScene);
+
 function renderNode(node: SceneNode, data: HydratedScene['data']): ReactNode {
-  const entry = registry[node.type];
+  // Own keys only: a pushed type like "constructor" would otherwise find
+  // Object.prototype's member and crash on its missing propSchema.
+  const entry = Object.hasOwn(registry, node.type) ? registry[node.type] : undefined;
   if (!entry) {
     return wrap(node, <FallbackNode reason="unknown-type" detail={`Unknown node type "${node.type}"`} />);
   }

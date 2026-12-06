@@ -24,6 +24,10 @@ export function confidenceQualifier(value: Confidence): "low" | "moderate" | "hi
 export const ThinkingStepSourceSchema = z.object({
   name: z.string().min(1),
   ref: z.string().min(1),
+  /** Article or document headline when distinct from the publisher `name`. */
+  title: z.string().min(1).optional(),
+  /** The publisher's icon, set by the app from `ref`, never by a scene or a model. */
+  iconUrl: z.string().min(1).optional(),
 });
 export type ThinkingStepSource = z.infer<typeof ThinkingStepSourceSchema>;
 

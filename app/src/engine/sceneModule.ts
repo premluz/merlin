@@ -1,15 +1,6 @@
-import manifestJson from "../../scenes/manifest.json";
+import { manifestEntries } from "./sceneManifest";
 
-interface ManifestEntry {
-  id: string;
-  file: string;
-  module: string;
-  intents: string[];
-}
-
-const moduleById = new Map(
-  (manifestJson as { scenes: ManifestEntry[] }).scenes.map((entry) => [entry.id, entry.module]),
-);
+const moduleById = new Map(manifestEntries.map((entry) => [entry.id, entry.module]));
 
 // Module label for an artifact card (Phase 8B WO-2c) — an independent
 // manifest lookup, not a resolver change; the engine invariant protects

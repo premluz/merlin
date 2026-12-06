@@ -63,6 +63,9 @@ export function placeBlocks(input: PlacementInput): { placed: PlacedBlock[]; ski
       const compared = plan.blocks.filter((b) => b.kind === "compare-trend").flatMap((b) => loadedOf(entities.get(b.entity)) ?? []);
       const unique = [...new Map(compared.map((e) => [e.asset.id, e])).values()];
       place(compareTrend(nodeId, unique), `${unique.map((e) => e.asset.name).join(" vs ")} · Price moves compared`, unique.map((e) => e.source).join(", "));
+    } else if (block.kind === "price" && plan.blocks.some((b) => b.kind === "trend" && b.entity === block.entity)) {
+      // The trend card already leads with this asset's price read.
+      return;
     } else if (subject === null) {
       const slot = entities.get(block.entity);
       skipped.add(typeof slot === "string" ? slot : `${block.kind} for ${block.entity} (not loaded)`);

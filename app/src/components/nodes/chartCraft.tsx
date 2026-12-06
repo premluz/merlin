@@ -4,6 +4,7 @@ import { Text } from '@astryxdesign/core/Text';
 import type { TooltipContentProps } from 'recharts';
 import type { TimeSeriesProps } from '../../contracts/props/time-series';
 import { Y_AXIS_WIDTH, measuredTickClass } from './chartFrame';
+import styles from './chartCraft.module.css';
 
 // Shared recharts craft primitives (Phase 8E) — NOT a registry node, just
 // plain reuse between time-series and bar-series, same precedent as
@@ -54,13 +55,12 @@ export function TabularTick({
   // alignment, not just the numeric (Y) axis.
   return (
     <text
-      className={measuredTickClass(textAnchor, className)}
+      className={[styles.tick, measuredTickClass(textAnchor, className)].filter(Boolean).join(' ')}
       x={(x ?? 0) + dx}
       y={(y ?? 0) + dy}
       fill={fill ?? 'var(--ink-muted)'}
       fontSize={11}
       textAnchor={textAnchor}
-      style={{ fontVariantNumeric: 'tabular-nums' }}
     >
       {value}
     </text>
@@ -213,21 +213,12 @@ export function ChartReferenceLines({ referenceLines, annotations }: Pick<TimeSe
 export function TokenTooltip({ active, payload, label }: TooltipContentProps) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div
-      style={{
-        background: 'var(--surface-2)',
-        border: '1px solid var(--edge)',
-        borderRadius: 'var(--radius-4)',
-        padding: 'var(--space-8)',
-        display: 'grid',
-        gap: 'var(--space-4)',
-      }}
-    >
+    <div className={styles.tooltip}>
       <Text type="supporting" color="secondary">
         {label}
       </Text>
       {payload.map((entry) => (
-        <div key={entry.dataKey as string} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-16)' }}>
+        <div key={entry.dataKey as string} className={styles.tooltipRow}>
           <Text type="supporting">{entry.name}</Text>
           <Text type="supporting" hasTabularNumbers>
             {entry.value}

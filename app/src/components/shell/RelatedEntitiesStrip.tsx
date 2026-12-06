@@ -1,5 +1,6 @@
 import { findMarketAsset } from '../../engine/assetDiscovery';
 import { DiscoveryItemRow } from './DiscoveryItemRow';
+import styles from './RelatedEntitiesStrip.module.css';
 
 interface RelatedEntity {
   id: string;
@@ -36,7 +37,7 @@ interface RelatedEntity {
 export function RelatedEntitiesStrip({ entities, onOpen }: { entities: RelatedEntity[]; onOpen: (id: string) => void }) {
   if (entities.length === 0) return null;
   return (
-    <div style={{ display: 'grid' }}>
+    <div className={styles.root}>
       {entities.map((related) => {
         const asset = findMarketAsset(related.id);
         const value = asset?.price !== undefined ? `$${asset.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—';

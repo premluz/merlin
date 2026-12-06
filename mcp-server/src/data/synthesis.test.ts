@@ -31,7 +31,7 @@ describe("/data/synthesis", () => {
     expect(r.json.data.model).toBe("qwen2.5:32b");
     expect(r.json.data.aiRationale.sources).toEqual([
       { name: "coingecko market data", ref: "coingecko:bitcoin" },
-      { name: "Wire", ref: "https://news.test/etf" },
+      { name: "Wire", title: "Bitcoin ETF inflows hit a record", ref: "https://news.test/etf" },
     ]);
     expect(r.json.data.keyIssues).toHaveLength(1);
     expect(r.json.data.keyIssues[0].bearishView.sources).toEqual([{ name: "Bitcoin miners sell into the rally", ref: "https://news.test/miners" }]);

@@ -23,6 +23,7 @@ import { SparklinePropsSchema } from '../contracts/props/sparkline';
 import { SceneSummaryPropsSchema } from '../contracts/props/scene-summary';
 import { RingGaugePropsSchema } from '../contracts/props/ring-gauge';
 import { LimitSummaryPropsSchema } from '../contracts/props/limit-summary';
+import { CommentaryPropsSchema } from '../contracts/props/commentary';
 import { DashboardLayoutPropsSchema } from '../contracts/props/dashboard-layout';
 import { StatusGridPropsSchema } from '../contracts/props/status-grid';
 import { RingChartPropsSchema } from '../contracts/props/ring-chart';
@@ -80,6 +81,7 @@ export const registry: Record<string, RegistryEntry> = {
   'scene-summary': entry(() => import('../components/nodes/SceneSummary').then((m) => m.SceneSummary), SceneSummaryPropsSchema),
   'ring-gauge': entry(() => import('../components/nodes/RingGauge').then((m) => m.RingGauge), RingGaugePropsSchema),
   'limit-summary': entry(() => import('../components/nodes/LimitSummary').then((m) => m.LimitSummary), LimitSummaryPropsSchema),
+  commentary: entry(() => import('../components/nodes/Commentary').then((m) => m.Commentary), CommentaryPropsSchema),
   'dashboard-layout': entry(() => import('../components/nodes/DashboardLayout').then((m) => m.DashboardLayout), DashboardLayoutPropsSchema),
   'status-grid': entry(() => import('../components/nodes/StatusGrid').then((m) => m.StatusGrid), StatusGridPropsSchema),
   'ring-chart': entry(() => import('../components/nodes/RingChart').then((m) => m.RingChart), RingChartPropsSchema),

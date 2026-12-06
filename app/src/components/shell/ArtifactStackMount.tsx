@@ -55,20 +55,12 @@ export function ArtifactStackMount({ show, isMobile = false }: ArtifactStackMoun
 
   return (
     <div
-      className={layout.artifactPane}
+      className={`${layout.artifactPane} ${mobile.pane}`}
       data-pane="artifact"
       style={{
-        display: 'flex',
-        // --merlin-pane-min-width matches .artifactPane's own resting
-        // min-width (Frame.module.css) — the reflow keyframes (see
-        // ArtifactStackMount.css's own comment) animate min-width down to
-        // 0 on exit / up to this floor on enter, since the class's own
-        // min-width would otherwise clamp the shrink before it completes.
-        ['--merlin-pane-min-width' as string]: '420px',
         animationName: isExiting ? 'merlin-panel-reflow-out-grow' : 'merlin-panel-reflow-in-grow-slide',
         animationDuration: isExiting ? 'var(--motion-exit-duration)' : 'var(--motion-reflow-duration)',
         animationTimingFunction: isExiting ? 'var(--motion-exit-ease)' : 'var(--motion-reflow-ease)',
-        animationFillMode: 'forwards',
       }}
       onAnimationEnd={isExiting ? handleExitEnd : undefined}
     >

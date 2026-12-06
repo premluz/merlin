@@ -8,11 +8,10 @@
   min-width: 0;
 }
 
-/* Astryx's own Table wrapper defaults to min-width:auto as a grid item
-   and shrink-wraps its own content width; same bug/fix as
-   DataTable.module.css — width:100% is required in addition to
-   min-width:0 to make it fill (then shrink with) its grid track. */
+/* Same as DataTable.module.css: the wrapper keeps Astryx's two-sided bleed
+   into the card's padding and only needs min-width:0 to shrink with the
+   pane. width:100% left it 16px left of the card's content and 16px short
+   at the end (2026-12-03). */
 .root :global(.astryx-table-scroll-wrapper) {
   min-width: 0;
-  width: 100%;
 }

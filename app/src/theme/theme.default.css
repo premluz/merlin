@@ -192,6 +192,8 @@
      where small text would need 4.5:1. Dark schemes already read amber,
      so they reuse the text value. */
   --accent-warn-mark: light-dark(oklch(.64 .14 66), var(--accent-warn));
+  --ai-mark-from: var(--accent-signal);
+  --ai-mark-to: light-dark(oklch(.52 .13 230), oklch(.80 .11 220));
   --viz-neutral: color-mix(in oklch, var(--ink-primary) 24%, transparent);
   /* Delta colours at mid strength, for a proportion bar whose segments must
      tell apart at a glance (2026-11-12, direct feedback: the consensus bar
@@ -224,6 +226,7 @@
   --viz-4: light-dark(oklch(.66 .13 278), oklch(.88 .06 282));
   --viz-5: light-dark(oklch(.42 .07 205), oklch(.60 .09 200));
   --viz-6: light-dark(oklch(.74 .085 192), oklch(.92 .045 192));
+  --viz-grid: light-dark(oklch(0 0 0 / .03), oklch(1 0 0 / .035));
 
   /* Voice beam palette — scoped decorative exception; source colors
      converted to OKLCH and paired light/dark for the default theme. */
@@ -588,12 +591,8 @@
    it pushes the row's content in from the card's title. A negative margin of
    the same size puts the content back on the title's edge while the hover
    fill extends into the card's padding. Capped at --card-padding so a small
-   card-padding setting never pushes a row past the card's border. Insets:
-   the trigger above (--space-16), Astryx Item/ListItem (--space-8, measured). */
-.cardPad .astryx-collapsible > button {
-  margin-inline: calc(-1 * min(var(--space-16), var(--card-padding)));
-}
-
+   card-padding setting never pushes a row past the card's border. Astryx
+   Item/ListItem inset --space-8 (measured); Collapsible rows: astryx-rows.css. */
 .astryx-item > button {
   /* Astryx Item's label/description column: name and detail line get the
      shared --identity-gap (was 0) — see tokens.base.css. */

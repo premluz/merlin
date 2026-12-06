@@ -13,7 +13,7 @@ import { LiveNewsList } from './LiveNewsList';
 import { MarketMapSection } from './MarketMapSection';
 import { MarketPulseMiniCardRow } from './MarketPulseMiniCardRow';
 import { MarketPulseSideColumn } from './MarketPulseSideColumn';
-import { MarketSummarySection, summaryAttribution } from './MarketSummarySection';
+import { MarketSummarySection, sentimentCommentary } from './MarketSummarySection';
 import { PageSection } from './PageSection';
 import { PageShell } from './PageShell';
 import { SectionNoticeBanner } from './SectionNoticeBanner';
@@ -78,6 +78,7 @@ function filterByClass(remote: RemoteData<MarketAsset[]>, assetClass: string): R
 export function LiveMarketPulseView({ assets, assetFailures, headlines, fundamentals, summary, onRetrySummary, onOpenDetail, onSeeAllMovers, onRetryAssets, onRetryHeadlines, onRetryFundamentals, surfaced, attribution = ATTRIBUTION }: LiveMarketPulseViewProps) {
   const [assetClass, setAssetClass] = useState(ALL_CLASSES);
   const shownAssets = filterByClass(assets, assetClass);
+  const sentimentNote = sentimentCommentary(summary);
   return (
     <PageShell title="Market Pulse" scrollRestoreKey="market-pulse">
       <div className={styles.layoutContainer}>
@@ -118,7 +119,7 @@ export function LiveMarketPulseView({ assets, assetFailures, headlines, fundamen
             onSeeAllMovers={onSeeAllMovers}
             onRetryAssets={onRetryAssets}
             onRetryFundamentals={onRetryFundamentals}
-            {...(summary.status === 'ready' ? { sentimentSummary: { line: summary.data.sentimentLine, attribution: summaryAttribution(summary.data) } } : {})}
+            {...(sentimentNote === undefined ? {} : { sentimentCommentary: sentimentNote })}
           />
         </div>
       </div>

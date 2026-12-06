@@ -59,3 +59,13 @@ export const Bar: Story = {
     chartType: 'bar',
   },
 };
+
+// Price read and chart in one card, period selector on the price row — what
+// a generated scene's trend block renders (same composition as Entity Detail).
+export const WithPriceHeader: Story = {
+  args: {
+    series: equity.trendChart.series,
+    periods: equity.trendChart.periods,
+    priceHeader: equity.priceHeader,
+  },
+};

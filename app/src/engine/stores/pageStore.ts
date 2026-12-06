@@ -60,6 +60,10 @@ interface PageState {
   // after reading it, so it never re-triggers on an unrelated re-render.
   // Not hash-encoded: a shared link opens the asset's default tab.
   entityDetailTarget: { tab: string; itemId?: string } | null;
+  // The asset page shows live data for this visit whatever the Live/Demo
+  // toggle says: set when the click came from a scene compiled from live
+  // data (a generated artifact, 2026-12-05). Not hash-encoded.
+  entityDetailLive: boolean;
   // Per-page UI state that must survive a navigate-away/navigate-back
   // round trip (direct feedback, 2026-08-30: "back browser button from
   // entity to portfolio should remember scroll position and tab selected
@@ -85,7 +89,7 @@ interface PageState {
   // preview card deep-linking into its own tab with a specific item
   // pre-selected — additive, every existing single-arg call site
   // (EntitiesPage, PortfolioPage) stays unaffected.
-  openEntityDetail: (entityId: string, target?: { tab: string; itemId?: string }) => void;
+  openEntityDetail: (entityId: string, target?: { tab: string; itemId?: string }, options?: { live: boolean }) => void;
   clearEntityDetailTarget: () => void;
 }
 
@@ -100,6 +104,7 @@ export const usePageStore = create<PageState>((set) => ({
   focusModule: null,
   selectedEntityId: readHash().entityId,
   entityDetailTarget: null,
+  entityDetailLive: false,
   pageUiState: {},
   setPageUiState: (key, patch) =>
     set((state) => ({ pageUiState: { ...state.pageUiState, [key]: { ...state.pageUiState[key], ...patch } } })),
@@ -122,10 +127,10 @@ export const usePageStore = create<PageState>((set) => ({
     set({ page: "investigations", focusModule: module });
   },
   clearFocusModule: () => set({ focusModule: null }),
-  openEntityDetail: (entityId, target) => {
+  openEntityDetail: (entityId, target, options) => {
     window.location.hash = entityDetailHash(entityId);
     useArtifactStore.getState().closeStack();
-    set({ page: "entity-detail", selectedEntityId: entityId, entityDetailTarget: target ?? null });
+    set({ page: "entity-detail", selectedEntityId: entityId, entityDetailTarget: target ?? null, entityDetailLive: options?.live === true });
   },
   clearEntityDetailTarget: () => set({ entityDetailTarget: null }),
 }));
@@ -145,7 +150,7 @@ export function connectPageHistory(): () => void {
   const handlePopstate = () => {
     const { page, entityId } = readHash();
     if (page !== "home") useArtifactStore.getState().closeStack();
-    usePageStore.setState(entityId === null ? { page } : { page, selectedEntityId: entityId });
+    usePageStore.setState(entityId === null ? { page } : { page, selectedEntityId: entityId, entityDetailLive: false });
   };
   window.addEventListener("popstate", handlePopstate);
   return () => window.removeEventListener("popstate", handlePopstate);

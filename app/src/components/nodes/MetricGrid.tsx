@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Grid } from '@astryxdesign/core/Grid';
+import styles from './MetricGrid.module.css';
 
 interface MetricGridProps {
   children?: ReactNode;
@@ -20,8 +21,10 @@ interface MetricGridProps {
 
 export function MetricGrid({ children, minWidth = 160, maxColumns = 4 }: MetricGridProps) {
   return (
-    <Grid columns={{ minWidth, max: maxColumns }} gap={4}>
-      {children}
-    </Grid>
+    <div className={styles.root}>
+      <Grid columns={{ minWidth, max: maxColumns }} gap={4} className={styles.grid}>
+        {children}
+      </Grid>
+    </div>
   );
 }

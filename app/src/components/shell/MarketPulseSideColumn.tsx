@@ -1,4 +1,6 @@
+import { Badge } from '@astryxdesign/core/Badge';
 import type { LiveFundamentals } from '../../contracts/liveData';
+import type { CommentaryProps } from '../../contracts/props/commentary';
 import { empty, type RemoteData } from '../../contracts/remoteData';
 import type { MarketAsset } from '../../engine/assetDiscovery';
 import { marketSentiment, sectorChanges, type MarketSentiment, type SectorChange } from '../../engine/liveData/marketMovers';
@@ -25,8 +27,8 @@ interface MarketPulseSideColumnProps {
   onSeeAllMovers: () => void;
   onRetryAssets: () => void;
   onRetryFundamentals: () => void;
-  /** The market summary's mood sentence and its attribution, once a summary is ready. */
-  sentimentSummary?: { line: string; attribution: string | null };
+  /** The market briefer's note on the mood, from the market summary. */
+  sentimentCommentary?: CommentaryProps;
 }
 
 // Sectors need both lists: the asset list's 24h changes and the
@@ -45,12 +47,12 @@ function toSentimentRemote(assets: RemoteData<MarketAsset[]>): RemoteData<Market
 }
 
 // Right column of Market Pulse (2026-11-29, direct order with a reference).
-export function MarketPulseSideColumn({ assets, sampleAssets, fundamentals, onOpenDetail, onSeeAllMovers, onRetryAssets, onRetryFundamentals, sentimentSummary }: MarketPulseSideColumnProps) {
+export function MarketPulseSideColumn({ assets, sampleAssets, fundamentals, onOpenDetail, onSeeAllMovers, onRetryAssets, onRetryFundamentals, sentimentCommentary }: MarketPulseSideColumnProps) {
   return (
     <div className={styles.column}>
-      <PageSection title="Market sentiment" source="24h breadth">
+      <PageSection title="Market sentiment" actions={<Badge label="24h" variant="neutral" />}>
         <AsyncState remote={toSentimentRemote(assets)} sample={SAMPLE_SENTIMENT} onRetry={onRetryAssets} emptyTitle="No sentiment reading">
-          {(sentiment) => <MarketSentimentMeter sentiment={sentiment} {...(sentimentSummary === undefined ? {} : { summary: sentimentSummary })} />}
+          {(sentiment) => <MarketSentimentMeter sentiment={sentiment} {...(sentimentCommentary === undefined ? {} : { commentary: sentimentCommentary })} />}
         </AsyncState>
       </PageSection>
       <AsyncState remote={assets} sample={sampleAssets} onRetry={onRetryAssets} emptyTitle="No movers">

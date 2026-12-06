@@ -974,3 +974,13 @@ selected-fill tones carry the shimmer (translucent on glass, readable over
 blur): `--skeleton-base: var(--surface-selected)`, `--skeleton-highlight:
 var(--surface-selected-hover)`, `--skeleton-radius: var(--radius-4)`. A theme
 that needs different tones overrides these three lines only.
+
+## Voice face without serif (2026-12-05)
+
+Direct order: "no serif anymore". `--font-voice` (tokens.base.css) now resolves
+to `--font-ui` (Inter), so every `--face-voice` consumer (agent prose:
+TextBlock, Recommendation, SceneSummary, DashboardSummaryHeader, Market Pulse
+sentiment and cards, Home suggestions) reads in the UI face in all five themes.
+The token pair stays as the prose's one hook. Merriweather is no longer
+requested by `app/index.html` or `.storybook/preview-head.html`. Supersedes the
+2026-07-16 Merriweather ruling and the "Merriweather voice face" note above.

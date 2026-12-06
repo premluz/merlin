@@ -2,6 +2,7 @@ import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Text } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
+import styles from './ConnectSourceDialog.module.css';
 
 export interface CatalogEntry {
   id: string;
@@ -28,7 +29,7 @@ export function ConnectSourceDialog({ entry, onOpenChange, onConfirm }: ConnectS
       {entry && (
         <>
           <DialogHeader title={`Connect ${entry.name}`} subtitle="Permissions summary" onOpenChange={onOpenChange} />
-          <div style={{ padding: 'var(--space-16)', display: 'grid', gap: 'var(--space-12)' }}>
+          <div className={styles.body}>
             <Text type="supporting">{entry.description}</Text>
             <List hasDividers density="compact">
               {entry.permissions.map((permission) => (
@@ -39,7 +40,7 @@ export function ConnectSourceDialog({ entry, onOpenChange, onConfirm }: ConnectS
               Preview only — this demo doesn't reach a real integration; confirming previews what the
               connect flow would feel like, session-scoped, nothing persists after a reset.
             </Text>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-8)' }}>
+            <div className={styles.actions}>
               <Button label="Cancel" variant="ghost" onClick={() => onOpenChange(false)} />
               <Button
                 label="Confirm connection"

@@ -10,6 +10,7 @@ import { CappedBar } from './barShape';
 import revealStyles from './chartReveal.module.css';
 import { Metric } from './Metric';
 import glowStyles from '../../theme/glow.module.css';
+import styles from './TimeSeries.module.css';
 
 // Signal hue for the primary series only (node-vocabulary.md) — additional
 // lines fall back to the viz palette, never a second accent.
@@ -87,7 +88,7 @@ export function TimeSeries({
     <>
       {title && <Text type="label">{title}</Text>}
       {statStrip && statStrip.length > 0 && (
-        <div style={{ display: 'flex', gap: 'var(--space-16)', flexWrap: 'wrap' }}>
+        <div className={styles.statStrip}>
           {statStrip.map((entry) => (
             <Metric key={entry.label} label={entry.label} value={entry.value} detail={entry.detail} />
           ))}
@@ -183,15 +184,14 @@ export function TimeSeries({
   );
 
   if (!glow) {
-    return <div style={{ display: 'grid', gap: 'var(--space-8)' }}>{chart}</div>;
+    return <div className={styles.root}>{chart}</div>;
   }
 
   return (
     <div
-      className={`${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}`}
-      style={{ '--glow-strength': 'var(--tint-subtle)' } as React.CSSProperties}
+      className={`${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped} ${styles.glow}`}
     >
-      <div className={glowStyles.content} style={{ display: 'grid', gap: 'var(--space-8)' }}>
+      <div className={`${glowStyles.content} ${styles.root}`}>
         {chart}
       </div>
     </div>

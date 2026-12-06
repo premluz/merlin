@@ -140,14 +140,14 @@ export function AssetOverviewTab({ asset, onOpenTab, onOpenRelated, isLive }: As
 
           {asset.keyIssues && asset.keyIssues.length > 0 ? (
             <AnimatedListItem index={3} pageEnterOffset="mid">
-              <Panel title="Key issues">
+              <Panel title="Key issues" isAiWritten>
                 <KeyIssuesCard issues={asset.keyIssues} />
               </Panel>
             </AnimatedListItem>
           ) : (
             isLive && (
               <AnimatedListItem index={3} pageEnterOffset="mid">
-                <Panel title="Key issues">
+                <Panel title="Key issues" isAiWritten>
                   <LiveKeyIssues assetId={asset.id} />
                 </Panel>
               </AnimatedListItem>

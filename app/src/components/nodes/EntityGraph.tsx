@@ -3,6 +3,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { EntityGraphProps } from '../../contracts/props/entity-graph';
 import { vizToken } from './vizPalette';
+import styles from './EntityGraph.module.css';
 
 const PADDING = 40;
 const NODE_RADIUS = 7;
@@ -33,12 +34,13 @@ export function EntityGraph({ title, data }: EntityGraphProps) {
     : null;
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+    <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
       <svg
         viewBox={`${minX} ${minY} ${width} ${height}`}
         width="100%"
-        style={{ aspectRatio: `${width} / ${height}`, display: 'block' }}
+        className={styles.canvas}
+        style={{ aspectRatio: `${width} / ${height}` }}
         role="img"
         aria-label={title ?? 'Entity relationship graph'}
       >

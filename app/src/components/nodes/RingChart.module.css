@@ -1,0 +1,32 @@
+.root {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.canvas {
+  max-width: 120px;
+  aspect-ratio: 1 / 1;
+  display: block;
+  flex-shrink: 0;
+}
+
+.legend {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.swatch {
+  flex-shrink: 0;
+}

@@ -1,5 +1,6 @@
 import { Text } from '@astryxdesign/core/Text';
 import { AssetLogo } from './AssetLogo';
+import styles from './AssetIdentity.module.css';
 
 interface AssetIdentityProps {
   id: string;
@@ -16,13 +17,13 @@ interface AssetIdentityProps {
 // truncates rather than needing a variant prop for it.
 export function AssetIdentity({ id, name, type, logoUrl }: AssetIdentityProps) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
+    <div className={styles.root}>
       {logoUrl !== undefined ? <AssetLogo id={id} src={logoUrl} /> : <AssetLogo id={id} />}
-      <div style={{ minWidth: 0, flex: 1, display: 'grid', gap: 'var(--identity-gap)' }}>
-        <Text type="body" weight="semibold" display="block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      <div className={styles.text}>
+        <Text type="body" weight="semibold" display="block" className={styles.truncate}>
           {name}
         </Text>
-        <Text type="supporting" color="secondary" display="block" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <Text type="supporting" color="secondary" display="block" className={styles.truncate}>
           {type}
         </Text>
       </div>

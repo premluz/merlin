@@ -1,0 +1,24 @@
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--card-title-gap);
+}
+
+.content {
+  display: grid;
+  gap: var(--section-gap);
+  min-width: 0;
+  --container-padding-block-start: 0px;
+  --container-padding-block-end: 0px;
+  /* Publishes this pane's own inset for bleed.module.css's sake; kept identical
+     to Panel.tsx's own line so a bleeding child behaves the same inside either. */
+  --pane-inset: var(--card-padding);
+}
+
+/* A borderless section draws no box, so it takes no padding either (2026-10-26,
+   direct feedback: Discover Assets sat 16px further in than the page header).
+   The inset it publishes follows, so bleeding children still cancel exactly it. */
+.contentBorderless {
+  --pane-inset: 0px;
+}

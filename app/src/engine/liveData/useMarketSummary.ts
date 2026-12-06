@@ -3,6 +3,7 @@ import { useSynthesisSettingsStore, validModel } from "../stores/synthesisSettin
 import { fetchMarketSummary, marketSummaryPath } from "./liveDataClient";
 import { createRemoteCache } from "./remoteCache";
 import { useRemoteData } from "./useRemoteData";
+import { withRemoteSummaryIcons } from "./sourceIcons";
 
 // Module-level: the summary pane and the sentiment card share one entry per
 // provider+model, so a model run is paid for once per gateway TTL.
@@ -15,7 +16,7 @@ export function useMarketSummary() {
   const key = model === null ? null : marketSummaryPath(provider, model);
   const { remote, retry } = useRemoteData(
     key,
-    (signal) => (key === null ? Promise.resolve(null) : fetchMarketSummary(key, signal)),
+    (signal) => (key === null ? Promise.resolve(null) : fetchMarketSummary(key, signal).then(withRemoteSummaryIcons)),
     summaryCache,
   );
   return { remote, retry, model };

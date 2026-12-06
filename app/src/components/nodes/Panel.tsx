@@ -3,6 +3,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { Text } from '@astryxdesign/core/Text';
 import type { PanelProps } from '../../contracts/props/panel';
 import glowStyles from '../../theme/glow.module.css';
+import { AiMark } from './AiMark';
 import styles from './Panel.module.css';
 
 // Astryx's Table bleeds edge-to-edge when it's the first/last child of a
@@ -47,7 +48,9 @@ const contentStyle: CSSProperties = {
 // for every existing caller. `bordered={false}` switches to
 // panelFlatNoBorder (new sibling class, all 5 theme files) — same
 // background, border removed. Kept outside PanelPropsSchema too, same
-// non-serializable posture as glow/children.
+// non-serializable posture as glow/children. `isAiWritten` puts the AI
+// mark beside the title when the whole panel is AI-written (2026-12-05);
+// shell-only like `bordered`, not part of the scene contract.
 export function Panel({
   title,
   source,
@@ -55,7 +58,8 @@ export function Panel({
   glow,
   glowColor,
   bordered = true,
-}: PanelProps & { children?: ReactNode; glow?: boolean; glowColor?: string; bordered?: boolean }) {
+  isAiWritten = false,
+}: PanelProps & { children?: ReactNode; glow?: boolean; glowColor?: string; bordered?: boolean; isAiWritten?: boolean }) {
   const baseClass = bordered ? 'panelFlat' : 'panelFlatNoBorder';
   return (
     <Card
@@ -67,7 +71,12 @@ export function Panel({
       <div className={glow ? glowStyles.content : undefined}>
         {(title ?? source) && (
           <div className={styles.headerRow}>
-            {title && <Text type="label">{title}</Text>}
+            {title && (
+              <Text type="label">
+                {isAiWritten && <AiMark />}
+                {title}
+              </Text>
+            )}
             {source && (
               <Text type="supporting" maxLines={1} className={styles.source}>
                 {source}

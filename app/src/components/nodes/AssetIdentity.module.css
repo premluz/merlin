@@ -1,0 +1,18 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.text {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: var(--identity-gap);
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

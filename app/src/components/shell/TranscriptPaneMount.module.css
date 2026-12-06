@@ -1,0 +1,10 @@
+/* --merlin-pane-basis/--merlin-pane-min-width match .transcriptPane's own
+   resting flex-basis/min-width (Frame.module.css) — the reflow keyframes (see
+   ArtifactStackMount.css's own comment) animate both down to 0 on exit / up to
+   these values on enter, since the class's own values would otherwise clamp
+   the shrink before it completes. 480px mirrors paneFloors.ts's CHAT_PANE_MAX. */
+.pane {
+  --merlin-pane-basis: 480px;
+  --merlin-pane-min-width: 320px;
+  animation-fill-mode: forwards;
+}
