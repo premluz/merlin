@@ -4,8 +4,12 @@
    320px is the bleed chart's long-standing default height (see
    time-series's bleedHeight); a caller overrides it per instance through
    --price-chart-height. */
-.host {
-  height: var(--price-chart-height, 320px);
+.frame {
+  position: relative;
   font-size: var(--text-11);
   font-variant-numeric: tabular-nums;
+}
+
+.host {
+  height: var(--price-chart-height, 320px);
 }

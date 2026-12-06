@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { reloadIfStaleChunk } from '../../engine/reloadOnStaleChunk';
 
 interface ErrorBoundaryProps {
   /** Names the mount point in the console log, e.g. "page:portfolio". */
@@ -33,6 +34,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   override componentDidCatch(error: unknown, info: ErrorInfo): void {
     console.error(`ErrorBoundary(${this.props.label}): render failed`, error, info.componentStack);
+    // A chunk from a build replaced by a newer deploy: reloading picks up the
+    // new build, and the card only stays if the reload already happened.
+    if (error instanceof Error) reloadIfStaleChunk(error);
   }
 
   reset = (): void => {

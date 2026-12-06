@@ -106,7 +106,10 @@ export function chartOptions(theme: PriceChartTheme, isIntraday: boolean, intera
       attributionLogo: interactive,
     },
     grid: { vertLines: { visible: false }, horzLines: { color: theme.grid } },
-    rightPriceScale: { borderVisible: false },
+    // PriceAxisOverlay draws the axis inside the pane instead: the library's
+    // scale column would clip the area glow short of the right edge. The
+    // scale still drives autoscale while hidden.
+    rightPriceScale: { visible: false },
     timeScale: { borderVisible: false, timeVisible: isIntraday, secondsVisible: false },
     crosshair: { mode: CrosshairMode.Magnet, vertLine: crosshairLine, horzLine: crosshairLine },
     handleScroll: interactive,

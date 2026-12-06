@@ -17,6 +17,10 @@
   gap: var(--space-16);
   border-right: 1px solid var(--edge);
   padding-right: var(--space-16);
+  /* The divider runs the card's full height: the rail reaches through the
+     card's padding and pads itself back by the same amount. */
+  margin-block: calc(-1 * var(--card-padding));
+  padding-block: var(--card-padding);
 }
 
 @container (max-width: 820px) {
@@ -27,7 +31,8 @@
     border-right: none;
     border-bottom: 1px solid var(--edge);
     padding-right: 0;
-    padding-bottom: var(--space-16);
+    margin-block: 0;
+    padding-block: 0 var(--space-16);
   }
 }
 
@@ -37,60 +42,10 @@
   justify-content: space-between;
 }
 
-.pickerTrigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-8);
-  border: 1px solid var(--edge);
-  background: var(--surface-2);
-  color: var(--ink-secondary);
-  font-family: var(--font-ui);
-  font-size: var(--text-12);
-  cursor: pointer;
-}
-
-.pickerTrigger:hover {
-  background: var(--surface-hover);
-  color: var(--ink-primary);
-}
-
-.pickerDropdown {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-8);
-  border-radius: var(--radius-8);
-  border: 1px solid var(--edge);
-  background: var(--surface-2);
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-.pickerOption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: var(--space-4) var(--space-8);
-  border: none;
-  border-radius: var(--radius-4);
-  background: transparent;
-  color: var(--ink-primary);
-  font-family: var(--font-ui);
-  font-size: var(--text-12);
-  text-align: left;
-  cursor: pointer;
-}
-
-.pickerOption:hover:not(:disabled),
 .suggestionPill:hover:not(:disabled) {
   background: var(--surface-hover);
 }
 
-.pickerOption:disabled,
 .suggestionPill:disabled {
   opacity: var(--opacity-40);
   cursor: not-allowed;
@@ -111,12 +66,15 @@
   padding: var(--space-8) var(--space-12);
   border-radius: var(--radius-8);
   border: 1px solid var(--edge);
-  border-left-width: var(--space-4);
   background: var(--surface-2);
 }
 
+/* Ghost: no fill or border until hovered, so suggestions read as lighter
+   than the graphs already on the chart. */
 .suggestionPill {
-  border-left-color: var(--edge);
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-primary);
   cursor: pointer;
   width: 100%;
   text-align: left;
@@ -137,12 +95,44 @@
   text-align: left;
 }
 
-.slot0 { border-left-color: var(--viz-1); background: color-mix(in srgb, var(--viz-1) 12%, var(--surface-2)); }
-.slot1 { border-left-color: var(--viz-2); background: color-mix(in srgb, var(--viz-2) 12%, var(--surface-2)); }
-.slot2 { border-left-color: var(--viz-3); background: color-mix(in srgb, var(--viz-3) 12%, var(--surface-2)); }
-.slot3 { border-left-color: var(--viz-4); background: color-mix(in srgb, var(--viz-4) 12%, var(--surface-2)); }
-.slot4 { border-left-color: var(--viz-5); background: color-mix(in srgb, var(--viz-5) 12%, var(--surface-2)); }
-.slot5 { border-left-color: var(--viz-6); background: color-mix(in srgb, var(--viz-6) 12%, var(--surface-2)); }
+.pillIdentity {
+  align-items: center;
+}
+
+.seriesDot {
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--series-color);
+}
+
+/* Remove (series) and add (suggestion) appear on hover or keyboard focus;
+   touch screens have no hover, so they stay visible there. */
+.revealOnHover {
+  opacity: 0;
+  transition: opacity var(--duration-120) var(--ease-standard);
+}
+
+.seriesPill:hover .revealOnHover,
+.seriesPill:focus-within .revealOnHover,
+.suggestionPill:hover:not(:disabled) .revealOnHover,
+.suggestionPill:focus-visible .revealOnHover {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .revealOnHover {
+    opacity: 1;
+  }
+}
+
+.slot0 { --series-color: var(--viz-1); }
+.slot1 { --series-color: var(--viz-2); }
+.slot2 { --series-color: var(--viz-3); }
+.slot3 { --series-color: var(--viz-4); }
+.slot4 { --series-color: var(--viz-5); }
+.slot5 { --series-color: var(--viz-6); }
 
 .chartColumn {
   display: flex;

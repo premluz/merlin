@@ -27,7 +27,7 @@
   min-height: 0;
   display: grid;
   grid-template-rows: 1fr auto 1fr;
-  transition: grid-template-rows var(--collapse-duration, var(--motion-enter-duration)) var(--motion-enter-ease);
+  transition: grid-template-rows var(--collapse-duration, var(--motion-reflow-duration)) var(--motion-reflow-ease);
 }
 
 .collapsing {
@@ -75,7 +75,7 @@
   display: grid;
   grid-template-rows: 1fr;
   overflow: hidden;
-  transition: grid-template-rows var(--collapse-duration, var(--motion-exit-duration)) var(--motion-exit-ease);
+  transition: grid-template-rows var(--collapse-duration, var(--motion-reflow-duration)) var(--motion-reflow-ease);
 }
 
 /* A grid item's default min-height is `auto` (its own content's
@@ -147,8 +147,4 @@
   .suggestions:not(#\#):not(#\#):not(#\#) {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.voice {
-  font-family: var(--face-voice);
 }

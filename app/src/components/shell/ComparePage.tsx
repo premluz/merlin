@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import type { TradableAsset } from '../../contracts/tradableAsset';
@@ -69,13 +69,13 @@ function useLiveCompareAssets(refs: readonly CompareSeriesRef[], isLive: boolean
   return assetsById;
 }
 
-function useCompareKeyboard(onTogglePicker: () => void, onCyclePeriod: (dir: -1 | 1) => void) {
+function useCompareKeyboard(onFocusPicker: () => void, onCyclePeriod: (dir: -1 | 1) => void) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(event.target)) return;
       if (event.key === 'c' || event.key === 'C') {
         event.preventDefault();
-        onTogglePicker();
+        onFocusPicker();
       } else if (event.key === '[') {
         event.preventDefault();
         onCyclePeriod(-1);
@@ -86,7 +86,7 @@ function useCompareKeyboard(onTogglePicker: () => void, onCyclePeriod: (dir: -1 
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onCyclePeriod, onTogglePicker]);
+  }, [onCyclePeriod, onFocusPicker]);
 }
 
 function CompareToolbar({ scaleMode, period, onScaleChange, onPeriodChange }: { scaleMode: CompareScaleMode; period: TrendPeriod; onScaleChange: (mode: CompareScaleMode) => void; onPeriodChange: (period: TrendPeriod) => void }) {
@@ -120,7 +120,7 @@ export function ComparePage() {
   const cyclePeriod = useCompareStore((state) => state.cyclePeriod);
   const setScaleMode = useCompareStore((state) => state.setScaleMode);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
 
   const activeRefs = isLive ? liveItems : demoItems;
   const liveAssetsById = useLiveCompareAssets(activeRefs, isLive);
@@ -144,7 +144,7 @@ export function ComparePage() {
     [activeRefs, isLive, liveAssetsById, period],
   );
   const suggestions = useMemo(() => getCompareSuggestions(candidates, activeRefs, 6), [activeRefs, candidates]);
-  useCompareKeyboard(() => setIsPickerOpen((prev) => !prev), cyclePeriod);
+  useCompareKeyboard(() => pickerRef.current?.querySelector('input')?.focus(), cyclePeriod);
 
   return (
     <PageShell title="Compare" scrollRestoreKey={COMPARE_UI_KEY}>
@@ -152,7 +152,7 @@ export function ComparePage() {
         <AnimatedListItem index={0}>
           <Panel>
             <div className={styles.heroGrid}>
-              <CompareSelectionRail seriesList={seriesList} candidates={candidates} suggestions={suggestions} isPickerOpen={isPickerOpen} onTogglePicker={() => setIsPickerOpen((prev) => !prev)} onAddSeries={(input) => addSeries(input, dataMode)} onRemoveSeries={(key) => removeSeries(key, dataMode)} onOpenEntity={openEntityDetail} />
+              <CompareSelectionRail seriesList={seriesList} candidates={candidates} suggestions={suggestions} pickerRef={pickerRef} onAddSeries={(input) => addSeries(input, dataMode)} onRemoveSeries={(key) => removeSeries(key, dataMode)} onOpenEntity={openEntityDetail} />
               <div className={styles.chartColumn}>
                 <CompareToolbar scaleMode={scaleMode} period={period} onScaleChange={setScaleMode} onPeriodChange={setPeriod} />
                 {seriesList.length === 0 ? (

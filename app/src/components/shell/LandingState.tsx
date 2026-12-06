@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { VStack } from '@astryxdesign/core/Layout';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { ChatComposer, ChatComposerInput } from '@astryxdesign/core/Chat';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
@@ -77,7 +76,11 @@ export function LandingState({ onSubmittingChange }: LandingStateProps) {
     const exitMs = readMs('--motion-exit-duration');
     const staggerMs = readMs('--motion-assembly-stagger');
     const cardsTailMs = exitMs + staggerMs * Math.max(0, suggestions.length - 1);
-    const totalMs = Math.max(cardsTailMs, exitMs);
+    // The composer travels most of the viewport height: it moves at the
+    // calmer layout-reflow pace, not the content-exit pace (2026-12-06,
+    // direct feedback: the slide down read as too aggressive).
+    const reflowMs = readMs('--motion-reflow-duration');
+    const totalMs = Math.max(cardsTailMs, reflowMs);
 
     // Imperative custom-property priming, not a JSX style object — the
     // value must land on the DOM node before the .collapsing class is
@@ -164,22 +167,9 @@ export function LandingState({ onSubmittingChange }: LandingStateProps) {
                     isDisabled={isSubmitting}
                     onClick={() => beginTransition(suggestion.intent)}
                   >
-                    <VStack gap={0.5}>
-                      <Text type="label" weight="semibold">
-                        {suggestion.headline}
-                      </Text>
-                      {/* Surfaced register (node-vocabulary.md Shell section,
-                          Phase 8I): agent-authored, no evidence yet — the voice
-                          face, same as Market Pulse's own un-investigated cards.
-                          A card is a signal (headline + stake), never an action
-                          description — the correction that renamed heading/body
-                          to headline/stake. Body size, not supporting: the
-                          serif voice face doesn't hold up below 14px
-                          (2026-11-07 typography review). */}
-                      <Text type="body" color="secondary" className={styles.voice}>
-                        {suggestion.stake}
-                      </Text>
-                    </VStack>
+                    <Text type="label" weight="semibold">
+                      {suggestion.headline}
+                    </Text>
                   </ClickableCard>
                 </div>
               ))}

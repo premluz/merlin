@@ -5,6 +5,9 @@ import type { ChartPoint } from './priceChartData';
 import { chartOptions, readPriceChartTheme, withAlpha } from './priceChartTheme';
 import type { PriceChartTheme } from './priceChartTheme';
 import styles from './PriceChartCanvas.module.css';
+import { disposedCharts } from './chartDisposal';
+import { PriceAxisOverlay } from './PriceAxisOverlay';
+import { usePriceAxis } from './usePriceAxis';
 
 // Interactive price chart on TradingView's open-source Lightweight Charts
 // (approved 2026-11-18): drag to pan through history, wheel/pinch to zoom,
@@ -26,7 +29,6 @@ interface SeriesSet {
   compare: ISeriesApi<'Line'>[];
 }
 
-const disposedCharts = new WeakSet<IChartApi>();
 const COMPARE_SCALE_ID = 'compare';
 const SMALL_PRICE_PRECISION = [
   { below: 0.01, precision: 8 },
@@ -145,6 +147,13 @@ export function PriceChartCanvas({ points, compare, visibleFrom, isIntraday, cha
     else chart.timeScale().setVisibleRange({ from: toTime(visibleFrom), to: toTime(last.time) });
   }, [chart, seriesSet, points, visibleFrom]);
 
-  // skullet-block: the loading skeleton draws the chart as one block, not its canvas layers.
-  return <div ref={hostRef} className={styles.host} skullet-block="" />;
+  const axis = usePriceAxis(chart, seriesSet?.primary ?? null);
+
+  // skullet-block: the loading skeleton draws the chart as one block, not its canvas layers or axis labels.
+  return (
+    <div className={styles.frame} skullet-block="">
+      <div ref={hostRef} className={styles.host} />
+      <PriceAxisOverlay axis={axis} trend={trend} />
+    </div>
+  );
 }

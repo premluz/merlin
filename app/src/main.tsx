@@ -18,12 +18,14 @@ import { RenderErrorState } from './components/shell/RenderErrorState';
 import { isTheme, type Theme } from './components/ThemeSwitch/ThemeSwitch';
 import { loadSamplePortfolioOnFirstVisit } from './engine/portfolio/samplePortfolio';
 import { useUserThemeStore } from './engine/stores/userThemeStore';
+import { installStaleChunkReload } from './engine/reloadOnStaleChunk';
 
 // Live Portfolio opens on the sample accounts instead of an empty page, so a
 // visitor clicking around sees the product filled in. They are marked as the
 // sample, can be removed on the page or in Settings, and a removal sticks:
 // only a first visit (nothing stored) loads them.
 loadSamplePortfolioOnFirstVisit();
+installStaleChunkReload();
 
 // App entry (Phase 10): the same CSS stack as .storybook/preview.ts, then
 // the shell. `?theme=<name>` picks the starting theme so one deployed URL

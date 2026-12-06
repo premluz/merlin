@@ -1,0 +1,35 @@
+/* Sits over the chart pane, so the area fill runs under the labels to the
+   chart's right edge. Never takes the pointer: pan, zoom and the crosshair
+   belong to the canvas beneath. */
+.axis {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tick,
+.last {
+  position: absolute;
+  top: var(--axis-y);
+  right: var(--space-8);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.tick {
+  color: var(--ink-secondary);
+}
+
+.last {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-2);
+  color: var(--surface-0);
+}
+
+.up {
+  background: var(--delta-up);
+}
+
+.down {
+  background: var(--delta-down);
+}
