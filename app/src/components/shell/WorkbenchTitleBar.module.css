@@ -5,3 +5,14 @@
 .root {
   border-block-end: 1px solid var(--shell-divider);
 }
+
+/* Transparent, with the search truly centred (2026-12-08, direct order,
+   reference: ElevenLabs): equal outer columns, unlike the pane titles'
+   start-heavy grid, which only needs the centre to stay visible. */
+.root {
+  --pane-title-bg: transparent;
+}
+
+.root > :first-child {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}

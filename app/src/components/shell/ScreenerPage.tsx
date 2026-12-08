@@ -65,11 +65,11 @@ export function ScreenerPage() {
 
   return (
     <PageShell title="Screener" scrollRestoreKey={SCREENER_UI_KEY}>
-      {isUnfiltered && <ScreenerPresets presets={DEMO_PRESETS} rows={allAssets} onApply={(preset) => setPageUiState(SCREENER_UI_KEY, { criteria: presetCriteria(preset) })} />}
       {/* Category tabs above one card that holds the filter pills and the
           results: the active tab's count is the result count, so the old
           "Results · N of M" header said nothing new. */}
       <ScreenerCriteriaPanel
+        presets={isUnfiltered && <ScreenerPresets presets={DEMO_PRESETS} rows={allAssets} onApply={(preset) => setPageUiState(SCREENER_UI_KEY, { criteria: presetCriteria(preset) })} />}
         criteria={criteria}
         onChange={update}
         categories={categories}

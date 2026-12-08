@@ -9,12 +9,11 @@ import { NotificationBell } from './NotificationBell';
 import { ProfileMenu } from './ProfileMenu';
 import { RecentSection } from './RecentSection';
 import { BrandMark } from './BrandMark';
+import { BrandHomeLink } from './BrandHomeLink';
 import { useNotAvailable } from './useNotAvailable';
 import { config } from '../../config';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { Kbd } from '@astryxdesign/core/Kbd';
-import { NAV_ITEMS, PlusIcon, SETTINGS_ITEM } from './sidebarNavItems';
-import { useCommandMenuStore } from '../../engine/stores/commandMenuStore';
+import { HomeIcon } from '@heroicons/react/24/outline';
+import { NAV_ITEMS, SETTINGS_ITEM } from './sidebarNavItems';
 import { startNewInvestigation } from '../../engine/newInvestigation';
 import styles from './Sidebar.module.css';
 
@@ -50,7 +49,6 @@ export function Sidebar({ displayedPage }: { displayedPage: Page }) {
   const hasArtifacts = useArtifactStore((state) => Object.keys(state.artifacts).length > 0);
   const page = usePageStore((state) => state.page);
   const setPage = usePageStore((state) => state.setPage);
-  const setCommandMenuOpen = useCommandMenuStore((state) => state.setOpen);
   const notAvailable = useNotAvailable();
   const livePages: readonly Page[] = config.prototype.livePages;
 
@@ -113,7 +111,7 @@ export function Sidebar({ displayedPage }: { displayedPage: Page }) {
       // handleRef needed since it's still inside this SideNav.
       collapsible={{ isCollapsed, onCollapsedChange: setIsCollapsed, hasButton: false }}
       className={isCollapsed ? `${styles.nav ?? ''} ${styles.collapsed ?? ''}` : (styles.nav ?? '')}
-      header={<SideNavHeading icon={<BrandMark isCollapsed={isCollapsed} />} heading="Merlin" />}
+      header={<SideNavHeading icon={<BrandMark isCollapsed={isCollapsed} />} heading="Merlin" headingHref="#home" as={BrandHomeLink} />}
       footer={
         <div className={styles.footerStack}>
           <div className={styles.collapseSection}>
@@ -134,16 +132,8 @@ export function Sidebar({ displayedPage }: { displayedPage: Page }) {
     >
       <SideNavSection title="Places" isHeaderHidden>
         <SideNavItem
-          label="Search"
-          icon={<MagnifyingGlassIcon width={16} height={16} />}
-          endContent={<Kbd keys="mod+k" className={`${styles.searchShortcut} ${styles.searchShortcutGhost}`} />}
-          data-testid="sidebar-search-item"
-          onClick={() => setCommandMenuOpen(true)}
-          isSelected={false}
-        />
-        <SideNavItem
-          label="New investigation"
-          icon={<PlusIcon width={16} height={16} />}
+          label="Home"
+          icon={<HomeIcon width={16} height={16} />}
           onClick={newInvestigation}
           isSelected={page === 'home' && activeThreadId === null}
         />

@@ -1,3 +1,4 @@
+import { Button } from '@astryxdesign/core/Button';
 import { Text } from '@astryxdesign/core/Text';
 import type { LimitSummaryItem, LimitSummaryProps } from '../../contracts/props/limit-summary';
 import { TickArc } from './TickArc';
@@ -88,9 +89,7 @@ export function LimitSummary({ headline, tone, items, link }: LimitSummaryProps)
         </div>
       </div>
       {link && (
-        <button type="button" className={styles.link} data-view-target={link.target}>
-          {link.label}
-        </button>
+        <Button label={link.label} variant="ghost" size="sm" className={styles.link} data-view-target={link.target} />
       )}
     </div>
   );

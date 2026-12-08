@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Icon } from '@astryxdesign/core/Icon';
-import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
 import entitiesJson from '../../../universe/entities.json';
 import { useWatchlistStore } from '../../engine/stores/watchlistStore';
 import { usePageStore } from '../../engine/stores/pageStore';
@@ -11,10 +10,7 @@ import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { findMarketAsset } from '../../engine/assetDiscovery';
 import { PageShell } from './PageShell';
 import { PageSection } from './PageSection';
-import { EntityAssetGrid } from './EntityAssetGrid';
-import { EntityAssetTable } from './EntityAssetTable';
-import { GridViewIcon } from './GridViewIcon';
-import { AssetListControls, useAssetRange } from './AssetRangeToggle';
+import { DiscoverAssetsSection } from './DiscoverAssetsSection';
 import animatedItemStyles from './AnimatedListItem.module.css';
 
 interface UniverseEntityRecord {
@@ -28,12 +24,8 @@ const intentById = new Map(
 // Seeded rows carry no provenance label: "seeded" is how the list was built, not something a reader acts on.
 const SOURCE_LABEL = { seeded: null, manual: 'Added', alert: 'From alert' } as const;
 
-type View = 'table' | 'grid';
 const PAGE_UI_KEY = 'watchlist';
-
-function isView(value: unknown): value is View {
-  return value === 'table' || value === 'grid';
-}
+const EMPTY_CATEGORY_TITLE = 'Nothing watched in this category';
 
 // Page (Phase 8H, rehomed verbatim from Phase 8G's WatchlistPane; grid/
 // table follow-up 2026-09-02, direct feedback: "watchlist page itself
@@ -58,10 +50,6 @@ export function WatchlistPage() {
   const items = useWatchlistStore((state) => state.items);
   const resolver = useMemo(() => createActiveResolver(), []);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
-  const storedView = usePageStore((state) => state.pageUiState[PAGE_UI_KEY]?.view);
-  const view = isView(storedView) ? storedView : 'grid';
-  const setPageUiState = usePageStore((state) => state.setPageUiState);
-  const setView = (value: View) => setPageUiState(PAGE_UI_KEY, { view: value });
 
   const rows = useMemo(() => Object.values(items).sort((a, b) => b.watchedAt.localeCompare(a.watchedAt)), [items]);
 
@@ -76,8 +64,6 @@ export function WatchlistPage() {
     return { marketAssets: resolved, plainRows: plain };
   }, [rows]);
 
-  const rangeState = useAssetRange(marketAssets);
-
   if (rows.length === 0) {
     return (
       <PageShell title="Watchlist">
@@ -89,25 +75,11 @@ export function WatchlistPage() {
     );
   }
 
-  const viewToggle = (
-    <AssetListControls rangeState={rangeState}>
-      <ToggleButtonGroup label="Switch view" type="single" value={view} onChange={(value) => setView(value === 'table' ? 'table' : 'grid')}>
-        <ToggleButton value="table" label="Table view" isIconOnly icon={<Icon icon="viewColumns" size="sm" />} />
-        <ToggleButton value="grid" label="Grid view" isIconOnly icon={<Icon icon={GridViewIcon} size="sm" />} />
-      </ToggleButtonGroup>
-    </AssetListControls>
-  );
-
   return (
     <PageShell title="Watchlist">
+      {/* Discover's own category row and borderless section (2026-12-07, direct order). */}
       {marketAssets.length > 0 && (
-        <PageSection title="Watched assets" actions={viewToggle}>
-          {view === 'table' ? (
-            <EntityAssetTable assets={marketAssets} onOpenDetail={openEntityDetail} range={rangeState.range} />
-          ) : (
-            <EntityAssetGrid assets={marketAssets} onOpenDetail={openEntityDetail} range={rangeState.range} />
-          )}
-        </PageSection>
+        <DiscoverAssetsSection assets={marketAssets} onOpenDetail={openEntityDetail} pageUiKey={PAGE_UI_KEY} emptyCategoryTitle={EMPTY_CATEGORY_TITLE} />
       )}
 
       {plainRows.length > 0 && (

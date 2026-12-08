@@ -10,12 +10,16 @@
   --space-48: 48px;
   --space-64: 64px;
 
-  /* Content max width (2026-11-07, direct order): how wide a page's reading
-     column may grow before it stops following the pane. Opt-in per page via
-     PageShell's `isContained` — dashboards, tables and grids that want the full
-     pane simply don't ask. 960px keeps a feed row's headline under ~100
-     characters at the 14px body size. */
+  /* Reading width (2026-11-07, direct order): 960px keeps a feed row's
+     headline under ~100 characters at the 14px body size. Market Pulse sizes
+     its side column from it; the page cap itself is --page-max-width. */
   --content-max-width: 960px;
+
+  /* Page max width (2026-12-07, direct order), chosen in Settings → Appearance:
+     Wide (default) or Reading, Market Pulse's earlier cap (reading width +
+     a third of it + the gap). */
+  --page-max-width: 1600px;
+  --page-max-width-reading: calc(var(--content-max-width) * 4 / 3 + var(--section-gap));
 
   /* User-adjustable spacing (2026-11-07, direct order: two sliders under
      Settings → Appearance). --card-padding is every card's inner padding,

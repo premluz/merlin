@@ -7,6 +7,7 @@ import { ArtifactStackControl } from './ArtifactStackControl';
 import { ChatPaneControl } from './ChatPaneControl';
 import { TopBarBreadcrumb } from './TopBarBreadcrumb';
 import { DataModeSwitch } from './DataModeSwitch';
+import { TopBarSearch } from './TopBarSearch';
 import styles from './WorkbenchTitleBar.module.css';
 
 // Rendered once in Frame.tsx as the full-row-width sibling above the pane
@@ -37,6 +38,7 @@ export function WorkbenchTitleBar({ page }: { page: Page }) {
       <div className={styles.root}>
         <PaneTitleBar
           titleContent={<TopBarBreadcrumb page={page} homeTitle={activeTitle} />}
+          centerContent={<TopBarSearch />}
           endContent={
             <>
               <DataModeSwitch />
@@ -54,6 +56,7 @@ export function WorkbenchTitleBar({ page }: { page: Page }) {
     <div className={styles.root}>
       <PaneTitleBar
         titleContent={<TopBarBreadcrumb page={page} homeTitle="" />}
+        centerContent={<TopBarSearch />}
         endContent={
           <>
             <DataModeSwitch />

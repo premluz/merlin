@@ -186,8 +186,12 @@
      the column once the pane is wider than the cap. */
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--content-max-width);
+  max-width: var(--page-max-width);
   margin-inline: auto;
+}
+
+.paneBody.paneBodyContained.paneBodyReading {
+  max-width: var(--page-max-width-reading);
 }
 
 .paneBody {

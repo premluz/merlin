@@ -125,21 +125,4 @@
 
 .link {
   justify-self: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--accent-signal);
-  cursor: pointer;
-  text-decoration: none;
-  transition: text-decoration var(--duration-200) var(--ease-standard);
-}
-
-.link:hover {
-  text-decoration: underline;
-}
-
-.link:focus-visible {
-  outline: var(--space-2) solid var(--accent-signal);
-  outline-offset: var(--space-2);
 }

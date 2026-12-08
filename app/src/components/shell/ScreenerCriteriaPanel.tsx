@@ -19,6 +19,8 @@ interface ScreenerCriteriaPanelProps {
   notes: Partial<Record<ScreenerFilterKey, string>>;
   /** Non-null disables the Risk and Jurisdiction pills and shows this as their value. */
   unsourcedNote: string | null;
+  /** Shown between the category tabs and the results card, so the tabs stay the page's first row. */
+  presets?: ReactNode;
   /** The results, rendered in the same card under the filter pills. */
   children?: ReactNode;
 }
@@ -31,7 +33,7 @@ interface ScreenerCriteriaPanelProps {
 // field, rather than disappearing (honest controls). The category tabs sit
 // above the results card, outside it (2026-11-29, direct order); the pills
 // head the card.
-export function ScreenerCriteriaPanel({ criteria, onChange, categories, jurisdictions, counts, notes, unsourcedNote, children }: ScreenerCriteriaPanelProps) {
+export function ScreenerCriteriaPanel({ criteria, onChange, categories, jurisdictions, counts, notes, unsourcedNote, presets, children }: ScreenerCriteriaPanelProps) {
   const isDefault = JSON.stringify(criteria) === JSON.stringify(DEFAULT_CRITERIA);
   const pill = (key: ScreenerFilterKey, label: string, width: ScreenerFilterWidth, isSourced: boolean) => ({
     label,
@@ -44,6 +46,7 @@ export function ScreenerCriteriaPanel({ criteria, onChange, categories, jurisdic
   return (
     <div className={styles.criteria}>
       <CategoryFilterScroller categories={categories} category={activeCategory(criteria)} onChange={(tab) => onChange(categoryPatch(tab))} counts={counts} />
+      {presets}
       <PageSection>
         <div className={styles.filterBar}>
           <div className={styles.pills}>

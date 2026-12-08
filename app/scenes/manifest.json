@@ -159,6 +159,7 @@
       "module": "portfolio",
       "intents": [
         "where did my portfolio value come from",
+        "analyse portfolio performance",
         "portfolio review",
         "review my portfolio",
         "how is my portfolio doing",

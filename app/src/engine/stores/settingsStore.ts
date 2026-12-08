@@ -1,6 +1,11 @@
 import { create } from "zustand";
 
 export type ChartColorMode = "up-down" | "single";
+export type PageWidth = "full" | "wide" | "reading";
+
+export function isPageWidth(value: unknown): value is PageWidth {
+  return value === "full" || value === "wide" || value === "reading";
+}
 
 export function isChartColorMode(value: unknown): value is ChartColorMode {
   return value === "up-down" || value === "single";
@@ -12,9 +17,12 @@ interface SettingsState {
   // everything, so turning notifications off never hides history.
   notificationsEnabled: boolean;
   chartColor: ChartColorMode;
+  // Every page's max width, centred (2026-12-07, direct order).
+  pageWidth: PageWidth;
   setDisplayName: (name: string) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setChartColor: (mode: ChartColorMode) => void;
+  setPageWidth: (width: PageWidth) => void;
 }
 
 export const DEFAULT_DISPLAY_NAME = "Analyst";
@@ -26,7 +34,9 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   displayName: DEFAULT_DISPLAY_NAME,
   notificationsEnabled: true,
   chartColor: "up-down",
+  pageWidth: "wide",
   setDisplayName: (name) => set({ displayName: name.trim() === "" ? DEFAULT_DISPLAY_NAME : name }),
   setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
   setChartColor: (mode) => set({ chartColor: mode }),
+  setPageWidth: (width) => set({ pageWidth: width }),
 }));

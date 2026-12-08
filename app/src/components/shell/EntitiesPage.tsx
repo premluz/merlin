@@ -294,14 +294,14 @@ export function EntitiesPage() {
 
   return (
     <PageShell title="Discover" scrollRestoreKey="entities">
+      <DiscoverAssetsSection assets={gridAssets} onOpenDetail={openEntityDetail} />
+
       <EntityDiscoveryStrips
         movers={movers}
         trending={trending}
         newlyAdded={newlyAdded}
         onOpenDetail={openEntityDetail}
       />
-
-      <DiscoverAssetsSection assets={gridAssets} onOpenDetail={openEntityDetail} />
 
       <PageSection title="Other tracked entities">
         <List hasDividers density="compact">

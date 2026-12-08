@@ -138,10 +138,10 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
                   content column, so it spans over the artifact stack too.
                   Hidden alongside content when maximized: the whole
                   viewport becomes just the stack at that point, no room
-                  or reason for a title bar above it. Home still waits for
-                  hasStarted (LandingState has no title bar, unchanged);
-                  every other page shows its bar unconditionally. */}
-              {!isMaximizedStack && (shownPage !== 'home' || hasStarted) && <WorkbenchTitleBar page={shownPage} />}
+                  or reason for a title bar above it. Home's landing shows
+                  it too, for the search in its centre (2026-12-08, direct
+                  order). */}
+              {!isMaximizedStack && <WorkbenchTitleBar page={shownPage} />}
               <WorkbenchRow
                 rowRef={rowRef}
                 page={shownPage}

@@ -1,0 +1,43 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  /* One and a half asset cards wide (360px): room for the placeholder and
+     ⌘K, and it shrinks with a narrow bar. */
+  width: min(100%, calc(var(--asset-card-min-width) * 3 / 2));
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-full);
+  background: var(--surface-0);
+  color: var(--ink-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-200) var(--ease-standard),
+    background-color var(--duration-200) var(--ease-standard);
+}
+
+/* The outline gives way to a fill on hover (2026-12-08, direct order). */
+.root:hover {
+  border-color: transparent;
+  background: var(--surface-1);
+}
+
+.root:focus-visible {
+  outline: var(--space-2) solid var(--accent-signal);
+  outline-offset: var(--space-2);
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+/* Takes the slack so the shortcut sits at the far end. */
+.placeholder {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

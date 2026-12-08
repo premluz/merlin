@@ -6,6 +6,7 @@ import { DataModeSection } from './DataModeSection';
 import { PageShell } from './PageShell';
 import { PageSection } from './PageSection';
 import { ThemeControls } from './ThemeControls';
+import { PageWidthControl } from './PageWidthControl';
 import { DataSourcesView } from './DataSourcesView';
 import { SynthesisSection } from './SynthesisSection';
 import { StoredDataSection } from './StoredDataSection';
@@ -30,6 +31,7 @@ export function SettingsPage() {
       </PageSection>
       <PageSection title="Appearance" source="Session only">
         <ThemeControls />
+        <PageWidthControl />
       </PageSection>
       <PageSection title="Notifications" source="Session only">
         <Switch

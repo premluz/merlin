@@ -18,6 +18,8 @@ interface DiscoverAssetsSectionProps {
   /** Live mode lists every category and states which ones have no source, instead of deriving them from the rows. */
   categories?: string[];
   emptyCategoryTitle?: string;
+  /** pageUiState record for the category and view; each page keeps its own (the Watchlist reuses this row, 2026-12-07). */
+  pageUiKey?: string;
 }
 
 const ALL_CATEGORY = 'all';
@@ -32,23 +34,23 @@ type View = 'table' | 'grid';
 // store instead. Shares the "entities" key with PageShell's own
 // scrollRestoreKey (EntitiesPage.tsx) — same "this page's remembered UI
 // state" record, not a coincidence.
-const PAGE_UI_KEY = 'entities';
+const DEFAULT_PAGE_UI_KEY = 'entities';
 
 function isView(value: unknown): value is View {
   return value === 'table' || value === 'grid';
 }
 
-export function DiscoverAssetsSection({ assets, onOpenDetail, categories: categoryOverride, emptyCategoryTitle }: DiscoverAssetsSectionProps) {
+export function DiscoverAssetsSection({ assets, onOpenDetail, categories: categoryOverride, emptyCategoryTitle, pageUiKey = DEFAULT_PAGE_UI_KEY }: DiscoverAssetsSectionProps) {
   const derived = useMemo(() => Array.from(new Set(assets.map((asset) => asset.category))), [assets]);
   const categories = categoryOverride ?? derived;
-  const storedCategory = usePageStore((state) => state.pageUiState[PAGE_UI_KEY]?.category);
-  const storedView = usePageStore((state) => state.pageUiState[PAGE_UI_KEY]?.view);
+  const storedCategory = usePageStore((state) => state.pageUiState[pageUiKey]?.category);
+  const storedView = usePageStore((state) => state.pageUiState[pageUiKey]?.view);
   const category = typeof storedCategory === 'string' ? storedCategory : ALL_CATEGORY;
   // Cards first (2026-10-14, direct order); the table stays one toggle away.
   const view = isView(storedView) ? storedView : 'grid';
   const setPageUiState = usePageStore((state) => state.setPageUiState);
-  const setCategory = (value: string) => setPageUiState(PAGE_UI_KEY, { category: value });
-  const setView = (value: View) => setPageUiState(PAGE_UI_KEY, { view: value });
+  const setCategory = (value: string) => setPageUiState(pageUiKey, { category: value });
+  const setView = (value: View) => setPageUiState(pageUiKey, { view: value });
 
   const rangeState = useAssetRange(assets);
 
@@ -78,7 +80,10 @@ export function DiscoverAssetsSection({ assets, onOpenDetail, categories: catego
       {emptyCategoryTitle !== undefined && filtered.length === 0 ? (
         <EmptyState title={emptyCategoryTitle} />
       ) : view === 'table' ? (
-        <EntityAssetTable assets={filtered} onOpenDetail={onOpenDetail} range={rangeState.range} {...(category !== ALL_CATEGORY ? { category } : {})} />
+        // The table keeps an outline the card grid doesn't need: rows on a bare pane read as unbounded (2026-12-08, direct order).
+        <PageSection>
+          <EntityAssetTable assets={filtered} onOpenDetail={onOpenDetail} range={rangeState.range} {...(category !== ALL_CATEGORY ? { category } : {})} />
+        </PageSection>
       ) : (
         <EntityAssetGrid assets={filtered} onOpenDetail={onOpenDetail} range={rangeState.range} />
       )}

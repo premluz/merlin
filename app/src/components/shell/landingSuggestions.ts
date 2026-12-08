@@ -25,7 +25,7 @@ function pulseIntent(id: string): string {
 const DEMO: LandingSuggestion[] = [
   { headline: 'Identify best performing assets this quarter', intent: 'identify best performing assets this quarter' },
   { headline: 'Tokenized assets yielding above 6%', intent: pulseIntent('screen-for-yield') },
-  { headline: 'Full picture on Aldergate Estates', intent: pulseIntent('research-an-issuer') },
+  { headline: 'Analyse portfolio performance', intent: 'analyse portfolio performance' },
 ];
 
 // Live mode can't echo Market Pulse: those cards state facts about the demo

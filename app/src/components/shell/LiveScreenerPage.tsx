@@ -72,9 +72,9 @@ export function LiveScreenerPage() {
         <SectionNoticeBanner key={failure.source} title={FAILURE_TITLES[failure.source]} message={failure.error.message} retryable={failure.error.retryable} onRetry={retry} />
       ))}
       {fundamentalsNotice(fundamentals.remote, fundamentals.retry)}
-      {isUnfiltered && <ScreenerPresets presets={LIVE_PRESETS} rows={remote.status === 'ready' ? toRows(remote.data) : null} onApply={(preset) => setPageUiState(LIVE_UI_KEY, { criteria: presetCriteria(preset) })} />}
       {/* Same layout as the demo Screener: tabs above, pills head the table. */}
       <ScreenerCriteriaPanel
+        presets={isUnfiltered && <ScreenerPresets presets={LIVE_PRESETS} rows={remote.status === 'ready' ? toRows(remote.data) : null} onApply={(preset) => setPageUiState(LIVE_UI_KEY, { criteria: presetCriteria(preset) })} />}
         criteria={criteria}
         onChange={update}
         categories={LIVE_CATEGORIES}

@@ -10,6 +10,12 @@
   background-color: var(--surface-selected-hover);
 }
 
+/* A count badge sits 4px from the top and bottom; the end padding matches,
+   so the pill doesn't read as off-centre (2026-12-08, direct order). */
+.control:global(.astryx-button):has(:global(.astryx-badge)) {
+  padding-inline-end: var(--space-4);
+}
+
 .ask:global(.astryx-button) {
   position: relative;
   isolation: isolate;

@@ -34,11 +34,12 @@ interface ScreenerPresetsProps {
 // Screens" grid). A card sets the filter bar to that preset in one click;
 // the pills then show what was applied and stay editable. Each card says how
 // many rows it would return, and one that would return none is disabled,
-// not hidden (honest controls). Astryx ClickableCard, borderless so the grid
-// reads as a list of options rather than six more panes.
+// not hidden (honest controls). The section sits in a standard pane
+// (2026-12-07, direct order); the cards inside stay borderless Astryx
+// ClickableCards so they read as a list of options, not six nested panes.
 export function ScreenerPresets({ presets, rows, onApply }: ScreenerPresetsProps) {
   return (
-    <PageSection title="Popular screens" source="Choose a starting point; Merlin sets the filters." bordered={false}>
+    <PageSection title="Popular screens">
       <div className={styles.grid}>
         {presets.map((preset) => {
           const count = rows === null ? null : presetMatchCount(rows, preset);

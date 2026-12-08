@@ -1,6 +1,10 @@
 /* Holds the map's floor height before the first measurement, so the pane
-   does not jump when the drawing arrives. */
+   does not jump when the drawing arrives. The svg is drawn at this element's
+   measured width, so its width must come from the column alone: without
+   inline-size containment the svg held the column at its old width after the
+   sidebar toggled, and the observer never saw it shrink. */
 .root {
+  contain: inline-size;
   min-width: 0;
   min-height: calc(var(--space-64) * 4 + var(--space-24));
 }

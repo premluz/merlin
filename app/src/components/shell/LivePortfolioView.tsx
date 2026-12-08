@@ -1,3 +1,4 @@
+import { ArrowUpTrayIcon } from '@heroicons/react/24/outline';
 import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import type { RemoteData } from '../../contracts/remoteData';
@@ -50,7 +51,7 @@ export function LivePortfolioView({ view, onViewChange, accounts, remote, market
   const asOf = remote.status === 'ready' ? remote.asOf : new Date(0).toISOString();
   return (
     <PageShell title="Portfolio">
-      <PortfolioToolbar view={view} onChange={onViewChange} endContent={<Button label={IMPORT_ANOTHER_LABEL} variant="secondary" onClick={onImport} />} />
+      <PortfolioToolbar view={view} onChange={onViewChange} endContent={<Button label={IMPORT_ANOTHER_LABEL} variant="ghost" icon={<ArrowUpTrayIcon width={16} height={16} />} onClick={onImport} />} />
       <AsyncState remote={remote} sample={sample} onRetry={onRetry} emptyTitle="No holdings to value">
         {(holdings) => (
           <PortfolioBody view={view} accounts={accounts} holdings={holdings} market={market} asOf={asOf} onRemove={onRemove} onOpenDetail={onOpenDetail} onViewChange={onViewChange} />

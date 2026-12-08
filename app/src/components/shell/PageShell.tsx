@@ -1,7 +1,14 @@
 import { useEffect, useRef, type ReactNode, type UIEvent } from 'react';
 import { usePageStore } from '../../engine/stores/pageStore';
+import { useSettingsStore, type PageWidth } from '../../engine/stores/settingsStore';
 import { PaneTitleBar } from './PaneTitleBar';
 import styles from './PageShell.module.css';
+
+const PAGE_WIDTH_CLASS: Record<PageWidth, string> = {
+  full: '',
+  wide: styles.paneBodyContained ?? '',
+  reading: `${styles.paneBodyContained ?? ''} ${styles.paneBodyReading ?? ''}`,
+};
 
 interface PageShellProps {
   // Accessible name for the pane only — the visible heading is the top bar's
@@ -25,10 +32,6 @@ interface PageShellProps {
   // (every page does, per Frame.tsx's renderPage switch) can opt in the
   // same way.
   scrollRestoreKey?: string;
-  // Caps the content at --content-max-width, centred in the pane (2026-11-07,
-  // direct order). Opt-in: pages built for width (tables, dashboards, grids)
-  // keep filling the pane; reading-column pages like Market Pulse ask for it.
-  isContained?: boolean;
 }
 
 // Shared full-width page content wrapper. Title bar moved back in here
@@ -50,7 +53,10 @@ interface PageShellProps {
 // .pane itself stays the fixed-size, overflow:hidden box (so its radius
 // actually clips its children, and .paneScroll — not .pane — is the only
 // thing whose height varies with content).
-export function PageShell({ title, titleContent, titleStartContent, titleEndContent, titleCenterContent, children, scrollRestoreKey, isContained = false }: PageShellProps) {
+export function PageShell({ title, titleContent, titleStartContent, titleEndContent, titleCenterContent, children, scrollRestoreKey }: PageShellProps) {
+  // Every page shares one cap (2026-12-07, direct order), switchable in
+  // Settings → Appearance; supersedes the per-page opt-in of 2026-11-07.
+  const pageWidth = useSettingsStore((state) => state.pageWidth);
   const hasTitleRow = titleContent != null || titleStartContent != null || titleEndContent != null || titleCenterContent != null;
   const scrollRef = useRef<HTMLDivElement>(null);
   const setPageUiState = usePageStore((state) => state.setPageUiState);
@@ -92,7 +98,7 @@ export function PageShell({ title, titleContent, titleStartContent, titleEndCont
               />
             )}
             <div
-              className={[styles.paneBody, hasTitleRow ? '' : styles.paneBodyNoTitleRow, isContained ? styles.paneBodyContained : '']
+              className={[styles.paneBody, hasTitleRow ? '' : styles.paneBodyNoTitleRow, PAGE_WIDTH_CLASS[pageWidth]]
                 .filter(Boolean)
                 .join(' ')}
             >

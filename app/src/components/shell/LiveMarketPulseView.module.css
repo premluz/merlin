@@ -2,17 +2,14 @@
   container-type: inline-size;
 }
 
-/* The main column keeps the contained page width; the side column sits
-   outside it (2026-11-29, direct order), so the row's cap is the content
-   width plus a third of it plus the gap between them. */
+/* The side column keeps a third of the reading width (2026-11-29). The row
+   itself takes PageShell's shared page cap (2026-12-07, direct order). */
 .layout {
   --side-column-width: calc(var(--content-max-width) / 3);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--side-column-width);
   gap: var(--section-gap);
   align-items: start;
-  max-width: calc(var(--content-max-width) + var(--side-column-width) + var(--section-gap));
-  margin-inline: auto;
 }
 
 /* The class filter governs both columns, so it spans them. */
