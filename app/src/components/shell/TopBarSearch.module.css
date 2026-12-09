@@ -8,7 +8,9 @@
   padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
   border: 1px solid var(--edge);
   border-radius: var(--radius-full);
-  background: var(--surface-0);
+  /* Transparent so it sits in the top bar, not on a dark patch of its own
+     (2026-12-08, direct order). */
+  background: transparent;
   color: var(--ink-secondary);
   font: inherit;
   cursor: pointer;

@@ -18,6 +18,7 @@ import { useChartColorMode, useUserSpacing, useUserTheme } from './useUserTheme'
 import { CommandMenu } from './CommandMenu';
 import { renderPage } from './PageOutlet';
 import layout from './Frame.module.css';
+import { homeWashHostClass } from './HomeWash';
 
 // Mobile breakpoint (Phase 20, direct order overriding Phase 18 item 1's
 // own closed "<768px permanently out of scope" decision — see CLAUDE.md's
@@ -131,7 +132,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
             </LayoutHeader>
           } */
           content={
-            <div className={layout.paneColumn}>
+            <div className={`${layout.paneColumn} ${homeWashHostClass}`}>
               {/* Top bar runs the full row width (architect order,
                   generalized 2026-07-29 past Home to every page) — a
                   sibling of the row below, not nested inside its narrower

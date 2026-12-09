@@ -1,12 +1,18 @@
 /* Same flex-column role the content column gives its direct child, so the
-   landing and transcript lay out exactly as they did without this wrapper.
-   isolation keeps the wash (z-index -1) behind them and inside this box. */
+   landing and transcript lay out exactly as they did without this wrapper. */
 .root {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
+}
+
+/* The wash is drawn on the pane column (Frame.tsx), which also holds the top
+   bar, so it runs behind the header too (2026-12-08, direct order); it used
+   to start below it. .root above only reports its state, through :has().
+   isolation keeps the wash (z-index -1) behind the column's content. */
+.host {
   position: relative;
   isolation: isolate;
 }
@@ -14,41 +20,31 @@
 /* The one large accent wash in the app (2026-11-12, reference: Gemini's
    onboarding card): light from above, a wide low field anchored at the top
    edge that has faded out before it reaches the greeting. Same mechanism as
-   glow.module.css: the colour at full value, presence set through opacity. */
-.root::before {
+   glow.module.css: the colour at full value, presence set through opacity.
+   Off by default: faded once a phrase is in the composer, while a query is
+   submitting, for the whole conversation after it, and on every page but
+   Home. Fade-out is faster than fade-in (2026-11-29, direct feedback): the
+   chat title bar appears ~360ms after submit, and a wash still showing
+   behind it read as cut off at its edge, so it must be gone by then. */
+.host::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   background: radial-gradient(ellipse 70% 60% at 50% 0%, var(--accent-signal), transparent);
-  opacity: var(--tint-subtle);
-  pointer-events: none;
-  /* Fade-in (a new chat): long and linear, the calm return (2026-11-29). */
-  transition: opacity var(--duration-1600) var(--ease-linear);
-}
-
-/* Faded once a phrase is in the composer, while a query is submitting, and
-   for the whole conversation after it. Fade-out is faster than fade-in
-   (2026-11-29, direct feedback): the chat title bar appears ~360ms after
-   submit, and a wash still showing behind it read as cut off at its edge,
-   so it must be gone by then. */
-.faded::before {
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--duration-320) var(--ease-standard);
 }
 
-/* The workbench row sits --space-24 in from the sidebar (Frame.module.css
-   .row margin-left), so a wash confined to this box began that far from the
-   sidebar edge and read as a dark gap. Bleeding left by the same token
-   closes it; below the mobile breakpoint .row has no margin, so no bleed. */
-@media (min-width: 769px) {
-  .root::before {
-    left: calc(var(--space-24) * -1);
-  }
+/* Fade-in (a new chat): long and linear, the calm return (2026-11-29). */
+.host:has(.root:not(.faded))::before {
+  opacity: var(--tint-subtle);
+  transition: opacity var(--duration-1600) var(--ease-linear);
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .root::before {
+  .host::before {
     display: none;
   }
 }

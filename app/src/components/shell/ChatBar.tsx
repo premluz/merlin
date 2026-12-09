@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { ChatComposer, ChatComposerInput } from '@astryxdesign/core/Chat';
 import { createActiveResolver } from '../../engine/resolver/activeResolver';
 import { submitQuery } from '../../engine/submitQuery';
-import { ApprovalModeMenu } from './ApprovalModeMenu';
 import { useComposerBeam } from './useComposerBeam';
 import { useDataModeStore } from '../../engine/stores/dataModeStore';
 import { COMPOSER_PLACEHOLDER } from './composerCopy';
@@ -17,8 +16,8 @@ import { ComposerDisclaimer } from './ComposerDisclaimer';
 // place of the bare default textarea (multi-row growth, arrow-key history
 // recall). Copy adapted only, per the work order. The template's
 // headerActions (Mention/Attach) stay omitted — no Merlin behavior behind
-// them. footerActions now carries the approval-mode menu (2026-10-04,
-// direct order; see ApprovalModeMenu.tsx).
+// them. The approval-mode menu that sat in footerActions was removed
+// (2026-12-08, direct order).
 export function ChatBar() {
   const [value, setValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,7 +43,6 @@ export function ChatBar() {
         isDisabled={isSubmitting}
         placeholder={COMPOSER_PLACEHOLDER[dataMode]}
         input={<ChatComposerInput />}
-        footerActions={<ApprovalModeMenu />}
       />
       <ComposerDisclaimer />
     </>

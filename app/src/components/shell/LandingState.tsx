@@ -9,7 +9,6 @@ import { useDataModeStore } from '../../engine/stores/dataModeStore';
 import { LANDING_SUGGESTIONS } from './landingSuggestions';
 import { COMPOSER_PLACEHOLDER } from './composerCopy';
 import { LiveModeBadge } from './LiveModeBadge';
-import { ApprovalModeMenu } from './ApprovalModeMenu';
 import { ComposerDisclaimer } from './ComposerDisclaimer';
 import { useComposerBeam } from './useComposerBeam';
 import styles from './LandingState.module.css';
@@ -133,7 +132,6 @@ export function LandingState({ onSubmittingChange }: LandingStateProps) {
               isDisabled={isSubmitting}
               placeholder={COMPOSER_PLACEHOLDER[dataMode]}
               input={<ChatComposerInput />}
-              footerActions={<ApprovalModeMenu />}
             />
             <ComposerDisclaimer />
           </div>
