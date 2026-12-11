@@ -3,6 +3,7 @@ import type { LiveNewsItem } from "../../../app/src/contracts/liveData.ts";
 import { HydratedSceneSchema, type SceneNode } from "../../../app/src/contracts/scene.ts";
 import type { LlmClients, LlmRequest } from "./llmProviders.ts";
 import { createDataHandler } from "./routes.ts";
+import { withVerdict } from "./sceneGeneration.ts";
 import { layout, sceneHeader } from "./sceneAssembly.ts";
 import { bitcoinDeps, call, fakeLlm } from "./testSupport.ts";
 
@@ -86,6 +87,28 @@ describe("/data/scene", () => {
     const scene = HydratedSceneSchema.parse(r.json.data);
     expect(scene.title).toBe("Bitcoin");
     expect(scene.layout.children?.[0]?.props?.text).toBe("Showing Bitcoin only. Live data is unavailable right now for NVDA.");
+  });
+
+  it("adds the side-by-side table after the analysis for a comparison, and the watch panel last", () => {
+    const base = { ...PLAN, blocks: [{ kind: "analysis" as const, entity: "bitcoin" as const }, { kind: "trend" as const, entity: "bitcoin" as const }, { kind: "trend" as const, entity: "us-nvda" as const }] };
+    expect(withVerdict(base).blocks.map((b) => b.kind)).toEqual(["analysis", "compare-table", "trend", "trend", "watch"]);
+    const one = { ...base, blocks: base.blocks.slice(0, 2) };
+    expect(withVerdict(one).blocks.map((b) => b.kind)).toEqual(["analysis", "trend", "watch"]);
+    const market = { ...base, blocks: [{ kind: "market-movers" as const, entity: "market" as const }] };
+    expect(withVerdict(market).blocks.map((b) => b.kind)).toEqual(["market-movers"]);
+    expect(withVerdict(withVerdict(base)).blocks).toHaveLength(5);
+    const lastAnalysis = { ...base, blocks: [base.blocks[1], base.blocks[2], base.blocks[0]].flatMap((b) => (b === undefined ? [] : [b])) };
+    expect(withVerdict(lastAnalysis).blocks.map((b) => b.kind)).toEqual(["analysis", "compare-table", "trend", "trend", "watch"]);
+    const misplaced = { ...base, blocks: [...base.blocks, { kind: "compare-table" as const, entity: "us-nvda" as const }, { kind: "watch" as const, entity: "bitcoin" as const }] };
+    expect(withVerdict(misplaced).blocks.map((b) => b.kind)).toEqual(["analysis", "compare-table", "trend", "trend", "watch"]);
+  });
+
+  it("leaves out the side-by-side table without comment when only one compared asset loaded", async () => {
+    const pair = { ...PLAN, blocks: [{ kind: "trend", entity: "bitcoin" }, { kind: "trend", entity: "us-nvda" }] };
+    const r = await call(handlerFor(scriptedLlm([pair, ANALYSIS]).clients), path("compare bitcoin and nvidia"));
+    const scene = HydratedSceneSchema.parse(r.json.data);
+    expect(JSON.stringify(scene.thinking)).not.toContain("a comparison needs");
+    expect(panelsOf(scene.layout).map((panel) => String(panel.props?.title))).not.toContain("Bitcoin · Side by side");
   });
 
   it("keeps the model's header only when nothing it planned for is missing", () => {

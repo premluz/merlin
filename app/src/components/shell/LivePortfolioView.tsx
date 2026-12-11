@@ -17,6 +17,9 @@ const LOAD_SAMPLE_LABEL = 'Load sample portfolio';
 export interface LivePortfolioViewProps {
   view: PortfolioView;
   onViewChange: (view: PortfolioView) => void;
+  /** An account id to show on its own, or ALL_ACCOUNTS. */
+  account: string;
+  onAccountChange: (account: string) => void;
   accounts: ImportedAccount[];
   /** Valued positions of every account, concatenated in account order. */
   remote: RemoteData<ValuedHolding[]>;
@@ -30,7 +33,7 @@ export interface LivePortfolioViewProps {
 }
 
 // Presentational half of the live Portfolio: stories drive it without a gateway.
-export function LivePortfolioView({ view, onViewChange, accounts, remote, market, onImport, onLoadSample, onRemove, onOpenDetail, onRetry }: LivePortfolioViewProps) {
+export function LivePortfolioView({ view, onViewChange, account, onAccountChange, accounts, remote, market, onImport, onLoadSample, onRemove, onOpenDetail, onRetry }: LivePortfolioViewProps) {
   if (accounts.length === 0) {
     return (
       <PageShell title="Portfolio">
@@ -51,10 +54,10 @@ export function LivePortfolioView({ view, onViewChange, accounts, remote, market
   const asOf = remote.status === 'ready' ? remote.asOf : new Date(0).toISOString();
   return (
     <PageShell title="Portfolio">
-      <PortfolioToolbar view={view} onChange={onViewChange} endContent={<Button label={IMPORT_ANOTHER_LABEL} variant="ghost" icon={<ArrowUpTrayIcon width={16} height={16} />} onClick={onImport} />} />
+      <PortfolioToolbar view={view} onChange={onViewChange} accounts={accounts} account={account} onAccountChange={onAccountChange} endContent={<Button label={IMPORT_ANOTHER_LABEL} variant="ghost" icon={<ArrowUpTrayIcon width={16} height={16} />} onClick={onImport} />} />
       <AsyncState remote={remote} sample={sample} onRetry={onRetry} emptyTitle="No holdings to value">
         {(holdings) => (
-          <PortfolioBody view={view} accounts={accounts} holdings={holdings} market={market} asOf={asOf} onRemove={onRemove} onOpenDetail={onOpenDetail} onViewChange={onViewChange} />
+          <PortfolioBody view={view} accountId={account} accounts={accounts} holdings={holdings} market={market} asOf={asOf} onRemove={onRemove} onOpenDetail={onOpenDetail} onViewChange={onViewChange} />
         )}
       </AsyncState>
     </PageShell>

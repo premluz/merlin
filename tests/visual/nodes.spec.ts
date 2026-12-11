@@ -84,6 +84,10 @@ const NODE_STORIES = [
   'nodes-valuebridge--happy',
   'nodes-allocationsunburst--happy',
   'nodes-datatable--share-column',
+  // Phase 38: a scaled share column with each row's limit marked.
+  'nodes-datatable--share-column-with-limit',
+  // Phase 38: footer rows (cash, total) set apart after the body.
+  'nodes-datatable--with-footer',
   // Phase 32: scene-grid spans.
   'nodes-scenegrid--spanned',
 ] as const;

@@ -11,6 +11,8 @@ export const BLOCK_KINDS = [
   "price",
   "trend",
   "compare-trend",
+  "compare-table",
+  "watch",
   "key-stats",
   "analyst-consensus",
   "earnings",
@@ -33,6 +35,8 @@ export const BLOCK_HELP: Record<BlockKind, string> = {
   valuation: "P/E against sector and industry (equities only)",
   news: "recent headlines",
   "compare-trend": "one chart overlaying the price moves of 2-3 assets; add one compare-trend block per asset, they merge into one chart",
+ "compare-table": "one table reading 2-3 assets on the same measures and naming the one that stands out on each; added automatically to any comparison",
+  watch: "upcoming earnings dates of the shown assets; added automatically when any are scheduled",
   financials: "five years of revenue, net income and margin (equities only)",
   "price-moves": "timeline of notable price moves with their cause",
   analysis: "a short written analysis citing the shown data; at most one; entity = the main asset, or market",
@@ -87,7 +91,7 @@ ${catalogue}
 - At most ${MAX_BLOCKS} blocks and ${MAX_ENTITIES} distinct entities. Put the most important block first.
 - For a comparison, use the same block kind for each entity so they sit side by side, or compare-trend for one overlaid chart.
 - For a question about the market as a whole ("how is the market today"), use market-movers and market-headlines with entity market.
-- An analysis panel is always added; include an analysis block only to choose its position and subject.
+- An analysis panel is always added; include an analysis block only to choose its position and subject. A compare-table (two or more assets) and a watch panel are added too, so do not spend blocks on them.
 - title: under 8 words. intro: under 40 words.
 - Never substitute one asset for another. If the user names an asset that is not in the list, put its name in notCovered, still show every covered asset the user asked about, and say in the intro which named asset is not covered. Mention coverage only in that case.
 - Never write numbers, prices or percentages in title or intro: the panels show the data.

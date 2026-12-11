@@ -1,12 +1,14 @@
 import type { TableDataSet } from '../../contracts/data';
 import { LIVE_QUOTE_CURRENCY, type ValuedHolding } from '../liveData/liveHoldings';
 import { formatAssetPrice } from '../formatAssetPrice';
+import { shareCell } from './riskLimits';
 
 export const NO_LIVE_PRICE = 'No live price';
 const NOT_AVAILABLE = '—';
 const QUANTITY_MAX_FRACTION_DIGITS = 8;
 const COST_FRACTION_DIGITS = 2;
 const PERCENT_FRACTION_DIGITS = 2;
+const PERCENT = 100;
 
 export function formatQuantity(quantity: number): string {
   return quantity.toLocaleString('en-US', { maximumFractionDigits: QUANTITY_MAX_FRACTION_DIGITS });
@@ -52,7 +54,43 @@ export function assetCell(holding: ValuedHolding, linkAssets: boolean): Cell {
   return linkAssets ? { entityId: holding.match.assetId, label } : label;
 }
 
-export function buildHoldingsTable(holdings: readonly ValuedHolding[], linkAssets = true): TableDataSet {
+export interface HoldingsTableContext {
+  /** False keeps asset names as plain text (no detail page to open). */
+  linkAssets: boolean;
+  /** Priced positions of every account shown, cash left out: what each row's weight is a share of. */
+  positionsTotal: number;
+  /** The fraction a full weight bar stands for; one value for every account's table so their bars compare. */
+  weightScale: number;
+  /** The account's cash, when its ledger gives one. */
+  cash: number | null;
+}
+
+const share = (value: number, total: number): number => (total > 0 ? Math.max(0, value) / total : 0);
+
+// The account's own sum: positions at market plus its cash, and the gain of
+// the rows that carry one, with the percentage on those rows' cost.
+function totalRow(holdings: readonly ValuedHolding[], { positionsTotal, cash }: HoldingsTableContext): Record<string, Cell> {
+  const positions = holdings.reduce((sum, holding) => sum + (holding.marketValue ?? 0), 0);
+  const withGain = holdings.filter((holding) => holding.gain !== null && holding.costValue !== null);
+  const gain = withGain.reduce((sum, holding) => sum + (holding.gain ?? 0), 0);
+  const cost = withGain.reduce((sum, holding) => sum + Math.abs(holding.costValue ?? 0), 0);
+  const gainPct = cost === 0 ? '' : ` (${formatSignedPercent((gain / cost) * PERCENT)})`;
+  return {
+    asset: 'Total',
+    quantity: '',
+    cost: '',
+    price: '',
+    value: formatAssetPrice(positions + (cash ?? 0)),
+    weight: positionsTotal > 0 ? shareCell(share(positions, positionsTotal)).label : NOT_AVAILABLE,
+    gain: withGain.length === 0 ? NOT_AVAILABLE : { value: gain, label: `${formatSignedMoney(gain)}${gainPct}` },
+  };
+}
+
+const cashRow = (cash: number): Record<string, Cell> => ({ asset: 'Cash · USD', quantity: '', cost: '', price: '', value: formatAssetPrice(cash), weight: NOT_AVAILABLE, gain: NOT_AVAILABLE });
+
+/** One account's positions; its cash (when known) and its total are the footer. */
+export function buildHoldingsTable(holdings: readonly ValuedHolding[], context: HoldingsTableContext): TableDataSet {
+  const { linkAssets, positionsTotal, weightScale, cash } = context;
   return {
     kind: 'table',
     columns: [
@@ -61,15 +99,18 @@ export function buildHoldingsTable(holdings: readonly ValuedHolding[], linkAsset
       { key: 'cost', label: 'Avg cost', type: 'number' },
       { key: 'price', label: 'Price', type: 'number' },
       { key: 'value', label: 'Market value', type: 'number' },
+      { key: 'weight', label: 'Weight', type: 'share', scale: weightScale },
       { key: 'gain', label: 'Gain', type: 'change' },
     ],
     rows: holdings.map((holding) => ({
-      asset: assetCell(holding, linkAssets),
-      quantity: formatQuantity(holding.position.quantity),
-      cost: formatCostCell(holding),
-      price: holding.match === null ? NO_LIVE_PRICE : formatAssetPrice(holding.match.price),
-      value: holding.marketValue === null ? NO_LIVE_PRICE : formatAssetPrice(holding.marketValue),
-      gain: gainCell(holding),
-    })),
+        asset: assetCell(holding, linkAssets),
+        quantity: formatQuantity(holding.position.quantity),
+        cost: formatCostCell(holding),
+        price: holding.match === null ? NO_LIVE_PRICE : formatAssetPrice(holding.match.price),
+        value: holding.marketValue === null ? NO_LIVE_PRICE : formatAssetPrice(holding.marketValue),
+        weight: holding.marketValue === null || positionsTotal <= 0 ? NOT_AVAILABLE : shareCell(share(holding.marketValue, positionsTotal)),
+        gain: gainCell(holding),
+      })),
+    footer: [...(cash === null || cash === 0 ? [] : [cashRow(cash)]), totalRow(holdings, context)],
   };
 }

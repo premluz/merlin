@@ -27,7 +27,7 @@ export function PortfolioOverview({ accounts, market, asOf, onOpenDetail, onOpen
   const { scene, hasLedger } = useMemo(() => {
     const figures = computePortfolioFigures(accounts, asOf.slice(0, MONTH_LENGTH));
     const holdings = accounts.flatMap((account) => account.holdings);
-    return { scene: buildPortfolioScene({ holdings, figures, market, linkAssets, riskLink }), hasLedger: figures.ledger !== null };
+    return { scene: buildPortfolioScene({ holdings, figures, market, linkAssets, riskLink, asOf }), hasLedger: figures.ledger !== null };
   }, [accounts, market, asOf, linkAssets, riskLink]);
 
   const handleViewTarget = (target: string) => {

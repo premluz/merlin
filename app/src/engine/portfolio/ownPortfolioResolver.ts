@@ -5,8 +5,10 @@ import type { ResolvedScene } from "../resolver/types";
 import { useImportedHoldingsStore } from "../stores/importedHoldingsStore";
 import { formatSignedMoney, formatSignedPercent } from "./liveHoldingsTable";
 import { computePortfolioFigures, type PortfolioAccountView, type PortfolioFigures } from "./portfolioFigures";
-import { marketFor } from "./portfolioMarket";
+import { marketFor, type PortfolioMarket } from "./portfolioMarket";
 import { buildPortfolioScene, type SceneOpening } from "./portfolioScene";
+import { looksLikeWhatIf, parseWhatIf } from "./whatIfQuery";
+import { buildWhatIfScene } from "./whatIfScene";
 
 // Answers a portfolio question from the holdings imported in this browser.
 // Privacy invariant, same as the Portfolio page: only the public price,
@@ -72,8 +74,18 @@ function opening(figures: PortfolioFigures, holdings: readonly ValuedHolding[], 
   };
 }
 
+/** The imported holdings valued at live prices, with the public lists they are read against. */
+export interface OwnPortfolio {
+  accountCount: number;
+  holdings: ValuedHolding[];
+  market: PortfolioMarket;
+  figures: PortfolioFigures;
+  /** ISO time the prices are from. */
+  asOf: string;
+}
+
 /** Null when there is nothing imported or prices cannot be had; the caller then answers as it would have anyway. */
-export async function resolveOwnPortfolio(): Promise<ResolvedScene | null> {
+export async function loadOwnPortfolio(): Promise<OwnPortfolio | null> {
   const { accounts } = useImportedHoldingsStore.getState();
   if (accounts.length === 0) return null;
   const signal = new AbortController().signal;
@@ -90,7 +102,22 @@ export async function resolveOwnPortfolio(): Promise<ResolvedScene | null> {
   }));
   const holdings = views.flatMap((view) => view.holdings);
   const market = marketFor(holdings, fundamentals?.status === "ready" ? fundamentals.data : undefined, earnings?.status === "ready" ? earnings.data : undefined);
-  const figures = computePortfolioFigures(views, prices.asOf.slice(0, MONTH_LENGTH));
-  const scene = buildPortfolioScene({ holdings, figures, market, linkAssets: true }, opening(figures, holdings, accounts.length));
+  return { accountCount: accounts.length, holdings, market, figures: computePortfolioFigures(views, prices.asOf.slice(0, MONTH_LENGTH)), asOf: prices.asOf };
+}
+
+export async function resolveOwnPortfolio(): Promise<ResolvedScene | null> {
+  const own = await loadOwnPortfolio();
+  if (own === null) return null;
+  const { holdings, figures, market, asOf, accountCount } = own;
+  const scene = buildPortfolioScene({ holdings, figures, market, linkAssets: true, asOf }, opening(figures, holdings, accountCount));
   return { scene, mount: "artifact" };
+}
+
+/** Null when the question is not a what-if about something held, or the portfolio cannot be loaded. */
+export async function resolveOwnWhatIf(query: string): Promise<ResolvedScene | null> {
+  if (!looksLikeWhatIf(query)) return null;
+  const own = await loadOwnPortfolio();
+  if (own === null) return null;
+  const whatIf = parseWhatIf(query, own.holdings, own.market.sectors);
+  return whatIf === null ? null : { scene: buildWhatIfScene(whatIf, own.holdings, own.market.sectors), mount: "artifact" };
 }

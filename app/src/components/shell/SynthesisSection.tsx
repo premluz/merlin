@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Switch } from '@astryxdesign/core/Switch';
 import hug from './SegmentedHug.module.css';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -43,6 +44,8 @@ export function SynthesisSection() {
   const model = useSynthesisSettingsStore((state) => state.models[state.provider]);
   const setProvider = useSynthesisSettingsStore((state) => state.setProvider);
   const setModel = useSynthesisSettingsStore((state) => state.setModel);
+  const sendOwnQuestions = useSynthesisSettingsStore((state) => state.sendOwnQuestions);
+  const setSendOwnQuestions = useSynthesisSettingsStore((state) => state.setSendOwnQuestions);
   const description = `Default: ${DEFAULT_MODEL_BY_PROVIDER[provider]}`;
   const onModel = (value: string) => setModel(provider, value);
   const cache = useMemo(() => createRemoteCache<GatewayHealth>(), []);
@@ -71,6 +74,12 @@ export function SynthesisSection() {
         Live mode only: writes "Why is this moving?" and Key issues on Entity Detail from the live price, key stats and recent
         headlines. Results are cached for 30 minutes per asset and model.
       </Text>
+      <Switch
+        label="Send questions about my holdings to the model"
+        description="Off: a question about your portfolio, or about something you hold, is answered in this browser or not at all. On: the words of the question go to the gateway and the provider above. Your positions, quantities and costs are never sent either way, so the model answers without knowing them."
+        value={sendOwnQuestions}
+        onChange={setSendOwnQuestions}
+      />
     </PageSection>
   );
 }

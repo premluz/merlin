@@ -40,9 +40,15 @@
   gap: var(--space-8);
 }
 
-.shareTrack {
+.shareBar {
+  position: relative;
+  display: flex;
   flex: 1;
   min-inline-size: var(--space-32);
+}
+
+.shareTrack {
+  flex: 1;
   block-size: var(--space-4);
   border-radius: var(--radius-2);
   background: var(--viz-neutral);
@@ -53,9 +59,50 @@
   fill: var(--accent-signal);
 }
 
+.shareFillOver {
+  fill: var(--accent-alert);
+}
+
+/* The limit mark stands a little proud of the track, as limit-summary's does. */
+.shareLimit {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--space-2) * -1);
+  inline-size: 100%;
+  block-size: calc(100% + var(--space-4));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.shareLimitTick {
+  stroke: var(--ink-primary);
+  stroke-width: var(--space-2);
+  vector-effect: non-scaling-stroke;
+}
+
 /* A fixed label width keeps every row's track the same length, so the bars
    compare down the column ("4.9%" is narrower than "22.7%"). */
 .shareLabel {
   min-inline-size: 6ch;
   text-align: end;
+}
+
+/* Footer rows: a stronger rule sets them apart from the body (muted ink at
+   the same 40% limit-summary's rail uses: --edge-highlight is transparent in
+   most themes). A line that completes the sum (cash) is quieter than the body;
+   the total is in primary ink. Neither takes hover: there is nothing to pick. */
+.root :global(tr[data-footer-start]) > :global(td) {
+  border-block-start: 1px solid color-mix(in oklch, var(--ink-muted) calc(var(--opacity-40) * 100%), transparent);
+}
+
+.root :global(tr[data-row-role="footer"]) > :global(td) {
+  color: var(--ink-muted);
+}
+
+.root :global(tr[data-row-role="total"]) > :global(td) {
+  color: var(--ink-primary);
+}
+
+.root :global(tr[data-row-role]) {
+  background: transparent;
 }

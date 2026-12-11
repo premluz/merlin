@@ -15,6 +15,12 @@ const CONFIRM_WIDTH = 400;
 export interface LiveHoldingsAccountSectionProps {
   account: ImportedAccount;
   holdings: readonly ValuedHolding[];
+  /** Priced positions of every account shown: what a row's weight is a share of. */
+  positionsTotal: number;
+  /** The fraction a full weight bar stands for, shared by every account's table. */
+  weightScale: number;
+  /** The account's cash, when its ledger gives one. */
+  cash: number | null;
   /** Omitted where the account cannot be removed (demo mode's built-in sample). */
   onRemove?: (id: string) => void;
   /** Omitted where assets have no detail page; their cells then render as plain text. */
@@ -33,7 +39,7 @@ function convertedNote(count: number): string {
   return `${subject} converted to dollars at the latest ECB reference rate, so the gain shown includes currency movement since purchase.`;
 }
 
-export function LiveHoldingsAccountSection({ account, holdings, onRemove, onOpenDetail }: LiveHoldingsAccountSectionProps) {
+export function LiveHoldingsAccountSection({ account, holdings, positionsTotal, weightScale, cash, onRemove, onOpenDetail }: LiveHoldingsAccountSectionProps) {
   const mismatched = holdings.filter((holding) => holding.currencyMismatch).length;
   const converted = holdings.filter((holding) => holding.convertedFrom !== undefined).length;
   const [isConfirming, setIsConfirming] = useState(false);
@@ -53,7 +59,7 @@ export function LiveHoldingsAccountSection({ account, holdings, onRemove, onOpen
           if (entityId && onOpenDetail !== undefined) onOpenDetail(entityId);
         }}
       >
-        <DataTable data={buildHoldingsTable(holdings, onOpenDetail !== undefined)} hasCount={false} />
+        <DataTable data={buildHoldingsTable(holdings, { linkAssets: onOpenDetail !== undefined, positionsTotal, weightScale, cash })} hasCount={false} />
       </div>
       {mismatched > 0 && (
         <Text type="supporting" color="secondary">

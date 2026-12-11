@@ -85,3 +85,47 @@ export const ShareColumn: Story = {
     },
   },
 };
+
+// A scaled share column with each row's limit marked: a full track stands for
+// 30%, the 25% limit is ticked, and the row past it takes the alert hue.
+export const ShareColumnWithLimit: Story = {
+  args: {
+    hasCount: false,
+    data: {
+      kind: 'table',
+      columns: [
+        { key: 'asset', label: 'Asset', type: 'entity' },
+        { key: 'share', label: 'Share', type: 'share', scale: 0.3 },
+        { key: 'value', label: 'Market value', type: 'number' },
+      ],
+      rows: [
+        { asset: 'BTC · Bitcoin', share: { value: 0.281, label: '28.1%', limit: 0.25 }, value: '$25,330.00' },
+        { asset: 'MSFT · Microsoft Corporation', share: { value: 0.122, label: '12.2%', limit: 0.25 }, value: '$10,248.00' },
+        { asset: 'SOL · Solana', share: { value: 0.053, label: '5.3%', limit: 0.25 }, value: '$4,413.60' },
+      ],
+    },
+  },
+};
+
+// Footer rows after the body: a quiet cash line, then the total, set apart by a rule.
+export const WithFooter: Story = {
+  args: {
+    hasCount: false,
+    data: {
+      kind: 'table',
+      columns: [
+        { key: 'asset', label: 'Asset', type: 'entity' },
+        { key: 'value', label: 'Market value', type: 'number' },
+        { key: 'gain', label: 'Gain', type: 'change' },
+      ],
+      rows: [
+        { asset: 'MSFT · Microsoft Corporation', value: '$10,248.00', gain: { value: 683, label: '+$683.00' } },
+        { asset: 'LLY · Eli Lilly and Company', value: '$3,931.00', gain: { value: -182, label: '-$182.00' } },
+      ],
+      footer: [
+        { asset: 'Cash · USD', value: '$6,297.55', gain: '—' },
+        { asset: 'Total', value: '$20,476.55', gain: { value: 501, label: '+$501.00' } },
+      ],
+    },
+  },
+};

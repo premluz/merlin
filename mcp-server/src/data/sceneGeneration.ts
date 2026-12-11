@@ -19,7 +19,7 @@ export const MAX_QUERY_LENGTH = 300;
 export type SceneRequest = { query: string; provider: SynthesisProvider; model: string };
 const PLAN_ATTEMPTS = 2;
 // Bump when the plan rules change, so cached scenes from older rules are never served.
-const SCENE_RULES_VERSION = 16;
+const SCENE_RULES_VERSION = 19;
 
 type PlanResult = { plan: ScenePlan; ms: number; attempts: number };
 
@@ -101,13 +101,30 @@ function withAnalysis(plan: ScenePlan): ScenePlan {
   return { ...plan, blocks: [{ kind: "analysis", entity: first.entity }, ...plan.blocks] };
 }
 
+// Phase 41: an answer ends in something to act on. A comparison gets its
+// side-by-side table straight after the analysis; every answer about assets
+// closes on the dated events ahead (left out when none is scheduled).
+// A model that plans either block anyway (the catalogue lists them) has it moved to its place:
+// seen live 2026-12-11, a model-placed table landed after the key statistics.
+export function withVerdict(plan: ScenePlan): ScenePlan {
+  const blocks = plan.blocks.filter((b) => b.kind !== "compare-table" && b.kind !== "watch");
+  const ids = [...new Set(blocks.map((b) => b.entity).filter((id) => id !== MARKET_TARGET))];
+  const first = ids[0];
+  if (first === undefined) return plan;
+  // The layout draws the analysis first wherever the plan put it, so "after the analysis" is first among the rest.
+  const analysis = blocks.filter((b) => b.kind === "analysis");
+  const rest = blocks.filter((b) => b.kind !== "analysis");
+  const table = ids.length < 2 ? [] : [{ kind: "compare-table" as const, entity: first }];
+  return { ...plan, blocks: [...analysis, ...table, ...rest, { kind: "watch" as const, entity: first }] };
+}
+
 async function generate(deps: DataDeps, req: SceneRequest): Promise<HydratedScene> {
   const planned = await planFor(deps, req);
   if (!planned.plan.answerable || planned.plan.blocks.length === 0) {
     throw new GatewayError("not-found", "scene: the model found no market data that answers this question", SCENE_SOURCE);
   }
   const { ms: planMs, attempts } = planned;
-  const plan = withAnalysis(planned.plan);
+  const plan = withVerdict(withAnalysis(planned.plan));
   const retrieveStart = Date.now();
   const { entities, market, omissions } = await retrieve(deps, req, plan);
   const retrieveMs = Date.now() - retrieveStart;

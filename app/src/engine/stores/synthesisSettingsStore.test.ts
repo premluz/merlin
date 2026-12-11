@@ -15,7 +15,7 @@ function stubStorage(initial: Record<string, string>) {
   return data;
 }
 
-const DEFAULTS = { provider: DEFAULT_SYNTHESIS_PROVIDER, models: { ...DEFAULT_MODEL_BY_PROVIDER } };
+const DEFAULTS = { provider: DEFAULT_SYNTHESIS_PROVIDER, models: { ...DEFAULT_MODEL_BY_PROVIDER }, sendOwnQuestions: false };
 
 describe("synthesisSettingsStore", () => {
   beforeEach(() => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TableDataSetSchema } from "./tableData.ts";
 
 // Unhydrated reference into universe/*.json, resolved by the intent
 // resolver before a Scene reaches the renderer. See CLAUDE.md §6.
@@ -7,30 +8,7 @@ export const UniverseRefSchema = z.object({
 });
 export type UniverseRef = z.infer<typeof UniverseRefSchema>;
 
-const TableColumnSchema = z.object({
-  key: z.string().min(1),
-  label: z.string().min(1),
-  type: z.enum(["string", "number", "boolean", "date", "sparkline", "entity", "severity", "change", "share"]),
-});
-
-// sparkline (Phase 8E): a cell may carry an inline trend instead of a
-// scalar — DataTable renders it via the sparkline node's own component
-// (same reuse precedent as StatusTag/EntityHeader), never a second
-// number/string reading of the same data.
-const SparklineCellSchema = z.array(z.object({ x: z.string().min(1), y: z.number() }));
-// entity link (Phase 8F): a cell may name a known, investigable entity
-// instead of a bare label — only entities that genuinely carry an
-// investigation intent (universe/entities.json) are ever authored this
-// way, so a rendered link never points nowhere ("no dead controls").
-const EntityLinkCellSchema = z.object({ entityId: z.string().min(1), label: z.string().min(1) });
-const TableCellSchema = z.union([z.string(), z.number(), z.boolean(), z.null(), SparklineCellSchema, EntityLinkCellSchema, z.object({ value: z.number().finite(), label: z.string().min(1) })]);
-
-export const TableDataSetSchema = z.object({
-  kind: z.literal("table"),
-  columns: z.array(TableColumnSchema).min(1),
-  rows: z.array(z.record(z.string(), TableCellSchema)),
-});
-export type TableDataSet = z.infer<typeof TableDataSetSchema>;
+export { TableDataSetSchema, type TableDataSet } from "./tableData.ts";
 
 // entityId (Portfolio wiring order, 2026-07-25): a point may name a known,
 // investigable entity, same precedent as EntityLinkCellSchema above — a

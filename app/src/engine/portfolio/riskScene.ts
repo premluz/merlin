@@ -6,16 +6,13 @@ import type { ValuedHolding } from '../liveData/liveHoldings';
 import { formatAssetPrice } from '../formatAssetPrice';
 import { CRYPTO_SECTOR, computeExposure, type ExposureSlice, type PortfolioExposure } from './exposure';
 import { assetCell } from './liveHoldingsTable';
+import { RISK_LIMITS, breachNotes, pct, sectorLimitPct, shareCell, shareScale } from './riskLimits';
 
-// Merlin's own yardsticks, not advice and not the user's: the page says so
-// beside the gauges. HHI 2,500 is the US antitrust "highly concentrated"
-// line, borrowed because it is a known threshold for the same index.
-export const RISK_LIMITS = { hhi: 2500, positionPct: 25, sectorPct: 40, cryptoPct: 20 } as const;
+export { RISK_LIMITS };
+
 const LIMITS_NOTE = `Merlin’s default limits, not advice: ${RISK_LIMITS.positionPct}% in one position, ${RISK_LIMITS.sectorPct}% in one sector, ${RISK_LIMITS.cryptoPct}% in crypto, HHI ${RISK_LIMITS.hhi.toLocaleString('en-US')} (the US antitrust “highly concentrated” line)`;
 // A gauge warns once it has used this much of its limit.
 const WARN_AT = 0.8;
-const PERCENT = 100;
-const ONE_DECIMAL = 10;
 const TABLE_ROWS = 8;
 const MAX_PARTS = 3;
 const ROW_COLUMNS = 5;
@@ -29,9 +26,6 @@ export interface RiskSceneInput {
   sectors: ReadonlyMap<string, string>;
   linkAssets: boolean;
 }
-
-const pct = (share: number): number => Math.round(share * PERCENT * ONE_DECIMAL) / ONE_DECIMAL;
-const shareCell = (share: number) => ({ value: share, label: `${pct(share).toFixed(1)}%` });
 
 export function toneFor(value: number, limit: number): RingGaugeProps['tone'] {
   const used = value / limit;
@@ -99,27 +93,30 @@ export function riskLimitSummary(exposure: PortfolioExposure): RiskLimitSummary 
 function exposureMetrics(exposure: PortfolioExposure, gauges: readonly RingGaugeProps[]) {
   const over = gauges.filter((entry) => entry.tone === 'alert').length;
   const counted = exposure.pricedCount + exposure.unpricedCount;
+  const notes = breachNotes(exposure);
+  const overDetail = notes.length > 0 ? notes.join(' · ') : 'See the gauges below';
   return [
     { label: 'Behaves like', value: `${exposure.effectivePositions.toFixed(1)} positions`, detail: `Of equal size · HHI ${exposure.hhi.toLocaleString('en-US')}` },
     { label: 'Top five', value: `${pct(exposure.topFiveShare).toFixed(1)}%`, detail: 'Of priced positions' },
-    { label: 'Limits exceeded', value: `${over} of ${gauges.length}`, tone: over > 0 ? 'down' : 'neutral', detail: over > 0 ? 'See the gauges below' : 'All within Merlin’s defaults' },
+    { label: 'Limits exceeded', value: `${over} of ${gauges.length}`, tone: over > 0 ? 'down' : 'neutral', detail: over > 0 ? overDetail : 'All within Merlin’s defaults' },
     { label: 'Positions counted', value: `${exposure.pricedCount} of ${counted}`, detail: exposure.unpricedCount > 0 ? 'Unpriced positions left out' : 'Every position priced' },
   ];
 }
 
 function positionsTable(exposure: PortfolioExposure, linkAssets: boolean): TableDataSet {
+  const shown = exposure.positions.slice(0, TABLE_ROWS);
   return {
     kind: 'table',
     columns: [
       { key: 'asset', label: 'Asset', type: 'entity' },
-      { key: 'share', label: 'Share', type: 'share' },
+      { key: 'share', label: 'Share', type: 'share', scale: shareScale(shown.map((slice) => slice.share), [RISK_LIMITS.positionPct]) },
       { key: 'value', label: 'Market value', type: 'number' },
     ],
-    rows: exposure.positions.slice(0, TABLE_ROWS).map((slice) => {
+    rows: shown.map((slice) => {
       const first = slice.members[0];
       return {
         asset: first === undefined ? slice.name : assetCell(first, linkAssets),
-        share: shareCell(slice.share),
+        share: shareCell(slice.share, RISK_LIMITS.positionPct),
         value: formatAssetPrice(slice.value),
       };
     }),
@@ -131,10 +128,10 @@ function sectorsTable(exposure: PortfolioExposure): TableDataSet {
     kind: 'table',
     columns: [
       { key: 'sector', label: 'Sector', type: 'string' },
-      { key: 'share', label: 'Share', type: 'share' },
+      { key: 'share', label: 'Share', type: 'share', scale: shareScale(exposure.sectors.map((slice) => slice.share), [RISK_LIMITS.sectorPct, RISK_LIMITS.cryptoPct]) },
       { key: 'count', label: 'Holdings', type: 'number' },
     ],
-    rows: exposure.sectors.map((slice) => ({ sector: slice.name, share: shareCell(slice.share), count: slice.members.length })),
+    rows: exposure.sectors.map((slice) => ({ sector: slice.name, share: shareCell(slice.share, sectorLimitPct(slice.name)), count: slice.members.length })),
   };
 }
 
@@ -158,8 +155,8 @@ export function buildRiskScene({ holdings, sectors, linkAssets }: RiskSceneInput
   root.children = [panel('exposure-panel', 'Exposure', [metrics], 'Share of priced positions; cash left out')];
   if (exposure.total > 0) {
     const ring = node('gauges', 'scene-grid', { props: { columns: GAUGE_COLUMNS }, children: gauges.map((props, index) => node(`gauge-${index}`, 'ring-gauge', { props: { ...props } })) });
-    const positions = panel('positions-panel', 'What drives it', [node('positions', 'data-table', { props: { hasCount: false }, bind: { data: 'positions' } })], 'Largest positions, accounts combined');
-    const bySector = panel('sectors-panel', 'Sector exposure', [node('sectors', 'data-table', { props: { hasCount: false }, bind: { data: 'sectors' } })], 'Crypto counted as one sector');
+    const positions = panel('positions-panel', 'What drives it', [node('positions', 'data-table', { props: { hasCount: false }, bind: { data: 'positions' } })], `Largest positions, accounts combined · mark at the ${RISK_LIMITS.positionPct}% limit`);
+    const bySector = panel('sectors-panel', 'Sector exposure', [node('sectors', 'data-table', { props: { hasCount: false }, bind: { data: 'sectors' } })], 'Crypto counted as one sector · mark at each limit');
     root.children.push(panel('limits-panel', 'Against limits', [ring], LIMITS_NOTE));
     root.children.push(node('row-detail', 'scene-grid', { props: { columns: ROW_COLUMNS, spans: [WIDE, NARROW] }, children: [positions, bySector] }));
   }

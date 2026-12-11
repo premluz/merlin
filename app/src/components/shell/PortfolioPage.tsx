@@ -1,6 +1,5 @@
 import { PageShell } from './PageShell';
 import { DemoPortfolioView } from './DemoPortfolioView';
-import { PortfolioToolbar, usePortfolioView } from './PortfolioViewSwitch';
 
 // Demo-mode Portfolio. Holdings and the Portfolio and Risk dashboards were
 // consolidated into views of one page (2026-10-25). Phase 34: all three views
@@ -9,11 +8,9 @@ import { PortfolioToolbar, usePortfolioView } from './PortfolioViewSwitch';
 // derivatives desk (Risk) and wallet table (List) were retired with Prem's
 // approval. Informational only — no trade/execute surface.
 export function PortfolioPage() {
-  const [view, setView] = usePortfolioView();
   return (
     <PageShell title="Portfolio">
-      <PortfolioToolbar view={view} onChange={setView} />
-      <DemoPortfolioView view={view} />
+      <DemoPortfolioView />
     </PageShell>
   );
 }

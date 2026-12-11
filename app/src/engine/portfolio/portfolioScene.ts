@@ -7,6 +7,7 @@ import { formatSignedMoney, formatSignedPercent } from './liveHoldingsTable';
 import { computeExposure } from './exposure';
 import { riskLimitSummary } from './riskScene';
 import { forwardDividends, portfolioDataSets, type PortfolioDataInput } from './portfolioSceneData';
+import { BRIEF_LIMITS, briefDataSet } from './portfolioBrief';
 
 // The Portfolio overview is a Scene like any other: built here as data and
 // mounted through SceneRenderer, so the page uses the same registry nodes,
@@ -25,6 +26,7 @@ const TOP_COLUMNS = 3;
 const TOP_SPANS = [2, 1];
 const RISK_TARGET = 'risk';
 const HALVES = { minWidth: 360, max: 2 };
+const HERO_COUNT = 1;
 const SINCE = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 type Tone = 'up' | 'down' | 'neutral';
@@ -39,6 +41,9 @@ function withPercent(amount: number | null, percent: number | null): string {
   return amount === null || percent === null ? shown : `${shown} (${formatSignedPercent(percent)})`;
 }
 
+// The value leads at full size; the figures that explain it follow, compact
+// (amount-and-percent pairs wrap at full size in a narrow pane). The priced
+// count is said only when it is incomplete.
 function headlineMetrics(figures: PortfolioFigures): MetricSpec[] {
   const total = figures.pricedCount + figures.unpricedCount;
   const gainPct = figures.unrealizedGain === null || figures.costValue === null || figures.costValue === 0
@@ -48,7 +53,7 @@ function headlineMetrics(figures: PortfolioFigures): MetricSpec[] {
     { label: 'Portfolio value', value: formatAssetPrice(figures.totalValue) },
     { label: 'Day change', value: withPercent(figures.dayChange, figures.dayChangePct), tone: toneOf(figures.dayChange) },
     { label: 'Unrealised gain', value: withPercent(figures.unrealizedGain, gainPct), tone: toneOf(figures.unrealizedGain), hint: 'Percent is on cost' },
-    { label: 'Positions priced', value: `${figures.pricedCount} of ${total}` },
+    ...(figures.unpricedCount === 0 ? [] : [{ label: 'Positions priced', value: `${figures.pricedCount} of ${total}`, hint: 'Unpriced positions are left out of every figure' }]),
   ];
 }
 
@@ -63,24 +68,28 @@ function ledgerMetrics(ledger: LedgerFigures): MetricSpec[] {
 
 // Nodes are built inside-out (a panel's child exists before the panel), so
 // reveal is assigned afterwards, in reading order: parent, then children.
-function numberReveals(node: SceneNode, next = { value: 0 }): void {
+export function numberReveals(node: SceneNode, next = { value: 0 }): void {
   node.reveal = next.value;
   next.value += 1;
   for (const child of node.children ?? []) numberReveals(child, next);
 }
 
-function sceneBuilder() {
+export function sceneBuilder() {
   const node = (id: string, type: string, rest: Omit<SceneNode, 'id' | 'type' | 'reveal'> = {}): SceneNode => ({ id, type, ...rest });
-  const metricGrid = (id: string, metrics: MetricSpec[]): SceneNode =>
-    node(id, 'metric-grid', { children: metrics.map((metric, index) => node(`${id}-${index}`, 'metric', { props: { ...metric, size: 'compact' } })) });
+  const metricGrid = (id: string, metrics: MetricSpec[], heroCount = 0): SceneNode =>
+    node(id, 'metric-grid', { children: metrics.map((metric, index) => node(`${id}-${index}`, 'metric', { props: index < heroCount ? { ...metric } : { ...metric, size: 'compact' } })) });
   const panel = (id: string, title: string, child: SceneNode, source?: string): SceneNode =>
     node(id, 'panel', { props: { title, ...(source === undefined ? {} : { source }) }, children: [child] });
   return { node, metricGrid, panel };
 }
 
+// A ledger that explains only some accounts says so wherever its figures sit
+// beside the whole portfolio's.
+const ledgerScope = (ledger: LedgerFigures): string => `${ledger.accountLabels.join(', ')}${ledger.coversAll ? '' : ' only'}`;
+
 function ledgerSource(ledger: LedgerFigures): string {
   const since = SINCE.format(new Date(`${ledger.firstDate}T00:00:00Z`));
-  return `${ledger.accountLabels.join(', ')} · since ${since}`;
+  return `${ledgerScope(ledger)} · since ${since}`;
 }
 
 /** What turns the page's overview into an answer in the conversation: an identity, a trail, and a leading summary. */
@@ -99,47 +108,55 @@ function riskPanel(input: PortfolioDataInput, riskLink: boolean): SceneNode | nu
   return {
     id: 'risk-panel',
     type: 'panel',
-    props: { title: 'Risk', source: 'Against Merlin’s default limits' },
+    props: { title: 'Risk', source: 'Merlin’s default limits · share of positions, cash left out' },
     children: [{ id: 'risk', type: 'limit-summary', props }],
   };
 }
 
-export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boolean }, opening?: SceneOpening): HydratedScene {
+const BRIEF_SOURCE = `Limits crossed · moves of ${BRIEF_LIMITS.movePct}% or more today · earnings within ${BRIEF_LIMITS.earningsDays} days`;
+
+/** `asOf` is the ISO time the prices are from; with it the scene opens on what changed. */
+export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boolean; asOf?: string }, opening?: SceneOpening): HydratedScene {
   const { ledger } = input.figures;
   const { node, metricGrid, panel } = sceneBuilder();
   const root = node('root', 'scene-grid');
   // Conclude, then substantiate: an answer leads with its summary (node-vocabulary.md principle 1).
   const lead = opening === undefined ? [] : [node('summary', 'scene-summary', { props: { ...opening.summary } })];
-  const overview = node('overview', 'panel', { props: { title: 'Overview' } });
-  overview.children = [metricGrid('headline', headlineMetrics(input.figures)), ...(ledger === null ? [] : [metricGrid('ledger', ledgerMetrics(ledger))])];
+  const partial = ledger !== null && !ledger.coversAll;
+  const overview = node('overview', 'panel', { props: { title: 'Overview', ...(partial ? { source: `Deposits, realised gain, income and fees: ${ledgerScope(ledger)}` } : {}) } });
+  overview.children = [metricGrid('headline', headlineMetrics(input.figures), HERO_COUNT), ...(ledger === null ? [] : [metricGrid('ledger', ledgerMetrics(ledger))])];
 
   const allocation = () =>
     panel('allocation-panel', 'Allocation', node('allocation', 'allocation-sunburst', {
-      props: { levelColumns: ['class', 'sector', 'holding'], valueColumn: 'value', valuePrefix: CURRENCY_PREFIX, centerLabel: 'Portfolio' },
+      props: { levelColumns: ['class', 'holding'], valueColumn: 'value', valuePrefix: CURRENCY_PREFIX, centerLabel: 'Portfolio' },
       bind: { data: 'allocation' },
-    }), 'Class, then sector, then holding');
+    }), 'Class, then holding · cash included');
   const topHoldings = () =>
-    panel('top-panel', 'Largest holdings', node('top', 'data-table', { props: { hasCount: false }, bind: { data: 'top' } }), 'By market value');
+    panel('top-panel', 'Largest holdings', node('top', 'data-table', { props: { hasCount: false }, bind: { data: 'top' } }), 'By market value · share of positions, cash left out');
   const row = (id: string, children: SceneNode[], spans?: number[], columns = ROW_COLUMNS): SceneNode =>
     node(id, 'scene-grid', { props: spans === undefined ? { columns: HALVES } : { columns, spans }, children });
   const risk = riskPanel(input, input.riskLink === true);
   const top = risk === null ? overview : row('row-overview', [overview, risk], TOP_SPANS, TOP_COLUMNS);
+  const briefData = input.asOf === undefined ? null : briefDataSet(input, input.asOf);
+  const brief = briefData === null ? [] : [panel('brief-panel', 'What changed', node('brief', 'signal-feed', { bind: { data: 'brief' } }), BRIEF_SOURCE)];
 
   // Income needs a ledger; the earnings table needs at least one scheduled report.
   const forward = forwardDividends(input);
   const incomeSource = forward === null ? 'Received, before tax' : `Received, before tax · about ${formatAssetPrice(forward)} a year at current yields`;
   const income = ledger === null ? [] : [panel('income-panel', 'Dividends & interest by month', node('income', 'time-series', { props: { variant: 'bar' }, bind: { data: 'income' } }), incomeSource)];
   const earnings = input.market.earnings.length === 0 ? [] : [panel('earnings-panel', 'Upcoming earnings', node('earnings', 'data-table', { props: { hasCount: false }, bind: { data: 'earnings' } }), 'For stocks you hold')];
-  const calendar = income.length + earnings.length === 0 ? [] : [row('row-income', [...income, ...earnings])];
+  // Income is small beside the calendar it shares a row with, so it takes the narrow track.
+  const both = income.length > 0 && earnings.length > 0;
+  const calendar = income.length + earnings.length === 0 ? [] : [row('row-income', [...income, ...earnings], both ? [NARROW, WIDE] : undefined)];
 
   if (ledger === null) {
-    root.children = [...lead, top, row('row-holdings', [allocation(), topHoldings()]), ...calendar];
+    root.children = [...lead, ...brief, top, row('row-holdings', [allocation(), topHoldings()]), ...calendar];
   } else {
     const source = ledgerSource(ledger);
-    const bridge = panel('bridge-panel', 'Where today’s value came from', node('bridge', 'value-bridge', { props: { valuePrefix: CURRENCY_PREFIX }, bind: { data: 'bridge' } }), source);
-    const book = panel('book-panel', 'Book value over time', node('book', 'time-series', { props: { variant: 'bar' }, bind: { data: 'book' } }), 'Cash plus positions at cost, $ thousands');
-    root.children = [...lead, top, row('row-value', [allocation(), bridge], [NARROW, WIDE]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
+    const bridge = panel('bridge-panel', partial ? 'Where this value came from' : 'Where today’s value came from', node('bridge', 'value-bridge', { props: { valuePrefix: CURRENCY_PREFIX }, bind: { data: 'bridge' } }), source);
+    const book = panel('book-panel', 'Book value over time', node('book', 'time-series', { props: { variant: 'bar' }, bind: { data: 'book' } }), `${partial ? `${ledgerScope(ledger)} · ` : ''}Cash plus positions at cost, $ thousands`);
+    root.children = [...lead, ...brief, top, row('row-value', [allocation(), bridge], [NARROW, WIDE]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
   }
   numberReveals(root);
-  return { id: opening?.id ?? SCENE_ID, title: opening?.title ?? 'Portfolio', intents: [], thinking: opening?.thinking ?? [], data: portfolioDataSets(input), layout: root };
+  return { id: opening?.id ?? SCENE_ID, title: opening?.title ?? 'Portfolio', intents: [], thinking: opening?.thinking ?? [], data: { ...portfolioDataSets(input), ...(briefData === null ? {} : { brief: briefData }) }, layout: root };
 }

@@ -16,7 +16,7 @@ export type SceneCase = {
 
 export const SCENE_CASES: readonly SceneCase[] = [
   { query: "compare nvidia and amd stock", answerable: true, entities: ["us-nvda"] },
-  { query: "google vs facebook valuation", answerable: true, entities: ["us-googl", "us-meta"] },
+  { query: "google vs facebook valuation", answerable: true, entities: ["us-googl", "us-meta"], panels: ["data-table"] },
   { query: "btc and eth price trend", answerable: true, entities: ["bitcoin", "ethereum"] },
   { query: "what are analysts saying about visa", answerable: true, entities: ["us-v"] },
   { query: "home depot vs walmart", answerable: true, entities: ["us-hd", "us-wmt"] },

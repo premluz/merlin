@@ -11,7 +11,7 @@ import { useImportedHoldingsStore } from '../../engine/stores/importedHoldingsSt
 import { usePageStore } from '../../engine/stores/pageStore';
 import { ImportHoldingsDialog } from './ImportHoldingsDialog';
 import { LivePortfolioView } from './LivePortfolioView';
-import { usePortfolioView } from './PortfolioViewSwitch';
+import { usePortfolioAccount, usePortfolioView } from './PortfolioViewSwitch';
 
 const EARNINGS_KEY = 'portfolio-earnings-calendar';
 const earningsCache = createRemoteCache<EarningsEvent[]>();
@@ -25,6 +25,7 @@ export function LivePortfolioPage() {
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const [isImporting, setIsImporting] = useState(false);
   const [view, setView] = usePortfolioView();
+  const [account, setAccount] = usePortfolioAccount();
   const positions = useMemo(() => accounts.flatMap((account) => account.positions), [accounts]);
   const { remote, holdings, retry } = useLiveHoldings(positions);
   // Public whole-universe lists (no symbol is sent), joined to the holdings
@@ -41,6 +42,8 @@ export function LivePortfolioPage() {
       <LivePortfolioView
         view={view}
         onViewChange={setView}
+        account={account}
+        onAccountChange={setAccount}
         accounts={accounts}
         remote={remote}
         market={market}

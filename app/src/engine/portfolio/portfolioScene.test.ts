@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HydratedSceneSchema } from '../../contracts/scene';
 import { valueHoldings } from '../liveData/liveHoldings';
+import { computeExposure } from './exposure';
 import { computePortfolioFigures, type PortfolioAccountView } from './portfolioFigures';
 import { buildSampleAccounts, readSamplePrices } from './samplePortfolio';
 import { flattenScene, invalidSceneNodes } from './invalidSceneNodes';
@@ -29,7 +30,33 @@ describe('buildPortfolioScene', () => {
     const types = flatten(scene.layout).map((node) => node.type);
     expect(types).toContain('value-bridge');
     expect(types).toContain('allocation-sunburst');
-    expect(types.filter((type) => type === 'metric')).toHaveLength(8);
+    // Every sample position is priced, so the priced count is not said.
+    expect(types.filter((type) => type === 'metric')).toHaveLength(7);
+  });
+
+  it('opens on what changed when told the time the prices are from, and not otherwise', () => {
+    const views: PortfolioAccountView[] = buildSampleAccounts().map((account) => ({ label: account.label, positions: account.positions, holdings: valueHoldings(account.positions, prices.assets) }));
+    const holdings = views.flatMap((view) => view.holdings);
+    const scene = buildPortfolioScene({ holdings, figures: computePortfolioFigures(views, '2026-11'), market: prices.market, linkAssets: false, asOf: prices.asOf });
+    expect(invalidNodes(scene)).toEqual([]);
+    expect(scene.layout.children?.[0]?.id).toBe('brief-panel');
+    expect(scene.data.brief).toBeDefined();
+    expect(flatten(sceneFor(false).layout).map((node) => node.id)).not.toContain('brief-panel');
+  });
+
+  it('says which account the ledger figures cover when it is not every account', () => {
+    const nodes = flatten(sceneFor(true).layout);
+    const sourceOf = (id: string) => String(nodes.find((node) => node.id === id)?.props?.source ?? '');
+    for (const id of ['overview', 'bridge-panel', 'book-panel']) expect(sourceOf(id)).toContain('Sample brokerage (IBKR Flex) only');
+  });
+
+  it('weighs the largest holdings against priced positions, as the risk limits do', () => {
+    const scene = sceneFor(true);
+    const top = scene.data.top;
+    if (top?.kind !== 'table') throw new Error('top is not a table');
+    const holdings = buildSampleAccounts().flatMap((account) => valueHoldings(account.positions, prices.assets));
+    const largest = computeExposure(holdings, prices.market.sectors).positions[0];
+    expect(top.rows[0]?.weight).toMatchObject({ value: largest?.share, limit: 0.25 });
   });
 
   it('leaves the ledger panels out when no account carries a ledger', () => {
@@ -38,7 +65,7 @@ describe('buildPortfolioScene', () => {
     const types = flatten(scene.layout).map((node) => node.type);
     expect(types).not.toContain('value-bridge');
     expect(types).not.toContain('time-series');
-    expect(types.filter((type) => type === 'metric')).toHaveLength(4);
+    expect(types.filter((type) => type === 'metric')).toHaveLength(3);
   });
 
   it('puts a limit-summary in the risk panel, linked only when asked', () => {

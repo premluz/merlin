@@ -35,13 +35,13 @@ const PRICES = [
 const meta: Meta<typeof LivePortfolioView> = {
   title: 'Shell/LivePortfolioView',
   component: LivePortfolioView,
-  args: { view: 'overview', onViewChange: () => undefined, market: EMPTY_MARKET, onImport: () => undefined, onLoadSample: () => undefined, onRemove: () => undefined, onOpenDetail: () => undefined, onRetry: () => undefined },
+  args: { view: 'overview', onViewChange: () => undefined, account: 'all', onAccountChange: () => undefined, market: EMPTY_MARKET, onImport: () => undefined, onLoadSample: () => undefined, onRemove: () => undefined, onOpenDetail: () => undefined, onRetry: () => undefined },
 };
 export default meta;
 type Story = StoryObj<typeof LivePortfolioView>;
 
 export const Empty: Story = { args: { accounts: [], remote: ready([], AS_OF) } };
-// The List view: the account table carries the unpriced and currency notes.
+// The Holdings view: the account table carries the unpriced and currency notes.
 export const PricedUnpricedAndMismatch: Story = {
   args: { view: 'list', accounts: [ACCOUNT], remote: ready(valueHoldings(ACCOUNT.positions, PRICES), AS_OF) },
 };
@@ -61,3 +61,10 @@ export const Sample: Story = {
 // Phase 34: the Risk view on the same sample — gauges in all three tones
 // (HHI ok, largest position warn, crypto over its limit).
 export const SampleRisk: Story = { args: { ...Sample.args, view: 'risk' } };
+
+// The Holdings view on the sample: weights on one scale across both tables,
+// the brokerage's cash row, and a total per account.
+export const SampleHoldings: Story = { args: { ...Sample.args, view: 'list' } };
+
+// One account chosen: the ledger now explains everything shown, so no "only" scope notes.
+export const SampleOneAccount: Story = { args: { ...Sample.args, account: 'sample-0' } };

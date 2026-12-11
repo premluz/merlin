@@ -106,6 +106,13 @@ column types respected (numerals right-aligned, tabular), status values may carr
 a status-tag inline. Comfortable at 8 rows; designed for 5–20, not paging.
 `share` column (Phase 31): a row's part of a whole, as a thin bar in the signal hue
 plus the figure; the bar is sized by the cell's own fraction, never by comparing rows.
+Phase 38: the column may carry `scale` (the fraction a full track stands for, so
+small shares still read; authored once per column, not derived from the rows by
+the node) and a cell may carry `limit` (the fraction its own limit sits at): the
+track marks it, and a share past it takes the alert hue.
+A table may carry `footer` rows after the body (Phase 38): a stronger rule sets
+them apart, a completing line (an account's cash) is in muted ink, and the last
+footer row is the total, in primary ink at semibold. Footer rows take no hover.
 
 **time-series** — "how did it move?" Line chart, 1–3 series max, 90-day register.
 Axis labels quiet, the line is the message. No gradients, no area fills unless a

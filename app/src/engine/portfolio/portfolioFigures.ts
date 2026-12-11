@@ -12,6 +12,8 @@ export interface PortfolioAccountView {
 export interface LedgerFigures {
   /** Accounts whose ledger explains them completely; the figures below cover only these. */
   accountLabels: string[];
+  /** False when some account has no usable ledger, so these figures cover less than the portfolio's value does. */
+  coversAll: boolean;
   firstDate: string;
   netDeposits: number;
   income: number;
@@ -59,6 +61,7 @@ function ledgerFigures(accounts: readonly PortfolioAccountView[], throughMonth: 
   const endValue = summary.cash + positionsValue;
   return {
     accountLabels: covered.map((account) => account.label),
+    coversAll: covered.length === accounts.length,
     firstDate: summary.firstDate,
     netDeposits: summary.netDeposits,
     income: summary.income,
@@ -70,6 +73,11 @@ function ledgerFigures(accounts: readonly PortfolioAccountView[], throughMonth: 
     bookValue: bookValueByMonth(transactions, throughMonth),
     incomeByMonth: incomeByMonth(transactions, throughMonth),
   };
+}
+
+/** Cash of one account as its ledger leaves it; null when the account has no ledger that explains it. */
+export function accountCash(account: PortfolioAccountView): number | null {
+  return isCovered(account) ? (summarizeLedger(account.transactions)?.cash ?? null) : null;
 }
 
 // The day's move in money: each priced holding's value against what it was

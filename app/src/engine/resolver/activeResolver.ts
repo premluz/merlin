@@ -1,6 +1,10 @@
 import type { ThinkingStep } from "../../contracts/thinking";
-import { resolveOwnPortfolio } from "../portfolio/ownPortfolioResolver";
+import { withOwnContext } from "../portfolio/ownContext";
+import { loadOwnPortfolio, resolveOwnPortfolio, resolveOwnWhatIf } from "../portfolio/ownPortfolioResolver";
+import { isAboutOwnHoldings } from "../portfolio/ownQuestion";
 import { useDataModeStore } from "../stores/dataModeStore";
+import { useImportedHoldingsStore } from "../stores/importedHoldingsStore";
+import { useSynthesisSettingsStore } from "../stores/synthesisSettingsStore";
 import { generateScene } from "./gatewayResolver";
 import { createExactIntentResolver, createKeywordResolver } from "./keywordResolver";
 import type { IntentResolver, ResolvedScene } from "./types";
@@ -10,10 +14,21 @@ import type { IntentResolver, ResolvedScene } from "./types";
 // an exact authored intent (an app link to a prepared scene) keeps its scene;
 // demo mode, and live mode when generation can't answer, use the prepared scenes.
 // Phase 32: in live mode a portfolio question with holdings imported is answered locally.
+// Phase 42: a generated answer is then read against those holdings, in the browser.
+// Phase 40: so is a what-if about those holdings (a sale, a price move, the way back under the limits).
 
 const FALLBACK_NOTE_MS = 400;
 // The prepared scene that marks a question as being about the user's portfolio.
 const PORTFOLIO_SCENE_ID = "portfolio-review";
+const WITHHELD_LABEL = "Not sent to a model: this question is about your holdings";
+const WITHHELD_DETAIL = "Showing your portfolio instead. To allow it, switch on “Send questions about my holdings to the model” in Settings → AI synthesis.";
+
+// Prem's ruling, 2026-12-11: a question about the user's own holdings reaches a model only with the Settings switch on.
+function mustWithhold(query: string): boolean {
+  if (useSynthesisSettingsStore.getState().sendOwnQuestions) return false;
+  const positions = useImportedHoldingsStore.getState().accounts.flatMap((account) => account.positions);
+  return isAboutOwnHoldings(query, positions);
+}
 
 // The trail says plainly that this answer is a prepared scene, never passing it off as generated.
 function withFallbackNote(resolved: ResolvedScene, label: string, detail: string): ResolvedScene {
@@ -27,6 +42,10 @@ export function createActiveResolver(): IntentResolver {
   return {
     async resolve(query) {
       if (useDataModeStore.getState().dataMode !== "live") return keyword.resolve(query);
+      // A what-if about something the user holds is worked out here, before
+      // any matching or generation, so the question never leaves the browser.
+      const whatIf = await resolveOwnWhatIf(query);
+      if (whatIf !== null) return whatIf;
       // Matched once: it both spots a portfolio question and is the fallback below.
       const prepared = await keyword.resolve(query);
       // A portfolio question is answered from the user's own imported holdings,
@@ -37,8 +56,14 @@ export function createActiveResolver(): IntentResolver {
       }
       const authored = await exact.resolve(query);
       if (authored !== null) return authored;
-      const outcome = await generateScene(query);
-      if (outcome.kind === "scene") return outcome.resolved;
+      if (mustWithhold(query)) {
+        const own = (await resolveOwnPortfolio()) ?? prepared;
+        return own === null ? null : withFallbackNote(own, WITHHELD_LABEL, WITHHELD_DETAIL);
+      }
+      // The holdings are valued alongside generation, from public lists only,
+      // so a generated answer can be read against them once it arrives.
+      const [outcome, own] = await Promise.all([generateScene(query), loadOwnPortfolio()]);
+      if (outcome.kind === "scene") return own === null ? outcome.resolved : withOwnContext(outcome.resolved, own);
       if (outcome.kind === "unavailable") console.error(`resolver: scene generation unavailable, trying prepared scenes: ${outcome.message}`);
       if (prepared === null) return null;
       const label = outcome.kind === "no-answer" ? "No live panels answer this — showing a prepared scene" : "Live generation unavailable — showing a prepared scene";

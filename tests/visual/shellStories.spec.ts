@@ -28,6 +28,9 @@ const SHELL_STORIES = [
   'shell-liveportfolioview--sample',
   // Phase 34: the Risk view's limit gauges.
   'shell-liveportfolioview--sample-risk',
+  // Phase 38: the Holdings view (weights, cash, totals) and one account on its own.
+  'shell-liveportfolioview--sample-holdings',
+  'shell-liveportfolioview--sample-one-account',
   // 2026-12-01: what a page or the whole shell shows when its render throws.
   'shell-rendererrorstate--page',
   'shell-rendererrorstate--app',
@@ -49,6 +52,7 @@ const GATEWAY = 'http://localhost:8787/**';
 const SCENE_READY: ReadonlyMap<string, string> = new Map([
   ['shell-liveportfolioview--sample', '[aria-label="Allocation breakdown"]'],
   ['shell-liveportfolioview--sample-risk', '[role="img"][aria-label^="Crypto:"]'],
+  ['shell-liveportfolioview--sample-one-account', '[aria-label="Allocation breakdown"]'],
 ]);
 
 for (const storyId of SHELL_STORIES) {

@@ -4,7 +4,8 @@ import type { LedgerFigures, PortfolioFigures } from './portfolioFigures';
 import type { PortfolioMarket } from './portfolioMarket';
 import { formatAssetPrice } from '../formatAssetPrice';
 import { assetCell, formatSignedPercent } from './liveHoldingsTable';
-import { sectorOf } from './exposure';
+import { computeExposure, sectorOf } from './exposure';
+import { RISK_LIMITS, shareCell, shareScale } from './riskLimits';
 
 export interface PortfolioDataInput {
   holdings: readonly ValuedHolding[];
@@ -16,7 +17,6 @@ export interface PortfolioDataInput {
 const CENTS = 100;
 const PERCENT = 100;
 const TOP_HOLDINGS = 8;
-const WEIGHT_FRACTION_DIGITS = 1;
 const MIN_TREND_POINTS = 2;
 const THOUSAND = 1000;
 const ONE_DECIMAL = 10;
@@ -81,36 +81,39 @@ export function allocationDataSet({ holdings, figures, market }: PortfolioDataIn
   };
 }
 
-function dayCell(holding: ValuedHolding): TableDataSet['rows'][number][string] {
+export function dayCell(holding: ValuedHolding): TableDataSet['rows'][number][string] {
   const pct = holding.match?.changePct;
   return pct === null || pct === undefined ? '—' : { value: pct, label: formatSignedPercent(pct) };
 }
 
-function weightCell(marketValue: number, total: number): TableDataSet['rows'][number][string] {
-  if (total <= 0) return '—';
-  const share = marketValue / total;
-  return { value: share, label: `${(share * PERCENT).toFixed(WEIGHT_FRACTION_DIGITS)}%` };
+function gainCell(holding: ValuedHolding): TableDataSet['rows'][number][string] {
+  const pct = holding.gainPct;
+  return pct === null || holding.currencyMismatch ? '—' : { value: pct, label: formatSignedPercent(pct) };
 }
 
-/** The largest priced holdings across every account, with each one's share of the total. */
-export function topHoldingsDataSet({ holdings, figures, linkAssets }: PortfolioDataInput): TableDataSet {
+/** The largest priced holdings across every account, each as a share of the priced positions: the denominator the risk limits use. */
+export function topHoldingsDataSet({ holdings, market, linkAssets }: PortfolioDataInput): TableDataSet {
+  const { total } = computeExposure(holdings, market.sectors);
   const ranked = holdings
     .filter((holding) => holding.marketValue !== null)
     .sort((a, b) => (b.marketValue ?? 0) - (a.marketValue ?? 0))
     .slice(0, TOP_HOLDINGS);
+  const shares = ranked.map((holding) => (total > 0 ? Math.max(0, holding.marketValue ?? 0) / total : 0));
   return {
     kind: 'table',
     columns: [
       { key: 'asset', label: 'Asset', type: 'entity' },
-      { key: 'weight', label: 'Weight', type: 'share' },
+      { key: 'weight', label: 'Weight', type: 'share', scale: shareScale(shares, [RISK_LIMITS.positionPct]) },
       { key: 'value', label: 'Market value', type: 'number' },
+      { key: 'gain', label: 'Gain', type: 'change' },
       { key: 'day', label: '24h', type: 'change' },
-      { key: 'trend', label: 'Trend', type: 'sparkline' },
+      { key: 'trend', label: '7d', type: 'sparkline' },
     ],
-    rows: ranked.map((holding) => ({
+    rows: ranked.map((holding, index) => ({
       asset: assetCell(holding, linkAssets),
-      weight: weightCell(holding.marketValue ?? 0, figures.totalValue),
+      weight: total > 0 ? shareCell(shares[index] ?? 0, RISK_LIMITS.positionPct) : '—',
       value: formatAssetPrice(holding.marketValue ?? 0),
+      gain: gainCell(holding),
       day: dayCell(holding),
       // A line needs two points; fewer is no trend, shown as an empty cell.
       trend: (holding.match?.trend.length ?? 0) >= MIN_TREND_POINTS ? (holding.match?.trend ?? null) : null,

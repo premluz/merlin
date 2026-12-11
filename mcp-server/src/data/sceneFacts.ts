@@ -3,6 +3,7 @@ import type { TradableAsset } from "../../../app/src/contracts/tradableAsset.ts"
 import type { LoadedEntity } from "./sceneCompiler.ts";
 import { isNamedIn } from "./sceneGrounding.ts";
 import { topMovers, type MarketData } from "./sceneMarket.ts";
+import { verdictLines } from "./sceneVerdict.ts";
 
 // Phase 28: the numbered sources a cited analysis may draw on, written from
 // loaded data only. The analysis guard accepts a number only if it appears here.
@@ -36,6 +37,8 @@ function assetLines(asset: TradableAsset): string[] {
   if (d) lines.push(`analysts: ${d.bullish} bullish, ${d.neutral} neutral, ${d.bearish} bearish`);
   const latest = asset.financials?.years.at(-1);
   if (latest) lines.push(`fiscal ${latest.fiscalYear}: revenue ${compact(latest.revenue)}, net income ${compact(latest.netIncome)}`);
+  const next = asset.nextEarnings;
+  if (next) lines.push(`next earnings report ${next.date}${next.time ? `, ${next.time}` : ""}, EPS expected ${next.expectedEps}`);
   return lines;
 }
 
@@ -59,6 +62,10 @@ export function analysisFacts(entities: readonly LoadedEntity[], market: MarketD
       .slice(0, HEADLINES_PER_ENTITY)
       .forEach((item) => add(fromNews(item), item.summary ?? item.headline));
   }
+  const sideBySide = verdictLines(entities.map((entity) => entity.asset));
+  const [lead] = entities;
+  // Cited as the assets it compares: the ref is the first asset's page, never a list that is not the source.
+  if (sideBySide.length > 0 && lead !== undefined) add({ name: `Side by side: ${entities.map((e) => e.asset.name).join(" and ")}`, ref: `/data/asset/${lead.asset.id}` }, sideBySide.join("\n"));
   if (market !== null) {
     const movers = topMovers(market.movers);
     if (movers.length > 0) add({ name: "Biggest movers today", ref: "/data/assets" }, movers.map((m) => `${m.name}: ${m.changePct24h ?? 0}% at ${m.price}`).join("\n"));

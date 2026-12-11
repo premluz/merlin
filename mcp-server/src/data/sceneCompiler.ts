@@ -26,6 +26,8 @@ export const BLOCK_TITLE: Record<BlockKind, string> = {
   valuation: "Valuation",
   news: "Recent headlines",
   "compare-trend": "Price moves compared",
+  "compare-table": "Side by side",
+  watch: "What to watch",
   financials: "Income statement",
   "price-moves": "Notable price moves",
   analysis: "AI analysis",
@@ -71,6 +73,8 @@ function literalFor(kind: BlockKind, asset: TradableAsset): Literal | string {
     case "key-stats":
     case "news":
     case "compare-trend":
+    case "compare-table":
+    case "watch":
     case "analysis":
     case "market-movers":
     case "market-headlines":

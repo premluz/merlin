@@ -1,16 +1,20 @@
 import { useMemo } from 'react';
 import type { ValuedHolding } from '../../engine/liveData/liveHoldings';
-import type { PortfolioAccountView } from '../../engine/portfolio/portfolioFigures';
+import { computeExposure } from '../../engine/portfolio/exposure';
+import { accountCash, type PortfolioAccountView } from '../../engine/portfolio/portfolioFigures';
+import { shareScale } from '../../engine/portfolio/riskLimits';
 import type { PortfolioMarket } from '../../engine/portfolio/portfolioMarket';
 import type { ImportedAccount } from '../../engine/stores/importedHoldingsStore';
 import { LiveHoldingsAccountSection } from './LiveHoldingsAccountSection';
 import { PortfolioOverview } from './PortfolioOverview';
 import { PortfolioRisk } from './PortfolioRisk';
-import type { PortfolioView } from './PortfolioViewSwitch';
+import { ALL_ACCOUNTS, type PortfolioView } from './PortfolioViewSwitch';
 import styles from './LivePortfolioView.module.css';
 
 export interface PortfolioBodyProps {
   view: PortfolioView;
+  /** An account id to show on its own, or ALL_ACCOUNTS; an id no account carries shows them all. */
+  accountId?: string;
   accounts: readonly ImportedAccount[];
   /** Valued positions of every account, concatenated in account order. */
   holdings: readonly ValuedHolding[];
@@ -32,9 +36,14 @@ function splitByAccount(accounts: readonly ImportedAccount[], holdings: readonly
 
 // The portfolio itself, shared by demo and live, in one of three views over
 // the same holdings: the overview scene, the risk scene, or one holdings
-// table per account.
-export function PortfolioBody({ view, accounts, holdings, market, asOf, onRemove, onOpenDetail, onViewChange }: PortfolioBodyProps) {
-  const slices = useMemo(() => splitByAccount(accounts, holdings), [accounts, holdings]);
+// table per account. The account filter narrows all three alike.
+export function PortfolioBody({ view, accountId = ALL_ACCOUNTS, accounts: allAccounts, holdings: allHoldings, market, asOf, onRemove, onOpenDetail, onViewChange }: PortfolioBodyProps) {
+  const { accounts, slices, holdings } = useMemo(() => {
+    const every = splitByAccount(allAccounts, allHoldings);
+    const index = allAccounts.findIndex((account) => account.id === accountId);
+    const one = allAccounts[index];
+    return one === undefined ? { accounts: allAccounts, slices: every, holdings: allHoldings } : { accounts: [one], slices: [every[index] ?? []], holdings: every[index] ?? [] };
+  }, [allAccounts, allHoldings, accountId]);
   const views = useMemo(
     () =>
       accounts.map((account, index): PortfolioAccountView => ({
@@ -45,6 +54,11 @@ export function PortfolioBody({ view, accounts, holdings, market, asOf, onRemove
       })),
     [accounts, slices],
   );
+  // One denominator and one bar scale for every account's table, so weights compare across them.
+  const table = useMemo(() => {
+    const exposure = computeExposure(holdings, market.sectors);
+    return { positionsTotal: exposure.total, weightScale: shareScale(exposure.positions.map((slice) => slice.share), []) };
+  }, [holdings, market]);
   const detail = onOpenDetail === undefined ? {} : { onOpenDetail };
   const openRisk = onViewChange === undefined ? {} : { onOpenRisk: () => onViewChange('risk') };
   const optional = { ...(onRemove === undefined ? {} : { onRemove }), ...detail };
@@ -53,7 +67,10 @@ export function PortfolioBody({ view, accounts, holdings, market, asOf, onRemove
       {view === 'overview' && <PortfolioOverview accounts={views} market={market} asOf={asOf} {...detail} {...openRisk} />}
       {view === 'risk' && <PortfolioRisk holdings={holdings} market={market} {...detail} />}
       {view === 'list' &&
-        accounts.map((account, index) => <LiveHoldingsAccountSection key={account.id} account={account} holdings={slices[index] ?? []} {...optional} />)}
+        accounts.map((account, index) => {
+          const view = views[index];
+          return <LiveHoldingsAccountSection key={account.id} account={account} holdings={slices[index] ?? []} {...table} cash={view === undefined ? null : accountCash(view)} {...optional} />;
+        })}
     </div>
   );
 }

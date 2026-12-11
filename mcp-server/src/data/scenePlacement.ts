@@ -1,9 +1,10 @@
 import type { PlacedBlock } from "./sceneAssembly.ts";
-import { blockTitle, bound, compareTrend, compileBlock, newsTable, type BlockResult, type LoadedEntity } from "./sceneCompiler.ts";
+import { BLOCK_TITLE, blockTitle, bound, compareTrend, compileBlock, newsTable, type BlockResult, type LoadedEntity } from "./sceneCompiler.ts";
 import { MARKET_TARGET } from "./sceneEntities.ts";
 import { ungroundedIds } from "./sceneGrounding.ts";
 import { moversCards, type MarketData } from "./sceneMarket.ts";
 import type { PlanBlock, ScenePlan } from "./scenePlan.ts";
+import { comparisonTable, watchTable } from "./sceneVerdict.ts";
 
 // Phase 27/28: plan blocks -> placed panels, in plan order. Per-entity blocks
 // compile from their own asset; compare-trend merges into one chart; market
@@ -63,6 +64,15 @@ export function placeBlocks(input: PlacementInput): { placed: PlacedBlock[]; ski
       const compared = plan.blocks.filter((b) => b.kind === "compare-trend").flatMap((b) => loadedOf(entities.get(b.entity)) ?? []);
       const unique = [...new Map(compared.map((e) => [e.asset.id, e])).values()];
       place(compareTrend(nodeId, unique), `${unique.map((e) => e.asset.name).join(" vs ")} · Price moves compared`, unique.map((e) => e.source).join(", "));
+    } else if (block.kind === "compare-table" || block.kind === "watch") {
+      if (done.has(block.kind)) return;
+      done.add(block.kind);
+      // Both read every asset the answer shows, whichever entity the block was planned under.
+      const shown = [...entities.values()].flatMap((slot) => loadedOf(slot) ?? []);
+      // One asset left after a failed load, or no scheduled report, is not a gap worth reporting: the panel is simply not there.
+      if (block.kind === "compare-table" && shown.length < 2) return;
+      const result = block.kind === "watch" ? watchTable(nodeId, shown) : comparisonTable(nodeId, shown);
+      if (result !== null) place(result, `${shown.map((e) => e.asset.name).join(" vs ")} · ${BLOCK_TITLE[block.kind]}`, [...new Set(shown.map((e) => e.source))].join(", "));
     } else if (block.kind === "price" && plan.blocks.some((b) => b.kind === "trend" && b.entity === block.entity)) {
       // The trend card already leads with this asset's price read.
       return;
