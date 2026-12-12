@@ -6,9 +6,8 @@ import { useImportedHoldingsStore } from "../stores/importedHoldingsStore";
 import { formatSignedMoney, formatSignedPercent } from "./liveHoldingsTable";
 import { computePortfolioFigures, type PortfolioAccountView, type PortfolioFigures } from "./portfolioFigures";
 import { marketFor, type PortfolioMarket } from "./portfolioMarket";
+import { answerPortfolioQuestion, isPortfolioQuestion } from "./portfolioQuestion";
 import { buildPortfolioScene, type SceneOpening } from "./portfolioScene";
-import { looksLikeWhatIf, parseWhatIf } from "./whatIfQuery";
-import { buildWhatIfScene } from "./whatIfScene";
 
 // Answers a portfolio question from the holdings imported in this browser.
 // Privacy invariant, same as the Portfolio page: only the public price,
@@ -113,11 +112,11 @@ export async function resolveOwnPortfolio(): Promise<ResolvedScene | null> {
   return { scene, mount: "artifact" };
 }
 
-/** Null when the question is not a what-if about something held, or the portfolio cannot be loaded. */
-export async function resolveOwnWhatIf(query: string): Promise<ResolvedScene | null> {
-  if (!looksLikeWhatIf(query)) return null;
+/** A what-if, a risk question or a what-moved-it question about the holdings, answered here. Null when it is none of those, names nothing held, or the portfolio cannot be loaded. */
+export async function resolveOwnQuestion(query: string): Promise<ResolvedScene | null> {
+  if (!isPortfolioQuestion(query)) return null;
   const own = await loadOwnPortfolio();
   if (own === null) return null;
-  const whatIf = parseWhatIf(query, own.holdings, own.market.sectors);
-  return whatIf === null ? null : { scene: buildWhatIfScene(whatIf, own.holdings, own.market.sectors), mount: "artifact" };
+  const scene = answerPortfolioQuestion(query, own.holdings, own.market.sectors, true);
+  return scene === null ? null : { scene, mount: "artifact" };
 }

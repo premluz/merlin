@@ -54,7 +54,7 @@ function limitsDataSet(before: LimitRow[], after: LimitRow[]): TableDataSet {
   };
 }
 
-function changesDataSet(outcome: WhatIfOutcome): TableDataSet {
+function changesDataSet(outcome: WhatIfOutcome, linkAssets: boolean): TableDataSet {
   return {
     kind: 'table',
     columns: [
@@ -64,7 +64,7 @@ function changesDataSet(outcome: WhatIfOutcome): TableDataSet {
       { key: 'change', label: 'Change', type: 'number' },
     ],
     rows: outcome.changes.map((change) => ({
-      asset: assetCell(change.holding, true),
+      asset: assetCell(change.holding, linkAssets),
       now: formatAssetPrice(change.before),
       after: formatAssetPrice(change.after),
       change: formatSignedMoney(change.after - change.before),
@@ -124,7 +124,8 @@ function thinking(holdingCount: number, coverage: number): ThinkingStep[] {
   ];
 }
 
-export function buildWhatIfScene(whatIf: WhatIf, holdings: readonly ValuedHolding[], sectors: ReadonlyMap<string, string>): HydratedScene {
+/** `linkAssets` false (demo mode's sample) names the holdings without linking them: there is no detail page behind them. */
+export function buildWhatIfScene(whatIf: WhatIf, holdings: readonly ValuedHolding[], sectors: ReadonlyMap<string, string>, linkAssets = true): HydratedScene {
   const outcome = applyWhatIf(whatIf, holdings, sectors);
   const before = computeExposure(holdings, sectors);
   const after = computeExposure(outcome.after, sectors);
@@ -155,6 +156,6 @@ export function buildWhatIfScene(whatIf: WhatIf, holdings: readonly ValuedHoldin
   const changed = outcome.changes.length === 0 ? [] : [panel('changes-panel', 'Holdings that change', node('changes', 'data-table', { props: { hasCount: false }, bind: { data: 'changes' } }), 'At today’s prices')];
   const root = node('root', 'scene-grid', { children: [summary, figures, node('row-tables', 'scene-grid', { props: { columns: HALVES }, children: [limits, ...changed] })] });
   numberReveals(root);
-  const data: Record<string, DataSet> = { limits: limitsDataSet(rowsBefore, rowsAfter), ...(outcome.changes.length === 0 ? {} : { changes: changesDataSet(outcome) }) };
+  const data: Record<string, DataSet> = { limits: limitsDataSet(rowsBefore, rowsAfter), ...(outcome.changes.length === 0 ? {} : { changes: changesDataSet(outcome, linkAssets) }) };
   return { id: SCENE_ID, title: 'What if', intents: [], thinking: thinking(holdings.length, coverage), data, layout: root };
 }

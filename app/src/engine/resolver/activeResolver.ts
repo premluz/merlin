@@ -1,6 +1,7 @@
 import type { ThinkingStep } from "../../contracts/thinking";
 import { withOwnContext } from "../portfolio/ownContext";
-import { loadOwnPortfolio, resolveOwnPortfolio, resolveOwnWhatIf } from "../portfolio/ownPortfolioResolver";
+import { resolveDemoAnswer } from "../demoAnswers/demoAnswers";
+import { loadOwnPortfolio, resolveOwnPortfolio, resolveOwnQuestion } from "../portfolio/ownPortfolioResolver";
 import { isAboutOwnHoldings } from "../portfolio/ownQuestion";
 import { useDataModeStore } from "../stores/dataModeStore";
 import { useImportedHoldingsStore } from "../stores/importedHoldingsStore";
@@ -16,6 +17,8 @@ import type { IntentResolver, ResolvedScene } from "./types";
 // Phase 32: in live mode a portfolio question with holdings imported is answered locally.
 // Phase 42: a generated answer is then read against those holdings, in the browser.
 // Phase 40: so is a what-if about those holdings (a sale, a price move, the way back under the limits).
+// Phase 43: and a question about their risk or what moved them today. Demo mode works out the same
+// answers from the sample portfolio, plus the market and comparison answers, before its prepared scenes.
 
 const FALLBACK_NOTE_MS = 400;
 // The prepared scene that marks a question as being about the user's portfolio.
@@ -41,11 +44,12 @@ export function createActiveResolver(): IntentResolver {
   const exact = createExactIntentResolver();
   return {
     async resolve(query) {
-      if (useDataModeStore.getState().dataMode !== "live") return keyword.resolve(query);
-      // A what-if about something the user holds is worked out here, before
+      // An app link to a prepared scene keeps its scene; otherwise a worked-out demo answer comes before fuzzy matching.
+      if (useDataModeStore.getState().dataMode !== "live") return (await exact.resolve(query)) ?? resolveDemoAnswer(query) ?? keyword.resolve(query);
+      // A what-if, risk or what-moved-it question about the holdings is worked out here, before
       // any matching or generation, so the question never leaves the browser.
-      const whatIf = await resolveOwnWhatIf(query);
-      if (whatIf !== null) return whatIf;
+      const ownAnswer = await resolveOwnQuestion(query);
+      if (ownAnswer !== null) return ownAnswer;
       // Matched once: it both spots a portfolio question and is the fallback below.
       const prepared = await keyword.resolve(query);
       // A portfolio question is answered from the user's own imported holdings,

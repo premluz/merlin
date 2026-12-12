@@ -257,6 +257,11 @@ Phase 34 closed 2026-11-28 (block in `archive/PHASES.md`).
 - **Gate:** `pnpm verify`; app unit tests (hand-built portfolio, sample portfolio, the resolver's privacy check); one live answer of each kind checked in a real browser.
 - **Non-goals:** a sentence in the model's own analysis about the holdings (the model never learns them), the same panel on prepared or MCP-pushed scenes, comparing the portfolio's day with an index (needs a data source).
 
+### Phase 43 — Demo answers worked out from demo data (ordered by Prem 2026-12-12 · OPEN)
+- **Scope:** app only. Demo mode answers three more kinds of question by working them out from the data its own pages show, before fuzzy-matching a prepared scene (an exact authored intent still keeps its scene): the sample portfolio (a what-if, as Phase 40; "what is my biggest risk", the Risk tab's scene opened with a summary; "what moved my portfolio today", the day's change in money by holding and by sector, `engine/portfolio/dayMoveScene.ts`); "how is the market today" (breadth, median move by sector, largest moves, themes and headlines from the Market Pulse data, `engine/demoAnswers/demoMarketScene.ts`); and "compare A and B" for any two or three assets the demo universe prices (side-by-side table, prices rebased to 100, valuation and growth for stocks, `demoCompareScene.ts`). Live mode answers the risk and what-moved-it questions from the user's own holdings the same way (`engine/portfolio/portfolioQuestion.ts`), in the browser, so those questions are no longer withheld-and-redirected. Existing nodes only.
+- **Gate:** `pnpm verify`; app unit tests (every built scene valid against the registry schemas, parts add up to the day's change, prepared scenes keep their questions); each demo answer checked in a real browser.
+- **Non-goals:** new registry nodes, negative values in `bar-series` (it cannot draw them; found here), surfacing the new questions on the landing cards or Market Pulse, period choice in the comparison, an index or breadth history for the market answer.
+
 ## 9. Session protocol
 
 Every session:
