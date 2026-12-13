@@ -51,5 +51,6 @@ export function demoAssets(): DemoAsset[] {
 
 export const entityCell = (entry: DemoAsset): { entityId: string; label: string } => ({
   entityId: entry.asset.id,
-  label: entry.asset.symbol === undefined ? entry.asset.name : `${entry.asset.symbol} · ${entry.asset.name}`,
+  // "XRP · XRP" says nothing twice: a name that is its own ticker stands alone.
+  label: entry.asset.symbol === undefined || entry.asset.symbol === entry.asset.name ? entry.asset.name : `${entry.asset.symbol} · ${entry.asset.name}`,
 });

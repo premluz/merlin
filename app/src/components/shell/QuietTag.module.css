@@ -1,0 +1,14 @@
+/* A small, quiet tag for a short secondary value beside a label: the
+   Screener's currency cell, the category tab counts and the popular-screen
+   match counts (2026-12-12, direct order: counts read like the EUR tag,
+   not as white text or a full badge). */
+.tag {
+  display: inline-block;
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-4);
+  background-color: var(--surface-hover);
+  color: var(--ink-secondary);
+  font-size: var(--text-11);
+  letter-spacing: var(--tracking-11);
+  font-variant-numeric: tabular-nums;
+}

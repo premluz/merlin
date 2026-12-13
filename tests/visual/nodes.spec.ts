@@ -66,6 +66,7 @@ const NODE_STORIES = [
   'nodes-assetlogo--placeholder',
   'nodes-barseries--happy',
   'nodes-contributionbars--happy',
+  'nodes-contributionbars--money-both-ways',
   'nodes-earningsreportlist--happy',
   'nodes-financialstatementchart--happy',
   'nodes-financialsummary--happy',

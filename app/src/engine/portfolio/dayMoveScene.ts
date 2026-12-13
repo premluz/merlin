@@ -5,7 +5,7 @@ import { formatAssetPrice } from '../formatAssetPrice';
 import { sectorOf } from './exposure';
 import { assetCell, formatSignedMoney, formatSignedPercent } from './liveHoldingsTable';
 import { dayMoney } from './portfolioBrief';
-import { numberReveals, sceneBuilder } from './portfolioScene';
+import { numberReveals, sceneBuilder, withPercent } from './portfolioScene';
 
 // The answer to "what moved my portfolio today", as a Scene: the day's change
 // in money, split by holding and by sector. Every figure is each position's
@@ -13,7 +13,7 @@ import { numberReveals, sceneBuilder } from './portfolioScene';
 const SCENE_ID = 'own-portfolio-day-move';
 const PERCENT = 100;
 const CENTS = 100;
-const MONEY_SUFFIX = ' USD';
+const MONEY_PREFIX = '$';
 const SOURCE = 'Each position’s value and its 24-hour price change';
 
 interface Mover { symbol: string; holding: ValuedHolding; value: number; changePct: number; money: number }
@@ -102,13 +102,13 @@ export function buildDayMoveScene(holdings: readonly ValuedHolding[], sectors: R
     },
   });
   const figures = panel('figures-panel', 'The day', metricGrid('figures', [
-    { label: 'Day change', value: `${formatSignedMoney(total)} (${formatSignedPercent(totalPct)})`, tone: toneOf(total) },
-    ...(drag === undefined || drag.money >= 0 ? [] : [{ label: 'Biggest drag', value: `${drag.symbol} ${formatSignedMoney(drag.money)}`, hint: `${formatSignedPercent(drag.changePct)} on the price`, tone: 'down' as const }]),
-    ...(lift === undefined || lift.money <= 0 ? [] : [{ label: 'Biggest lift', value: `${lift.symbol} ${formatSignedMoney(lift.money)}`, hint: `${formatSignedPercent(lift.changePct)} on the price`, tone: 'up' as const }]),
-    { label: 'Up / down', value: `${up} / ${down}`, hint: `Holdings up and down, of ${movers.length}` },
+    { label: 'Day change', value: withPercent(total, totalPct), tone: toneOf(total) },
+    ...(drag === undefined || drag.money >= 0 ? [] : [{ label: 'Biggest drag', value: formatSignedMoney(drag.money), hint: `${drag.symbol} · ${formatSignedPercent(drag.changePct)} on the price`, tone: 'down' as const }]),
+    ...(lift === undefined || lift.money <= 0 ? [] : [{ label: 'Biggest lift', value: formatSignedMoney(lift.money), hint: `${lift.symbol} · ${formatSignedPercent(lift.changePct)} on the price`, tone: 'up' as const }]),
+    { label: 'Up / down', value: `${up} / ${down}`, hint: `Of ${movers.length} holdings` },
   ], 1));
-  const byHolding = panel('holdings-panel', 'By holding', node('by-holding', 'contribution-bars', { props: { valueSuffix: MONEY_SUFFIX }, bind: { data: 'byHolding' } }), SOURCE);
-  const sectorBars = panel('sectors-panel', 'By sector', node('by-sector', 'contribution-bars', { props: { valueSuffix: MONEY_SUFFIX }, bind: { data: 'bySector' } }), 'Crypto counted as one sector');
+  const byHolding = panel('holdings-panel', 'By holding', node('by-holding', 'contribution-bars', { props: { valuePrefix: MONEY_PREFIX }, bind: { data: 'byHolding' } }), SOURCE);
+  const sectorBars = panel('sectors-panel', 'By sector', node('by-sector', 'contribution-bars', { props: { valuePrefix: MONEY_PREFIX }, bind: { data: 'bySector' } }), 'Crypto counted as one sector');
   const table = panel('movers-panel', 'Every holding', node('movers', 'data-table', { props: { hasCount: false }, bind: { data: 'movers' } }), 'Largest effect on the day first');
   const root = node('root', 'scene-grid', { children: [summary, figures, byHolding, sectorBars, table] });
   numberReveals(root);

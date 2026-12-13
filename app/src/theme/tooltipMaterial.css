@@ -1,0 +1,23 @@
+/* Chart tooltip material (2026-12-12, Prem's order: "tooltips should have bg
+   blur and glassy kind of feel"). One set for every theme, matte ones
+   included, so it lives here and not in each theme file (the same
+   arrangement as chartColor.css). Derived only from semantic tokens, so each
+   theme's own --surface-2, --edge-highlight and elevation carry through;
+   data-theme sits on <html>, so :root resolves them per theme. */
+:root {
+  /* Frost, not tint: a milky sheen (ink at low opacity, stronger at the top)
+     over a half-clear surface, and a heavy blur. Blur alone only softens
+     edges; a wide flat bar behind still reads through it unless the glass
+     itself scatters light (Prem, 2026-12-12: "should be kind of frost glass"). */
+  --tooltip-frost-top: color-mix(in oklab, var(--ink-primary) calc(var(--opacity-12) * 100%), transparent);
+  --tooltip-frost-bottom: color-mix(in oklab, var(--ink-primary) calc(var(--opacity-04) * 100%), transparent);
+  --tooltip-fill:
+    linear-gradient(var(--tooltip-frost-top), var(--tooltip-frost-bottom)),
+    color-mix(in oklab, var(--surface-2) calc(var(--opacity-55) * 100%), transparent);
+  --tooltip-material: blur(var(--blur-24)) saturate(var(--saturate-180));
+  /* A faint rim all round, a brighter lit top edge, then the raised shadow. */
+  --tooltip-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--ink-primary) calc(var(--opacity-08) * 100%), transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--ink-primary) calc(var(--opacity-18) * 100%), transparent),
+    var(--elevation-raised);
+}

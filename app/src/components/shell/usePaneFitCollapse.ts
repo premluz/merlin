@@ -98,8 +98,11 @@ export function usePaneFitCollapse(rowRef: RefObject<HTMLDivElement | null>, ope
       // collapsedPanes contributes 0 to this sum (its committed future,
       // exit animation notwithstanding) — only its chip counts, matching
       // what the row will actually look like once the animation finishes.
-      const children = Array.from(row.children) as HTMLElement[];
-      const widthByPane = new Map(children.map((child) => [child.getAttribute('data-pane'), child.offsetWidth]));
+      // A display:none child takes no flex gap. Counting its gap made a
+      // maximized stack (content column hidden, stack at 100%) read as one
+      // gap too wide, so it collapsed itself on Maximize.
+      const children = (Array.from(row.children) as HTMLElement[]).filter((child) => getComputedStyle(child).display !== 'none');
+      const widthByPane =new Map(children.map((child) => [child.getAttribute('data-pane'), child.offsetWidth]));
       const countedChildren = children.filter((child) => {
         const pane = child.getAttribute('data-pane');
         return pane === null || !collapsedPanes.includes(pane);

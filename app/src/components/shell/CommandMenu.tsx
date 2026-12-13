@@ -22,6 +22,7 @@ import { config } from '../../config';
 import { useDataModeStore } from '../../engine/stores/dataModeStore';
 import { useLiveMarketAssets } from '../../engine/liveData/liveMarketAssets';
 import type { MarketAsset } from '../../engine/assetDiscovery';
+import { useCommandMenuMorph } from './useCommandMenuMorph';
 import styles from './CommandMenu.module.css';
 
 const SCOPES: { value: CommandScope; label: string }[] = [
@@ -59,7 +60,7 @@ function ScopeChips({ scope, onScopeChange, inputRef }: { scope: CommandScope; o
   }, [scope, ctx]);
 
   return (
-    <div className={styles.scopes}>
+    <div className={styles.scopes} data-morph-part="scopes">
       <Text type="supporting" color="secondary">
         I’m searching for…
       </Text>
@@ -112,17 +113,19 @@ export function CommandMenu() {
   const { remote: liveMarket } = useLiveMarketAssets(dataMode === 'live' && isOpen);
   const liveAssets = liveMarket.status === 'ready' ? liveMarket.data : NO_LIVE_ASSETS;
   const source = useMemo(() => buildCommandSource(threads, scope, dataMode, liveAssets), [threads, scope, dataMode, liveAssets]);
+  const { dialogRef, requestClose } = useCommandMenuMorph(isOpen, setOpen);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setOpen(!useCommandMenuStore.getState().isOpen);
+        if (useCommandMenuStore.getState().isOpen) requestClose();
+        else setOpen(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [setOpen]);
+  }, [setOpen, requestClose]);
 
   function run(id: string) {
     const [kind, ...rest] = id.split(':');
@@ -145,10 +148,15 @@ export function CommandMenu() {
 
   return (
     <CommandPalette<CommandItem>
+      ref={dialogRef}
       isOpen={isOpen}
       onOpenChange={(open) => {
-        setOpen(open);
-        if (!open) setScope('all');
+        if (open) {
+          setOpen(true);
+          return;
+        }
+        requestClose();
+        setScope('all');
       }}
       searchSource={source}
       label="Search and create"
@@ -165,7 +173,7 @@ export function CommandMenu() {
       emptySearchText="No matches in this scope"
       footer={
         <CommandPaletteFooter>
-          <span className={styles.hints}>
+          <span className={styles.hints} data-morph-part="footer">
             <Kbd keys="↑↓" /> <Text type="supporting" color="secondary">navigate</Text>
             <Kbd keys="↵" /> <Text type="supporting" color="secondary">open</Text>
             <Kbd keys="esc" /> <Text type="supporting" color="secondary">close</Text>

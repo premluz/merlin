@@ -10,6 +10,7 @@ import '../app/src/theme/theme.glass-light.css';
 import '../app/src/theme/theme.safe-one.css';
 import '../app/src/theme/theme.user.css';
 import '../app/src/theme/chartColor.css';
+import '../app/src/theme/tooltipMaterial.css';
 import '../app/src/theme/astryx-list.css';
 import '../app/src/theme/astryx-rows.css';
 

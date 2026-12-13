@@ -23,6 +23,8 @@ export function SettingsPage() {
   const setDisplayName = useSettingsStore((state) => state.setDisplayName);
   const notificationsEnabled = useSettingsStore((state) => state.notificationsEnabled);
   const setNotificationsEnabled = useSettingsStore((state) => state.setNotificationsEnabled);
+  const homeBackdrop = useSettingsStore((state) => state.homeBackdrop);
+  const setHomeBackdrop = useSettingsStore((state) => state.setHomeBackdrop);
 
   return (
     <PageShell title="Settings" scrollRestoreKey="settings">
@@ -32,6 +34,12 @@ export function SettingsPage() {
       <PageSection title="Appearance" source="Session only">
         <ThemeControls />
         <PageWidthControl />
+        <Switch
+          label="Aurora and dot field on Home"
+          description="A slow aurora under a grid of dots that traces a wave. Off shows the single accent wash."
+          value={homeBackdrop === 'aurora'}
+          onChange={(next) => setHomeBackdrop(next ? 'aurora' : 'wash')}
+        />
       </PageSection>
       <PageSection title="Notifications" source="Session only">
         <Switch

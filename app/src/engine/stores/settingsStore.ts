@@ -2,6 +2,8 @@ import { create } from "zustand";
 
 export type ChartColorMode = "up-down" | "single";
 export type PageWidth = "full" | "wide" | "reading";
+// Home's backdrop (2026-12-12, direct order): the aurora and dot field, or the single accent wash it replaced.
+export type HomeBackdropMode = "aurora" | "wash";
 
 export function isPageWidth(value: unknown): value is PageWidth {
   return value === "full" || value === "wide" || value === "reading";
@@ -19,10 +21,12 @@ interface SettingsState {
   chartColor: ChartColorMode;
   // Every page's max width, centred (2026-12-07, direct order).
   pageWidth: PageWidth;
+  homeBackdrop: HomeBackdropMode;
   setDisplayName: (name: string) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setChartColor: (mode: ChartColorMode) => void;
   setPageWidth: (width: PageWidth) => void;
+  setHomeBackdrop: (mode: HomeBackdropMode) => void;
 }
 
 export const DEFAULT_DISPLAY_NAME = "Analyst";
@@ -35,8 +39,10 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   notificationsEnabled: true,
   chartColor: "up-down",
   pageWidth: "wide",
+  homeBackdrop: "aurora",
   setDisplayName: (name) => set({ displayName: name.trim() === "" ? DEFAULT_DISPLAY_NAME : name }),
   setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
   setChartColor: (mode) => set({ chartColor: mode }),
   setPageWidth: (width) => set({ pageWidth: width }),
+  setHomeBackdrop: (mode) => set({ homeBackdrop: mode }),
 }));

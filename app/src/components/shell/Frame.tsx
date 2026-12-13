@@ -18,6 +18,8 @@ import { useChartColorMode, useUserSpacing, useUserTheme } from './useUserTheme'
 import { CommandMenu } from './CommandMenu';
 import { renderPage } from './PageOutlet';
 import layout from './Frame.module.css';
+import { useSettingsStore } from '../../engine/stores/settingsStore';
+import { HomeBackdrop } from './HomeBackdrop';
 import { homeWashHostClass } from './HomeWash';
 
 // Mobile breakpoint (Phase 20, direct order overriding Phase 18 item 1's
@@ -48,6 +50,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
   const closeStack = useArtifactStore((state) => state.closeStack);
   const toggleChatPane = useArtifactStore((state) => state.toggleChatPane);
   const page = usePageStore((state) => state.page);
+  const homeBackdrop = useSettingsStore((state) => state.homeBackdrop);
   const isMobile = useMediaQuery(MOBILE_BREAKPOINT_QUERY);
 
   useEffect(() => {
@@ -133,6 +136,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
           } */
           content={
             <div className={`${layout.paneColumn} ${homeWashHostClass}`}>
+              {homeBackdrop === 'aurora' ? <HomeBackdrop /> : null}
               {/* Top bar runs the full row width (architect order,
                   generalized 2026-07-29 past Home to every page) — a
                   sibling of the row below, not nested inside its narrower

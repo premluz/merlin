@@ -94,10 +94,10 @@ export function buildDemoMarketScene(now: Date): HydratedScene {
     },
   });
   const figures = panel('figures-panel', 'The session', metricGrid('figures', [
-    { label: 'Up over 24h', value: `${up} of ${assets.length}`, hint: 'Assets with a higher price than 24 hours ago' },
-    { label: 'Median move', value: formatSignedPercent(mid), tone: mid > 0 ? 'up' : mid < 0 ? 'down' : 'neutral' },
-    { label: 'Biggest gain', value: `${best.label} ${formatSignedPercent(best.day)}`, tone: 'up' },
-    { label: 'Biggest fall', value: `${worst.label} ${formatSignedPercent(worst.day)}`, tone: 'down' },
+    { label: 'Up over 24h', value: `${up} of ${assets.length}`, detail: 'Stablecoins left out' },
+    { label: 'Median move', value: formatSignedPercent(mid), detail: 'Across every asset', tone: mid > 0 ? 'up' : mid < 0 ? 'down' : 'neutral' },
+    { label: 'Biggest gain', value: formatSignedPercent(best.day), detail: best.asset.name, tone: 'up' },
+    { label: 'Biggest fall', value: formatSignedPercent(worst.day), detail: worst.asset.name, tone: 'down' },
   ]));
   const sectors = panel('sectors-panel', 'Median move by sector', node('sectors', 'contribution-bars', { props: { valueSuffix: '%' }, bind: { data: 'sectors' } }), 'Over 24 hours · crypto counted as one sector');
   const themes = panel('themes-panel', 'What is behind it', node('themes', 'scene-grid', {

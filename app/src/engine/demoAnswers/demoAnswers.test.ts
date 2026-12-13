@@ -36,11 +36,9 @@ describe('demo answers', () => {
     expect(demoCompareSubjects('tell me about nvidia and microsoft')).toEqual([]);
     expect(demoCompareSubjects('compare zenith with peers')).toEqual([]);
     const stocks = expectSound(sceneFor('compare nvidia and microsoft'));
-    expect(types(stocks)).toEqual(expect.arrayContaining(['comparison', 'time-series', 'bar-series']));
-    // Crypto carries no fundamentals, so the valuation chart is left out, not drawn empty.
+    expect(types(stocks)).toEqual(expect.arrayContaining(['comparison', 'time-series']));
     const crypto = expectSound(sceneFor('bitcoin vs ethereum'));
     expect(types(crypto)).toContain('time-series');
-    expect(types(crypto)).not.toContain('bar-series');
   });
 
   it('answers sample-portfolio questions with the portfolio builders', () => {

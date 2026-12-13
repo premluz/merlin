@@ -1,0 +1,14 @@
+/* Home backdrop (HomeBackdrop.tsx, 2026-12-12, Prem's order): the Merlin
+   orb's own colours, from the Website's v2.css. One set for every theme, as
+   the orb is, so it lives here and not in each theme file (the same
+   arrangement as chartColor.css). The aurora takes the site's two gradient
+   colours and two of its dust colours; --home-dust-warm (2026-12-13) is the
+   third dust colour, which only the dots use. */
+:root {
+  --home-aurora-rose: oklch(.66 .17 325);
+  --home-aurora-cool: oklch(.66 .15 250);
+  --home-aurora-indigo: oklch(.42 .18 272);
+  --home-aurora-warm: oklch(.38 .13 18);
+  --home-dust-warm: oklch(.85 .14 92);
+  --home-dot-lit: oklch(.93 .03 90);
+}

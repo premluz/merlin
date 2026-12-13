@@ -1,4 +1,3 @@
-import { Badge } from '@astryxdesign/core/Badge';
 import type { LiveFundamentals } from '../../contracts/liveData';
 import type { CommentaryProps } from '../../contracts/props/commentary';
 import { empty, type RemoteData } from '../../contracts/remoteData';
@@ -9,6 +8,7 @@ import { EquitySectorsPanel } from './EquitySectorsPanel';
 import { MarketMoversRail } from './MarketMoversRail';
 import { MarketSentimentMeter } from './MarketSentimentMeter';
 import { PageSection } from './PageSection';
+import quietTag from './QuietTag.module.css';
 import styles from './MarketPulseSideColumn.module.css';
 
 const NO_SECTORS_REASON = 'No tracked equity reported both a sector and a 24h change.';
@@ -50,7 +50,7 @@ function toSentimentRemote(assets: RemoteData<MarketAsset[]>): RemoteData<Market
 export function MarketPulseSideColumn({ assets, sampleAssets, fundamentals, onOpenDetail, onSeeAllMovers, onRetryAssets, onRetryFundamentals, sentimentCommentary }: MarketPulseSideColumnProps) {
   return (
     <div className={styles.column}>
-      <PageSection title="Market sentiment" actions={<Badge label="24h" variant="neutral" />}>
+      <PageSection title="Market sentiment" actions={<span className={quietTag.tag}>24h</span>}>
         <AsyncState remote={toSentimentRemote(assets)} sample={SAMPLE_SENTIMENT} onRetry={onRetryAssets} emptyTitle="No sentiment reading">
           {(sentiment) => <MarketSentimentMeter sentiment={sentiment} {...(sentimentCommentary === undefined ? {} : { commentary: sentimentCommentary })} />}
         </AsyncState>

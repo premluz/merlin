@@ -46,3 +46,24 @@ export function CappedBar(props: BarShapeProps) {
     </g>
   );
 }
+
+// Horizontal bars (contribution-bars): the same treatment turned on its side.
+// The data end is the right end for a positive value and the left end for a
+// negative one, so the round and the cap go wherever the value is.
+export function roundedEndPath(x: number, y: number, width: number, height: number, towardLeft: boolean): string {
+  const radius = Math.min(BAR_END_RADIUS, width, height / 2);
+  const right = x + width;
+  const bottom = y + height;
+  return towardLeft
+    ? `M${right},${y} L${x + radius},${y} Q${x},${y} ${x},${y + radius} L${x},${bottom - radius} Q${x},${bottom} ${x + radius},${bottom} L${right},${bottom} Z`
+    : `M${x},${y} L${right - radius},${y} Q${right},${y} ${right},${y + radius} L${right},${bottom - radius} Q${right},${bottom} ${right - radius},${bottom} L${x},${bottom} Z`;
+}
+
+export function endCapPath(x: number, y: number, width: number, height: number, towardLeft: boolean): string {
+  const radius = Math.min(BAR_END_RADIUS, width, height / 2);
+  const right = x + width;
+  const bottom = y + height;
+  return towardLeft
+    ? `M${x + radius},${y} Q${x},${y} ${x},${y + radius} L${x},${bottom - radius} Q${x},${bottom} ${x + radius},${bottom}`
+    : `M${right - radius},${y} Q${right},${y} ${right},${y + radius} L${right},${bottom - radius} Q${right},${bottom} ${right - radius},${bottom}`;
+}

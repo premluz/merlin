@@ -36,3 +36,10 @@
   gap: var(--space-4);
   min-width: 0;
 }
+
+/* The match count follows the title as a quiet tag. */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}

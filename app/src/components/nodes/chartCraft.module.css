@@ -3,7 +3,10 @@
 }
 
 .tooltip {
-  background: var(--surface-2);
+  background: var(--tooltip-fill);
+  backdrop-filter: var(--tooltip-material);
+  -webkit-backdrop-filter: var(--tooltip-material);
+  box-shadow: var(--tooltip-shadow);
   border: 1px solid var(--edge);
   border-radius: var(--radius-4);
   padding: var(--space-8);

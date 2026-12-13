@@ -4,6 +4,7 @@ import { ListItem } from '@astryxdesign/core/List';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Text } from '@astryxdesign/core/Text';
 import type { WebResult } from '../../contracts/thinking';
+import quietTag from '../shell/QuietTag.module.css';
 import styles from './SearchResultsCard.module.css';
 
 // Web-search results card (direct order, 2026-08-10), search-kind steps
@@ -21,7 +22,7 @@ export function SearchResultsCard({ results }: { results: WebResult[] }) {
   return (
     <Card padding={2} variant="muted" {...(styles.card ? { className: styles.card } : {})}>
       <div className={styles.header}>
-        <Text type="supporting" color="secondary">{`${results.length} results`}</Text>
+        <span className={quietTag.tag}>{`${results.length} results`}</span>
       </div>
       <List density="compact" hasDividers {...(styles.list ? { className: styles.list } : {})}>
         {results.map((result) => (

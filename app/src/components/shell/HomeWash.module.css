@@ -26,7 +26,7 @@
    Home. Fade-out is faster than fade-in (2026-11-29, direct feedback): the
    chat title bar appears ~360ms after submit, and a wash still showing
    behind it read as cut off at its edge, so it must be gone by then. */
-.host::before {
+.host:not(:has(.backdrop))::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -38,13 +38,73 @@
 }
 
 /* Fade-in (a new chat): long and linear, the calm return (2026-11-29). */
-.host:has(.root:not(.faded))::before {
+.host:not(:has(.backdrop)):has(.root:not(.faded))::before {
   opacity: var(--tint-subtle);
   transition: opacity var(--duration-1600) var(--ease-linear);
 }
 
+/* The aurora backdrop (HomeBackdrop.tsx, 2026-12-12): when it is mounted the
+   wash above is not drawn. It keeps the wash's contract: off by default, on
+   only over Home's landing. The light dissolves evenly over the reflow pace,
+   gone before the composer lands (LandingState.tsx's slower travel) and the
+   chat title bar appears. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-reflow-duration) var(--ease-linear);
+}
+
+.host:has(.root:not(.faded)) .backdrop {
+  opacity: 1;
+  transition: opacity var(--duration-1600) var(--ease-linear);
+}
+
+/* The dots leave ahead of the light (2026-12-13, direct order: sliding the
+   whole backdrop up "looks quite cheap"; the dots go individually, streaming
+   up as the dot engine's do). Each stream of a set (a quarter of its dots,
+   dealt dot by dot) sets off its own short way after its own wait and
+   glides, and the sets go dark one after another, late in the journey, as
+   the engine's dots fade at the end of theirs. Reduced motion zeroes
+   --motion-drift, which leaves the staggered fades. The return has no
+   transition: the dots are back in place before the light shows them. */
+.stream {
+  transform: translate(0, calc(-1 * var(--motion-drift) * var(--reach)));
+  transition: transform var(--motion-reflow-duration) var(--ease-standard) calc(var(--motion-assembly-stagger) * var(--wait));
+}
+
+.stream:nth-child(1) { --reach: .5; --wait: 0; }
+.stream:nth-child(2) { --reach: 1; --wait: 1; }
+.stream:nth-child(3) { --reach: .25; --wait: 2; }
+.stream:nth-child(4) { --reach: .75; --wait: .5; }
+
+.lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--duration-320) var(--ease-accel) calc(var(--motion-assembly-stagger) * var(--wait));
+}
+
+.lit:nth-last-child(1) { --wait: 0; }
+.lit:nth-last-child(2) { --wait: 2; }
+.lit:nth-last-child(3) { --wait: 1; }
+
+.host:has(.root:not(.faded)) .stream {
+  transform: none;
+  transition: none;
+}
+
+.host:has(.root:not(.faded)) .lit {
+  opacity: 1;
+  transition: none;
+}
+
 @media (prefers-reduced-transparency: reduce) {
-  .host::before {
+  .host::before,
+  .backdrop {
     display: none;
   }
 }

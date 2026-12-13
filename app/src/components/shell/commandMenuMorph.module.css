@@ -1,0 +1,192 @@
+/* ⌘K menu growing out of the top-bar search field (2026-12-11, direct
+   order). useCommandMenuMorph.ts adds .dialog to Astryx's <dialog>, writes
+   the field's measured geometry as --morph-*, and steps data-morph through
+   measure → in → open → out. Astryx's own CSS sits in a cascade layer, so
+   these unlayered rules replace its entrance.
+   Seamless by construction (2026-12-11, direct feedback):
+   - the menu rests just under the field, so the field drops only slightly;
+   - a real resize, not a mask: the surface's edge and shadow stay whole;
+   - every property runs one continuous curve, so nothing stops and restarts
+     mid-way: the drop runs the whole time, the growth starts gently once
+     the drop is under way and settles as the content arrives;
+   - field and surface cross-fade at the hand-off, never swap in one frame. */
+
+.dialog[data-morph] {
+  --morph-top: calc(var(--morph-top-from) + var(--motion-drift));
+  --morph-grow-delay: var(--motion-exit-duration);
+  --morph-grow-end: calc(var(--morph-grow-delay) + var(--motion-reflow-duration));
+  --morph-content-at: calc(var(--morph-grow-delay) + var(--motion-enter-duration));
+  margin: var(--morph-top) auto auto var(--morph-left);
+}
+
+.dialog[data-morph='measure'],
+.dialog[data-morph='measure']::backdrop {
+  animation: none;
+}
+
+/* 'open' keeps the same animations so typing never restarts Astryx's own.
+   The growth is the critically damped settle (2026-12-11, direct feedback:
+   "jittery and slow" beside the 200ms content stagger): it leaves almost at
+   once and is visually done in about the stagger's own time. */
+.dialog[data-morph='in'],
+.dialog[data-morph='open'] {
+  overflow: hidden;
+  animation:
+    morph-drop var(--morph-grow-end) var(--motion-enter-ease) backwards,
+    morph-grow var(--motion-reflow-duration) var(--motion-reflow-ease) var(--morph-grow-delay) backwards,
+    morph-fade var(--motion-enter-duration) var(--motion-enter-ease) backwards;
+}
+
+/* The content keeps its final size while the box grows around it (centred,
+   clipped by the box), so a frame lays out one empty box instead of
+   re-flowing every row: that per-frame reflow was the jitter. Held by an
+   animation, so it lets go by itself the moment the growth ends. */
+.dialog[data-morph='in'] > * {
+  animation: content-hold var(--morph-grow-end) linear backwards;
+}
+
+.dialog[data-morph='out'] > * {
+  flex-shrink: 0;
+  align-self: center;
+  width: var(--morph-width);
+  height: var(--morph-height);
+}
+
+@keyframes content-hold {
+  from,
+  to {
+    flex-shrink: 0;
+    align-self: center;
+    width: var(--morph-width);
+    height: var(--morph-height);
+  }
+}
+
+.dialog[data-morph='in']::backdrop {
+  animation: morph-fade var(--motion-reflow-duration) var(--motion-enter-ease) backwards;
+}
+
+/* Missing end keyframes resolve to the resting values set above. */
+@keyframes morph-drop {
+  from {
+    margin-top: var(--morph-top-from);
+  }
+}
+
+@keyframes morph-grow {
+  from {
+    margin-left: var(--morph-left-from);
+    width: var(--morph-width-from);
+    height: var(--morph-height-from);
+    border-radius: var(--morph-radius-from);
+  }
+  to {
+    width: var(--morph-width);
+    height: var(--morph-height);
+  }
+}
+
+@keyframes morph-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Content staggers in as the box settles: the field first (it was the
+   field), then scopes, rows top-down, the footer last. */
+.dialog[data-morph='in'] input,
+.dialog[data-morph='in'] [data-morph-part],
+.dialog[data-morph='in'] [role='option'] {
+  animation: content-rise var(--motion-enter-duration) var(--motion-enter-ease) backwards;
+  animation-delay: var(--morph-content-at);
+}
+
+.dialog[data-morph='in'] [data-morph-part='scopes'] {
+  animation-delay: calc(var(--morph-content-at) + var(--motion-assembly-stagger));
+}
+
+.dialog[data-morph='in'] [role='option'] {
+  animation-delay: calc(var(--morph-content-at) + var(--motion-assembly-stagger) * 2 + var(--motion-table-stagger) * var(--morph-row, 0));
+}
+
+.dialog[data-morph='in'] [role='option']:nth-child(2) { --morph-row: 1; }
+.dialog[data-morph='in'] [role='option']:nth-child(3) { --morph-row: 2; }
+.dialog[data-morph='in'] [role='option']:nth-child(4) { --morph-row: 3; }
+.dialog[data-morph='in'] [role='option']:nth-child(5) { --morph-row: 4; }
+.dialog[data-morph='in'] [role='option']:nth-child(6) { --morph-row: 5; }
+.dialog[data-morph='in'] [role='option']:nth-child(n + 7) { --morph-row: 6; }
+
+.dialog[data-morph='in'] [data-morph-part='footer'] {
+  animation-delay: calc(var(--morph-content-at) + var(--motion-assembly-stagger) * 2 + var(--motion-table-stagger) * 7);
+}
+
+@keyframes content-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+
+/* Closing: the content leaves first and fast, then the empty surface
+   shrinks and lifts back into the field, fading over its last stretch so
+   the field takes over without a swap. Astryx clears the results the
+   moment closing starts, so the box holds its measured height and the
+   emptied list is hidden rather than flashing its empty state. */
+.dialog[data-morph='out'] {
+  overflow: hidden;
+  height: var(--morph-height);
+  animation:
+    morph-close var(--motion-enter-duration) var(--motion-enter-ease) var(--motion-exit-duration) both,
+    morph-fade-out var(--motion-exit-duration) var(--motion-exit-ease) var(--motion-enter-duration) forwards;
+}
+
+.dialog[data-morph='out']::backdrop {
+  animation: morph-fade-out calc(var(--motion-exit-duration) + var(--motion-enter-duration)) var(--motion-exit-ease) forwards;
+}
+
+.dialog[data-morph='out'] [role='listbox'] {
+  opacity: 0;
+}
+
+.dialog[data-morph='out'] input,
+.dialog[data-morph='out'] [data-morph-part] {
+  animation: content-leave var(--motion-exit-duration) var(--motion-exit-ease) forwards;
+}
+
+/* Closing runs its own keyframes: a finished animation given the same name
+   in reverse does not restart, so the fold would end before it began. */
+@keyframes morph-close {
+  to {
+    margin-top: var(--morph-top-from);
+    margin-left: var(--morph-left-from);
+    width: var(--morph-width-from);
+    height: var(--morph-height-from);
+    border-radius: var(--morph-radius-from);
+  }
+}
+
+@keyframes morph-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes content-leave {
+  to {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+
+/* Reduced motion: nothing travels or resizes; the menu and its content only
+   fade (opacity is not motion, motion-brief.md principle 9). */
+@media (prefers-reduced-motion: reduce) {
+  .dialog[data-morph='in'],
+  .dialog[data-morph='open'] {
+    animation-name: morph-fade;
+  }
+
+  .dialog[data-morph='out'] {
+    animation-name: morph-fade-out;
+  }
+}

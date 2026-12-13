@@ -43,3 +43,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* While the ⌘K menu is open the field has become it (useCommandMenuMorph):
+   the menu grows out of this spot and folds back into it, so the field
+   steps aside for exactly that time rather than showing twice. */
+.root[aria-expanded='true'] {
+  opacity: 0;
+  /* Fades out as the menu's surface fades in over it (a cross-fade, not a
+     swap). Only on the way out: coming back it is instant, because the menu
+     has already folded into this exact spot and faded away. */
+  transition: opacity var(--motion-enter-duration) var(--motion-enter-ease);
+}

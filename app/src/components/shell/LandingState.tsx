@@ -17,6 +17,11 @@ import viewport from './ChatViewport.module.css';
 // Reads the real, live theme value rather than guessing a duration. ms
 // only; every motion token in this codebase is authored in ms
 // (tokens.base.css).
+// The composer's slide down, as a multiple of the layout-reflow pace: it
+// crosses most of the viewport, and at the plain pace still read as a touch
+// brisk (2026-12-13, direct feedback: "slight calmer").
+const COMPOSER_TRAVEL_PACE = 1.4;
+
 function readMs(varName: string): number {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
   return parseFloat(raw) || 0;
@@ -78,7 +83,7 @@ export function LandingState({ onSubmittingChange }: LandingStateProps) {
     // The composer travels most of the viewport height: it moves at the
     // calmer layout-reflow pace, not the content-exit pace (2026-12-06,
     // direct feedback: the slide down read as too aggressive).
-    const reflowMs = readMs('--motion-reflow-duration');
+    const reflowMs = readMs('--motion-reflow-duration') * COMPOSER_TRAVEL_PACE;
     const totalMs = Math.max(cardsTailMs, reflowMs);
 
     // Imperative custom-property priming, not a JSX style object — the

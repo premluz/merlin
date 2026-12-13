@@ -9,6 +9,7 @@ import { CompareToggleButton } from './CompareToggleButton';
 import type { SortableHeader } from './EntityAssetTableCells';
 import { formatCompact, formatEarningsDate } from './screenerFormat';
 import styles from './ScreenerTable.module.css';
+import quietTag from './QuietTag.module.css';
 
 // Flat, display-ready row (Astryx's Table<T> needs an index signature).
 // A field is `undefined` where the metric has no meaning for the asset —
@@ -105,7 +106,7 @@ export function buildScreenerColumns(onOpenDetail: (id: string) => void, header:
         </button>
       ),
     },
-    { key: 'currency', header: 'Ccy', width: pixel(72), renderCell: (row) => <span className={styles.ccy}>{row.currency}</span> },
+    { key: 'currency', header: 'Ccy', width: pixel(72), renderCell: (row) => <span className={quietTag.tag}>{row.currency}</span> },
     { key: 'sector', header: header('sector', 'Sector'), width: pixel(160), renderCell: (row) => <Text type="body">{row.sector}</Text> },
     { key: 'yield', header: header('yield', 'Yield'), width: pixel(88), align: 'end', renderCell: (row) => numeric(row.yield, (n) => `${n.toFixed(1)}%`) },
     { key: 'riskScore', header: header('riskScore', 'Risk'), width: pixel(80), align: 'end', renderCell: (row) => numeric(row.riskScore, (n) => `${n}`) },

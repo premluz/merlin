@@ -1,23 +1,22 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   computeWindowStats,
-  getCompareSuggestions,
+  detectPriceOutlier,
   getDemoCompareCandidates,
+  getGroupedSuggestions,
   resolveDemoCompareSeries,
 } from './compareData';
-import {
-  buildSeriesKey,
-  parseCompareInput,
-  useCompareStore,
-} from './stores/compareStore';
+import { buildSeriesKey, parseCompareInput, useCompareStore } from './stores/compareStore';
 
-describe('compareStore — cross-app input parsing and stable slot assignment', () => {
+describe('compareStore — cross-app input parsing, stable slots, and visibility', () => {
   beforeEach(() => {
     useCompareStore.setState({
       demoItems: [],
       liveItems: [],
+      hiddenKeys: [],
       period: '1Y',
       scaleMode: 'percentage',
+      mixedLayout: 'split',
     });
   });
 
@@ -45,24 +44,21 @@ describe('compareStore — cross-app input parsing and stable slot assignment', 
     store.addSeries('zenith-protocol');
     store.addSeries('nordbond-2029');
 
-    expect(useCompareStore.getState().demoItems.map((item) => [item.entityId, item.colorSlot])).toEqual([
-      ['south-bow-corp', 0],
-      ['zenith-protocol', 1],
-      ['nordbond-2029', 2],
-    ]);
-
     useCompareStore.getState().removeSeries('zenith-protocol');
+    useCompareStore.getState().addSeries('meridian-logistics');
     expect(useCompareStore.getState().demoItems.map((item) => [item.entityId, item.colorSlot])).toEqual([
       ['south-bow-corp', 0],
       ['nordbond-2029', 2],
+      ['meridian-logistics', 1],
     ]);
+  });
 
-    useCompareStore.getState().addSeries('us-ups');
-    expect(useCompareStore.getState().demoItems.map((item) => [item.entityId, item.colorSlot])).toEqual([
-      ['south-bow-corp', 0],
-      ['nordbond-2029', 2],
-      ['us-ups', 1],
-    ]);
+  it('toggles per-series visibility and clears hidden state on removal', () => {
+    useCompareStore.getState().addSeries('zenith-protocol');
+    useCompareStore.getState().toggleHidden('zenith-protocol:primary');
+    expect(useCompareStore.getState().hiddenKeys).toEqual(['zenith-protocol:primary']);
+    useCompareStore.getState().removeSeries('zenith-protocol');
+    expect(useCompareStore.getState().hiddenKeys).toEqual([]);
   });
 
   it('cycles timeframes forward and backward with wrap-around', () => {
@@ -74,8 +70,8 @@ describe('compareStore — cross-app input parsing and stable slot assignment', 
   });
 });
 
-describe('compareData — multi-dataset resolution and window statistics', () => {
-  it('resolves distinct primary and secondary series on both equity (South Bow) and bond (NordBond) datasets', () => {
+describe('compareData — metric classification, bps stats, outlier detection, and grouped suggestions', () => {
+  it('classifies equity/crypto as price, bonds as yield, and volume/vol as other', () => {
     const equityPrice = resolveDemoCompareSeries(
       { key: buildSeriesKey('south-bow-corp', 'primary'), entityId: 'south-bow-corp', metric: 'primary', colorSlot: 0 },
       'MAX',
@@ -88,45 +84,52 @@ describe('compareData — multi-dataset resolution and window statistics', () =>
       { key: buildSeriesKey('nordbond-2029', 'primary'), entityId: 'nordbond-2029', metric: 'primary', colorSlot: 2 },
       'MAX',
     );
-    const bondVol = resolveDemoCompareSeries(
-      { key: buildSeriesKey('nordbond-2029', 'secondary'), entityId: 'nordbond-2029', metric: 'secondary', colorSlot: 3 },
-      'MAX',
-    );
 
-    expect(equityPrice?.metricLabel).toBe('Share Price');
-    expect(equityPrice?.hasSecondaryMetric).toBe(true);
-    expect(equityVolume?.metricLabel).toBe('Volume');
-
-    expect(bondYield?.metricLabel).toBe('90d Yield');
-    expect(bondYield?.hasSecondaryMetric).toBe(true);
-    expect(bondVol?.metricLabel).toBe('Implied Volatility');
-
-    expect(equityPrice?.view.points[0]?.value).not.toBe(bondYield?.view.points[0]?.value);
+    expect(equityPrice?.metricKind).toBe('price');
+    expect(equityVolume?.metricKind).toBe('other');
+    expect(bondYield?.metricKind).toBe('yield');
   });
 
-  it('computes accurate min, average, max, and relative percentage deltas over a visible window', () => {
+  it('computes accurate % return and bps change over a visible window', () => {
     const points = [
-      { time: 1000, value: 100 },
-      { time: 2000, value: 80 },
-      { time: 3000, value: 120 },
-      { time: 4000, value: 110 },
+      { time: 1000, value: 5.0 },
+      { time: 2000, value: 4.8 },
+      { time: 3000, value: 5.5 },
+      { time: 4000, value: 5.25 },
     ];
     const stats = computeWindowStats(points, 1000);
-    expect(stats.min).toBe(80);
-    expect(stats.max).toBe(120);
-    expect(stats.avg).toBeCloseTo(102.5, 4);
-    expect(stats.minDeltaPct).toBeCloseTo(-20, 4);
-    expect(stats.maxDeltaPct).toBeCloseTo(20, 4);
-    expect(stats.periodChangePct).toBeCloseTo(10, 4);
+    expect(stats.minDeltaPct).toBeCloseTo(-4, 4);
+    expect(stats.maxDeltaPct).toBeCloseTo(10, 4);
+    expect(stats.periodChangePct).toBeCloseTo(5, 4);
+    expect(stats.minDeltaBps).toBeCloseTo(-20, 4);
+    expect(stats.maxDeltaBps).toBeCloseTo(50, 4);
+    expect(stats.periodChangeBps).toBeCloseTo(25, 4);
   });
 
-  it('excludes already-compared primary series from suggestions', () => {
+  it('detects a runaway price outlier when its span is >=3x the median peer span', () => {
+    const calm = resolveDemoCompareSeries(
+      { key: buildSeriesKey('south-bow-corp', 'primary'), entityId: 'south-bow-corp', metric: 'primary', colorSlot: 0 },
+      'MAX',
+    )!;
+    const runaway = {
+      ...calm,
+      ref: { ...calm.ref, key: 'runaway:primary' },
+      symbol: 'ZNTH',
+      stats: { ...calm.stats, minDeltaPct: -5, maxDeltaPct: 145 },
+    };
+    expect(detectPriceOutlier([calm, runaway])?.symbol).toBe('ZNTH');
+    expect(detectPriceOutlier([calm, { ...calm, ref: { ...calm.ref, key: 'b:primary' } }])).toBeNull();
+  });
+
+  it('groups suggestions by metric kind and prioritizes the active metric type', () => {
     const candidates = getDemoCompareCandidates();
-    const active = [
-      { key: buildSeriesKey('south-bow-corp', 'primary'), entityId: 'south-bow-corp', metric: 'primary' as const, colorSlot: 0 as const },
-    ];
-    const suggestions = getCompareSuggestions(candidates, active, 5);
-    expect(suggestions.length).toBe(5);
-    expect(suggestions.some((s) => s.entityId === 'south-bow-corp')).toBe(false);
+    const bond = resolveDemoCompareSeries(
+      { key: buildSeriesKey('nordbond-2029', 'primary'), entityId: 'nordbond-2029', metric: 'primary', colorSlot: 0 },
+      'MAX',
+    )!;
+    const groups = getGroupedSuggestions(candidates, [bond], 4);
+    expect(groups[0]?.kind).toBe('yield');
+    expect(groups[0]?.items.every((item) => item.metricKind === 'yield')).toBe(true);
+    expect(groups[0]?.items.some((item) => item.entityId === 'nordbond-2029')).toBe(false);
   });
 });

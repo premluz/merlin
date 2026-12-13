@@ -37,3 +37,14 @@ test('usePaneFitCollapse collapses the least-recently-active pane on overflow, a
   await expect(page.getByRole('button', { name: /^Restore/ })).toHaveCount(1);
   await expect(page.getByText(/^Pane [AB]$/)).toHaveCount(1);
 });
+
+// Maximize regression (2026-12-12): a pane at full width beside a
+// display:none sibling fits; it must not collapse to its chip.
+test('usePaneFitCollapse leaves a maximized pane open beside a hidden column', async ({ page }) => {
+  await page.goto('/iframe.html?id=shell-panefitcollapseharness--maximized');
+  await page.waitForSelector('#storybook-root');
+  await expect(page.getByText('Maximized pane', { exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.getByRole('button', { name: /^Restore/ })).toHaveCount(0);
+  await expect(page.getByText('Maximized pane', { exact: true })).toBeVisible();
+});

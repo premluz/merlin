@@ -5,7 +5,6 @@ import type { DataSet } from '../contracts/data';
 import type { TradableAsset } from '../contracts/tradableAsset';
 import {
   buildPeriodView,
-  type ChartPoint,
   type PeriodView,
   type TrendPeriod,
   type TrendPoint,
@@ -13,33 +12,26 @@ import {
 import { getMarketAssets, type MarketAsset } from './assetDiscovery';
 import { resolveEntityDetail } from './entityDetail';
 import { assetSymbol } from './tradableAsset';
-import { buildSeriesKey, type CompareMetric, type CompareSeriesRef } from './stores/compareStore';
+import type { CompareMetric, CompareSeriesRef } from './stores/compareStore';
+import { computeWindowStats, type CompareWindowStats } from './compareAnalysis';
+
+export { computeWindowStats, detectPriceOutlier, getGroupedSuggestions, type CompareWindowStats } from './compareAnalysis';
 
 const datasets = datasetsJson as Record<string, DataSet>;
-const PERCENT_MULTIPLIER = 100;
-const SPARKLINE_SAMPLE_CAP = 32;
+
+export type MetricKind = 'price' | 'yield' | 'other';
 
 const INTRADAY_BY_ID: Record<string, { intraday?: TrendPoint[]; intradayFine?: TrendPoint[] }> = {
   [equityFixture.id]: { intraday: equityFixture.trendChart.intraday, intradayFine: equityFixture.trendChart.intradayFine },
   [cryptoFixture.id]: { intraday: cryptoFixture.trendChart.intraday, intradayFine: cryptoFixture.trendChart.intradayFine },
 };
 
-export interface CompareWindowStats {
-  min: number;
-  avg: number;
-  max: number;
-  minDeltaPct: number;
-  avgDeltaPct: number;
-  maxDeltaPct: number;
-  periodChangePct: number;
-  sparklinePoints: { x: string; y: number }[];
-}
-
 export interface ResolvedCompareSeries {
   ref: CompareSeriesRef;
   entityId: string;
   symbol: string;
   name: string;
+  metricKind: MetricKind;
   metricLabel: string;
   hasSecondaryMetric: boolean;
   secondaryMetricLabel: string | null;
@@ -51,9 +43,31 @@ export interface CompareCandidate {
   entityId: string;
   symbol: string;
   name: string;
+  metricKind: MetricKind;
   metricLabel: string;
   secondaryMetricLabel: string | null;
   category: string;
+}
+
+export interface CompareSuggestionItem {
+  entityId: string;
+  symbol: string;
+  name: string;
+  metric: CompareMetric;
+  metricKind: MetricKind;
+  metricLabel: string;
+}
+
+export interface CompareSuggestionGroup {
+  kind: MetricKind;
+  label: string;
+  items: CompareSuggestionItem[];
+}
+
+function classifyMetric(rawLabel: string): MetricKind {
+  if (/yield/i.test(rawLabel)) return 'yield';
+  if (/volatility|volume/i.test(rawLabel)) return 'other';
+  return 'price';
 }
 
 function cleanMetricLabel(rawLabel: string, category?: string): string {
@@ -75,41 +89,6 @@ function findUniverseSeries(entityId: string) {
   return undefined;
 }
 
-function pctDelta(value: number, baseline: number): number {
-  return baseline === 0 ? 0 : ((value - baseline) / Math.abs(baseline)) * PERCENT_MULTIPLIER;
-}
-
-export function computeWindowStats(points: ChartPoint[], visibleFrom: number | null): CompareWindowStats {
-  const windowed = visibleFrom === null ? points : points.filter((point) => point.time >= visibleFrom);
-  const active = windowed.length > 0 ? windowed : points;
-  if (active.length === 0) {
-    return { min: 0, avg: 0, max: 0, minDeltaPct: 0, avgDeltaPct: 0, maxDeltaPct: 0, periodChangePct: 0, sparklinePoints: [] };
-  }
-  const start = active[0]!.value;
-  const end = active[active.length - 1]!.value;
-  let min = start;
-  let max = start;
-  let sum = 0;
-  for (const point of active) {
-    if (point.value < min) min = point.value;
-    if (point.value > max) max = point.value;
-    sum += point.value;
-  }
-  const avg = sum / active.length;
-  const step = Math.max(1, Math.floor(active.length / SPARKLINE_SAMPLE_CAP));
-  const sampled = active.filter((_, index) => index % step === 0 || index === active.length - 1);
-  return {
-    min,
-    avg,
-    max,
-    minDeltaPct: pctDelta(min, start),
-    avgDeltaPct: pctDelta(avg, start),
-    maxDeltaPct: pctDelta(max, start),
-    periodChangePct: pctDelta(end, start),
-    sparklinePoints: sampled.map((point) => ({ x: String(point.time), y: point.value })),
-  };
-}
-
 export function resolveDemoCompareSeries(ref: CompareSeriesRef, period: TrendPeriod): ResolvedCompareSeries | null {
   const detail = resolveEntityDetail(ref.entityId);
   const found = findUniverseSeries(ref.entityId);
@@ -120,36 +99,24 @@ export function resolveDemoCompareSeries(ref: CompareSeriesRef, period: TrendPer
   const fine = ref.metric === 'primary' ? INTRADAY_BY_ID[ref.entityId] : undefined;
   const view = buildPeriodView(period, trendPoints, fine?.intraday, fine?.intradayFine);
   return {
-    ref,
-    entityId: ref.entityId,
-    symbol: assetSymbol(ref.entityId, detail.name),
-    name: detail.name,
+    ref, entityId: ref.entityId, symbol: assetSymbol(ref.entityId, detail.name), name: detail.name,
+    metricKind: classifyMetric(chosen.label),
     metricLabel: cleanMetricLabel(chosen.label, detail.category),
     hasSecondaryMetric: Boolean(found.secondary),
     secondaryMetricLabel: found.secondary ? cleanMetricLabel(found.secondary.label, detail.category) : null,
-    view,
-    stats: computeWindowStats(view.points, view.visibleFrom),
+    view, stats: computeWindowStats(view.points, view.visibleFrom),
   };
 }
 
-export function resolveLiveCompareSeries(
-  ref: CompareSeriesRef,
-  period: TrendPeriod,
-  liveAssetsById: ReadonlyMap<string, TradableAsset>,
-): ResolvedCompareSeries | null {
+export function resolveLiveCompareSeries(ref: CompareSeriesRef, period: TrendPeriod, liveAssetsById: ReadonlyMap<string, TradableAsset>): ResolvedCompareSeries | null {
   const asset = liveAssetsById.get(ref.entityId);
   if (!asset || asset.trendChart.series.length === 0) return null;
   const view = buildPeriodView(period, asset.trendChart.series, asset.trendChart.intraday, asset.trendChart.intradayFine);
   return {
-    ref,
-    entityId: ref.entityId,
-    symbol: asset.symbol,
-    name: asset.name,
+    ref, entityId: ref.entityId, symbol: asset.symbol, name: asset.name, metricKind: 'price',
     metricLabel: asset.assetClass === 'equity-token' ? 'Share Price' : 'Price',
-    hasSecondaryMetric: false,
-    secondaryMetricLabel: null,
-    view,
-    stats: computeWindowStats(view.points, view.visibleFrom),
+    hasSecondaryMetric: false, secondaryMetricLabel: null,
+    view, stats: computeWindowStats(view.points, view.visibleFrom),
   };
 }
 
@@ -159,31 +126,12 @@ export function getDemoCompareCandidates(): CompareCandidate[] {
       const found = findUniverseSeries(asset.id);
       if (!found) return null;
       return {
-        entityId: asset.id,
-        symbol: assetSymbol(asset.id, asset.name),
-        name: asset.name,
+        entityId: asset.id, symbol: assetSymbol(asset.id, asset.name), name: asset.name,
+        metricKind: classifyMetric(found.primary.label),
         metricLabel: cleanMetricLabel(found.primary.label, asset.category),
         secondaryMetricLabel: found.secondary ? cleanMetricLabel(found.secondary.label, asset.category) : null,
         category: asset.category,
       };
     })
     .filter((item): item is CompareCandidate => item !== null);
-}
-
-export function getCompareSuggestions(
-  candidates: readonly CompareCandidate[],
-  activeRefs: readonly CompareSeriesRef[],
-  limit = 6,
-) {
-  const activeKeys = new Set(activeRefs.map((ref) => ref.key));
-  return candidates
-    .filter((candidate) => !activeKeys.has(buildSeriesKey(candidate.entityId, 'primary')))
-    .slice(0, limit)
-    .map((candidate) => ({
-      entityId: candidate.entityId,
-      symbol: candidate.symbol,
-      name: candidate.name,
-      metric: 'primary' as CompareMetric,
-      metricLabel: candidate.metricLabel,
-    }));
 }

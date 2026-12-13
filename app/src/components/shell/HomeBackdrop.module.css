@@ -1,0 +1,199 @@
+/* The backdrop's container and its two fades are in HomeWash.module.css. */
+/* Light from above, as the wash, in the dot engine's twilight palette (the
+   Merlin orb's own haze, 2026-12-12, direct order): rose and blue blooms over
+   a deep indigo field, a low warm one between. Each drifts on its own clock. */
+.aurora {
+  position: absolute;
+  inset: 0;
+  opacity: var(--tint-strong);
+}
+
+.band {
+  position: absolute;
+  inset: -10% -20% 30%;
+  animation: aurora-drift calc(var(--duration-5250) * 5) var(--ease-standard) infinite alternate;
+}
+
+.bandOne {
+  background: radial-gradient(ellipse 70% 80% at 50% 0%, var(--home-aurora-indigo), transparent);
+  animation-duration: calc(var(--duration-5250) * 9);
+}
+
+.bandTwo {
+  background: radial-gradient(ellipse 30% 60% at 34% 0%, var(--home-aurora-rose), transparent);
+}
+
+.bandThree {
+  background: radial-gradient(ellipse 30% 55% at 66% 0%, var(--home-aurora-cool), transparent);
+  animation-duration: calc(var(--duration-5250) * 7);
+  animation-direction: alternate-reverse;
+}
+
+.bandFour {
+  background: radial-gradient(ellipse 24% 36% at 50% 8%, var(--home-aurora-warm), transparent);
+  animation-duration: calc(var(--duration-5250) * 6);
+  animation-direction: alternate-reverse;
+}
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(-8%, 0, 0) scale(1, .9);
+  }
+
+  to {
+    transform: translate3d(8%, 0, 0) scale(1.15, 1.1);
+  }
+}
+
+/* The dot field sits over the light and is gone before the greeting. */
+.dots {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, var(--ink-primary) 40%, transparent);
+}
+
+/* Loose dust everywhere, lit or not. In flow: it gives the field its height. */
+.rest {
+  display: block;
+  width: 100%;
+  stroke: var(--ink-primary);
+  opacity: var(--opacity-20);
+}
+
+.clips {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* The lit dots are a window (a clip path of every dot in the set) onto
+   fields moving behind it: two veils of light crossing in opposite
+   directions, so dots show where they overlap and patches form and dissolve,
+   and under them the dust colours on their own drift, so a dot changes colour
+   as a patch passes. Transforms and opacity only: no repaint. */
+.set,
+.haze {
+  position: absolute;
+  inset: 0;
+}
+
+/* Each set breathes on its own clock; .haze is the same fields, no window. */
+.set {
+  animation: dust-breath var(--breath) var(--ease-linear) var(--start) infinite alternate;
+}
+
+.haze {
+  opacity: var(--opacity-12);
+}
+
+.setOne { clip-path: url('#home-dust-0'); }
+.setTwo { clip-path: url('#home-dust-1'); }
+.setThree { clip-path: url('#home-dust-2'); }
+
+.paceOne {
+  --veil-a: calc(var(--duration-5250) * 10);
+  --veil-b: calc(var(--duration-5250) * 4.5);
+  --tint: calc(var(--duration-5250) * 5);
+  --breath: calc(var(--duration-5250) * .3);
+  --start: calc(var(--duration-5250) * -1);
+}
+
+.paceTwo {
+  --veil-a: calc(var(--duration-5250) * 13);
+  --veil-b: calc(var(--duration-5250) * 5.5);
+  --tint: calc(var(--duration-5250) * 7);
+  --breath: calc(var(--duration-5250) * .45);
+  --start: calc(var(--duration-5250) * -4.3);
+}
+
+.paceThree {
+  --veil-a: calc(var(--duration-5250) * 8);
+  --veil-b: calc(var(--duration-5250) * 3.6);
+  --tint: calc(var(--duration-5250) * 4);
+  --breath: calc(var(--duration-5250) * .6);
+  --start: calc(var(--duration-5250) * -2.6);
+}
+
+/* Each field is whole tiles wide and slides one tile, then starts again;
+   each is a tile wider than its parent, so it always covers it. */
+.veilA,
+.veilB,
+.tint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  mask-repeat: repeat-x;
+  animation: var(--ease-linear) var(--start) infinite;
+}
+
+.veilA {
+  width: 200%;
+  mask-size: 50% 100%;
+  mask-image:
+    radial-gradient(ellipse 30% 90% at 30% 20%, var(--ink-primary) 50%, transparent),
+    radial-gradient(ellipse 26% 75% at 74% 55%, var(--ink-primary) 45%, transparent);
+  animation-name: slide-half;
+  animation-duration: var(--veil-a);
+}
+
+.veilB {
+  width: 150%;
+  mask-size: 33.333% 100%;
+  mask-image:
+    radial-gradient(ellipse 30% 85% at 68% 15%, var(--ink-primary) 50%, transparent),
+    radial-gradient(ellipse 24% 75% at 24% 50%, var(--ink-primary) 45%, transparent);
+  animation-name: slide-third;
+  animation-duration: var(--veil-b);
+  animation-direction: reverse;
+}
+
+.tint {
+  width: 133.333%;
+  background:
+    radial-gradient(ellipse 26% 95% at 0% 30%, var(--home-aurora-rose) 40%, transparent),
+    radial-gradient(ellipse 26% 95% at 100% 30%, var(--home-aurora-rose) 40%, transparent),
+    radial-gradient(ellipse 26% 95% at 33% 70%, var(--home-dust-warm) 40%, transparent),
+    radial-gradient(ellipse 26% 95% at 67% 25%, var(--home-aurora-cool) 40%, transparent)
+    var(--home-dot-lit);
+  background-size: 25% 100%;
+  animation-name: slide-quarter;
+  animation-duration: var(--tint);
+}
+
+/* The sets must not move in step: the second and third turn a veil over. */
+.paceTwo .veilA,
+.paceThree .veilB {
+  scale: 1 -1;
+}
+
+@keyframes slide-half {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes slide-third {
+  from { transform: translate3d(-33.333%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes slide-quarter {
+  from { transform: translate3d(-25%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes dust-breath {
+  from { opacity: 1; }
+  to { opacity: var(--opacity-12); } /* deep enough to twinkle: 1 → .4 read as static (2026-12-13) */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .set,
+  .veilA,
+  .veilB,
+  .tint {
+    animation: none;
+  }
+}

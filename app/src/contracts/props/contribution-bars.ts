@@ -10,6 +10,8 @@ import { SeriesDataSetSchema } from "../data";
 // across several parallel series.
 export const ContributionBarsPropsSchema = z.object({
   title: z.string().min(1).optional(),
+  // Money: "$" before the number; valueSuffix then defaults to nothing instead of "%".
+  valuePrefix: z.string().min(1).optional(),
   valueSuffix: z.string().min(1).optional(),
   data: SeriesDataSetSchema.refine((d) => d.series.length === 1, {
     message: "contribution-bars takes exactly one series",

@@ -22,3 +22,14 @@
   display: flex;
   gap: var(--space-16);
 }
+
+/* PaneFitMaximizeHarness: Frame's maximized row, a hidden content column
+   beside a pane that takes the whole width. */
+.hiddenColumn {
+  display: none;
+}
+
+.fullPane {
+  box-sizing: border-box;
+  width: 100%;
+}

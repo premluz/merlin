@@ -8,6 +8,8 @@ import { demoAssets, type DemoAsset } from './demoAssets';
 // Demo mode's answer to "compare A and B": two or three assets the demo
 // universe prices, set side by side on the figures the universe holds for
 // them. Which assets is read from the question; every number is looked up.
+// Valuation stays in the table: P/E, growth and EV/sales are three different
+// units, so one chart axis for them would mislead (2026-12-12 review).
 const SCENE_ID = 'demo-compare';
 const MAX_SUBJECTS = 3;
 const MIN_SUBJECTS = 2;
@@ -88,23 +90,6 @@ function rebased(subjects: readonly DemoAsset[]): SeriesDataSet | null {
   };
 }
 
-function valuation(subjects: readonly DemoAsset[]): SeriesDataSet | null {
-  const equities = subjects.filter((entry) => entry.fundamentals !== null);
-  if (equities.length < MIN_SUBJECTS) return null;
-  return {
-    kind: 'series',
-    series: equities.map((entry) => ({
-      id: entry.asset.id,
-      label: entry.label,
-      points: [
-        { x: 'Price / earnings', y: entry.fundamentals?.pe ?? 0 },
-        { x: 'Expected growth %', y: entry.fundamentals?.fy1GrowthPct ?? 0 },
-        { x: 'EV / sales', y: entry.fundamentals?.evSales ?? 0 },
-      ],
-    })),
-  };
-}
-
 function headline(subjects: readonly DemoAsset[]): string {
   const byWeek = subjects.filter((entry) => entry.week !== null).sort((a, b) => (b.week ?? 0) - (a.week ?? 0));
   const lead = byWeek[0];
@@ -123,7 +108,6 @@ function headline(subjects: readonly DemoAsset[]): string {
 export function buildDemoCompareScene(subjects: readonly DemoAsset[]): HydratedScene {
   const names = subjects.map((entry) => entry.label);
   const lines = rebased(subjects);
-  const multiples = valuation(subjects);
   const { node, panel } = sceneBuilder();
   const summary = node('summary', 'scene-summary', {
     props: {
@@ -138,11 +122,10 @@ export function buildDemoCompareScene(subjects: readonly DemoAsset[]): HydratedS
   const table = panel('table-panel', 'Side by side', node('table', 'comparison', { bind: { data: 'sideBySide' } }));
   const charts = [
     ...(lines === null ? [] : [panel('lines-panel', 'Price, rebased to 100', node('lines', 'time-series', { props: { variant: 'line', yAutoScale: true }, bind: { data: 'rebased' } }), 'Each asset starts the period at 100')]),
-    ...(multiples === null ? [] : [panel('valuation-panel', 'Valuation and growth', node('valuation', 'bar-series', { bind: { data: 'valuation' } }), 'Stocks only')]),
   ];
   const root = node('root', 'scene-grid', { children: [summary, table, ...charts] });
   numberReveals(root);
-  const data: Record<string, DataSet> = { sideBySide: sideBySide(subjects), ...(lines === null ? {} : { rebased: lines }), ...(multiples === null ? {} : { valuation: multiples }) };
+  const data: Record<string, DataSet> = { sideBySide: sideBySide(subjects), ...(lines === null ? {} : { rebased: lines }) };
   return {
     id: SCENE_ID,
     title: names.join(' vs '),

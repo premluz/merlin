@@ -27,16 +27,6 @@
   white-space: nowrap;
 }
 
-.ccy {
-  display: inline-block;
-  padding: var(--space-2) var(--space-8);
-  border-radius: var(--radius-4);
-  background-color: var(--surface-hover);
-  color: var(--ink-secondary);
-  font-size: var(--text-11);
-  letter-spacing: var(--tracking-11);
-}
-
 .growth {
   display: inline-flex;
   align-items: center;

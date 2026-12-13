@@ -6,7 +6,8 @@ export const MAX_COMPARE_SERIES = 6;
 export const COMPARE_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 export type CompareSlot = (typeof COMPARE_SLOTS)[number];
 export type CompareMetric = 'primary' | 'secondary';
-export type CompareScaleMode = 'percentage' | 'indexed100' | 'absolute';
+export type CompareScaleMode = 'percentage' | 'indexed100' | 'log' | 'absolute';
+export type CompareMixedLayout = 'split' | 'dual-axis';
 
 export interface CompareSeriesRef {
   /** Canonical series key: `${entityId}:${metric}` */
@@ -69,22 +70,28 @@ const DEFAULT_LIVE_IDS = ['bitcoin', 'ethereum'] as const;
 export interface CompareState {
   demoItems: CompareSeriesRef[];
   liveItems: CompareSeriesRef[];
+  hiddenKeys: string[];
   period: TrendPeriod;
   scaleMode: CompareScaleMode;
+  mixedLayout: CompareMixedLayout;
   addSeries: (input: CompareInput, mode?: DataMode) => void;
   removeSeries: (keyOrInput: string, mode?: DataMode) => void;
   removeEntity: (entityId: string, mode?: DataMode) => void;
   toggleSeries: (input: CompareInput, mode?: DataMode) => void;
+  toggleHidden: (key: string) => void;
   setPeriod: (period: TrendPeriod) => void;
   cyclePeriod: (direction: -1 | 1) => void;
   setScaleMode: (scaleMode: CompareScaleMode) => void;
+  setMixedLayout: (layout: CompareMixedLayout) => void;
 }
 
 export const useCompareStore = create<CompareState>((set) => ({
   demoItems: seedSeries(DEFAULT_DEMO_IDS),
   liveItems: seedSeries(DEFAULT_LIVE_IDS),
+  hiddenKeys: [],
   period: '1Y',
   scaleMode: 'percentage',
+  mixedLayout: 'split',
   addSeries: (input, mode = 'demo') =>
     set((state) =>
       mode === 'live'
@@ -94,16 +101,18 @@ export const useCompareStore = create<CompareState>((set) => ({
   removeSeries: (keyOrInput, mode = 'demo') =>
     set((state) => {
       const targetKey = keyOrInput.includes(':') ? keyOrInput : buildSeriesKey(keyOrInput, 'primary');
+      const hiddenKeys = state.hiddenKeys.filter((k) => k !== targetKey);
       return mode === 'live'
-        ? { liveItems: state.liveItems.filter((item) => item.key !== targetKey) }
-        : { demoItems: state.demoItems.filter((item) => item.key !== targetKey) };
+        ? { liveItems: state.liveItems.filter((item) => item.key !== targetKey), hiddenKeys }
+        : { demoItems: state.demoItems.filter((item) => item.key !== targetKey), hiddenKeys };
     }),
   removeEntity: (entityId, mode = 'demo') =>
-    set((state) =>
-      mode === 'live'
-        ? { liveItems: state.liveItems.filter((item) => item.entityId !== entityId) }
-        : { demoItems: state.demoItems.filter((item) => item.entityId !== entityId) },
-    ),
+    set((state) => {
+      const hiddenKeys = state.hiddenKeys.filter((k) => !k.startsWith(`${entityId}:`));
+      return mode === 'live'
+        ? { liveItems: state.liveItems.filter((item) => item.entityId !== entityId), hiddenKeys }
+        : { demoItems: state.demoItems.filter((item) => item.entityId !== entityId), hiddenKeys };
+    }),
   toggleSeries: (input, mode = 'demo') =>
     set((state) => {
       const parsed = parseCompareInput(input);
@@ -112,6 +121,12 @@ export const useCompareStore = create<CompareState>((set) => ({
       const next = exists ? list.filter((item) => item.key !== parsed.key) : appendSeries(list, input);
       return mode === 'live' ? { liveItems: next } : { demoItems: next };
     }),
+  toggleHidden: (key) =>
+    set((state) => ({
+      hiddenKeys: state.hiddenKeys.includes(key)
+        ? state.hiddenKeys.filter((k) => k !== key)
+        : [...state.hiddenKeys, key],
+    })),
   setPeriod: (period) => set({ period }),
   cyclePeriod: (direction) =>
     set((state) => {
@@ -120,4 +135,5 @@ export const useCompareStore = create<CompareState>((set) => ({
       return { period: COMPARE_PERIODS[nextIdx] ?? state.period };
     }),
   setScaleMode: (scaleMode) => set({ scaleMode }),
+  setMixedLayout: (mixedLayout) => set({ mixedLayout }),
 }));

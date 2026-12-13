@@ -5,11 +5,61 @@
 }
 
 .chart {
-  display: block;
+  position: relative;
   inline-size: 100%;
   max-inline-size: 260px;
   aspect-ratio: 1 / 1;
   justify-self: center;
+}
+
+.svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.segment {
+  cursor: default;
+  outline: none;
+  transition: opacity var(--duration-200) var(--ease-standard);
+}
+
+/* While a segment is read, everything off its line from the hole outward
+   steps back, so the one under the pointer is the one the tooltip names. */
+.focusing .segment:not(.lit) {
+  opacity: var(--tint-strong);
+}
+
+.segment:focus-visible {
+  stroke: var(--ink-primary);
+  stroke-width: 1;
+}
+
+.tip {
+  position: absolute;
+  inset-inline-start: var(--tip-x);
+  inset-block-start: var(--tip-y);
+  z-index: 1;
+  min-inline-size: max-content;
+  pointer-events: none;
+  transform: translate(var(--tip-dx), var(--tip-dy));
+}
+
+.tipRight {
+  --tip-dx: var(--space-12);
+}
+
+.tipLeft {
+  --tip-dx: calc(-100% - var(--space-12));
+}
+
+.tipDown {
+  --tip-dy: var(--space-12);
+}
+
+.tipUp {
+  --tip-dy: calc(-100% - var(--space-12));
 }
 
 /* Hue names the inner-ring segment; each ring further out is the same hue,

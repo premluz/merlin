@@ -1,131 +1,57 @@
-.container {
-  container-type: inline-size;
-  display: grid;
-  gap: var(--section-gap);
-}
-
-.heroGrid {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: var(--space-24);
-  align-items: stretch;
-}
+.container { container-type: inline-size; display: grid; gap: var(--section-gap); }
+.heroGrid { display: grid; grid-template-columns: 260px 1fr; gap: var(--space-24); align-items: stretch; }
 
 .selectionRail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  border-right: 1px solid var(--edge);
-  padding-right: var(--space-16);
-  /* The divider runs the card's full height: the rail reaches through the
-     card's padding and pads itself back by the same amount. */
-  margin-block: calc(-1 * var(--card-padding));
-  padding-block: var(--card-padding);
+  display: flex; flex-direction: column; gap: var(--space-16);
+  border-right: 1px solid var(--edge); padding-right: var(--space-16);
+  margin-block: calc(-1 * var(--card-padding)); padding-block: var(--card-padding);
 }
 
 @container (max-width: 820px) {
-  .heroGrid {
-    grid-template-columns: 1fr;
-  }
-  .selectionRail {
-    border-right: none;
-    border-bottom: 1px solid var(--edge);
-    padding-right: 0;
-    margin-block: 0;
-    padding-block: 0 var(--space-16);
-  }
+  .heroGrid { grid-template-columns: 1fr; }
+  .selectionRail { border-right: none; border-bottom: 1px solid var(--edge); padding-right: 0; margin-block: 0; padding-block: 0 var(--space-16); }
 }
 
-.railHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+.railHeader { display: flex; align-items: center; justify-content: space-between; }
+.pillList { display: flex; flex-direction: column; gap: var(--space-8); }
+.suggestionGroup { display: flex; flex-direction: column; gap: var(--space-2); }
+.groupLabel { padding-inline: var(--space-12); padding-top: var(--space-4); }
 
-.suggestionPill:hover:not(:disabled) {
-  background: var(--surface-hover);
-}
-
-.suggestionPill:disabled {
-  opacity: var(--opacity-40);
-  cursor: not-allowed;
-}
-
-.pillList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
+/* Selected pills: outlined, not filled. */
 .seriesPill,
 .suggestionPill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-  padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-8);
-  border: 1px solid var(--edge);
-  background: var(--surface-2);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-8);
+  padding: var(--space-8) var(--space-12); border-radius: var(--radius-8);
+  border: 1px solid var(--edge); background: transparent;
 }
 
-/* Ghost: no fill or border until hovered, so suggestions read as lighter
-   than the graphs already on the chart. */
+.seriesPill:hover { background: var(--surface-hover); }
+.seriesPillHidden { opacity: var(--opacity-55); border-style: dashed; }
+
 .suggestionPill {
-  border-color: transparent;
-  background: transparent;
-  color: var(--ink-primary);
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
-  font-family: var(--font-ui);
+  border-color: transparent; color: var(--ink-primary); cursor: pointer;
+  width: 100%; text-align: left; font-family: var(--font-ui);
 }
+
+.suggestionPill:hover:not(:disabled) { background: var(--surface-hover); }
+.suggestionPill:disabled { opacity: var(--opacity-40); cursor: not-allowed; }
 
 .pillIdentity {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-8);
-  min-width: 0;
-  background: none;
-  border: none;
-  padding: 0;
-  color: inherit;
-  font-family: var(--font-ui);
-  cursor: pointer;
-  text-align: left;
+  display: flex; align-items: center; gap: var(--space-8); min-width: 0;
+  background: none; border: none; padding: 0; color: inherit;
+  font-family: var(--font-ui); cursor: pointer; text-align: left;
 }
 
-.pillIdentity {
-  align-items: center;
-}
-
-.seriesDot {
-  flex: none;
-  width: var(--space-8);
-  height: var(--space-8);
-  border-radius: var(--radius-full);
-  background: var(--series-color);
-}
-
-/* Remove (series) and add (suggestion) appear on hover or keyboard focus;
-   touch screens have no hover, so they stay visible there. */
-.revealOnHover {
-  opacity: 0;
-  transition: opacity var(--duration-120) var(--ease-standard);
-}
+.pillActions { display: inline-flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+.seriesDot { flex: none; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-full); background: var(--series-color); }
+.revealOnHover { opacity: 0; transition: opacity var(--duration-120) var(--ease-standard); }
 
 .seriesPill:hover .revealOnHover,
 .seriesPill:focus-within .revealOnHover,
 .suggestionPill:hover:not(:disabled) .revealOnHover,
-.suggestionPill:focus-visible .revealOnHover {
-  opacity: 1;
-}
+.suggestionPill:focus-visible .revealOnHover { opacity: 1; }
 
-@media (hover: none) {
-  .revealOnHover {
-    opacity: 1;
-  }
-}
+@media (hover: none) { .revealOnHover { opacity: 1; } }
 
 .slot0 { --series-color: var(--viz-1); }
 .slot1 { --series-color: var(--viz-2); }
@@ -134,49 +60,26 @@
 .slot4 { --series-color: var(--viz-5); }
 .slot5 { --series-color: var(--viz-6); }
 
-.chartColumn {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
+.chartColumn { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.chartToolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; }
+
+.noticeBar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12);
+  padding: var(--space-8) var(--space-12); border-radius: var(--radius-8);
+  border: 1px solid var(--edge); background: var(--surface-2);
 }
 
-.chartToolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-  flex-wrap: wrap;
+.noticeItem { display: inline-flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+
+.noticeAction {
+  background: none; border: 1px solid var(--edge); border-radius: var(--radius-4);
+  padding: var(--space-2) var(--space-8); color: var(--ink-primary);
+  font-family: var(--font-ui); font-size: var(--text-11); cursor: pointer;
 }
 
-.crosshairLegend {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  flex-wrap: wrap;
-  min-height: var(--space-24);
-}
-
-.legendItem {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-/* Fills the card beside the selection rail, which is usually the taller
-   column; 360px is the floor when the rail is short or stacked above. */
-.chartHost {
-  flex: 1;
-  min-height: 360px;
-  font-size: var(--text-11);
-  font-variant-numeric: tabular-nums;
-}
-
-/* One line: a long asset name truncates rather than wrapping the pill. */
-.suggestionText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: start;
-}
+.noticeAction:hover { background: var(--surface-hover); }
+.crosshairLegend { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; min-height: var(--space-24); }
+.legendItem { display: inline-flex; align-items: center; gap: var(--space-4); }
+.chartHost { flex: 1; min-height: 360px; font-size: var(--text-11); font-variant-numeric: tabular-nums; }
+.chartHostSplit { flex: 1; min-height: 440px; font-size: var(--text-11); font-variant-numeric: tabular-nums; }
+.suggestionText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }

@@ -3,8 +3,8 @@ import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import type { TradableAsset } from '../../contracts/tradableAsset';
 import {
-  getCompareSuggestions,
   getDemoCompareCandidates,
+  getGroupedSuggestions,
   resolveDemoCompareSeries,
   resolveLiveCompareSeries,
   type CompareCandidate,
@@ -33,9 +33,10 @@ import styles from './ComparePage.module.css';
 const COMPARE_UI_KEY = 'compare';
 
 const SCALE_MODES: { value: CompareScaleMode; label: string }[] = [
-  { value: 'percentage', label: '% Change' },
+  { value: 'percentage', label: '% Return' },
   { value: 'indexed100', label: 'Indexed 100' },
-  { value: 'absolute', label: 'Price' },
+  { value: 'log', label: 'Log' },
+  { value: 'absolute', label: 'Level' },
 ];
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -111,14 +112,17 @@ export function ComparePage() {
   const isLive = dataMode === 'live';
   const demoItems = useCompareStore((state) => state.demoItems);
   const liveItems = useCompareStore((state) => state.liveItems);
+  const hiddenKeys = useCompareStore((state) => state.hiddenKeys);
   const period = useCompareStore((state) => state.period);
   const scaleMode = useCompareStore((state) => state.scaleMode);
+  const mixedLayout = useCompareStore((state) => state.mixedLayout);
   const addSeries = useCompareStore((state) => state.addSeries);
   const removeSeries = useCompareStore((state) => state.removeSeries);
-  const removeEntity = useCompareStore((state) => state.removeEntity);
+  const toggleHidden = useCompareStore((state) => state.toggleHidden);
   const setPeriod = useCompareStore((state) => state.setPeriod);
   const cyclePeriod = useCompareStore((state) => state.cyclePeriod);
   const setScaleMode = useCompareStore((state) => state.setScaleMode);
+  const setMixedLayout = useCompareStore((state) => state.setMixedLayout);
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
   const pickerRef = useRef<HTMLDivElement>(null);
 
@@ -133,6 +137,7 @@ export function ComparePage() {
       entityId: asset.id,
       symbol: asset.symbol ?? asset.name.slice(0, 4).toUpperCase(),
       name: asset.name,
+      metricKind: 'price',
       metricLabel: asset.category === 'stocks' ? 'Share Price' : 'Price',
       secondaryMetricLabel: null,
       category: asset.category,
@@ -143,7 +148,11 @@ export function ComparePage() {
     () => activeRefs.map((ref) => (isLive ? resolveLiveCompareSeries(ref, period, liveAssetsById) : resolveDemoCompareSeries(ref, period))).filter((item): item is ResolvedCompareSeries => item !== null),
     [activeRefs, isLive, liveAssetsById, period],
   );
-  const suggestions = useMemo(() => getCompareSuggestions(candidates, activeRefs, 6), [activeRefs, candidates]);
+  const visibleSeries = useMemo(() => {
+    const hidden = new Set(hiddenKeys);
+    return seriesList.filter((item) => !hidden.has(item.ref.key));
+  }, [hiddenKeys, seriesList]);
+  const suggestionGroups = useMemo(() => getGroupedSuggestions(candidates, seriesList, 4), [candidates, seriesList]);
   useCompareKeyboard(() => pickerRef.current?.querySelector('input')?.focus(), cyclePeriod);
 
   return (
@@ -152,13 +161,13 @@ export function ComparePage() {
         <AnimatedListItem index={0}>
           <Panel>
             <div className={styles.heroGrid}>
-              <CompareSelectionRail seriesList={seriesList} candidates={candidates} suggestions={suggestions} pickerRef={pickerRef} onAddSeries={(input) => addSeries(input, dataMode)} onRemoveSeries={(key) => removeSeries(key, dataMode)} onOpenEntity={openEntityDetail} />
+              <CompareSelectionRail seriesList={seriesList} hiddenKeys={hiddenKeys} candidates={candidates} suggestionGroups={suggestionGroups} pickerRef={pickerRef} onAddSeries={(input) => addSeries(input, dataMode)} onRemoveSeries={(key) => removeSeries(key, dataMode)} onToggleHidden={toggleHidden} onOpenEntity={openEntityDetail} />
               <div className={styles.chartColumn}>
                 <CompareToolbar scaleMode={scaleMode} period={period} onScaleChange={setScaleMode} onPeriodChange={setPeriod} />
-                {seriesList.length === 0 ? (
-                  <EmptyState title="No graphs selected" description="Press C or pick a suggestion on the left to compare multiple series." />
+                {visibleSeries.length === 0 ? (
+                  <EmptyState title={seriesList.length === 0 ? 'No graphs selected' : 'All graphs hidden'} description={seriesList.length === 0 ? 'Press C or pick a suggestion on the left to compare multiple series.' : 'Unhide a series on the left to display it on the chart.'} />
                 ) : (
-                  <CompareChartCanvas seriesList={seriesList} scaleMode={scaleMode} />
+                  <CompareChartCanvas seriesList={visibleSeries} scaleMode={scaleMode} mixedLayout={mixedLayout} onMixedLayoutChange={setMixedLayout} onScaleModeChange={setScaleMode} onHideSeries={toggleHidden} />
                 )}
               </div>
             </div>
@@ -166,7 +175,7 @@ export function ComparePage() {
         </AnimatedListItem>
         {seriesList.length > 0 && (
           <AnimatedListItem index={1}>
-            <CompareStatsList seriesList={seriesList} period={period} onAddSeries={(input) => addSeries(input, dataMode)} onRemoveEntity={(entityId) => removeEntity(entityId, dataMode)} onOpenEntity={openEntityDetail} />
+            <CompareStatsList seriesList={seriesList} hiddenKeys={hiddenKeys} period={period} onAddSeries={(input) => addSeries(input, dataMode)} onRemoveSeries={(key) => removeSeries(key, dataMode)} onToggleHidden={toggleHidden} onOpenEntity={openEntityDetail} />
           </AnimatedListItem>
         )}
       </div>

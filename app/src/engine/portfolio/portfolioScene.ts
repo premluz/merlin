@@ -30,13 +30,13 @@ const HERO_COUNT = 1;
 const SINCE = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 type Tone = 'up' | 'down' | 'neutral';
-interface MetricSpec { label: string; value: string; hint?: string; tone?: Tone }
+interface MetricSpec { label: string; value: string; detail?: string; hint?: string; tone?: Tone }
 
 const toneOf = (value: number | null): Tone => (value === null || value === 0 ? 'neutral' : value > 0 ? 'up' : 'down');
 const signedOrDash = (value: number | null): string => (value === null ? NOT_AVAILABLE : formatSignedMoney(value));
 
 // Amount and percent on one line, as Asset Detail's price header shows them.
-function withPercent(amount: number | null, percent: number | null): string {
+export function withPercent(amount: number | null, percent: number | null): string {
   const shown = signedOrDash(amount);
   return amount === null || percent === null ? shown : `${shown} (${formatSignedPercent(percent)})`;
 }

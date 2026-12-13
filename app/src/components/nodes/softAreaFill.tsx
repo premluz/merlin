@@ -31,6 +31,17 @@ export function BarFillGradient({ id, color }: SoftAreaGradientProps) {
   );
 }
 
+// The bar wash for a horizontal bar: strongest at the data end, fading toward
+// the baseline. objectBoundingBox units, so each bar carries its own ramp.
+export function SideBarFillGradient({ id, color, towardLeft }: SoftAreaGradientProps & { towardLeft: boolean }) {
+  return (
+    <linearGradient id={id} x1={towardLeft ? '1' : '0'} y1="0" x2={towardLeft ? '0' : '1'} y2="0">
+      <stop offset="0%" stopColor={color} className={styles.barBase} />
+      <stop offset="100%" stopColor={color} className={styles.barTop} />
+    </linearGradient>
+  );
+}
+
 interface EdgeFadeMaskProps {
   id: string;
   width: number;

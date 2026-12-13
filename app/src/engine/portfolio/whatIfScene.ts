@@ -15,7 +15,6 @@ import type { WhatIf, WhatIfScope } from './whatIfQuery';
 // figure is computed here from the same holdings the Portfolio page shows.
 const SCENE_ID = 'own-portfolio-what-if';
 const PERCENT = 100;
-const HALVES = { minWidth: 360, max: 2 };
 const LIMITS_SOURCE = 'Merlin’s default limits, not advice · share of positions, cash left out';
 const OVER = ' · over';
 
@@ -154,7 +153,7 @@ export function buildWhatIfScene(whatIf: WhatIf, holdings: readonly ValuedHoldin
   ]));
   const limits = panel('limits-panel', 'Limits before and after', node('limits', 'data-table', { props: { hasCount: false }, bind: { data: 'limits' } }), LIMITS_SOURCE);
   const changed = outcome.changes.length === 0 ? [] : [panel('changes-panel', 'Holdings that change', node('changes', 'data-table', { props: { hasCount: false }, bind: { data: 'changes' } }), 'At today’s prices')];
-  const root = node('root', 'scene-grid', { children: [summary, figures, node('row-tables', 'scene-grid', { props: { columns: HALVES }, children: [limits, ...changed] })] });
+  const root = node('root', 'scene-grid', { children: [summary, figures, limits, ...changed] });
   numberReveals(root);
   const data: Record<string, DataSet> = { limits: limitsDataSet(rowsBefore, rowsAfter), ...(outcome.changes.length === 0 ? {} : { changes: changesDataSet(outcome, linkAssets) }) };
   return { id: SCENE_ID, title: 'What if', intents: [], thinking: thinking(holdings.length, coverage), data, layout: root };

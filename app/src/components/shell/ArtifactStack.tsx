@@ -159,11 +159,11 @@ export function ArtifactStack({ isMobile = false }: ArtifactStackProps) {
               leaves instantly — exits are faster than enters, and a click
               mid-slide simply restarts the entrance (interruptible). */}
           {view === 'detail' && activeArtifact ? (
-            <div key="detail" className={`${pane.padded} ${styles.viewPush}`} onClick={handleWatchClick}>
+            <div key="detail" className={`${pane.padded} ${styles.belowTitle} ${styles.viewPush}`} onClick={handleWatchClick}>
               <Canvas />
             </div>
           ) : (
-            <div key="list" className={`${pane.padded} ${styles.viewPop}`}>
+            <div key="list" className={`${pane.padded} ${styles.belowTitle} ${styles.viewPop}`}>
               {/* setView too: re-opening the artifact that's already open
                   doesn't change openArtifactId, so the effect above alone
                   would leave you stuck on the list. */}

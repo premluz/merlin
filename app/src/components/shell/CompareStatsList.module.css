@@ -1,62 +1,25 @@
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-.sectionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-  flex-wrap: wrap;
-}
-
 .shortcutHint {
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
 }
 
-.cardsStack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
+.dimmed {
+  opacity: var(--opacity-55);
 }
 
-.entityCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.cardHeaderGrid,
-.metricRowGrid {
-  display: grid;
-  grid-template-columns: minmax(160px, 1.6fr) repeat(3, minmax(88px, 1fr)) 96px 96px 32px;
-  gap: var(--space-12);
+.assetCell {
+  display: inline-flex;
   align-items: center;
-}
-
-@container (max-width: 760px) {
-  .cardHeaderGrid,
-  .metricRowGrid {
-    grid-template-columns: 1fr repeat(2, auto);
-  }
-  .hideCompact {
-    display: none;
-  }
-}
-
-.cardHeaderGrid {
-  padding-bottom: var(--space-8);
-  border-bottom: 1px solid var(--edge);
+  gap: var(--space-8);
+  min-width: 0;
 }
 
 .entityTitleButton {
   display: inline-flex;
   align-items: baseline;
   gap: var(--space-8);
+  min-width: 0;
   background: none;
   border: none;
   padding: 0;
@@ -70,13 +33,6 @@
   color: var(--accent-signal);
 }
 
-.metricLabelCell {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-width: 0;
-}
-
 .swatch {
   width: var(--space-12);
   height: var(--space-2);
@@ -84,24 +40,12 @@
   flex-shrink: 0;
 }
 
-.swatch0 {
-  background: var(--viz-1);
-}
-.swatch1 {
-  background: var(--viz-2);
-}
-.swatch2 {
-  background: var(--viz-3);
-}
-.swatch3 {
-  background: var(--viz-4);
-}
-.swatch4 {
-  background: var(--viz-5);
-}
-.swatch5 {
-  background: var(--viz-6);
-}
+.swatch0 { background: var(--viz-1); }
+.swatch1 { background: var(--viz-2); }
+.swatch2 { background: var(--viz-3); }
+.swatch3 { background: var(--viz-4); }
+.swatch4 { background: var(--viz-5); }
+.swatch5 { background: var(--viz-6); }
 
 .statCell {
   display: inline-flex;
@@ -110,10 +54,11 @@
   gap: var(--space-4);
 }
 
-.alignEnd {
-  display: flex;
+.rowActions {
+  display: inline-flex;
   justify-content: flex-end;
   align-items: center;
+  gap: var(--space-2);
 }
 
 .changeBadge {
@@ -125,57 +70,29 @@
   font-family: var(--font-ui);
   font-size: var(--text-11);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.badge0 {
-  color: var(--viz-1);
-  background: color-mix(in srgb, var(--viz-1) 18%, var(--surface-2));
-}
-.badge1 {
-  color: var(--viz-2);
-  background: color-mix(in srgb, var(--viz-2) 18%, var(--surface-2));
-}
-.badge2 {
-  color: var(--viz-3);
-  background: color-mix(in srgb, var(--viz-3) 18%, var(--surface-2));
-}
-.badge3 {
-  color: var(--viz-4);
-  background: color-mix(in srgb, var(--viz-4) 18%, var(--surface-2));
-}
-.badge4 {
-  color: var(--viz-5);
-  background: color-mix(in srgb, var(--viz-5) 18%, var(--surface-2));
-}
-.badge5 {
-  color: var(--viz-6);
-  background: color-mix(in srgb, var(--viz-6) 18%, var(--surface-2));
+.badge0 { color: var(--viz-1); background: color-mix(in srgb, var(--viz-1) 18%, var(--surface-2)); }
+.badge1 { color: var(--viz-2); background: color-mix(in srgb, var(--viz-2) 18%, var(--surface-2)); }
+.badge2 { color: var(--viz-3); background: color-mix(in srgb, var(--viz-3) 18%, var(--surface-2)); }
+.badge3 { color: var(--viz-4); background: color-mix(in srgb, var(--viz-4) 18%, var(--surface-2)); }
+.badge4 { color: var(--viz-5); background: color-mix(in srgb, var(--viz-5) 18%, var(--surface-2)); }
+.badge5 { color: var(--viz-6); background: color-mix(in srgb, var(--viz-6) 18%, var(--surface-2)); }
+
+.badgeNeutral {
+  color: var(--ink-secondary);
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
 }
 
-.sparkline0 {
-  color: var(--viz-1);
-}
-.sparkline1 {
-  color: var(--viz-2);
-}
-.sparkline2 {
-  color: var(--viz-3);
-}
-.sparkline3 {
-  color: var(--viz-4);
-}
-.sparkline4 {
-  color: var(--viz-5);
-}
-.sparkline5 {
-  color: var(--viz-6);
-}
+.sparkline0 { color: var(--viz-1); }
+.sparkline1 { color: var(--viz-2); }
+.sparkline2 { color: var(--viz-3); }
+.sparkline3 { color: var(--viz-4); }
+.sparkline4 { color: var(--viz-5); }
+.sparkline5 { color: var(--viz-6); }
 
-/* Direction triangle beside a stat: green up, red down (2026-12-05). */
-.up {
-  color: var(--delta-up);
-}
-
-.down {
-  color: var(--delta-down);
-}
+.up { color: var(--delta-up); }
+.down { color: var(--delta-down); }
+.neutral { color: var(--ink-secondary); }

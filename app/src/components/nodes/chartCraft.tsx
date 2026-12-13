@@ -113,7 +113,7 @@ export function TabularTick({
 // --ink-muted color, and auto-scaled domain unchanged — scoped to bleed
 // only (TrendChart/Entity Detail's own presentation; other charts read
 // fine auto-scaled and weren't asked to change). yAutoScale (2026-08-22):
-// switches the bleed-mode Y domain from [0, 'auto'] to ['auto', 'auto']
+// switches the Y domain from [0, 'auto'] to ['auto', 'auto'], bleed or not
 // — see TimeSeriesProps's own comment for why a 0-anchored domain visually
 // flattens a tight-range window (TrendChart's intraday periods).
 // xTicks/xTickFormatter (2026-08-22 follow-up): passed straight through
@@ -163,7 +163,7 @@ export function ChartBleedAxes({
               domain: yAutoScale ? ['auto', 'auto'] : [0, 'auto'],
               tick: <TabularTick textAnchor="start" dx={24} dy={0} fill="var(--ink-secondary)" />,
             }
-          : { width: Y_AXIS_WIDTH, tick: <TabularTick textAnchor="end" dx={0} dy={4} /> })}
+          : { width: Y_AXIS_WIDTH, ...(yAutoScale ? { domain: ['auto', 'auto'] } : {}), tick: <TabularTick textAnchor="end" dx={0} dy={4} /> })}
       />
       {rightAxisSeriesId && <YAxis yAxisId="right" orientation="right" width={Y_AXIS_WIDTH} tick={<TabularTick textAnchor="start" dx={0} dy={4} />} />}
     </Fragment>

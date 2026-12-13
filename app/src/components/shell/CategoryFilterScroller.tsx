@@ -1,8 +1,8 @@
 import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
-import { Text } from '@astryxdesign/core/Text';
 import { useScrollOverflow } from '@astryxdesign/core/hooks';
 import { CATEGORY_LABELS } from '../../engine/assetDiscoveryMock';
 import styles from './CategoryFilterScroller.module.css';
+import quietTag from './QuietTag.module.css';
 
 const ALL_CATEGORY = 'all';
 
@@ -17,9 +17,7 @@ interface CategoryFilterScrollerProps {
 function Count({ counts, value }: { counts: Record<string, number> | null | undefined; value: string }) {
   if (counts === null || counts === undefined) return null;
   return (
-    <Text type="supporting" color="secondary" hasTabularNumbers className={styles.count ?? ''}>
-      {counts[value] ?? 0}
-    </Text>
+    <span className={`${quietTag.tag} ${styles.count}`}>{counts[value] ?? 0}</span>
   );
 }
 

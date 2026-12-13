@@ -26,6 +26,11 @@ const DEMO: LandingSuggestion[] = [
   { headline: 'Identify best performing assets this quarter', intent: 'identify best performing assets this quarter' },
   { headline: 'Tokenized assets yielding above 6%', intent: pulseIntent('screen-for-yield') },
   { headline: 'Analyse portfolio performance', intent: 'analyse portfolio performance' },
+  // A second row (2026-12-12, direct order): the answers demo mode works out
+  // from its own data (Phase 43), one of each kind.
+  { headline: 'How is the market today?', intent: 'how is the market today' },
+  { headline: 'Compare NVIDIA and Microsoft', intent: 'compare nvidia and microsoft' },
+  { headline: 'What moved my portfolio today?', intent: 'what moved my portfolio today' },
 ];
 
 // Live mode can't echo Market Pulse: those cards state facts about the demo

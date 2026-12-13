@@ -138,6 +138,14 @@
   overflow-x: auto;
 }
 
+/* The title bar already carries its own bottom padding, so the full
+   --space-32 top from .padded stacked a 44px gap under the header (direct
+   feedback, 2026-12-13). Scoped through .scrollRegion to outrank .padded
+   whatever the import order. */
+.scrollRegion .belowTitle {
+  padding-top: var(--space-8);
+}
+
 /* List ↔ detail push/pop (2026-10-25). Travel is --motion-drift, the
    "whole surface travelling" distance, settled on --ease-settle (the
    critically damped spring, no overshoot — motion-brief.md). Reduced

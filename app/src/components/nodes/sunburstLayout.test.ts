@@ -49,6 +49,14 @@ describe('layoutSunburst', () => {
     expect(ring(3).find((arc) => arc.label === 'SOL')).toMatchObject({ rootIndex: 1, key: 'Crypto › Crypto › SOL', share: 0.0005 });
   });
 
+  it('carries each arc its path and its share of its parent', () => {
+    const aapl = layout.arcs.find((arc) => arc.label === 'AAPL');
+    expect(aapl?.path).toEqual(['Stocks', 'Technology', 'AAPL']);
+    expect(aapl?.parentShare).toBeCloseTo(400 / 9400, 9);
+    const crypto = ring(1).find((arc) => arc.label === 'Crypto');
+    expect(crypto?.parentShare).toBeCloseTo(crypto?.share ?? -1, 9);
+  });
+
   it('drops rows with a missing label or a non-positive value, and sums duplicates', () => {
     const messy = table([
       { class: 'Stocks', sector: 'Technology', holding: 'MSFT', value: 10 },

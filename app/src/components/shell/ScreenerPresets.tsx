@@ -6,6 +6,7 @@ import type { ScreenerAsset } from '../../engine/screener';
 import { presetMatchCount, type PresetKind, type ScreenerPreset } from '../../engine/screenerPresets';
 import { PageSection } from './PageSection';
 import styles from './ScreenerPresets.module.css';
+import quietTag from './QuietTag.module.css';
 
 const ICON_SIZE = 20;
 const KIND_ICON: Record<PresetKind, ComponentType<SVGProps<SVGSVGElement>>> = {
@@ -17,9 +18,7 @@ const KIND_ICON: Record<PresetKind, ComponentType<SVGProps<SVGSVGElement>>> = {
   crypto: SparklesIcon,
 };
 
-function matchLabel(count: number | null): string {
-  if (count === null) return 'Counting…';
-  if (count === 0) return 'No matches right now';
+function matchLabel(count: number): string {
   return count === 1 ? '1 match' : `${count} matches`;
 }
 
@@ -51,14 +50,18 @@ export function ScreenerPresets({ presets, rows, onApply }: ScreenerPresetsProps
                   <KindIcon width={ICON_SIZE} height={ICON_SIZE} />
                 </span>
                 <div className={styles.text}>
-                  <Text type="body" weight="medium" display="block">
-                    {preset.title}
-                  </Text>
+                  <div className={styles.titleRow}>
+                    <Text type="body" weight="medium">
+                      {preset.title}
+                    </Text>
+                    {count !== null && (
+                      <span className={quietTag.tag} title={matchLabel(count)}>
+                        {count}
+                      </span>
+                    )}
+                  </div>
                   <Text type="supporting" color="secondary" display="block">
                     {preset.description}
-                  </Text>
-                  <Text type="supporting" hasTabularNumbers display="block">
-                    {matchLabel(count)}
                   </Text>
                 </div>
               </div>

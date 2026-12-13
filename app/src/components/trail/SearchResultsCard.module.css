@@ -24,11 +24,12 @@
   border-color: var(--edge);
 }
 
-/* The count sits on the rows' own inline inset (Astryx's compact ListItem
-   pads 8px inline), so its right edge lines up with the domains under it. */
+/* The count is a quiet tag on the left (2026-12-13, direct order), on the
+   rows' own inline inset (Astryx's compact ListItem pads 8px inline), so its
+   left edge lines up with the logos under it. */
 .header {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   padding-inline: var(--space-8);
   /* The rows' own block padding, so the count sits as far from the card's
      top edge as the last row's text does from its bottom edge. */

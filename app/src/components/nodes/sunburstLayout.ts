@@ -5,11 +5,15 @@ export interface SunburstArc {
   /** Path from the inner ring out, joined; unique per arc. */
   key: string;
   label: string;
+  /** Labels from the inner ring out to this arc, this arc's own last. */
+  path: string[];
   /** 1 is the inner ring. */
   depth: number;
   value: number;
   /** Share of the whole, 0 to 1. */
   share: number;
+  /** Share of the arc's parent, 0 to 1; equals share on the inner ring. */
+  parentShare: number;
   startAngle: number;
   endAngle: number;
   /** Index of the arc's inner-ring ancestor, which decides its hue. */
@@ -70,12 +74,16 @@ export function layoutSunburst(data: TableDataSet, levelColumns: readonly string
   const arcs = laidOut.descendants().filter((node) => node.depth > 0).map((node): SunburstArc => {
     const ancestors = node.ancestors().filter((ancestor) => ancestor.depth > 0).reverse();
     const top = ancestors[0];
+    const path = ancestors.map((ancestor) => ancestor.data.label);
+    const parentValue = node.parent?.value ?? 0;
     return {
-      key: ancestors.map((ancestor) => ancestor.data.label).join(KEY_SEPARATOR),
+      key: path.join(KEY_SEPARATOR),
       label: node.data.label,
+      path,
       depth: node.depth,
       value: node.value ?? 0,
       share: (node.value ?? 0) / total,
+      parentShare: parentValue > 0 ? (node.value ?? 0) / parentValue : 0,
       startAngle: node.x0,
       endAngle: node.x1,
       rootIndex: top === undefined ? 0 : roots.indexOf(top),
