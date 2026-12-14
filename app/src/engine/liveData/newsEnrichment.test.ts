@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LiveNewsItem } from "../../contracts/liveData";
 import type { MarketAsset } from "../assetDiscovery";
 import { config } from "../../config";
-import { enrichNews, headlineName, HOUSEHOLD_NAME_MARKET_CAP_USD, MAX_NEWS_TAGS, newsSourceOf } from "./newsEnrichment";
+import { enrichNews, headlineName, HOUSEHOLD_NAME_MARKET_CAP_USD, MAX_NEWS_TAGS, newsSourceOf, sourceIconUrl } from "./newsEnrichment";
 
 function asset(id: string, name: string, symbol: string, delta24hPercent?: number, marketCap?: number): MarketAsset {
   return {
@@ -58,6 +58,14 @@ describe("newsSourceOf", () => {
   it("looks a known publisher up by name behind an aggregator link", () => {
     const source = newsSourceOf(news("h", "https://news.google.com/rss/articles/x", { publisher: "Reuters" }));
     expect(source).toEqual({ name: "Reuters", logoUrl: `${config.gateway.url}/favicon?domain=reuters.com` });
+  });
+
+  it("gives a mocked publisher behind an aggregator its local source logo", () => {
+    expect(newsSourceOf(news("h", "https://news.google.com/search?q=btc", { publisher: "LedgerWatch" }))).toEqual({
+      name: "LedgerWatch",
+      logoUrl: "/logos/sources/graphql.svg",
+    });
+    expect(sourceIconUrl("ledgerwatch:btc", "LedgerWatch")).toBe("/logos/sources/graphql.svg");
   });
 
   it("gives an unknown publisher behind an aggregator a name and no logo", () => {

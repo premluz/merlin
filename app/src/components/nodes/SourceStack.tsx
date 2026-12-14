@@ -3,6 +3,7 @@ import { AvatarGroup } from '@astryxdesign/core/AvatarGroup';
 import { Popover } from '@astryxdesign/core/Popover';
 import { Text } from '@astryxdesign/core/Text';
 import type { ThinkingStepSource } from '../../contracts/thinking';
+import { mockSourceLogoSrc } from '../../contracts/sourceLogos';
 import styles from './SourceStack.module.css';
 
 // 2026-12-05 (direct order): a card's citations as stacked publisher icons
@@ -16,7 +17,8 @@ const WEB_LINK = /^https?:\/\//;
 const countLabel = (count: number) => (count === 1 ? '1 source' : `${count} sources`);
 
 function SourceIcon({ source }: { source: ThinkingStepSource }) {
-  return source.iconUrl === undefined ? <Avatar name={source.name} /> : <Avatar src={source.iconUrl} name={source.name} />;
+  const iconSrc = source.iconUrl ?? mockSourceLogoSrc(source.name);
+  return iconSrc === undefined ? <Avatar name={source.name} /> : <Avatar src={iconSrc} name={source.name} />;
 }
 
 function SourceRow({ source }: { source: ThinkingStepSource }) {

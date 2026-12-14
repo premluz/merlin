@@ -11,40 +11,39 @@ function hashToIndex(id: string, length: number): number {
   return hash % length;
 }
 
-// Placeholder mark set dropped into app/public/logos/ (2026-07-26,
-// generic — no correspondence to any specific entity, unlike a real
-// brand-logo drop would have). Listed explicitly rather than globbed:
-// Vite/Storybook don't process public/ through the module graph, so
-// there's no `import.meta.glob` reach into it at build or runtime — this
-// list is the source of truth and must be kept in sync by hand if files
-// are added or removed.
+// Real SVG marks sourced from github.com/gilbarbara/logos (CC0-1.0) and
+// served from app/public/logos/mock/ for mocked/fictional entities that do
+// not have a real ticker mark in REAL_LOGO_FILES. Listed explicitly rather
+// than globbed: Vite/Storybook don't process public/ through the module
+// graph, so this list is the source of truth and must be kept in sync by
+// hand if files are added or removed.
 const LOGO_FILES = [
-  'logoipsum-11.svg',
-  'logoipsum-23.svg',
-  'logoipsum-42.svg',
-  'logoipsum-55.svg',
-  'logoipsum-357.svg',
-  'logoipsum-359.svg',
-  'logoipsum-365.svg',
-  'logoipsum-368.svg',
-  'logoipsum-370.svg',
-  'logoipsum-374.svg',
-  'logoipsum-376.svg',
-  'logoipsum-381.svg',
-  'logoipsum-383.svg',
-  'logoipsum-386.svg',
-  'logoipsum-394.svg',
-  'logoipsum-396.svg',
-  'logoipsum-407.svg',
-  'logoipsum-411.svg',
-  'logoipsum-413.svg',
-  'logoipsum-417.svg',
-  'logoipsum-427.svg',
-  'logoipsum-429.svg',
-  'logoipsum-431.svg',
-  'logoipsum-433.svg',
-  'logoipsum-434.svg',
-  'logoipsum-436.svg',
+  'algolia.svg',
+  'amplitude-icon.svg',
+  'asana-icon.svg',
+  'atlassian.svg',
+  'auth0-icon.svg',
+  'bitbucket.svg',
+  'circleci.svg',
+  'cloudflare-icon.svg',
+  'databricks-icon.svg',
+  'datadog-icon.svg',
+  'digital-ocean-icon.svg',
+  'docker-icon.svg',
+  'figma.svg',
+  'gitlab-icon.svg',
+  'grafana.svg',
+  'hashicorp-icon.svg',
+  'linear-icon.svg',
+  'mongodb-icon.svg',
+  'netlify-icon.svg',
+  'notion-icon.svg',
+  'okta-icon.svg',
+  'planetscale.svg',
+  'posthog-icon.svg',
+  'pulumi-icon.svg',
+  'redis.svg',
+  'sentry-icon.svg',
 ] as const;
 
 // Per-entity logo (2026-07-26, direct feedback: "add to each entity
@@ -77,7 +76,7 @@ const SIZES = { default: styles.default ?? '', large: styles.large ?? '' } as co
 export function assetLogoSrc(id: string): string {
   const real = REAL_LOGO_FILES.get(id);
   if (real !== undefined) return `/logos/assets/${real}`;
-  return `/logos/${LOGO_FILES[hashToIndex(id, LOGO_FILES.length)]}`;
+  return `/logos/mock/${LOGO_FILES[hashToIndex(id, LOGO_FILES.length)]}`;
 }
 
 interface AssetLogoProps {

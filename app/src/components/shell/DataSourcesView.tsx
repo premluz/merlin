@@ -5,8 +5,10 @@ import { Text } from '@astryxdesign/core/Text';
 import { Badge } from '@astryxdesign/core/Badge';
 import sourcesJson from '../../../universe/sources.json';
 import catalogJson from '../../../universe/dataSourceCatalog.json';
+import { mockSourceLogoSrc } from '../../contracts/sourceLogos';
 import { useSessionStore } from '../../engine/stores/sessionStore';
 import { useDataSourceConnectionStore } from '../../engine/stores/dataSourceConnectionStore';
+import { AssetLogo } from '../nodes/AssetLogo';
 import { ConnectSourceDialog, type CatalogEntry } from './ConnectSourceDialog';
 import { PageSection } from './PageSection';
 import styles from './DataSourcesView.module.css';
@@ -20,6 +22,11 @@ interface UniverseSourceRecord {
 
 const sources = Object.entries(sourcesJson as Record<string, UniverseSourceRecord>);
 const catalog = Object.values(catalogJson as Record<string, CatalogEntry>);
+
+function sourceLogo(id: string) {
+  const src = mockSourceLogoSrc(id);
+  return src !== undefined ? <AssetLogo id={id} src={src} /> : <AssetLogo id={id} />;
+}
 
 // Page (Phase 8H WO-2, upgrades WO-1's rehomed content). Three parts:
 // the seven connected sources (now with status/last-sync alongside the
@@ -63,6 +70,7 @@ export function DataSourcesView() {
             return (
               <ListItem
                 key={key}
+                startContent={sourceLogo(key)}
                 label={source.name}
                 description={source.description}
                 endContent={
@@ -85,6 +93,7 @@ export function DataSourcesView() {
             {connectedThisSession.map((entry) => (
               <ListItem
                 key={entry.id}
+                startContent={sourceLogo(entry.id)}
                 label={entry.name}
                 description={entry.description}
                 endContent={<Badge variant="info" label="Preview" />}
@@ -112,6 +121,7 @@ export function DataSourcesView() {
                 // interactive element for the same action).
                 <ListItem
                   key={entry.id}
+                  startContent={sourceLogo(entry.id)}
                   label={entry.name}
                   description={`${entry.category} · ${entry.description}`}
                   endContent={

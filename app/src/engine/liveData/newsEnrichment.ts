@@ -1,5 +1,6 @@
 import { config } from "../../config";
 import type { LiveNewsItem } from "../../contracts/liveData";
+import { mockSourceLogoSrc } from "../../contracts/sourceLogos";
 import type { MarketAsset } from "../assetDiscovery";
 
 // Hosts that relay another publisher's story: their own favicon would
@@ -65,13 +66,18 @@ export function newsSourceOf(item: LiveNewsItem): NewsSource | undefined {
   const name = item.publisher ?? (relayed ? undefined : host);
   if (name === undefined) return undefined;
   const domain = relayed ? (item.publisher === undefined ? undefined : PUBLISHER_DOMAINS[item.publisher]) : host;
-  if (domain === undefined) return { name };
+  if (domain === undefined) {
+    const mockLogo = mockSourceLogoSrc(name);
+    return mockLogo === undefined ? { name } : { name, logoUrl: mockLogo };
+  }
   // Through the gateway, so the visitor's browser never contacts the icon service.
   return { name, logoUrl: `${config.gateway.url}/favicon?domain=${encodeURIComponent(domain)}` };
 }
 
-/** A cited link's publisher icon, through the gateway. Behind a relay host the publisher is looked up by `name`, as for news items; unknown, it gets none. */
+/** A cited link's publisher icon, through the gateway. Behind a relay host the publisher is looked up by `name`, as for news items; mocked sources resolve to their local mark; unknown gets none. */
 export function sourceIconUrl(ref: string, name: string): string | undefined {
+  const mockLogo = mockSourceLogoSrc(name);
+  if (mockLogo !== undefined) return mockLogo;
   if (!WEB_LINK.test(ref)) return undefined;
   const host = hostOf(ref);
   if (host === undefined || host === "") return undefined;

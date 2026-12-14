@@ -19,7 +19,7 @@ The rulings below are a digest, written to be shorter than the originals. If a d
 - **Phase 8 taste review** (pacing verdict + tokens-only punch list + `comparison` at 480px) — DEFERRED, not waived (Prem, 2026-07-17). Must close before any public demo / case-study freeze.
 - `--spec-alpha` (.14 dark / .22 light) and `--canvas-backdrop` placement/intensity are taste dials at defensible defaults, not architect-approved values (single-token changes).
 - `EntitiesPage.tsx` was 301 lines (over the 200 budget) as of the Phase 13/14 era; may have changed since. The new `lint:size` gate will report the true list.
-- `app/public/logos/` — `LOGO_FILES` (placeholders, AssetLogo.tsx) and `REAL_LOGO_FILES` (`logos/assets/`, assetLogoFiles.ts) need a manual update when files are added/removed/renamed.
+- `app/public/logos/` — `LOGO_FILES` (`logos/mock/`, AssetLogo.tsx), `MOCK_SOURCE_LOGOS` (`logos/sources/`, sourceLogos.ts), and `REAL_LOGO_FILES` (`logos/assets/`, assetLogoFiles.ts) need a manual update when files are added/removed/renamed. Legacy `logoipsum-*.svg` in `app/public/logos/` are now unused and await deletion approval.
 
 - **Data plugs:** what is connected, what is built but not switched on (gateway restart, live browser check, Fly secrets) and what awaits a decision is kept in `data-sources.md` at the repo root.
 
@@ -64,3 +64,4 @@ The rulings below are a digest, written to be shorter than the originals. If a d
 
 ## Session log
 (append below: date · scope · gate result · decisions · open items — keep each entry under ~10 lines; archive the log at each phase close)
+- 2026-12-13 · Real GitHub SVGs (`gilbarbara/logos`, CC0-1.0) added for mocked assets (`logos/mock/`, 26) and mocked data sources (`logos/sources/`, 14); wired into `AssetLogo`, `DataSourcesView`, `SourceStack`, `newsEnrichment`, and `SearchResultsCard.stories`. Legacy `logoipsum-*.svg` left on disk pending deletion approval.

@@ -39,7 +39,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   notificationsEnabled: true,
   chartColor: "up-down",
   pageWidth: "wide",
-  homeBackdrop: "aurora",
+  homeBackdrop: "wash",
   setDisplayName: (name) => set({ displayName: name.trim() === "" ? DEFAULT_DISPLAY_NAME : name }),
   setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
   setChartColor: (mode) => set({ chartColor: mode }),
