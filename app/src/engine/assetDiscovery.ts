@@ -3,9 +3,29 @@ import datasetsJson from "../../universe/datasets.json";
 import type { DataSet } from "../contracts/data";
 
 interface UniverseEntityRecord {
-  entity: { id: string; name: string; type: string; tags?: string[] };
+  entity: {
+    id: string;
+    name: string;
+    type: string;
+    tags?: string[];
+    attributes?: { label: string; value: string }[];
+  };
   intent?: string;
   symbol?: string;
+}
+
+const CAP_MULTIPLIERS: Record<string, number> = { T: 1e12, B: 1e9, M: 1e6, K: 1e3 };
+const CAP_PATTERN = /^\$?([\d.,]+)\s*([TBMK])?$/i;
+
+function parseEntityMarketCap(attributes?: { label: string; value: string }[]): number | undefined {
+  const attr = attributes?.find((item) => item.label.toLowerCase() === "market cap");
+  if (!attr) return undefined;
+  const match = CAP_PATTERN.exec(attr.value.trim());
+  if (!match?.[1]) return undefined;
+  const base = Number(match[1].replace(/,/g, ""));
+  if (!Number.isFinite(base) || base <= 0) return undefined;
+  const suffix = match[2]?.toUpperCase();
+  return base * (suffix ? (CAP_MULTIPLIERS[suffix] ?? 1) : 1);
 }
 
 // Daily series: the point seven back is a week ago.
@@ -121,6 +141,7 @@ export function getMarketAssets(): MarketAsset[] {
     const prevPrice = pricePoints[pricePoints.length - 2];
     const deltaRecent = lastPrice && prevPrice && prevPrice.y !== 0 ? Math.round(((lastPrice.y - prevPrice.y) / prevPrice.y) * 10000) / 100 : 0;
     const weekAgo = pricePoints[pricePoints.length - 1 - WEEK_POINTS];
+    const marketCap = parseEntityMarketCap(record.entity.attributes);
     assets.push({
       id,
       name: record.entity.name,
@@ -129,6 +150,7 @@ export function getMarketAssets(): MarketAsset[] {
       ...(record.intent !== undefined ? { intent: record.intent } : {}),
       ...(record.symbol !== undefined ? { symbol: record.symbol } : {}),
       ...(lastPrice ? { price: lastPrice.y } : {}),
+      ...(marketCap !== undefined ? { marketCap } : {}),
       deltaRecent,
       // The same 24h/7d pair the mock filler and live assets carry, so a
       // universe asset can rank as a Market Pulse mover and tag a headline.

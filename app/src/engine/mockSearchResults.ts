@@ -1,4 +1,5 @@
 import type { StepKind, ThinkingStep, WebResult } from "../contracts/thinking";
+import { mockSourceLogoSrc } from "../contracts/sourceLogos";
 import { config } from "../config";
 
 // Placeholder web-search results for search-kind trail steps (direct
@@ -19,10 +20,12 @@ export function mockSearchResultsFor(kind: StepKind): WebResult[] {
   return kind === "search" ? MOCK_RESULTS : [];
 }
 
-// Through the gateway's favicon route, so the visitor's browser never
-// contacts the icon service itself (same path as the news panel's logos).
+// Local bundled media logo when available; otherwise through the gateway's
+// favicon route so the visitor's browser never contacts the icon service.
 function withLogo(result: WebResult): WebResult {
-  return result.logoUrl !== undefined ? result : { ...result, logoUrl: `${config.gateway.url}/favicon?domain=${encodeURIComponent(result.domain)}` };
+  if (result.logoUrl !== undefined) return result;
+  const local = mockSourceLogoSrc(result.domain);
+  return { ...result, logoUrl: local ?? `${config.gateway.url}/favicon?domain=${encodeURIComponent(result.domain)}` };
 }
 
 /** Search steps without results get the placeholders; every result gets a logo. */

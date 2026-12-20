@@ -150,12 +150,12 @@ export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boo
   const calendar = income.length + earnings.length === 0 ? [] : [row('row-income', [...income, ...earnings], both ? [NARROW, WIDE] : undefined)];
 
   if (ledger === null) {
-    root.children = [...lead, ...brief, top, row('row-holdings', [allocation(), topHoldings()]), ...calendar];
+    root.children = [...lead, top, ...brief, row('row-holdings', [allocation(), topHoldings()]), ...calendar];
   } else {
     const source = ledgerSource(ledger);
     const bridge = panel('bridge-panel', partial ? 'Where this value came from' : 'Where today’s value came from', node('bridge', 'value-bridge', { props: { valuePrefix: CURRENCY_PREFIX }, bind: { data: 'bridge' } }), source);
-    const book = panel('book-panel', 'Book value over time', node('book', 'time-series', { props: { variant: 'bar' }, bind: { data: 'book' } }), `${partial ? `${ledgerScope(ledger)} · ` : ''}Cash plus positions at cost, $ thousands`);
-    root.children = [...lead, ...brief, top, row('row-value', [allocation(), bridge], [NARROW, WIDE]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
+    const book = panel('book-panel', 'Book value over time', node('book', 'time-series', { props: { variant: 'line', glow: true, yAutoScale: true }, bind: { data: 'book' } }), `${partial ? `${ledgerScope(ledger)} · ` : ''}Cash plus positions at cost, $ thousands`);
+    root.children = [...lead, top, ...brief, row('row-value', [allocation(), bridge], [NARROW, WIDE]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
   }
   numberReveals(root);
   return { id: opening?.id ?? SCENE_ID, title: opening?.title ?? 'Portfolio', intents: [], thinking: opening?.thinking ?? [], data: { ...portfolioDataSets(input), ...(briefData === null ? {} : { brief: briefData }) }, layout: root };

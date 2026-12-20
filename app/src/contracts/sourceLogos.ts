@@ -1,37 +1,46 @@
-// Real brand marks for the mocked data sources (universe/sources.json and
-// universe/dataSourceCatalog.json), sourced from github.com/gilbarbara/logos
-// (CC0-1.0) and served from app/public/logos/sources/. Listed explicitly
-// because public/ sits outside Vite's module graph; kept in contracts/ so
-// both engine/ (newsEnrichment) and components/ (DataSourcesView, SourceStack)
-// share one map without inverting layer dependencies.
-
-const CONNECTED_SOURCE_LOGOS: ReadonlyArray<readonly [string, string]> = [
-  ['MarketTape', 'prometheus.svg'],
-  ['IssuerRegistry', 'vault-icon.svg'],
-  ['LedgerWatch', 'graphql.svg'],
-  ['CompliancePulse', 'snyk.svg'],
-  ['CustodyGrid', 'kubernetes.svg'],
-  ['RiskLens', 'new-relic-icon.svg'],
-  ['PortfolioAtlas', 'airtable.svg'],
-  ['MeridianFeed', 'kafka-icon.svg'],
+// Real financial media logos served from app/public/logos/sources/ (sourced
+// from each publisher's own site icon, 2026-12-19). Keyed by publisher display
+// name and domain so demo news, SourceStack citations, and search results share
+// one local map without needing a live gateway favicon proxy.
+const PUBLISHER_LOGO_FILES: ReadonlyArray<readonly [string, string]> = [
+  ['Reuters', 'reuters.png'],
+  ['reuters.com', 'reuters.png'],
+  ['Bloomberg', 'bloomberg.png'],
+  ['bloomberg.com', 'bloomberg.png'],
+  ['Financial Times', 'ft.png'],
+  ['FT', 'ft.png'],
+  ['ft.com', 'ft.png'],
+  ['CNBC', 'cnbc.png'],
+  ['cnbc.com', 'cnbc.png'],
+  ['Wall Street Journal', 'wsj.png'],
+  ['WSJ', 'wsj.png'],
+  ['wsj.com', 'wsj.png'],
+  ["Barron's", 'barrons.png'],
+  ['Barrons', 'barrons.png'],
+  ['barrons.com', 'barrons.png'],
+  ['MarketWatch', 'marketwatch.png'],
+  ['marketwatch.com', 'marketwatch.png'],
+  ['CoinDesk', 'coindesk.png'],
+  ['coindesk.com', 'coindesk.png'],
+  ['The Block', 'theblock.png'],
+  ['theblock.co', 'theblock.png'],
+  ['Yahoo Finance', 'yahoo-finance.png'],
+  ['Yahoo', 'yahoo-finance.png'],
+  ['finance.yahoo.com', 'yahoo-finance.png'],
+  ['Seeking Alpha', 'seekingalpha.png'],
+  ['SeekingAlpha', 'seekingalpha.png'],
+  ['seekingalpha.com', 'seekingalpha.png'],
+  ['Benzinga', 'benzinga.png'],
+  ['benzinga.com', 'benzinga.png'],
+  ['Investopedia', 'investopedia.png'],
+  ['investopedia.com', 'investopedia.png'],
+  ['SEC', 'sec.png'],
+  ['sec.gov', 'sec.png'],
+  ["Moody's", 'moodys.png'],
+  ['moodys.com', 'moodys.png'],
 ];
 
-const CATALOG_SOURCE_LOGOS: ReadonlyArray<readonly [string, string, string]> = [
-  ['open-yield', 'OpenYield', 'supabase-icon.svg'],
-  ['sanctions-watch', 'SanctionsWatch', 'launchdarkly-icon.svg'],
-  ['chain-pulse', 'ChainPulse', 'temporal-icon.svg'],
-  ['eu-filing-hub', 'EUFilingHub', 'confluence.svg'],
-  ['macro-lens', 'MacroLens', 'looker-icon.svg'],
-  ['news-graph', 'NewsGraph', 'segment-icon.svg'],
-];
-
-export const MOCK_SOURCE_LOGOS: ReadonlyMap<string, string> = new Map([
-  ...CONNECTED_SOURCE_LOGOS,
-  ...CATALOG_SOURCE_LOGOS.flatMap(([id, name, file]) => [
-    [id, file] as const,
-    [name, file] as const,
-  ]),
-]);
+export const MOCK_SOURCE_LOGOS: ReadonlyMap<string, string> = new Map(PUBLISHER_LOGO_FILES);
 
 export function mockSourceLogoSrc(idOrName: string): string | undefined {
   const file = MOCK_SOURCE_LOGOS.get(idOrName);

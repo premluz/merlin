@@ -291,6 +291,7 @@
   --color-icon-secondary: var(--ink-secondary);
   --color-icon-disabled: var(--ink-muted);
   --color-accent: var(--accent-signal);
+  --color-on-accent: oklch(1 0 0);
   --color-text-accent: var(--accent-signal);
   --color-icon-accent: var(--accent-signal);
   --color-error: var(--accent-alert);
@@ -347,9 +348,8 @@
    be 1 step more in surface layer than the bg it's on, on all themes") —
    same rule and reasoning as theme.glass.css's own entry. */
 [data-theme='glass-light'] .astryx-chat-composer > div {
-  /* Tray tone; the shared --elevation-raised + --edge ring lifts it off
-     the white page. */
-  background-color: var(--surface-1);
+  /* White fill matching the page and suggestion cards, lifted by --elevation-raised + --edge. */
+  background-color: var(--surface-2);
 }
 
 /* Surface consistency (direct feedback, 2026-08-02) — the user's own chat

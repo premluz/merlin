@@ -27,6 +27,13 @@ export function formatSignedPercent(value: number): string {
 
 type Cell = TableDataSet['rows'][number][string];
 
+function dayChangeCell(holding: ValuedHolding): Cell {
+  const pct = holding.match?.changePct;
+  if (holding.match === null || pct === null || pct === undefined || holding.marketValue === null || pct <= -PERCENT) return NOT_AVAILABLE;
+  const money = holding.marketValue - holding.marketValue / (1 + pct / PERCENT);
+  return { value: money, label: `${formatSignedMoney(money)} (${formatSignedPercent(pct)})` };
+}
+
 // A gain is a change cell: DataTable tones it from `value`, not from the label.
 function gainCell(holding: ValuedHolding): Cell {
   if (holding.match === null) return NOT_AVAILABLE;
@@ -75,6 +82,18 @@ function totalRow(holdings: readonly ValuedHolding[], { positionsTotal, cash }: 
   const gain = withGain.reduce((sum, holding) => sum + (holding.gain ?? 0), 0);
   const cost = withGain.reduce((sum, holding) => sum + Math.abs(holding.costValue ?? 0), 0);
   const gainPct = cost === 0 ? '' : ` (${formatSignedPercent((gain / cost) * PERCENT)})`;
+  const withDay = holdings.filter((holding) => holding.marketValue !== null && holding.match?.changePct !== null && holding.match?.changePct !== undefined && holding.match.changePct > -PERCENT);
+  const dayTotal = withDay.reduce((sum, holding) => {
+    const mv = holding.marketValue ?? 0;
+    const pct = holding.match?.changePct ?? 0;
+    return sum + (mv - mv / (1 + pct / PERCENT));
+  }, 0);
+  const prevTotal = withDay.reduce((sum, holding) => {
+    const mv = holding.marketValue ?? 0;
+    const pct = holding.match?.changePct ?? 0;
+    return sum + mv / (1 + pct / PERCENT);
+  }, 0);
+  const dayPct = prevTotal === 0 ? '' : ` (${formatSignedPercent((dayTotal / prevTotal) * PERCENT)})`;
   return {
     asset: 'Total',
     quantity: '',
@@ -82,11 +101,12 @@ function totalRow(holdings: readonly ValuedHolding[], { positionsTotal, cash }: 
     price: '',
     value: formatAssetPrice(positions + (cash ?? 0)),
     weight: positionsTotal > 0 ? shareCell(share(positions, positionsTotal)).label : NOT_AVAILABLE,
+    day: withDay.length === 0 ? NOT_AVAILABLE : { value: dayTotal, label: `${formatSignedMoney(dayTotal)}${dayPct}` },
     gain: withGain.length === 0 ? NOT_AVAILABLE : { value: gain, label: `${formatSignedMoney(gain)}${gainPct}` },
   };
 }
 
-const cashRow = (cash: number): Record<string, Cell> => ({ asset: 'Cash · USD', quantity: '', cost: '', price: '', value: formatAssetPrice(cash), weight: NOT_AVAILABLE, gain: NOT_AVAILABLE });
+const cashRow = (cash: number): Record<string, Cell> => ({ asset: 'Cash · USD', quantity: '', cost: '', price: '', value: formatAssetPrice(cash), weight: NOT_AVAILABLE, day: NOT_AVAILABLE, gain: NOT_AVAILABLE });
 
 /** One account's positions; its cash (when known) and its total are the footer. */
 export function buildHoldingsTable(holdings: readonly ValuedHolding[], context: HoldingsTableContext): TableDataSet {
@@ -100,6 +120,7 @@ export function buildHoldingsTable(holdings: readonly ValuedHolding[], context: 
       { key: 'price', label: 'Price', type: 'number' },
       { key: 'value', label: 'Market value', type: 'number' },
       { key: 'weight', label: 'Weight', type: 'share', scale: weightScale },
+      { key: 'day', label: '24h', type: 'change' },
       { key: 'gain', label: 'Gain', type: 'change' },
     ],
     rows: holdings.map((holding) => ({
@@ -109,6 +130,7 @@ export function buildHoldingsTable(holdings: readonly ValuedHolding[], context: 
         price: holding.match === null ? NO_LIVE_PRICE : formatAssetPrice(holding.match.price),
         value: holding.marketValue === null ? NO_LIVE_PRICE : formatAssetPrice(holding.marketValue),
         weight: holding.marketValue === null || positionsTotal <= 0 ? NOT_AVAILABLE : shareCell(share(holding.marketValue, positionsTotal)),
+        day: dayChangeCell(holding),
         gain: gainCell(holding),
       })),
     footer: [...(cash === null || cash === 0 ? [] : [cashRow(cash)]), totalRow(holdings, context)],

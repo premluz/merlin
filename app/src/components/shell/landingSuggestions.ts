@@ -36,11 +36,12 @@ const DEMO: LandingSuggestion[] = [
 // Live mode can't echo Market Pulse: those cards state facts about the demo
 // universe's fictional issuers, under a "Live data" badge. These are questions,
 // not claims, and each one is a shape live generation answers (market, compare,
-// single asset).
+// single asset, portfolio).
 const LIVE: LandingSuggestion[] = [
   { headline: 'How is the market today?', intent: 'how is the market today' },
   { headline: 'Compare NVIDIA and Microsoft', intent: 'compare nvidia and microsoft' },
   { headline: 'Why is Bitcoin moving?', intent: 'why is bitcoin moving' },
+  { headline: 'What moved my portfolio today?', intent: 'what moved my portfolio today' },
 ];
 
 export const LANDING_SUGGESTIONS: Record<DataMode, LandingSuggestion[]> = { demo: DEMO, live: LIVE };

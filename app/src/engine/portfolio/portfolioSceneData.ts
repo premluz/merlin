@@ -3,7 +3,8 @@ import type { ValuedHolding } from '../liveData/liveHoldings';
 import type { LedgerFigures, PortfolioFigures } from './portfolioFigures';
 import type { PortfolioMarket } from './portfolioMarket';
 import { formatAssetPrice } from '../formatAssetPrice';
-import { assetCell, formatSignedPercent } from './liveHoldingsTable';
+import { assetCell, formatSignedMoney, formatSignedPercent } from './liveHoldingsTable';
+import { dayMoney } from './portfolioBrief';
 import { computeExposure, sectorOf } from './exposure';
 import { RISK_LIMITS, shareCell, shareScale } from './riskLimits';
 
@@ -30,18 +31,23 @@ const toCents = (value: number): number => Math.round(value * CENTS) / CENTS;
 
 // Rounded to cents first, with the market step taken as what is left, so the
 // bridge reconciles exactly however the floats fell (value-bridge rejects one that does not).
-export function bridgeDataSet(ledger: LedgerFigures): SeriesDataSet {
+// When the ledger covers only a subset of accounts, an explicit "Other accounts" step
+// reconciles the waterfall to the full portfolio value shown in Overview and Allocation.
+export function bridgeDataSet(ledger: LedgerFigures, totalValue?: number): SeriesDataSet {
   const deposits = toCents(ledger.netDeposits);
   const income = toCents(ledger.income);
   const costs = toCents(ledger.costs);
-  const end = toCents(ledger.endValue);
-  const market = toCents(end - deposits - income + costs);
+  const ledgerEnd = toCents(ledger.endValue);
+  const market = toCents(ledgerEnd - deposits - income + costs);
+  const fullEnd = totalValue !== undefined && !ledger.coversAll ? toCents(totalValue) : ledgerEnd;
+  const otherAccounts = toCents(fullEnd - ledgerEnd);
   const points = [
     { x: 'Net deposits', y: deposits },
     { x: market < 0 ? 'Market loss' : 'Market gain', y: market },
     ...(income === 0 ? [] : [{ x: 'Dividends & interest', y: income }]),
     ...(costs === 0 ? [] : [{ x: 'Fees & taxes', y: -costs }]),
-    { x: 'Value today', y: end },
+    ...(otherAccounts === 0 ? [] : [{ x: 'Other accounts', y: otherAccounts }]),
+    { x: 'Value today', y: fullEnd },
   ];
   return { kind: 'series', series: [{ id: 'bridge', label: 'Value', points }] };
 }
@@ -83,7 +89,12 @@ export function allocationDataSet({ holdings, figures, market }: PortfolioDataIn
 
 export function dayCell(holding: ValuedHolding): TableDataSet['rows'][number][string] {
   const pct = holding.match?.changePct;
-  return pct === null || pct === undefined ? '—' : { value: pct, label: formatSignedPercent(pct) };
+  if (pct === null || pct === undefined) return '—';
+  if (holding.marketValue !== null && pct > -PERCENT) {
+    const money = dayMoney(holding.marketValue, pct);
+    return { value: money, label: `${formatSignedMoney(money)} (${formatSignedPercent(pct)})` };
+  }
+  return { value: pct, label: formatSignedPercent(pct) };
 }
 
 function gainCell(holding: ValuedHolding): TableDataSet['rows'][number][string] {
@@ -173,6 +184,6 @@ export function portfolioDataSets(input: PortfolioDataInput): Record<string, Dat
     allocation: allocationDataSet(input),
     top: topHoldingsDataSet(input),
     earnings: earningsDataSet(input),
-    ...(ledger === null ? {} : { bridge: bridgeDataSet(ledger), book: bookValueDataSet(ledger), income: incomeDataSet(ledger) }),
+    ...(ledger === null ? {} : { bridge: bridgeDataSet(ledger, input.figures.totalValue), book: bookValueDataSet(ledger), income: incomeDataSet(ledger) }),
   };
 }

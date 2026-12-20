@@ -21,7 +21,82 @@
 }
 
 .pointBody {
+  display: grid;
+  gap: var(--space-8);
   padding-block-end: var(--space-12);
+}
+
+.pointActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.entityPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.entityPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-8);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-full);
+  background: var(--surface-hover);
+  color: var(--ink-primary);
+  font-family: var(--face-ui);
+  font-size: var(--text-12);
+  letter-spacing: var(--tracking-12);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.entityPill:hover {
+  border-color: var(--edge-highlight);
+  background: var(--surface-2);
+}
+
+.entityPill:focus-visible,
+.exploreLink:focus-visible {
+  outline: var(--space-2) solid var(--accent-signal);
+  outline-offset: var(--space-2);
+}
+
+.pillSymbol {
+  font-weight: 600;
+}
+
+.pillUp {
+  color: var(--delta-up);
+}
+
+.pillDown {
+  color: var(--delta-down);
+}
+
+.pillFlat {
+  color: var(--ink-secondary);
+}
+
+.exploreLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--face-ui);
+  font-size: var(--text-12);
+  letter-spacing: var(--tracking-12);
+  color: var(--accent-signal);
+  cursor: pointer;
+  margin-inline-start: auto;
+}
+
+.exploreLink:hover {
+  text-decoration: underline;
 }
 
 .lineLong,

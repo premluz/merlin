@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react';
 import { Text } from '@astryxdesign/core/Text';
+import type { PageWidth } from '../../engine/stores/settingsStore';
 import styles from './PaneTitleBar.module.css';
+
+const INNER_WIDTH_CLASS: Record<PageWidth, string> = {
+  full: '',
+  wide: styles.contained ?? '',
+  reading: `${styles.contained ?? ''} ${styles.reading ?? ''}`,
+};
 
 interface PaneTitleBarProps {
   title?: ReactNode;
@@ -28,6 +35,9 @@ interface PaneTitleBarProps {
      the bar into three columns so the centre stays centred whatever the ends'
      widths; the ends give up space first. */
   centerContent?: ReactNode;
+  /* Matches PageShell's active page width so titles, tabs and header actions
+     align with the page body below while the sticky fade gradient stays full-width. */
+  pageWidth?: PageWidth;
 }
 
 // Reusable pane title bar (direct order, 2026-07-29) — the one shared
@@ -48,31 +58,36 @@ interface PaneTitleBarProps {
 // rather than rendering an empty one. See WorkbenchTitleBar.tsx for the
 // icon-only composition, PageShell.tsx for the per-page title
 // composition, and ArtifactStack.tsx for the back-button composition.
-export function PaneTitleBar({ title, titleContent, titleSize = 'large', startContent, endContent, centerContent }: PaneTitleBarProps) {
+export function PaneTitleBar({ title, titleContent, titleSize = 'large', startContent, endContent, centerContent, pageWidth = 'full' }: PaneTitleBarProps) {
+  const innerClass = [styles.inner, centerContent != null ? styles.withCenter : '', INNER_WIDTH_CLASS[pageWidth]]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <div className={centerContent != null ? `${styles.root} ${styles.withCenter}` : styles.root}>
-      <div className={styles.startGroup}>
-        {startContent}
-        {titleContent != null
-          ? titleContent
-          : title != null && (
-              // One step up from label/body's shared 14px tier (direct
-              // feedback, 2026-08-02: "1 scale larger than currently") —
-              // large is the next distinct size in Astryx's built-in Text
-              // scale, 17px. display:block + .title's own overflow rules are
-              // what make truncation possible; Text alone doesn't clip.
-              <Text
-                type={titleSize}
-                weight={titleSize === 'large' ? 'semibold' : 'medium'}
-                display="block"
-                className={styles.title}
-              >
-                {title}
-              </Text>
-            )}
+    <div className={styles.root}>
+      <div className={innerClass}>
+        <div className={styles.startGroup}>
+          {startContent}
+          {titleContent != null
+            ? titleContent
+            : title != null && (
+                // One step up from label/body's shared 14px tier (direct
+                // feedback, 2026-08-02: "1 scale larger than currently") —
+                // large is the next distinct size in Astryx's built-in Text
+                // scale, 17px. display:block + .title's own overflow rules are
+                // what make truncation possible; Text alone doesn't clip.
+                <Text
+                  type={titleSize}
+                  weight={titleSize === 'large' ? 'semibold' : 'medium'}
+                  display="block"
+                  className={styles.title}
+                >
+                  {title}
+                </Text>
+              )}
+        </div>
+        {centerContent != null && <div className={styles.centerContent}>{centerContent}</div>}
+        {endContent && <div className={styles.endContent}>{endContent}</div>}
       </div>
-      {centerContent != null && <div className={styles.centerContent}>{centerContent}</div>}
-      {endContent && <div className={styles.endContent}>{endContent}</div>}
     </div>
   );
 }

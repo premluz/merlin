@@ -7,3 +7,8 @@ export function resolveClickedViewTarget(event: MouseEvent<HTMLElement>): string
   const target = (event.target as HTMLElement).closest("[data-view-target]");
   return target?.getAttribute("data-view-target") ?? null;
 }
+
+export function resolveClickedExploreQuery(event: MouseEvent<HTMLElement>): string | null {
+  const target = (event.target as HTMLElement).closest("[data-explore-query]");
+  return target?.getAttribute("data-explore-query") ?? null;
+}

@@ -5,7 +5,7 @@ import type { HydratedScene, SceneNode } from '../../contracts/scene';
 import type { ValuedHolding } from '../liveData/liveHoldings';
 import { formatAssetPrice } from '../formatAssetPrice';
 import { CRYPTO_SECTOR, computeExposure, type ExposureSlice, type PortfolioExposure } from './exposure';
-import { assetCell } from './liveHoldingsTable';
+import { assetCell, formatSignedPercent } from './liveHoldingsTable';
 import { RISK_LIMITS, breachNotes, pct, sectorLimitPct, shareCell, shareScale } from './riskLimits';
 
 export { RISK_LIMITS };
@@ -123,15 +123,36 @@ function positionsTable(exposure: PortfolioExposure, linkAssets: boolean): Table
   };
 }
 
+function sectorDayCell(slice: ExposureSlice): TableDataSet['rows'][number][string] {
+  let weighted = 0;
+  let total = 0;
+  for (const member of slice.members) {
+    const pctVal = member.match?.changePct;
+    const mv = member.marketValue;
+    if (pctVal === null || pctVal === undefined || mv === null || mv <= 0) continue;
+    weighted += pctVal * mv;
+    total += mv;
+  }
+  if (total <= 0) return '—';
+  const avg = weighted / total;
+  return { value: avg, label: formatSignedPercent(avg) };
+}
+
 function sectorsTable(exposure: PortfolioExposure): TableDataSet {
   return {
     kind: 'table',
     columns: [
       { key: 'sector', label: 'Sector', type: 'string' },
       { key: 'share', label: 'Share', type: 'share', scale: shareScale(exposure.sectors.map((slice) => slice.share), [RISK_LIMITS.sectorPct, RISK_LIMITS.cryptoPct]) },
+      { key: 'day', label: '24h', type: 'change' },
       { key: 'count', label: 'Holdings', type: 'number' },
     ],
-    rows: exposure.sectors.map((slice) => ({ sector: slice.name, share: shareCell(slice.share, sectorLimitPct(slice.name)), count: slice.members.length })),
+    rows: exposure.sectors.map((slice) => ({
+      sector: slice.name,
+      share: shareCell(slice.share, sectorLimitPct(slice.name)),
+      day: sectorDayCell(slice),
+      count: slice.members.length,
+    })),
   };
 }
 

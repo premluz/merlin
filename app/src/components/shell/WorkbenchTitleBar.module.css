@@ -13,6 +13,6 @@
   --pane-title-bg: transparent;
 }
 
-.root > :first-child {
+.root > :first-child > :first-child {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }

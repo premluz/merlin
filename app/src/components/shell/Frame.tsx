@@ -119,7 +119,7 @@ export function Frame({ initialTheme = 'default' }: { initialTheme?: Theme }) {
       <AppShell
         height="fill"
         contentPadding={0}
-        sideNav={<Sidebar displayedPage={shownPage} />}
+        sideNav={<Sidebar shouldAutoCollapse={shownPage !== 'home' && showArtifact && showTranscript} />}
         {...(isMobile
           ? {
               topNav: <MobileTopNav />,

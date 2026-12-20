@@ -39,7 +39,8 @@ describe('buildPortfolioScene', () => {
     const holdings = views.flatMap((view) => view.holdings);
     const scene = buildPortfolioScene({ holdings, figures: computePortfolioFigures(views, '2026-11'), market: prices.market, linkAssets: false, asOf: prices.asOf });
     expect(invalidNodes(scene)).toEqual([]);
-    expect(scene.layout.children?.[0]?.id).toBe('brief-panel');
+    expect(scene.layout.children?.[0]?.id).toBe('row-overview');
+    expect(scene.layout.children?.[1]?.id).toBe('brief-panel');
     expect(scene.data.brief).toBeDefined();
     expect(flatten(sceneFor(false).layout).map((node) => node.id)).not.toContain('brief-panel');
   });

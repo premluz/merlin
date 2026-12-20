@@ -10,48 +10,29 @@
   min-width: 0;
 }
 
-/* Page-margin wrapper around .pane. Bottom (--space-32) matches the
-   composer dock's own bottom padding (direct feedback, 2026-08-03:
-   "content panes should have same margin-bottom as composer") —
-   PanePadding.module.css's .padded, shared by the composer dock and the
-   artifact pane's content, uses --space-32 vertical; this was --space-24,
-   a mismatch, fixed here to match.
-   padding-right is the one side that varies: --space-24 is a real outer
-   page margin (mirrors the sidebar's own margin on the left) that only
-   makes sense when .pane has no neighbour pane of its own — once a side
-   pane (artifact/transcript) sits next to it, Frame.module.css's own row
-   gap (--space-16) already separates them, and stacking this margin on
-   top of that gap made content↔artifact read as visibly wider than
-   artifact↔transcript's plain row gap (confirmed live, direct feedback,
-   2026-08-10: "gap between page pane and artifacts... too big... should
-   be same as between artifacts and chat" — traced to exactly this double-
-   spacing, not a flex-ratio bug this time). --content-has-sibling-pane is
-   written by Frame.tsx onto .row (1/0, not a boolean, so it plugs directly
-   into this calc) whenever showArtifact || showTranscript is true. */
+/* Page-margin wrapper around .pane. Bottom (--space-32) matches the composer
+   dock; end inset mirrors the nav-side gap (full 24px alone, or 24px minus the
+   half-gap when a sibling pane is open via --content-has-sibling-pane). */
 .margin {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  /* --page-aligned (2026-10-26, direct order: "page content should be
-     aligned with the page header"): 1 = the pane draws nothing of its own,
-     so content takes the header's inset instead of stacking pane margin +
-     pane padding on top of it (that was 40px more than the header text).
-     Themes whose pane is a visible surface set it 0 and keep the inset.
-     Start side only: .row's own margin-left already supplies the 24px. */
-  /* Bottom: aligned = content runs to the screen's bottom edge (the pane is
-     invisible, so a 32px strip only cut scrolling content off short). */
+  /* --page-aligned: 1 = invisible pane, content aligns with the header and
+     runs to the bottom edge; 0 = visible card pane keeps its outer insets. */
   padding-block: 0 calc(var(--space-32) * (1 - var(--page-aligned, 0)));
   padding-inline-start: calc(var(--space-24) * (1 - var(--content-has-sibling-pane, 0)) * (1 - var(--page-aligned, 0)));
-  /* End: with a pane beside it the keyline sits half a gap past this column's
-     edge, so content needs the REST of 24px to mirror the nav-side gap
-     (direct feedback, 2026-10-26: right gap too small next to the left).
-     Half gap = 8px (chat) or 12px (artifact, see .contentColumn). */
-  padding-inline-end: calc(
-    var(--space-24) * (1 - var(--content-has-sibling-pane, 0)) +
-      (var(--space-24) - 0.5 * (var(--space-16) + (var(--space-24) - var(--space-16)) * var(--content-artifact-gap, 0))) *
+  /* Half of the gap to the next pane's keyline (8px next to chat, 12px next to
+     artifact, 0 alone). When --page-aligned is 1, stop --space-8 short of the
+     keyline and give .paneScroll --space-16 end padding — matching Artifacts'
+     16px+8px geometry so the scrollbar sits centered between cards and keyline. */
+  --page-half-gap: calc(
+    0.5 * (var(--space-16) + (var(--space-24) - var(--space-16)) * var(--content-artifact-gap, 0)) *
       var(--content-has-sibling-pane, 0)
   );
+  --page-scrollbar-gap: calc(var(--space-8) * var(--content-has-sibling-pane, 0));
+  margin-inline-end: calc(-1 * (var(--page-half-gap) - var(--page-scrollbar-gap)) * var(--page-aligned, 0));
+  padding-inline-end: calc((var(--space-24) - var(--page-half-gap)) * (1 - var(--page-aligned, 0)));
 }
 
 /* The pane every page's content now lives inside (direct feedback,
@@ -168,6 +149,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  padding-inline-end: calc((var(--space-24) - var(--page-scrollbar-gap)) * var(--page-aligned, 0));
   /* Keeps content above .pane::before's specular layer — that pseudo-element
      is inset:0 across the whole pane, so without its own stacking position
      the highlight would wash over the text instead of sitting behind it. */
@@ -272,6 +254,7 @@
 
   .paneScroll {
     overflow-y: visible;
+    padding-inline-end: 0;
   }
 
   /* Single root padding (2026-08-22 — see Frame.module.css's own
@@ -283,6 +266,7 @@
      three independently-applying insets summing into visibly excessive
      left padding, confirmed live. */
   .margin {
+    margin-inline-end: 0;
     padding: 0;
   }
 

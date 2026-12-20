@@ -733,7 +733,7 @@
    (2026-10-12) — a white composer vanishes there. Dark: one notch above
    the pane, as measured (≈43). */
 [data-theme='default'] .astryx-chat-composer > div {
-  background-color: light-dark(var(--surface-1), var(--color-background-gray));
+  background-color: light-dark(var(--surface-0), var(--color-background-gray));
 }
 
 /* Surface consistency (direct feedback, 2026-08-02): the user's own chat

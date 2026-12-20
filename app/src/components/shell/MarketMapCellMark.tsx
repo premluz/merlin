@@ -3,16 +3,15 @@ import { formatSignedPercent } from '../../engine/portfolio/liveHoldingsTable';
 import type { PlacedCell } from './marketMapLayout';
 import styles from './MarketMap.module.css';
 
-// Type scales with the cell, so the largest caps read first, between these bounds.
-const MIN_SYMBOL_SIZE = 11;
-const MAX_SYMBOL_SIZE = 28;
-const MIN_DELTA_SIZE = 10;
-const DELTA_TO_SYMBOL = 0.6;
-// Rough average glyph width as a share of font size: decides what fits, not exact typography.
+// Compact Perplexity-style heatmap type scale: top-left anchored so smaller tiles still fit both lines.
+const MIN_SYMBOL_SIZE = 10;
+const MAX_SYMBOL_SIZE = 15;
+const MIN_DELTA_SIZE = 9;
+const DELTA_TO_SYMBOL = 0.78;
 const CHAR_WIDTH_FACTOR = 0.62;
-const SYMBOL_HEIGHT_SHARE = 0.3;
-const CELL_INSET = 4;
-const LINE_GAP = 3;
+const SYMBOL_HEIGHT_SHARE = 0.28;
+const CELL_INSET = 5;
+const LINE_GAP = 2;
 // At or past this 24h move, either way, a cell takes the stronger tint.
 const STRONG_MOVE_PERCENT = 1;
 const CAP = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2 });
@@ -49,9 +48,8 @@ export function MarketMapCellMark({ placed, onOpenDetail }: MarketMapCellMarkPro
   const change = cell.deltaPercent === undefined ? 'no 24h change reported' : `${formatSignedPercent(cell.deltaPercent)} in 24h`;
   const name = `${cell.name}, market cap ${CAP.format(cell.marketCap)}, ${change}`;
   const type = fitType(placed);
-  const centerX = placed.x + placed.width / 2;
-  const blockHeight = type === null ? 0 : type.symbolSize + (type.deltaSize === null ? 0 : type.deltaSize + LINE_GAP);
-  const symbolBaseline = placed.y + (placed.height - blockHeight) / 2 + (type?.symbolSize ?? 0);
+  const textX = placed.x + CELL_INSET;
+  const symbolBaseline = placed.y + CELL_INSET + (type?.symbolSize ?? 0);
   const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
@@ -62,12 +60,12 @@ export function MarketMapCellMark({ placed, onOpenDetail }: MarketMapCellMarkPro
       <title>{name}</title>
       <rect className={styles.fill} x={placed.x} y={placed.y} width={placed.width} height={placed.height} />
       {type !== null && (
-        <text className={styles.symbol} x={centerX} y={symbolBaseline} fontSize={type.symbolSize} textAnchor="middle">
+        <text className={styles.symbol} x={textX} y={symbolBaseline} fontSize={type.symbolSize} textAnchor="start">
           {cell.symbol}
         </text>
       )}
       {type !== null && type.deltaSize !== null && cell.deltaPercent !== undefined && (
-        <text className={styles.delta} x={centerX} y={symbolBaseline + LINE_GAP + type.deltaSize} fontSize={type.deltaSize} textAnchor="middle">
+        <text className={styles.delta} x={textX} y={symbolBaseline + LINE_GAP + type.deltaSize} fontSize={type.deltaSize} textAnchor="start">
           {formatSignedPercent(cell.deltaPercent)}
         </text>
       )}

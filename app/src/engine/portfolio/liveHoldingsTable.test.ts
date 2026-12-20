@@ -18,7 +18,7 @@ const context = { linkAssets: true, positionsTotal: 1600, weightScale: 0.5, cash
 describe('buildHoldingsTable', () => {
   it('end-aligns figures and makes the gain a change cell toned by its value', () => {
     const table = buildHoldingsTable([holding({})], context);
-    expect(table.columns.map((column) => column.type)).toEqual(['entity', 'number', 'number', 'number', 'number', 'share', 'change']);
+    expect(table.columns.map((column) => column.type)).toEqual(['entity', 'number', 'number', 'number', 'number', 'share', 'change', 'change']);
     expect(table.rows[0]?.gain).toEqual({ value: 200, label: `${formatSignedMoney(200)} (+100.00%)` });
   });
 

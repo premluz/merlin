@@ -91,6 +91,7 @@ export function PageShell({ title, titleContent, titleStartContent, titleEndCont
           <div className={styles.paneScroll} ref={scrollRef} onScroll={handleScroll}>
             {hasTitleRow && (
               <PaneTitleBar
+                pageWidth={pageWidth}
                 {...(titleContent != null ? { titleContent } : {})}
                 {...(titleStartContent != null ? { startContent: titleStartContent } : {})}
                 {...(titleEndContent != null ? { endContent: titleEndContent } : {})}

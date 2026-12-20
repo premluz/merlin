@@ -1,5 +1,6 @@
 import type { LiveFundamentals } from "../../contracts/liveData";
 import type { MarketAsset } from "../assetDiscovery";
+import { isStablecoin } from "./cryptoSectors";
 
 export interface MarketMapCell {
   id: string;
@@ -12,6 +13,7 @@ export interface MarketMapCell {
 export interface MarketMapGroup {
   label: string;
   total: number;
+  deltaPercent?: number;
   cells: MarketMapCell[];
 }
 
@@ -34,11 +36,20 @@ function groupLabel(asset: MarketAsset, sectorById: Map<string, string | undefin
  * An asset with no market cap has no area to draw, so it is left out rather
  * than given an invented size.
  */
+function groupDeltaPercent(cells: readonly MarketMapCell[]): number | undefined {
+  const moving = cells.filter((cell) => cell.deltaPercent !== undefined);
+  if (moving.length === 0) return undefined;
+  const weightSum = moving.reduce((sum, cell) => sum + cell.marketCap, 0);
+  if (weightSum <= 0) return undefined;
+  const weighted = moving.reduce((sum, cell) => sum + (cell.deltaPercent ?? 0) * cell.marketCap, 0) / weightSum;
+  return Math.round(weighted * 100) / 100;
+}
+
 export function marketMapGroups(assets: MarketAsset[], fundamentals: LiveFundamentals[]): MarketMapGroup[] {
   const sectorById = new Map(fundamentals.map((row) => [row.id, row.sector]));
   const groups = new Map<string, MarketMapCell[]>();
   for (const asset of assets) {
-    if (asset.marketCap === undefined || asset.marketCap <= 0) continue;
+    if (asset.marketCap === undefined || asset.marketCap <= 0 || isStablecoin(asset)) continue;
     const label = groupLabel(asset, sectorById);
     const cell: MarketMapCell = {
       id: asset.id,
@@ -50,10 +61,15 @@ export function marketMapGroups(assets: MarketAsset[], fundamentals: LiveFundame
     groups.set(label, [...(groups.get(label) ?? []), cell]);
   }
   return [...groups.entries()]
-    .map(([label, cells]) => ({
-      label,
-      total: cells.reduce((sum, cell) => sum + cell.marketCap, 0),
-      cells: [...cells].sort((a, b) => b.marketCap - a.marketCap),
-    }))
+    .map(([label, cells]) => {
+      const sorted = [...cells].sort((a, b) => b.marketCap - a.marketCap);
+      const deltaPercent = groupDeltaPercent(sorted);
+      return {
+        label,
+        total: sorted.reduce((sum, cell) => sum + cell.marketCap, 0),
+        ...(deltaPercent !== undefined ? { deltaPercent } : {}),
+        cells: sorted,
+      };
+    })
     .sort((a, b) => b.total - a.total);
 }

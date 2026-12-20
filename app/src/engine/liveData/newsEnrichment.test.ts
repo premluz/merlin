@@ -55,21 +55,21 @@ describe("newsSourceOf", () => {
     expect(source?.logoUrl).toBe(`${config.gateway.url}/favicon?domain=thestreet.com`);
   });
 
-  it("looks a known publisher up by name behind an aggregator link", () => {
+  it("resolves a known financial media publisher to its local source logo", () => {
     const source = newsSourceOf(news("h", "https://news.google.com/rss/articles/x", { publisher: "Reuters" }));
-    expect(source).toEqual({ name: "Reuters", logoUrl: `${config.gateway.url}/favicon?domain=reuters.com` });
+    expect(source).toEqual({ name: "Reuters", logoUrl: "/logos/sources/reuters.png" });
+    expect(sourceIconUrl("https://news.google.com/rss/articles/x", "Bloomberg")).toBe("/logos/sources/bloomberg.png");
   });
 
-  it("gives a mocked publisher behind an aggregator its local source logo", () => {
+  it("gives a fictional publisher behind an aggregator a name and no fake logo", () => {
     expect(newsSourceOf(news("h", "https://news.google.com/search?q=btc", { publisher: "LedgerWatch" }))).toEqual({
       name: "LedgerWatch",
-      logoUrl: "/logos/sources/graphql.svg",
     });
-    expect(sourceIconUrl("ledgerwatch:btc", "LedgerWatch")).toBe("/logos/sources/graphql.svg");
+    expect(sourceIconUrl("ledgerwatch:btc", "LedgerWatch")).toBeUndefined();
   });
 
   it("gives an unknown publisher behind an aggregator a name and no logo", () => {
-    expect(newsSourceOf(news("h", "https://finnhub.io/api/news?id=1", { publisher: "Barrons" }))).toEqual({ name: "Barrons" });
+    expect(newsSourceOf(news("h", "https://finnhub.io/api/news?id=1", { publisher: "UnknownWire" }))).toEqual({ name: "UnknownWire" });
   });
 
   it("has no source for an aggregator link with no publisher", () => {

@@ -26,11 +26,6 @@
    pane's own header — startContent below is that front-of-title slot,
    used there for the list↔detail back button. */
 .root {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-8);
-  padding: var(--space-12) var(--pane-title-padding-inline, var(--space-24));
   flex-shrink: 0;
   position: sticky;
   top: 0;
@@ -50,6 +45,28 @@
     var(--pane-title-bg, var(--surface-0)) calc(100% - 16px),
     transparent 100%
   );
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--pane-title-padding-inline, var(--space-24));
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Mirrors PageShell.module.css's .paneBodyContained/.paneBodyReading caps so
+   the title row aligns flush with the page body while .root's sticky fade
+   gradient still spans the full pane width. */
+.contained {
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.contained.reading {
+  max-width: var(--page-max-width-reading);
 }
 
 /* Holds startContent (e.g. a back button) + the title in one flex row.

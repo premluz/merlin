@@ -1,5 +1,6 @@
 import type { LiveFundamentals } from "../../contracts/liveData";
 import type { MarketAsset } from "../assetDiscovery";
+import { cryptoSectorOf } from "./cryptoSectors";
 
 export type MoverList = "gainers" | "losers" | "active";
 
@@ -31,11 +32,11 @@ export function rankMovers(assets: MarketAsset[], list: MoverList, count: number
  * have no sector index prices, so the average across our own constituents is
  * the only figure shown. Assets with no sector or no 24h change are skipped.
  */
-export function sectorChanges(assets: MarketAsset[], fundamentals: LiveFundamentals[]): SectorChange[] {
+export function sectorChanges(assets: readonly MarketAsset[], fundamentals: readonly LiveFundamentals[]): SectorChange[] {
   const sectorById = new Map(fundamentals.map((row) => [row.id, row.sector]));
   const sums = new Map<string, { total: number; count: number }>();
   for (const asset of assets) {
-    const sector = sectorById.get(asset.id);
+    const sector = asset.category === "crypto" ? cryptoSectorOf(asset) : sectorById.get(asset.id);
     const delta = asset.delta24hPercent;
     if (sector === undefined || delta === undefined) continue;
     const entry = sums.get(sector) ?? { total: 0, count: 0 };

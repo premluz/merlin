@@ -14,12 +14,19 @@ const LOGO_SIZE = 16;
 // keeps independent of the article link.
 export function NewsAssetTag({ tag }: { tag: NewsAssetTagData }) {
   const openEntityDetail = usePageStore((state) => state.openEntityDetail);
+  const logoSrc = tag.logoUrl ?? assetLogoSrc(tag.id);
   return (
     <Token
       size="sm"
       onClick={() => openEntityDetail(tag.id)}
       label={tag.ticker}
-      icon={<Avatar size={LOGO_SIZE} src={tag.logoUrl ?? assetLogoSrc(tag.id)} name={tag.ticker} alt="" />}
+      icon={
+        logoSrc !== undefined ? (
+          <Avatar size={LOGO_SIZE} src={logoSrc} name={tag.ticker} alt="" />
+        ) : (
+          <Avatar size={LOGO_SIZE} name={tag.ticker} alt="" />
+        )
+      }
       endContent={<TrendDelta value={tag.changePct} />}
     />
   );

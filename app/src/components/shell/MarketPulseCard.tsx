@@ -75,9 +75,14 @@ export function MarketPulseCard({
         {entities.length > 0 && (
           <VStack gap={2} className={styles.entities}>
             <AvatarGroup size="small" aria-label="Related assets" className={styles.stack ?? ''}>
-              {entities.map((entity) => (
-                <Avatar key={entity.id} src={assetLogoSrc(entity.id)} name={entity.ticker} />
-              ))}
+              {entities.map((entity) => {
+                const logoSrc = assetLogoSrc(entity.id);
+                return logoSrc !== undefined ? (
+                  <Avatar key={entity.id} src={logoSrc} name={entity.ticker} />
+                ) : (
+                  <Avatar key={entity.id} name={entity.ticker} />
+                );
+              })}
             </AvatarGroup>
             <Text type="supporting" color="secondary">
               {entities.map((entity) => entity.ticker).join(' · ')}

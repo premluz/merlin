@@ -11,8 +11,8 @@ import { getMockFilledAssets } from "./assetDiscoveryMock";
 // panels the live page draws, fed from the universe instead of the gateway.
 // Nothing here is market data: the page says so in its attribution line.
 
-// Discover's own fill, so a mover or a headline tag opens a card you can browse.
-const CARDS_PER_CATEGORY = 12;
+// Full constituent set per class so the Market Map renders ~20+ tickers per tab.
+const CARDS_PER_CATEGORY = 24;
 // Headlines link to a news search for their own words: an aggregator host, so
 // no favicon is fetched for an invented wire.
 const NEWS_SEARCH_URL = "https://news.google.com/search?q=";

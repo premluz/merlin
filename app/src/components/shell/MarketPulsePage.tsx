@@ -92,6 +92,10 @@ export function MarketPulsePage() {
       summary={demo.summary}
       onRetrySummary={noRetry}
       onOpenDetail={openEntityDetail}
+      onExploreQuery={(query) => {
+        setPage('home');
+        void submitQuery(query, resolver);
+      }}
       onSeeAllMovers={() => setPage('screener')}
       onRetryAssets={noRetry}
       onRetryHeadlines={noRetry}

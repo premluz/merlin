@@ -38,10 +38,10 @@ export const Empty: Story = {
 export const WithLogos: Story = {
   args: {
     results: [
-      { id: '1', title: 'Understanding Yield Thresholds in Fixed Income Markets', domain: 'investopedia.com', logoUrl: '/logos/mock/algolia.svg' },
-      { id: '2', title: 'SEC Filing Database — Public Company Search', domain: 'sec.gov', logoUrl: '/logos/mock/cloudflare-icon.svg' },
-      { id: '3', title: 'Bond Yield Calculator and Screener', domain: 'bloomberg.com', logoUrl: '/logos/mock/datadog-icon.svg' },
-      { id: '4', title: 'Credit Rating Methodology Overview', domain: 'moodys.com', logoUrl: '/logos/mock/sentry-icon.svg' },
+      { id: '1', title: 'Understanding Yield Thresholds in Fixed Income Markets', domain: 'investopedia.com', logoUrl: '/logos/sources/investopedia.png' },
+      { id: '2', title: 'SEC Filing Database — Public Company Search', domain: 'sec.gov', logoUrl: '/logos/sources/sec.png' },
+      { id: '3', title: 'Bond Yield Calculator and Screener', domain: 'bloomberg.com', logoUrl: '/logos/sources/bloomberg.png' },
+      { id: '4', title: 'Credit Rating Methodology Overview', domain: 'moodys.com', logoUrl: '/logos/sources/moodys.png' },
       { id: '5', title: 'Market Data & Historical Pricing', domain: 'marketwatch.com' },
     ],
   },

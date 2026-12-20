@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection, SideNavCollapseButton } from '@astryxdesign/core/SideNav';
 import { useSessionStore } from '../../engine/stores/sessionStore';
-import { useArtifactStore } from '../../engine/stores/artifactStore';
 import { usePageStore, type Page } from '../../engine/stores/pageStore';
 import { buildThreads, type ThreadSummary } from '../../engine/threads';
 import { reopenThread } from '../../engine/openThread';
@@ -37,54 +36,28 @@ import styles from './Sidebar.module.css';
 // sessionStore.activeThreadId — see RecentSection's own comment for why
 // this retires the earlier suppression-flag approach entirely rather
 // than adding another special case to it.
-// displayedPage: the page actually on screen (Frame's useHomeToPageSequence
-// holds it back while Home fades out), so the auto-collapse below lands at
-// the swap instead of shifting Home's content sideways before it has faded.
-export function Sidebar({ displayedPage }: { displayedPage: Page }) {
+// shouldAutoCollapse: true only when the 3-column workspace is open (a non-Home
+// page + Artifacts pane + Chat pane, 2026-12-19, direct order). Changing pages
+// or opening a 2-column split leaves the sidebar's state untouched.
+export function Sidebar({ shouldAutoCollapse }: { shouldAutoCollapse: boolean }) {
   const [isCollapsed, setIsCollapsed] = useState(!config.sidebar.expanded);
 
   const turns = useSessionStore((state) => state.turns);
   const activeThreadId = useSessionStore((state) => state.activeThreadId);
-  const isStackOpen = useArtifactStore((state) => state.isStackOpen);
-  const hasArtifacts = useArtifactStore((state) => Object.keys(state.artifacts).length > 0);
   const page = usePageStore((state) => state.page);
   const setPage = usePageStore((state) => state.setPage);
   const notAvailable = useNotAvailable();
   const livePages: readonly Page[] = config.prototype.livePages;
 
-  // Auto-collapse on a page pane or the artifact pane opening (direct
-  // feedback, 2026-08-17: "when one of page panes open and when artifacts
-  // pane is being opened then nav should collapse automatically") —
-  // rising-edge only, not a continuous lock: the user can still manually
-  // re-expand via the existing collapse button afterward (confirmed via
-  // AskUserQuestion). "Page pane open" = any non-Home page, matching this
-  // app's own place-vs-artifact routing law (node-vocabulary.md's Shell
-  // section); Home itself is the investigation surface, not a "page
-  // pane."
-  //
-  // TWO SEPARATE rising edges, not one shared boolean (fixed 2026-08-18,
-  // direct feedback: navigating to Portfolio correctly collapsed the nav,
-  // manually re-expanding it, then opening an artifact from that SAME
-  // page did NOT collapse it again). The original single
-  // `page !== 'home' || (isStackOpen && hasArtifacts)` OR'd both triggers
-  // into one combined flag — once page navigation had already driven it
-  // true, the artifact trigger firing later couldn't produce its own
-  // rising edge (the combined flag was already true, so "true and
-  // previously false" never re-evaluated for the second, independent
-  // cause). Each trigger now gets its own boolean and its own prevRef, so
-  // a manual re-expand followed by EITHER trigger firing again
-  // (independently) re-collapses the nav.
-  const isPagePane = displayedPage !== 'home';
-  const isArtifactPane = isStackOpen && hasArtifacts;
-  const prevIsPagePane = useRef(isPagePane);
-  const prevIsArtifactPane = useRef(isArtifactPane);
+  // Rising-edge only, not a continuous lock: entering the 3-column workspace
+  // collapses the nav to make room, while still letting the user re-expand it.
+  const prevShouldAutoCollapse = useRef(shouldAutoCollapse);
   useEffect(() => {
-    if ((isPagePane && !prevIsPagePane.current) || (isArtifactPane && !prevIsArtifactPane.current)) {
+    if (shouldAutoCollapse && !prevShouldAutoCollapse.current) {
       setIsCollapsed(true);
     }
-    prevIsPagePane.current = isPagePane;
-    prevIsArtifactPane.current = isArtifactPane;
-  }, [isPagePane, isArtifactPane]);
+    prevShouldAutoCollapse.current = shouldAutoCollapse;
+  }, [shouldAutoCollapse]);
 
   const threads = useMemo(() => buildThreads(turns).slice(0, config.recent.count), [turns]);
 

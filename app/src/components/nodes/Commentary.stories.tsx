@@ -35,8 +35,13 @@ export const Summary: Story = {
     ...BRIEFER,
     variant: 'summary',
     points: [
-      { headline: 'Crypto extends its weekly slide', body: 'Selling followed reports of a custody breach at a mid-sized exchange; large coins fell together rather than one by one.' },
-      { headline: 'Treasury tokens draw inflows', body: 'Short-dated tokenized treasuries took in new money as holders moved out of volatile assets.' },
+      {
+        headline: 'Crypto extends its weekly slide',
+        body: 'Selling followed reports of a custody breach at a mid-sized exchange; large coins fell together rather than one by one.',
+        entities: [{ id: 'bitcoin', symbol: 'BTC', deltaPercent: -2.4 }, { id: 'ethereum', symbol: 'ETH', deltaPercent: -3.1 }],
+        exploreQuery: 'Analyze: Crypto extends its weekly slide',
+      },
+      { headline: 'Treasury tokens draw inflows', body: 'Short-dated tokenized treasuries took in new money as holders moved out of volatile assets.', exploreQuery: 'Analyze: Treasury tokens draw inflows' },
       { headline: 'Chip stocks steady after earnings', body: 'Guidance matched expectations, so the sector moved little on the day.' },
     ],
   },

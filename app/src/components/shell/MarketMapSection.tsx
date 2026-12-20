@@ -31,7 +31,7 @@ function toGroupsRemote(assets: RemoteData<MarketAsset[]>, fundamentals: RemoteD
 
 export function MarketMapSection({ assets, fundamentals, onOpenDetail, onRetryAssets }: MarketMapSectionProps) {
   return (
-    <PageSection title="Market map" source="Area: market cap · Colour: 24h change">
+    <PageSection title="Market map" source="Area: market cap (scaled) · Colour: 24h change">
       <AsyncState remote={toGroupsRemote(assets, fundamentals)} sample={SAMPLE_GROUPS} onRetry={onRetryAssets} emptyTitle="No market map">
         {(groups) => <MarketMap groups={groups} onOpenDetail={onOpenDetail} />}
       </AsyncState>

@@ -11,7 +11,7 @@ import { PageSection } from './PageSection';
 import quietTag from './QuietTag.module.css';
 import styles from './MarketPulseSideColumn.module.css';
 
-const NO_SECTORS_REASON = 'No tracked equity reported both a sector and a 24h change.';
+const NO_SECTORS_REASON = 'No tracked asset reported both a sector and a 24h change.';
 const SAMPLE_SECTORS: SectorChange[] = [
   { sector: 'Technology', count: 1, averagePercent: 1 },
   { sector: 'Energy', count: 1, averagePercent: -1 },
@@ -23,6 +23,7 @@ interface MarketPulseSideColumnProps {
   assets: RemoteData<MarketAsset[]>;
   sampleAssets: MarketAsset[];
   fundamentals: RemoteData<LiveFundamentals[]>;
+  assetClass?: string;
   onOpenDetail: (id: string) => void;
   onSeeAllMovers: () => void;
   onRetryAssets: () => void;
@@ -31,13 +32,18 @@ interface MarketPulseSideColumnProps {
   sentimentCommentary?: CommentaryProps;
 }
 
-// Sectors need both lists: the asset list's 24h changes and the
-// fundamentals' sector names. Either one still loading or failed shows as such.
-function toSectorsRemote(assets: RemoteData<MarketAsset[]>, fundamentals: RemoteData<LiveFundamentals[]>): RemoteData<SectorChange[]> {
-  if (fundamentals.status !== 'ready') return fundamentals;
+// Equity sectors read fundamentals; crypto sectors derive directly from the
+// tracked asset list so Crypto mode works even when fundamentals are absent.
+function toSectorsRemote(
+  assets: RemoteData<MarketAsset[]>,
+  fundamentals: RemoteData<LiveFundamentals[]>,
+  assetClass: string,
+): RemoteData<SectorChange[]> {
   if (assets.status !== 'ready') return assets;
-  const sectors = sectorChanges(assets.data, fundamentals.data);
-  return sectors.length === 0 ? empty(NO_SECTORS_REASON) : { ...fundamentals, data: sectors };
+  if (assetClass !== 'crypto' && fundamentals.status !== 'ready') return fundamentals;
+  const fundData = fundamentals.status === 'ready' ? fundamentals.data : [];
+  const sectors = sectorChanges(assets.data, fundData);
+  return sectors.length === 0 ? empty(NO_SECTORS_REASON) : { ...assets, data: sectors };
 }
 
 function toSentimentRemote(assets: RemoteData<MarketAsset[]>): RemoteData<MarketSentiment> {
@@ -47,7 +53,8 @@ function toSentimentRemote(assets: RemoteData<MarketAsset[]>): RemoteData<Market
 }
 
 // Right column of Market Pulse (2026-11-29, direct order with a reference).
-export function MarketPulseSideColumn({ assets, sampleAssets, fundamentals, onOpenDetail, onSeeAllMovers, onRetryAssets, onRetryFundamentals, sentimentCommentary }: MarketPulseSideColumnProps) {
+export function MarketPulseSideColumn({ assets, sampleAssets, fundamentals, assetClass = 'all', onOpenDetail, onSeeAllMovers, onRetryAssets, onRetryFundamentals, sentimentCommentary }: MarketPulseSideColumnProps) {
+  const sectorTitle = assetClass === 'crypto' ? 'Crypto sectors' : 'Sector performance';
   return (
     <div className={styles.column}>
       <PageSection title="Market sentiment" actions={<span className={quietTag.tag}>24h</span>}>
@@ -58,8 +65,8 @@ export function MarketPulseSideColumn({ assets, sampleAssets, fundamentals, onOp
       <AsyncState remote={assets} sample={sampleAssets} onRetry={onRetryAssets} emptyTitle="No movers">
         {(data) => <MarketMoversRail assets={data} onOpenDetail={onOpenDetail} onSeeAll={onSeeAllMovers} />}
       </AsyncState>
-      <PageSection title="Equity sectors">
-        <AsyncState remote={toSectorsRemote(assets, fundamentals)} sample={SAMPLE_SECTORS} onRetry={onRetryFundamentals} emptyTitle="No sector data">
+      <PageSection title={sectorTitle}>
+        <AsyncState remote={toSectorsRemote(assets, fundamentals, assetClass)} sample={SAMPLE_SECTORS} onRetry={onRetryFundamentals} emptyTitle="No sector data">
           {(sectors) => <EquitySectorsPanel sectors={sectors} />}
         </AsyncState>
       </PageSection>

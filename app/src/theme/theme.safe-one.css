@@ -251,6 +251,7 @@
   --color-icon-secondary: var(--ink-secondary);
   --color-icon-disabled: var(--ink-muted);
   --color-accent: var(--accent-signal);
+  --color-on-accent: var(--surface-0);
   --color-text-accent: var(--accent-signal);
   --color-icon-accent: var(--accent-signal);
   --color-error: var(--accent-alert);

@@ -7,13 +7,27 @@ interface EquitySectorsPanelProps {
   sectors: SectorChange[];
 }
 
-// Market Pulse side column (2026-11-29): one row per sector of the tracked
-// equities with their average 24h change. There is no sector index price
-// source, so no price column (Prem's call the same day). Rows are the same
-// compact Item as the movers rail above it, so the two panels share one type
-// scale and rhythm. The pane and its title are the caller's PageSection
-// (2026-12-03, direct order: the title sits inside the pane).
+const BAR_WIDTH = 64;
+const BAR_HEIGHT = 6;
+const HALF = BAR_WIDTH / 2;
+const MIN_BAR_PX = 2;
+
+function DivergingBar({ value, maxAbs }: { value: number; maxAbs: number }) {
+  const ratio = maxAbs > 0 ? Math.min(1, Math.abs(value) / maxAbs) : 0;
+  const width = value === 0 ? 0 : Math.max(MIN_BAR_PX, Math.round(ratio * HALF));
+  const x = value >= 0 ? HALF : HALF - width;
+  const fillClass = value > 0 ? styles.barUp : value < 0 ? styles.barDown : styles.barFlat;
+  return (
+    <svg className={styles.bar} width={BAR_WIDTH} height={BAR_HEIGHT} viewBox={`0 0 ${BAR_WIDTH} ${BAR_HEIGHT}`} aria-hidden="true">
+      <rect className={styles.track} x={0} y={1} width={BAR_WIDTH} height={BAR_HEIGHT - 2} rx={2} />
+      <line className={styles.axis} x1={HALF} y1={0} x2={HALF} y2={BAR_HEIGHT} />
+      {width > 0 && <rect className={fillClass} x={x} y={1} width={width} height={BAR_HEIGHT - 2} rx={1.5} />}
+    </svg>
+  );
+}
+
 export function EquitySectorsPanel({ sectors }: EquitySectorsPanelProps) {
+  const maxAbs = Math.max(0.5, ...sectors.map((row) => Math.abs(row.averagePercent)));
   return (
     <div className={styles.rows}>
       {sectors.map((row) => (
@@ -24,7 +38,12 @@ export function EquitySectorsPanel({ sectors }: EquitySectorsPanelProps) {
           label={row.sector}
           description={`${row.count} tracked`}
           labelLines={1}
-          endContent={<TrendDelta value={row.averagePercent} />}
+          endContent={
+            <div className={styles.end}>
+              <DivergingBar value={row.averagePercent} maxAbs={maxAbs} />
+              <TrendDelta value={row.averagePercent} />
+            </div>
+          }
         />
       ))}
     </div>

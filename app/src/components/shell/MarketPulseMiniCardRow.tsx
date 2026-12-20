@@ -1,23 +1,25 @@
-import type { MarketAsset } from '../../engine/assetDiscovery';
+import type { MarketBenchmarkCard } from '../../engine/liveData/marketBenchmarks';
 import { AnimatedListItem } from './AnimatedListItem';
 import { MarketPulseMiniCard } from './MarketPulseMiniCard';
 import styles from './MarketPulseMiniCardRow.module.css';
 
 interface MarketPulseMiniCardRowProps {
-  assets: MarketAsset[];
+  cards: readonly MarketBenchmarkCard[];
   onOpenDetail: (id: string) => void;
+  onExploreQuery?: (query: string) => void;
 }
 
-// One row of compact mover cards. Its own grid, not DashboardLayout: that
-// node forces 3 columns between 561 and 900px of container width, which
-// wrapped the fourth card under the other three.
-export function MarketPulseMiniCardRow({ assets, onOpenDetail }: MarketPulseMiniCardRowProps) {
+export function MarketPulseMiniCardRow({ cards, onOpenDetail, onExploreQuery }: MarketPulseMiniCardRowProps) {
   return (
     <div className={styles.container}>
       <div className={styles.row}>
-        {assets.map((asset, index) => (
-          <AnimatedListItem key={asset.id} index={index}>
-            <MarketPulseMiniCard asset={asset} onOpenDetail={onOpenDetail} />
+        {cards.map((card, index) => (
+          <AnimatedListItem key={card.id} index={index}>
+            <MarketPulseMiniCard
+              card={card}
+              onOpenDetail={onOpenDetail}
+              {...(onExploreQuery === undefined ? {} : { onExploreQuery })}
+            />
           </AnimatedListItem>
         ))}
       </div>

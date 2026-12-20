@@ -16,6 +16,71 @@
   padding-inline: var(--row-bleed);
 }
 
+/* Accordion expand/collapse (motion-brief.md §2–3): Astryx's Collapsible toggles
+   display:none (4x :not(#\#) specificity), snapping with no motion. Override to
+   a CSS Grid accordion (same 0fr↔1fr pattern as LandingState.module.css) driven
+   by semantic motion tokens — enter slower than exit, subtle --motion-rise
+   travel from the trigger, interruptible, and visibility-gated so collapsed
+   focusables (e.g. SourceStack in KeyIssuesCard) stay out of tab order. */
+.astryx-collapsible:not(#\#):not(#\#):not(#\#):not(#\#) > button + div {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  padding-top: var(--spacing-1);
+  transition:
+    grid-template-rows var(--motion-enter-duration) var(--motion-enter-ease),
+    opacity var(--motion-enter-duration) var(--motion-enter-ease),
+    padding-top var(--motion-enter-duration) var(--motion-enter-ease),
+    visibility 0ms linear 0ms;
+}
+
+.astryx-collapsible:not(#\#):not(#\#):not(#\#):not(#\#) > button[aria-expanded='false'] + div {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  padding-top: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows var(--motion-exit-duration) var(--motion-exit-ease),
+    opacity var(--motion-exit-duration) var(--motion-exit-ease),
+    padding-top var(--motion-exit-duration) var(--motion-exit-ease),
+    visibility 0ms linear var(--motion-exit-duration);
+}
+
+.astryx-collapsible > button + div > * {
+  min-height: 0;
+  transform: translateY(0);
+  transition: transform var(--motion-enter-duration) var(--motion-enter-ease);
+}
+
+.astryx-collapsible > button[aria-expanded='false'] + div > * {
+  transform: translateY(calc(-1 * var(--motion-rise)));
+  transition: transform var(--motion-exit-duration) var(--motion-exit-ease);
+}
+
+/* Sync chevron rotation with the body's enter/exit pacing. */
+.astryx-collapsible > button > span:last-child {
+  transition: transform var(--motion-enter-duration) var(--motion-enter-ease);
+}
+
+.astryx-collapsible > button[aria-expanded='false'] > span:last-child {
+  transition: transform var(--motion-exit-duration) var(--motion-exit-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astryx-collapsible:not(#\#):not(#\#):not(#\#):not(#\#) > button + div,
+  .astryx-collapsible:not(#\#):not(#\#):not(#\#):not(#\#) > button[aria-expanded='false'] + div,
+  .astryx-collapsible > button + div > *,
+  .astryx-collapsible > button[aria-expanded='false'] + div > *,
+  .astryx-collapsible > button > span:last-child,
+  .astryx-collapsible > button[aria-expanded='false'] > span:last-child {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
+}
+
 /* Table body rows: dividers run the table's full width, and the hovered row
    fills edge to edge, square (2026-12-05, direct order: "not rounded but full
    row"), with the dividers above and below it hidden so the fill reads as one

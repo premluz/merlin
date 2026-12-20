@@ -110,48 +110,34 @@ export function ArtifactStack({ isMobile = false }: ArtifactStackProps) {
     // .tsx) now owns this pane's width via flex-basis on its wrapper.
     // width:'100%' still applies when maximized — that's a genuinely
     // different state, not this ratio system's concern.
-    <Card variant="default" padding={0} {...(isMaximized ? { width: '100%' } : {})} className={styles.artifactCard ?? ''} data-glass-surface>
+    <Card variant="default" padding={0} width="100%" className={styles.artifactCard ?? ''}>
       <div className={styles.stackColumn}>
+        <PaneTitleBar
+          title={view === 'detail' && activeArtifact ? activeArtifact.scene.title : 'Artifacts'}
+          titleSize="body"
+          startContent={
+            view === 'detail' && activeArtifact ? (
+              <IconButton
+                label="Back to list"
+                tooltip="Back to list"
+                icon={<Icon icon="chevronLeft" size="sm" />}
+                variant="ghost"
+                onClick={() => setView('list')}
+              />
+            ) : undefined
+          }
+          endContent={
+            // Hidden on mobile (2026-08-22): redundant/conflicting with
+            // the fullscreen Dialog itself and its own close button.
+            isMobile ? undefined : (
+              <ArtifactStackControls isMaximized={isMaximized} toggleMaximize={toggleMaximize} toggleStack={toggleStack} />
+            )
+          }
+        />
         {/* Phase 18: overflowX contains a too-wide-for-the-pane child
             (e.g. a data-table with more columns than this pane's floor
-            accounts for — data-table has no registered minWidth, since
-            its column count varies per scene) to its OWN scrollbar.
-            Confirmed live: without this, such content bled past the
-            pane's box (overflow default: visible) and inflated the
-            ROW's scrollWidth, polluting usePaneFitCollapse's fit-check
-            with overflow that was never the row-level mechanism's to
-            police — the pane's own contents are the pane's own problem.
-            PaneTitleBar lives inside this scroll container now (direct
-            feedback, 2026-08-04 — same move PageShell.tsx made for
-            content panes), sticky to its top with a fade gradient over
-            scrolled rows/list items, replacing the old plain (non-
-            scrolling, non-gradient) Toolbar this file used to hand-roll.
-            startContent carries the back button; PaneTitleBar's own
-            .startGroup/.title CSS is what truncates a long scene title
-            instead of wrapping it. */}
+            accounts for) to its own scrollbar. */}
         <div className={styles.scrollRegion}>
-          <PaneTitleBar
-            title={view === 'detail' && activeArtifact ? activeArtifact.scene.title : 'Artifacts'}
-            titleSize="body"
-            startContent={
-              view === 'detail' && activeArtifact ? (
-                <IconButton
-                  label="Back to list"
-                  tooltip="Back to list"
-                  icon={<Icon icon="chevronLeft" size="sm" />}
-                  variant="ghost"
-                  onClick={() => setView('list')}
-                />
-              ) : undefined
-            }
-            endContent={
-              // Hidden on mobile (2026-08-22): redundant/conflicting with
-              // the fullscreen Dialog itself and its own close button.
-              isMobile ? undefined : (
-                <ArtifactStackControls isMaximized={isMaximized} toggleMaximize={toggleMaximize} toggleStack={toggleStack} />
-              )
-            }
-          />
           {/* Push/pop inside one pane (2026-10-25, direct order: the mobile
               navigation-stack pattern). Keyed on the view so each switch
               remounts and plays its entrance: detail arrives from the

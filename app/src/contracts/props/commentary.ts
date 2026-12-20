@@ -14,7 +14,18 @@ export const CommentaryStatusSchema = z.enum(["ready", "generating", "stale", "n
 const MAX_TEXT = 320;
 const MAX_POINTS = 6;
 
-const PointSchema = z.object({ headline: z.string().min(1), body: z.string().min(1) });
+const PointEntitySchema = z.object({
+  id: z.string().min(1),
+  symbol: z.string().min(1),
+  deltaPercent: z.number().optional(),
+});
+
+const PointSchema = z.object({
+  headline: z.string().min(1),
+  body: z.string().min(1),
+  entities: z.array(PointEntitySchema).max(6).optional(),
+  exploreQuery: z.string().min(1).optional(),
+});
 
 export const CommentaryPropsSchema = z
   .object({

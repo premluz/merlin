@@ -40,18 +40,47 @@ function Prose({ text, isStale }: { text: string; isStale: boolean }) {
   );
 }
 
+function formatPillDelta(value: number): string {
+  const sign = value > 0 ? '+' : '';
+  return `${sign}${value.toFixed(1)}%`;
+}
+
 function Summary({ points }: { points: NonNullable<CommentaryProps['points']> }) {
   return (
     <div>
-      {points.map((point, index) => (
-        <Collapsible key={point.headline} trigger={<Text type="body" weight="medium">{point.headline}</Text>} defaultIsOpen={index === 0}>
-          <div className={styles.pointBody}>
-            <Text type="body" color="secondary" className={styles.voice}>
-              {point.body}
-            </Text>
-          </div>
-        </Collapsible>
-      ))}
+      {points.map((point, index) => {
+        const hasActions = (point.entities !== undefined && point.entities.length > 0) || point.exploreQuery !== undefined;
+        return (
+          <Collapsible key={point.headline} trigger={<Text type="body" weight="medium">{point.headline}</Text>} defaultIsOpen={index === 0}>
+            <div className={styles.pointBody}>
+              <Text type="body" color="secondary" className={styles.voice}>
+                {point.body}
+              </Text>
+              {hasActions && (
+                <div className={styles.pointActions}>
+                  <div className={styles.entityPills}>
+                    {(point.entities ?? []).map((entity) => (
+                      <button key={entity.id} type="button" className={styles.entityPill} data-entity-id={entity.id}>
+                        <span className={styles.pillSymbol}>{entity.symbol}</span>
+                        {entity.deltaPercent !== undefined && (
+                          <span className={entity.deltaPercent > 0 ? styles.pillUp : entity.deltaPercent < 0 ? styles.pillDown : styles.pillFlat}>
+                            {formatPillDelta(entity.deltaPercent)}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  {point.exploreQuery !== undefined && (
+                    <button type="button" className={styles.exploreLink} data-explore-query={point.exploreQuery}>
+                      Explore in chat →
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </Collapsible>
+        );
+      })}
     </div>
   );
 }

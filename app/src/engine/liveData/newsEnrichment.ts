@@ -65,11 +65,10 @@ export function newsSourceOf(item: LiveNewsItem): NewsSource | undefined {
   const relayed = host === undefined || AGGREGATOR_HOSTS.has(host);
   const name = item.publisher ?? (relayed ? undefined : host);
   if (name === undefined) return undefined;
+  const localLogo = mockSourceLogoSrc(name);
+  if (localLogo !== undefined) return { name, logoUrl: localLogo };
   const domain = relayed ? (item.publisher === undefined ? undefined : PUBLISHER_DOMAINS[item.publisher]) : host;
-  if (domain === undefined) {
-    const mockLogo = mockSourceLogoSrc(name);
-    return mockLogo === undefined ? { name } : { name, logoUrl: mockLogo };
-  }
+  if (domain === undefined) return { name };
   // Through the gateway, so the visitor's browser never contacts the icon service.
   return { name, logoUrl: `${config.gateway.url}/favicon?domain=${encodeURIComponent(domain)}` };
 }
