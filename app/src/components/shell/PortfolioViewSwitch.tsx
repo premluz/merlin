@@ -68,14 +68,14 @@ export interface PortfolioToolbarProps extends PortfolioViewSwitchProps {
   endContent?: ReactNode;
 }
 
-/** The view switch and the account filter as the page's first row, where Market Pulse and Screener keep their tabs, with an optional action at the far end. */
+/** The view switch on the left, with the account filter and optional action at the far end. */
 export function PortfolioToolbar({ view, onChange, accounts, account, onAccountChange, endContent }: PortfolioToolbarProps) {
   const options = [{ value: ALL_ACCOUNTS, label: ALL_ACCOUNTS_LABEL }, ...accounts.map(({ id, label }) => ({ value: id, label }))];
   const hasChoice = accounts.length > 1;
   return (
     <div className={styles.toolbar}>
-      <div className={styles.filters}>
-        <PortfolioViewSwitch view={view} onChange={onChange} />
+      <PortfolioViewSwitch view={view} onChange={onChange} />
+      <div className={styles.end}>
         {/* One account leaves nothing to choose: disabled with its reason, not hidden (honest controls). */}
         <Selector
           label={ACCOUNT_LABEL}
@@ -86,8 +86,8 @@ export function PortfolioToolbar({ view, onChange, accounts, account, onAccountC
           isDisabled={!hasChoice}
           {...(hasChoice ? {} : { disabledMessage: ONE_ACCOUNT_MESSAGE })}
         />
+        {endContent}
       </div>
-      {endContent}
     </div>
   );
 }

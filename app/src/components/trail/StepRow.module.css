@@ -51,6 +51,7 @@
 
 .contentBlock {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   flex: 1;
   min-width: 0;

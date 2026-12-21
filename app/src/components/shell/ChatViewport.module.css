@@ -6,6 +6,7 @@
    it already occupies once the real chat view mounts. */
 .viewport {
   width: 100%;
+  min-width: 0;
   max-width: 680px;
   margin-inline: auto;
 }

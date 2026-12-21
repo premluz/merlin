@@ -72,33 +72,37 @@ export function BarSeries({ title, data }: BarSeriesProps) {
   return (
     <div className={styles.root}>
       {title && <Text type="label">{title}</Text>}
-      <ResponsiveContainer width="100%" height={200}>
-        <BarChart data={rows} margin={CHART_MARGIN}>
-          <defs>
-            {data.series.map((line, index) => (
-              <BarFillGradient key={line.id} id={`${gradientId}-${index}`} color={SERIES_COLORS[index] ?? OVERFLOW_SERIES_COLOR} />
-            ))}
-          </defs>
-          <CartesianGrid stroke="var(--edge)" vertical={false} />
-          <XAxis dataKey="x" tick={<TabularTick textAnchor="middle" dx={0} dy={12} />} />
-          <YAxis width={Y_AXIS_WIDTH} tick={<TabularTick textAnchor="end" dx={0} dy={4} />} />
-          <Tooltip content={TokenTooltip} cursor={{ fill: 'var(--surface-2)' }} />
-          {data.series.map((line, index) => (
-            // isAnimationActive disabled — motion here is the renderer's
-            // reveal stagger, never a per-component animation (rule 15).
-            <Bar
-              key={line.id}
-              dataKey={line.id}
-              name={line.label}
-              fill={`url(#${gradientId}-${index})`}
-              stroke={SERIES_COLORS[index] ?? OVERFLOW_SERIES_COLOR}
-              maxBarSize={BAR_MAX_WIDTH}
-              isAnimationActive={false}
-              shape={LinkableBar}
-            />
-          ))}
-        </BarChart>
-      </ResponsiveContainer>
+      <div className={styles.chart}>
+        <div className={styles.chartInner}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={rows} margin={CHART_MARGIN}>
+              <defs>
+                {data.series.map((line, index) => (
+                  <BarFillGradient key={line.id} id={`${gradientId}-${index}`} color={SERIES_COLORS[index] ?? OVERFLOW_SERIES_COLOR} />
+                ))}
+              </defs>
+              <CartesianGrid stroke="var(--edge)" vertical={false} />
+              <XAxis dataKey="x" tick={<TabularTick textAnchor="middle" dx={0} dy={12} />} />
+              <YAxis width={Y_AXIS_WIDTH} tick={<TabularTick textAnchor="end" dx={0} dy={4} />} />
+              <Tooltip content={TokenTooltip} cursor={{ fill: 'var(--surface-2)' }} />
+              {data.series.map((line, index) => (
+                // isAnimationActive disabled — motion here is the renderer's
+                // reveal stagger, never a per-component animation (rule 15).
+                <Bar
+                  key={line.id}
+                  dataKey={line.id}
+                  name={line.label}
+                  fill={`url(#${gradientId}-${index})`}
+                  stroke={SERIES_COLORS[index] ?? OVERFLOW_SERIES_COLOR}
+                  maxBarSize={BAR_MAX_WIDTH}
+                  isAnimationActive={false}
+                  shape={LinkableBar}
+                />
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
     </div>
   );
 }

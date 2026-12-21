@@ -48,10 +48,12 @@
    Astryx List's ':last-child' divider rule (see AnimatedListItem.tsx).
    Reduced motion zeroes --motion-rise, leaving plain fades. */
 .card {
+  min-width: 0;
   animation: resultsEnter var(--motion-enter-duration) var(--motion-enter-ease) backwards;
 }
 
 .list > li {
+  min-width: 0;
   animation: resultsEnter var(--motion-enter-duration) var(--motion-enter-ease) backwards;
   animation-delay: calc(var(--motion-enter-duration) / 2 + var(--row-index, 5) * var(--motion-table-stagger));
 }

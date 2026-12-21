@@ -1,37 +1,13 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Card } from '@astryxdesign/core/Card';
+import { Icon } from '@astryxdesign/core/Icon';
 import { Text } from '@astryxdesign/core/Text';
+import { Tooltip } from '@astryxdesign/core/Tooltip';
+import { InformationCircleIcon } from '@heroicons/react/24/outline';
 import type { PanelProps } from '../../contracts/props/panel';
 import glowStyles from '../../theme/glow.module.css';
 import { AiMark } from './AiMark';
 import styles from './Panel.module.css';
-
-// Astryx's Table bleeds edge-to-edge when it's the first/last child of a
-// padded container, via a negative margin equal to
-// --container-padding-block-{start,end} (inherited from Card). A panel with
-// multiple children defeats that assumption — every child independently
-// qualifies as "first-child" of this wrapper and bleeds upward, exactly
-// canceling the gap below. Resetting the block-axis variables here (not the
-// inline ones, which still usefully align column padding to the card inset)
-// opts every child out of the bleed; single-child panels are unaffected in
-// practice since Table already respects an explicit gap over an assumed one.
-const contentStyle: CSSProperties = {
-  display: 'grid',
-  gap: 'var(--section-gap)',
-  // Grid's own min-width:auto default refuses to let this track shrink
-  // below an unwrapped child's intrinsic width, so a long text child (e.g.
-  // signal-feed's descriptions) forces the panel — and the dashboard-layout
-  // cell it sits in — wider than its allotted span instead of wrapping.
-  minWidth: 0,
-  ['--container-padding-block-start' as string]: '0px',
-  ['--container-padding-block-end' as string]: '0px',
-  // Publishes this pane's own inset for bleed.module.css's sake (see that
-  // file's contract): Card padding={4} below resolves to --space-16, so a
-  // child applying bleed's .inline/.blockEnd cancels exactly that, without
-  // hardcoding the number itself. If this Card's padding ever changes,
-  // this one line changes with it and every bleeding child follows.
-  ['--pane-inset' as string]: 'var(--card-padding)',
-};
 
 // glow/glowColor (2026-08-19, direct feedback: "cards should easily also
 // have gradient glow system as we have it defined") — kept OUTSIDE
@@ -68,7 +44,7 @@ export function Panel({
       className={`${baseClass} cardPad ${styles.card}${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}` : ''}`}
       {...(glow ? { style: { '--glow-strength': 'var(--tint-subtle)', ...(glowColor ? { '--glow-color': glowColor } : {}) } as React.CSSProperties } : {})}
     >
-      <div className={glow ? glowStyles.content : undefined}>
+      <div className={glow ? `${glowStyles.content} ${styles.inner}` : styles.inner}>
         {(title ?? source) && (
           <div className={styles.headerRow}>
             {title && (
@@ -78,13 +54,15 @@ export function Panel({
               </Text>
             )}
             {source && (
-              <Text type="supporting" maxLines={1} className={styles.source}>
-                {source}
-              </Text>
+              <Tooltip content={source}>
+                <button type="button" className={styles.source} aria-label={title ? `About ${title}: ${source}` : source}>
+                  <Icon icon={InformationCircleIcon} size="xsm" />
+                </button>
+              </Tooltip>
             )}
           </div>
         )}
-        <div style={contentStyle}>{children}</div>
+        <div className={styles.content}>{children}</div>
       </div>
     </Card>
   );

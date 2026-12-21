@@ -19,7 +19,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-16);
+  row-gap: var(--space-16);
+  column-gap: var(--space-32);
 }
 
 .dial {

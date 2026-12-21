@@ -1,5 +1,5 @@
-/* Tabs first, the page action at the far end; on a narrow page the action
-   wraps under the tabs rather than squeezing them. */
+/* Tabs first, account filter and page action at the far end; on a narrow page
+   the end group wraps under the tabs rather than squeezing them. */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -8,7 +8,7 @@
   gap: var(--space-8);
 }
 
-.filters {
+.end {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

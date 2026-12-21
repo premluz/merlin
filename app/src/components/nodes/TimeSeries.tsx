@@ -9,6 +9,7 @@ import { BarFillGradient, SoftAreaGradient } from './softAreaFill';
 import { CappedBar } from './barShape';
 import revealStyles from './chartReveal.module.css';
 import { Metric } from './Metric';
+import bleedStyles from '../../theme/bleed.module.css';
 import glowStyles from '../../theme/glow.module.css';
 import styles from './TimeSeries.module.css';
 
@@ -79,33 +80,8 @@ export function TimeSeries({
   // every other bar chart shares.
   const isBar = variant === 'bar';
 
-  // glow (2026-08-17): additive, default off — every existing scene usage
-  // of this node renders unchanged (no glowWrapper class applied, chart
-  // renders exactly as before). No inherent trend direction here (a
-  // generic bind node, unlike TrendChart), so this always uses the
-  // primitive's own --accent-signal default, never --delta-up/-down.
-  const chart = (
-    <>
-      {title && <Text type="label">{title}</Text>}
-      {statStrip && statStrip.length > 0 && (
-        <div className={styles.statStrip}>
-          {statStrip.map((entry) => (
-            <Metric key={entry.label} label={entry.label} value={entry.value} detail={entry.detail} />
-          ))}
-        </div>
-      )}
-      {/* recharts' own animation is off on EVERY series. Scene-driven usages
-          get their motion from the renderer's reveal stagger (CLAUDE.md
-          rule 15). The bleed chart — Entity Detail's main chart, via
-          TrendChart — additionally draws itself in left to right, the
-          named rule-15 exception chartReveal.module.css documents; since
-          2026-11-12 that reveal is a CSS settle scoped by .seriesScope —
-          only the last stretch moves (direct feedback: "just the final
-          stage of movement, not the entire draw"). bleed also gets a taller 320px (vs. every other
-          usage's 200px) — direct feedback (2026-08-17): "make the chart
-          on asset detail larger height." */}
-      <ResponsiveContainer width="100%" height={bleed ? (bleedHeight ?? 320) : 200} {...(bleed ? { className: revealStyles.seriesScope } : {})}>
-        <ComposedChart data={rows} margin={bleed ? BLEED_MARGIN : CHART_MARGIN}>
+  const plot = (
+    <ComposedChart data={rows} margin={bleed ? BLEED_MARGIN : CHART_MARGIN}>
           <defs>
             {/* --tint-subtle app-wide (2026-08-18 sweep), eased falloff
                 since 2026-11-12 — see softAreaFill. */}
@@ -178,8 +154,34 @@ export function TimeSeries({
               />
             );
           })}
-        </ComposedChart>
-      </ResponsiveContainer>
+    </ComposedChart>
+  );
+
+  // Recharts animation stays off (rule 15); bleed keeps its 320px floor, while
+  // pane charts dynamically fill the remaining panel height via .chart.
+  const chart = (
+    <>
+      {title && <Text type="label">{title}</Text>}
+      {statStrip && statStrip.length > 0 && (
+        <div className={styles.statStrip}>
+          {statStrip.map((entry) => (
+            <Metric key={entry.label} label={entry.label} value={entry.value} detail={entry.detail} />
+          ))}
+        </div>
+      )}
+      {bleed ? (
+        <ResponsiveContainer width="100%" height={bleedHeight ?? 320} {...(revealStyles.seriesScope ? { className: revealStyles.seriesScope } : {})}>
+          {plot}
+        </ResponsiveContainer>
+      ) : (
+        <div className={styles.chart}>
+          <div className={styles.chartInner}>
+            <ResponsiveContainer width="100%" height="100%">
+              {plot}
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
     </>
   );
 
@@ -188,12 +190,8 @@ export function TimeSeries({
   }
 
   return (
-    <div
-      className={`${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped} ${styles.glow}`}
-    >
-      <div className={`${glowStyles.content} ${styles.root}`}>
-        {chart}
-      </div>
+    <div className={`${bleedStyles.inline} ${bleedStyles.blockEnd} ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped} ${styles.glow}`}>
+      <div className={`${glowStyles.content} ${styles.root} ${styles.glowContent}`}>{chart}</div>
     </div>
   );
 }

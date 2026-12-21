@@ -21,9 +21,11 @@ const CURRENCY_PREFIX = '$';
 const ROW_COLUMNS = 5;
 const WIDE = 3;
 const NARROW = 2;
-// The overview and the risk card share a row in thirds: two for the numbers, one for the limits.
+// Overview, What changed and Risk share the top row in thirds when all three
+// are present; with one companion, overview takes two thirds.
 const TOP_COLUMNS = 3;
-const TOP_SPANS = [2, 1];
+const TOP_PAIR_SPANS = [2, 1];
+const TOP_TRIO_SPANS = [1, 1, 1];
 const RISK_TARGET = 'risk';
 const HALVES = { minWidth: 360, max: 2 };
 const HERO_COUNT = 1;
@@ -135,10 +137,11 @@ export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boo
     panel('top-panel', 'Largest holdings', node('top', 'data-table', { props: { hasCount: false }, bind: { data: 'top' } }), 'By market value · share of positions, cash left out');
   const row = (id: string, children: SceneNode[], spans?: number[], columns = ROW_COLUMNS): SceneNode =>
     node(id, 'scene-grid', { props: spans === undefined ? { columns: HALVES } : { columns, spans }, children });
-  const risk = riskPanel(input, input.riskLink === true);
-  const top = risk === null ? overview : row('row-overview', [overview, risk], TOP_SPANS, TOP_COLUMNS);
   const briefData = input.asOf === undefined ? null : briefDataSet(input, input.asOf);
-  const brief = briefData === null ? [] : [panel('brief-panel', 'What changed', node('brief', 'signal-feed', { bind: { data: 'brief' } }), BRIEF_SOURCE)];
+  const brief = briefData === null ? null : panel('brief-panel', 'What changed', node('brief', 'signal-feed', { bind: { data: 'brief' } }), BRIEF_SOURCE);
+  const risk = riskPanel(input, input.riskLink === true);
+  const topNodes = [overview, ...(brief === null ? [] : [brief]), ...(risk === null ? [] : [risk])];
+  const top = topNodes.length === 1 ? overview : row('row-overview', topNodes, topNodes.length === 2 ? TOP_PAIR_SPANS : TOP_TRIO_SPANS, TOP_COLUMNS);
 
   // Income needs a ledger; the earnings table needs at least one scheduled report.
   const forward = forwardDividends(input);
@@ -150,12 +153,12 @@ export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boo
   const calendar = income.length + earnings.length === 0 ? [] : [row('row-income', [...income, ...earnings], both ? [NARROW, WIDE] : undefined)];
 
   if (ledger === null) {
-    root.children = [...lead, top, ...brief, row('row-holdings', [allocation(), topHoldings()]), ...calendar];
+    root.children = [...lead, top, row('row-holdings', [allocation(), topHoldings()]), ...calendar];
   } else {
     const source = ledgerSource(ledger);
     const bridge = panel('bridge-panel', partial ? 'Where this value came from' : 'Where today’s value came from', node('bridge', 'value-bridge', { props: { valuePrefix: CURRENCY_PREFIX }, bind: { data: 'bridge' } }), source);
     const book = panel('book-panel', 'Book value over time', node('book', 'time-series', { props: { variant: 'line', glow: true, yAutoScale: true }, bind: { data: 'book' } }), `${partial ? `${ledgerScope(ledger)} · ` : ''}Cash plus positions at cost, $ thousands`);
-    root.children = [...lead, top, ...brief, row('row-value', [allocation(), bridge], [NARROW, WIDE]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
+    root.children = [...lead, top, row('row-value', [allocation(), bridge], [NARROW, WIDE]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
   }
   numberReveals(root);
   return { id: opening?.id ?? SCENE_ID, title: opening?.title ?? 'Portfolio', intents: [], thinking: opening?.thinking ?? [], data: { ...portfolioDataSets(input), ...(briefData === null ? {} : { brief: briefData }) }, layout: root };

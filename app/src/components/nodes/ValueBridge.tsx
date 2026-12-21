@@ -10,7 +10,6 @@ import { BarFillGradient } from './softAreaFill';
 import { bridgeAxis, buildBridgeBars, formatBridgeLabel, formatBridgeValue, type BridgeBar, type BridgeKind } from './valueBridgeGeometry';
 import styles from './ValueBridge.module.css';
 
-const CHART_HEIGHT = 280;
 const BAR_MAX_WIDTH = 72;
 const HATCH_SIZE = 6;
 const HATCH_STROKE = 2;
@@ -79,40 +78,44 @@ export function ValueBridge({ title, valuePrefix, data }: ValueBridgeProps) {
         </div>
         {axis.isTruncated && <Text type="supporting" color="secondary">Axis starts at {formatBridgeValue(axis.floor, prefix)}</Text>}
       </div>
-      <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-        <BarChart data={rows} margin={CHART_MARGIN}>
-          <defs>
-            <BarFillGradient id={`${chartId}-gain`} color={KIND_COLOR.gain} />
-            <BarFillGradient id={`${chartId}-loss`} color={KIND_COLOR.loss} />
-            <pattern id={`${chartId}-balance`} width={HATCH_SIZE} height={HATCH_SIZE} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1={0} y1={0} x2={0} y2={HATCH_SIZE} strokeWidth={HATCH_STROKE} className={styles.hatch} />
-            </pattern>
-          </defs>
-          <CartesianGrid stroke="var(--edge)" vertical={false} />
-          <XAxis dataKey="label" interval={0} tick={<TabularTick textAnchor="middle" dx={0} dy={12} />} />
-          {/* The formatter sits on the axis: recharts hands it to the tick element, replacing any set on the element itself. */}
-          <YAxis
-            width={Y_AXIS_WIDTH}
-            domain={[axis.floor, axis.ceiling]}
-            tickFormatter={(value) => formatBridgeValue(Number(value), prefix)}
-            tick={<TabularTick textAnchor="end" dx={0} dy={4} />}
-          />
-          {/* Drawn before the bars, so each dotted level runs from one bar's edge into the next. */}
-          {rows.slice(0, -1).map((row, index) => (
-            <ReferenceLine
-              key={row.label}
-              segment={[{ x: row.label, y: row.level }, { x: rows[index + 1]?.label ?? row.label, y: row.level }]}
-              stroke="var(--ink-muted)"
-              strokeDasharray={CONNECTOR_DASH}
-            />
-          ))}
-          <Tooltip content={BridgeTooltip} cursor={{ fill: 'var(--surface-2)' }} />
-          {/* No per-component animation: motion is the renderer's reveal stagger (rule 15). */}
-          <Bar dataKey="range" maxBarSize={BAR_MAX_WIDTH} isAnimationActive={false} shape={bridgeShape(fills)}>
-            <LabelList dataKey="valueLabel" position="top" className={styles.barLabel} />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+      <div className={styles.chart}>
+        <div className={styles.chartInner}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={rows} margin={CHART_MARGIN}>
+              <defs>
+                <BarFillGradient id={`${chartId}-gain`} color={KIND_COLOR.gain} />
+                <BarFillGradient id={`${chartId}-loss`} color={KIND_COLOR.loss} />
+                <pattern id={`${chartId}-balance`} width={HATCH_SIZE} height={HATCH_SIZE} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1={0} y1={0} x2={0} y2={HATCH_SIZE} strokeWidth={HATCH_STROKE} className={styles.hatch} />
+                </pattern>
+              </defs>
+              <CartesianGrid stroke="var(--edge)" vertical={false} />
+              <XAxis dataKey="label" interval={0} tick={<TabularTick textAnchor="middle" dx={0} dy={12} />} />
+              {/* The formatter sits on the axis: recharts hands it to the tick element, replacing any set on the element itself. */}
+              <YAxis
+                width={Y_AXIS_WIDTH}
+                domain={[axis.floor, axis.ceiling]}
+                tickFormatter={(value) => formatBridgeValue(Number(value), prefix)}
+                tick={<TabularTick textAnchor="end" dx={0} dy={4} />}
+              />
+              {/* Drawn before the bars, so each dotted level runs from one bar's edge into the next. */}
+              {rows.slice(0, -1).map((row, index) => (
+                <ReferenceLine
+                  key={row.label}
+                  segment={[{ x: row.label, y: row.level }, { x: rows[index + 1]?.label ?? row.label, y: row.level }]}
+                  stroke="var(--ink-muted)"
+                  strokeDasharray={CONNECTOR_DASH}
+                />
+              ))}
+              <Tooltip content={BridgeTooltip} cursor={{ fill: 'var(--surface-2)' }} />
+              {/* No per-component animation: motion is the renderer's reveal stagger (rule 15). */}
+              <Bar dataKey="range" maxBarSize={BAR_MAX_WIDTH} isAnimationActive={false} shape={bridgeShape(fills)}>
+                <LabelList dataKey="valueLabel" position="top" className={styles.barLabel} />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
     </div>
   );
 }

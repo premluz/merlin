@@ -34,13 +34,13 @@ describe('buildPortfolioScene', () => {
     expect(types.filter((type) => type === 'metric')).toHaveLength(7);
   });
 
-  it('opens on what changed when told the time the prices are from, and not otherwise', () => {
+  it('places overview, what changed and risk in the top row when told the time the prices are from', () => {
     const views: PortfolioAccountView[] = buildSampleAccounts().map((account) => ({ label: account.label, positions: account.positions, holdings: valueHoldings(account.positions, prices.assets) }));
     const holdings = views.flatMap((view) => view.holdings);
     const scene = buildPortfolioScene({ holdings, figures: computePortfolioFigures(views, '2026-11'), market: prices.market, linkAssets: false, asOf: prices.asOf });
     expect(invalidNodes(scene)).toEqual([]);
     expect(scene.layout.children?.[0]?.id).toBe('row-overview');
-    expect(scene.layout.children?.[1]?.id).toBe('brief-panel');
+    expect(scene.layout.children?.[0]?.children?.map((node) => node.id)).toEqual(['overview', 'brief-panel', 'risk-panel']);
     expect(scene.data.brief).toBeDefined();
     expect(flatten(sceneFor(false).layout).map((node) => node.id)).not.toContain('brief-panel');
   });
