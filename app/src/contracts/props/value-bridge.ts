@@ -30,6 +30,8 @@ export const ValueBridgePropsSchema = z.object({
   title: z.string().min(1).optional(),
   /** Printed before every figure, e.g. "$" or "€". */
   valuePrefix: z.string().min(1).optional(),
+  /** Step labels representing non-performance/external balances, styled neutrally instead of gain/loss. */
+  neutralSteps: z.array(z.string().min(1)).optional(),
   data: SeriesDataSetSchema.superRefine(refineBridge),
 });
 export type ValueBridgeProps = z.infer<typeof ValueBridgePropsSchema>;

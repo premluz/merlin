@@ -14,11 +14,11 @@ const BAR_MAX_WIDTH = 72;
 const HATCH_SIZE = 6;
 const HATCH_STROKE = 2;
 const CONNECTOR_DASH = '2 3';
-const KIND_COLOR: Record<BridgeKind, string> = { gain: 'var(--delta-up)', loss: 'var(--delta-down)', balance: 'var(--ink-muted)' };
-const LEGEND: { kind: BridgeKind; label: string }[] = [
+const KIND_COLOR: Record<BridgeKind, string> = { gain: 'var(--delta-up)', loss: 'var(--delta-down)', balance: 'var(--ink-muted)', neutral: 'var(--ink-muted)' };
+const LEGEND: { kind: 'gain' | 'loss' | 'balance'; label: string }[] = [
   { kind: 'gain', label: 'Added' },
   { kind: 'loss', label: 'Taken away' },
-  { kind: 'balance', label: 'Balance' },
+  { kind: 'balance', label: 'Balance / other' },
 ];
 
 interface Row extends BridgeBar { valueLabel: string }
@@ -54,15 +54,20 @@ function BridgeTooltip({ active, payload }: TooltipContentProps) {
 // "How did the opening balance become the closing one?" A waterfall: each
 // change floats from the running total the step before it left, so the
 // reader follows the level across the chart (node-vocabulary.md, Phase 31).
-export function ValueBridge({ title, valuePrefix, data }: ValueBridgeProps) {
+export function ValueBridge({ title, valuePrefix, neutralSteps, data }: ValueBridgeProps) {
   const chartId = useId();
   const points = data.series[0]?.points ?? [];
   if (points.length === 0) return <EmptyState title="No bridge to show" description="No opening balance, changes or closing balance were returned." />;
 
   const prefix = valuePrefix ?? '';
   const axis = bridgeAxis(points);
-  const rows: Row[] = buildBridgeBars(points, axis.floor).map((bar) => ({ ...bar, valueLabel: formatBridgeLabel(bar, prefix) }));
-  const fills: Record<BridgeKind, string> = { gain: `url(#${chartId}-gain)`, loss: `url(#${chartId}-loss)`, balance: `url(#${chartId}-balance)` };
+  const rows: Row[] = buildBridgeBars(points, axis.floor, neutralSteps).map((bar) => ({ ...bar, valueLabel: formatBridgeLabel(bar, prefix) }));
+  const fills: Record<BridgeKind, string> = {
+    gain: `url(#${chartId}-gain)`,
+    loss: `url(#${chartId}-loss)`,
+    balance: `url(#${chartId}-balance)`,
+    neutral: `url(#${chartId}-balance)`,
+  };
 
   return (
     <div className={styles.root}>

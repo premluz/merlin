@@ -1,15 +1,33 @@
 .root {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   gap: var(--space-12);
+  min-width: 0;
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: var(--space-24);
   min-width: 0;
 }
 
 .chart {
   position: relative;
-  inline-size: 100%;
-  max-inline-size: 260px;
+  flex: 0 0 auto;
+  inline-size: clamp(180px, 48%, 240px);
   aspect-ratio: 1 / 1;
-  justify-self: center;
+}
+
+.side {
+  display: grid;
+  gap: var(--space-12);
+  flex: 1 1 160px;
+  min-width: 0;
 }
 
 .svg {
@@ -88,21 +106,29 @@
 
 .legend {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: var(--space-12);
 }
 
 .legendItem {
-  display: grid;
-  gap: var(--space-2);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
   min-width: 0;
 }
 
 .legendLabel {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-8);
   min-width: 0;
+}
+
+.legendValues {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  flex-shrink: 0;
 }
 
 .swatch {
@@ -115,6 +141,5 @@
 .ringKey {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-4) var(--space-12);
 }

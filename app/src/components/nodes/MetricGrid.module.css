@@ -14,3 +14,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Three compact metrics (e.g. Overview's cashflow footer strip) hold three
+   even columns instead of wrapping into an orphan 2+1 row. */
+@container (min-width: 300px) {
+  .grid:not(#\#):not(#\#):not(#\#):has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

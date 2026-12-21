@@ -65,6 +65,7 @@ describe('buildRiskScene', () => {
     const summary = riskLimitSummary(computeExposure(holdings, sectors));
     expect(summary.headline).toBe(`All ${summary.items.length} limits met`);
     expect(summary.tone).toBe('ok');
+    expect(summary.items[0]?.qualifier).toBe('Diversified');
   });
 
   it('shows only the exposure panel when nothing is priced', () => {

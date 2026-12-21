@@ -40,6 +40,11 @@
   transition: color var(--duration-480) var(--ease-decel);
 }
 
+.detail {
+  display: block;
+  color: var(--ink-secondary);
+}
+
 .up {
   color: var(--delta-up);
 }

@@ -1,6 +1,6 @@
 import { scaleLinear } from 'd3-scale';
 
-export type BridgeKind = 'balance' | 'gain' | 'loss';
+export type BridgeKind = 'balance' | 'gain' | 'loss' | 'neutral';
 
 export interface BridgeBar {
   label: string;
@@ -20,13 +20,8 @@ export interface BridgeAxis {
   isTruncated: boolean;
 }
 
-// Changes are usually a few percent of the balances. On a zero-based axis
-// they flatten to slivers, so when the whole bridge lives in the top part of
-// the scale the axis starts just below it instead.
-const TRUNCATE_WHEN_SPREAD_BELOW = 0.5;
-const FLOOR_HEADROOM = 0.6;
-// A bridge with no net movement still needs a visible band to draw in.
-const MIN_SPREAD_SHARE = 0.01;
+// Bar/waterfall charts stay zero-based for positive series so visual
+// proportions remain faithful to the underlying figures.
 const LABEL_HEADROOM = 0.14;
 const AXIS_TICKS = 5;
 const COMPACT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
@@ -47,22 +42,22 @@ export function bridgeAxis(points: readonly Point[]): BridgeAxis {
   const levels = levelsOf(points);
   const min = Math.min(...levels);
   const max = Math.max(...levels);
-  const spread = max - min;
-  const isTruncated = min > 0 && spread < max * TRUNCATE_WHEN_SPREAD_BELOW;
-  const low = isTruncated ? Math.max(0, min - Math.max(spread, max * MIN_SPREAD_SHARE) * FLOOR_HEADROOM) : Math.min(0, min);
+  const low = Math.min(0, min);
   const [floor = 0, ceiling = max] = scaleLinear().domain([low, max + (max - low) * LABEL_HEADROOM]).nice(AXIS_TICKS).domain();
-  return { floor, ceiling, isTruncated: isTruncated && floor > 0 };
+  return { floor, ceiling, isTruncated: false };
 }
 
-export function buildBridgeBars(points: readonly Point[], floor: number): BridgeBar[] {
+export function buildBridgeBars(points: readonly Point[], floor: number, neutralSteps?: readonly string[]): BridgeBar[] {
   const levels = levelsOf(points);
+  const neutralSet = neutralSteps === undefined ? null : new Set(neutralSteps);
   return points.map((point, index) => {
     const level = levels[index] ?? 0;
     if (index === 0 || index === points.length - 1) {
       return { label: point.x, kind: 'balance', value: point.y, level, range: [Math.min(floor, level), Math.max(floor, level)] };
     }
     const previous = levels[index - 1] ?? 0;
-    return { label: point.x, kind: point.y < 0 ? 'loss' : 'gain', value: point.y, level, range: [Math.min(previous, level), Math.max(previous, level)] };
+    const kind: BridgeKind = neutralSet?.has(point.x) ? 'neutral' : point.y < 0 ? 'loss' : 'gain';
+    return { label: point.x, kind, value: point.y, level, range: [Math.min(previous, level), Math.max(previous, level)] };
   });
 }
 

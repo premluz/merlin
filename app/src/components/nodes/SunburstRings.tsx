@@ -7,7 +7,7 @@ import styles from './AllocationSunburst.module.css';
 // viewBox units on a 200-unit square: geometry, not themed values.
 const VIEW_SIZE = 200;
 const CENTER = VIEW_SIZE / 2;
-const HOLE_RADIUS = 44;
+const HOLE_RADIUS = 54;
 const OUTER_RADIUS = 98;
 const RING_GAP = 2;
 const SEGMENT_GAP_ANGLE = 0.02;
@@ -22,7 +22,8 @@ const SEGMENT_COLORS = ['var(--accent-signal)', 'var(--viz-2)', 'var(--viz-3)', 
 const RING_CLASS = [styles.ring1, styles.ring2, styles.ring3];
 
 const arcGenerator = arc().cornerRadius(SEGMENT_CORNER_RADIUS);
-export const colorOf = (segment: SunburstArc): string => SEGMENT_COLORS[segment.rootIndex % SEGMENT_COLORS.length] ?? 'var(--viz-neutral)';
+export const colorOf = (segment: SunburstArc, neutralSegments?: readonly string[]): string =>
+  neutralSegments?.includes(segment.path[0] ?? '') ? 'var(--viz-neutral)' : (SEGMENT_COLORS[segment.rootIndex % SEGMENT_COLORS.length] ?? 'var(--viz-neutral)');
 
 function arcParams(segment: SunburstArc, ringCount: number) {
   const band = (OUTER_RADIUS - HOLE_RADIUS) / ringCount;
@@ -66,11 +67,12 @@ interface SunburstRingsProps {
   describe: (segment: SunburstArc) => string;
   centerValue: string;
   centerLabel?: string;
+  neutralSegments?: readonly string[];
   ariaLabel: string;
 }
 
 // Layout is d3-hierarchy's partition; arcs are d3-shape's, as in ring-chart.
-export function SunburstRings({ layout, active, onActive, onPointer, describe, centerValue, centerLabel, ariaLabel }: SunburstRingsProps) {
+export function SunburstRings({ layout, active, onActive, onPointer, describe, centerValue, centerLabel, neutralSegments, ariaLabel }: SunburstRingsProps) {
   const segmentClass = (segment: SunburstArc): string =>
     [RING_CLASS[segment.depth - 1], styles.segment, active !== null && related(active, segment) ? styles.lit : undefined].filter(Boolean).join(' ');
   return (
@@ -87,7 +89,7 @@ export function SunburstRings({ layout, active, onActive, onPointer, describe, c
           <path
             key={segment.key}
             d={arcGenerator(arcParams(segment, layout.ringCount)) ?? ''}
-            fill={colorOf(segment)}
+            fill={colorOf(segment, neutralSegments)}
             className={segmentClass(segment)}
             role="img"
             tabIndex={0}

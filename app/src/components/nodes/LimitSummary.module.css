@@ -38,7 +38,7 @@
 
 .rows {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-4);
   flex: 1 1 0;
   min-inline-size: calc(var(--space-64) + var(--space-64));
 }
@@ -47,6 +47,24 @@
   display: grid;
   gap: var(--space-4);
   min-inline-size: 0;
+  width: 100%;
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-8);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--duration-200) var(--ease-standard);
+}
+
+.row:hover,
+.row:focus-visible {
+  background: var(--surface-hover);
+}
+
+.rowActive,
+.rowActive:hover {
+  background: var(--surface-2);
 }
 
 .rowHead {

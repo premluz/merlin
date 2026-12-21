@@ -21,7 +21,7 @@ interface MetricGridProps {
 
 export function MetricGrid({ children, minWidth = 160, maxColumns = 4 }: MetricGridProps) {
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-metric-grid="">
       <Grid columns={{ minWidth, max: maxColumns }} gap={4} className={styles.grid}>
         {children}
       </Grid>

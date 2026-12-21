@@ -19,7 +19,7 @@ const TONE_CLASS = { up: styles.up, down: styles.down, neutral: '' } as const;
 // numeral second/below. node-vocabulary.md's "big numeral, quiet label"
 // describes relative visual WEIGHT, not DOM order — numeral stays large
 // and bold, label stays small and secondary; only which one leads changed.
-export function Metric({ label, value, unit, detail, hint, trend, size = 'default', tone = 'neutral' }: MetricProps) {
+export function Metric({ label, value, unit, detail, detailTone = 'neutral', hint, trend, size = 'default', tone = 'neutral' }: MetricProps) {
   // Live-mutation flash (liveChannel's update-in-place push, 2026-07-25):
   // a literal-prop node has no continuous quantity to sweep like
   // ring-gauge's arc — a numeral just changes — so "animate to new
@@ -53,22 +53,15 @@ export function Metric({ label, value, unit, detail, hint, trend, size = 'defaul
       </div>
       <div className={styles.valueRow}>
         <span className={[styles.value, TONE_CLASS[tone], isUpdated ? styles.updated : ''].filter(Boolean).join(' ')}>
-          {size === 'compact' ? (
-            // One step down from large (17px) — direct feedback,
-            // 2026-08-02 — lands on body (14px), the same size as the
-            // label above it; weight (semibold vs regular) and color
-            // (primary vs secondary) are what still separate them.
+          {size === 'hero' ? (
+            <Text type="display-3" weight="semibold" color="inherit" hasTabularNumbers display="block">
+              {unit ? `${value} ${unit}` : value}
+            </Text>
+          ) : size === 'compact' ? (
             <Text type="body" weight="semibold" color="inherit" hasTabularNumbers display="block">
               {unit ? `${value} ${unit}` : value}
             </Text>
           ) : (
-            // One size step down from Text's display-3 (29px) — direct
-            // feedback, 2026-08-02. Text's own scale has no step between
-            // display-3 and large (17px, already used by size="compact"
-            // above); Heading's natural (untyped) level-2 styling is the
-            // next real step down (20px) without colliding with compact.
-            // Heading has no hasTabularNumbers prop — the wrapper's
-            // font-variant-numeric carries it.
             <Heading level={2} color="inherit" display="block">
               {unit ? `${value} ${unit}` : value}
             </Heading>
@@ -77,9 +70,11 @@ export function Metric({ label, value, unit, detail, hint, trend, size = 'defaul
         {trend && <Sparkline points={trend} />}
       </div>
       {detail && (
-        <Text type="supporting" display="block">
-          {detail}
-        </Text>
+        <span className={[styles.detail, TONE_CLASS[detailTone]].filter(Boolean).join(' ')}>
+          <Text type="supporting" color="inherit" hasTabularNumbers display="block">
+            {detail}
+          </Text>
+        </span>
       )}
     </div>
   );

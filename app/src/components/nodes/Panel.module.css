@@ -65,3 +65,10 @@
   flex: 1;
   min-height: 0;
 }
+
+/* Subtle rule between stacked metric tiers inside a panel (e.g. Overview's
+   Hero → Returns → Cashflows). */
+.content > * + *:has(> [data-metric-grid]) {
+  border-top: 1px solid var(--edge);
+  padding-top: var(--space-12);
+}

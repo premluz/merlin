@@ -30,8 +30,9 @@ describe('buildPortfolioScene', () => {
     const types = flatten(scene.layout).map((node) => node.type);
     expect(types).toContain('value-bridge');
     expect(types).toContain('allocation-sunburst');
-    // Every sample position is priced, so the priced count is not said.
-    expect(types.filter((type) => type === 'metric')).toHaveLength(7);
+    // Every sample position is priced, so the priced count is not said:
+    // Hero (1) + Returns (2) + Cashflows (3) = 6 metrics.
+    expect(types.filter((type) => type === 'metric')).toHaveLength(6);
   });
 
   it('places overview, what changed and risk in the top row when told the time the prices are from', () => {
@@ -66,7 +67,7 @@ describe('buildPortfolioScene', () => {
     const types = flatten(scene.layout).map((node) => node.type);
     expect(types).not.toContain('value-bridge');
     expect(types).not.toContain('time-series');
-    expect(types.filter((type) => type === 'metric')).toHaveLength(3);
+    expect(types.filter((type) => type === 'metric')).toHaveLength(2);
   });
 
   it('puts a limit-summary in the risk panel, linked only when asked', () => {

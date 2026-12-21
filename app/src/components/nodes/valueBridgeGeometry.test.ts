@@ -20,14 +20,18 @@ describe('value bridge geometry', () => {
     expect(bars[4]?.level).toBeCloseTo(184.3, 6);
   });
 
-  it('truncates the axis only when the bridge sits high on the scale', () => {
+  it('keeps the axis zero-based for positive bridges', () => {
     const tight = bridgeAxis(MRR);
-    expect(tight.isTruncated).toBe(true);
-    expect(tight.floor).toBeGreaterThan(0);
-    expect(tight.floor).toBeLessThan(172.8);
+    expect(tight.isTruncated).toBe(false);
+    expect(tight.floor).toBe(0);
     expect(tight.ceiling).toBeGreaterThan(191.3);
     const wide = bridgeAxis([{ x: 'Start', y: 10 }, { x: 'Gain', y: 90 }, { x: 'End', y: 100 }]);
     expect(wide).toMatchObject({ floor: 0, isTruncated: false });
+  });
+
+  it('marks named non-performance steps as neutral rather than gain or loss', () => {
+    const bars = buildBridgeBars(MRR, 0, ['Expansion']);
+    expect(bars.map((bar) => bar.kind)).toEqual(['balance', 'gain', 'neutral', 'loss', 'loss', 'balance']);
   });
 
   // Skewed, real-shaped cases: a loss through zero, and one step that dwarfs the rest.

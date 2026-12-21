@@ -54,10 +54,14 @@ function sliceParts(slice: ExposureSlice, total: number): RingGaugeProps['parts'
   return parts.length === 0 ? undefined : parts;
 }
 
+const HHI_MODERATE = 1000;
+const hhiQualifier = (hhi: number): string => (hhi > RISK_LIMITS.hhi ? 'High' : hhi >= HHI_MODERATE ? 'Moderate' : 'Diversified');
+
 // One limit, read once: `short` names it where the row is narrow (the
 // overview's risk card), `gauge.label` where it has a column to itself.
 interface LimitReading {
   short: string;
+  qualifier?: string;
   gauge: RingGaugeProps;
 }
 
@@ -68,7 +72,7 @@ function limitReadings(exposure: PortfolioExposure): LimitReading[] {
   const crypto = exposure.sectors.find((slice) => slice.name === CRYPTO_SECTOR);
   const partsOf = (slice: ExposureSlice | undefined) => (slice === undefined ? undefined : sliceParts(slice, exposure.total));
   return [
-    { short: 'Concentration', gauge: gauge('Concentration (HHI)', exposure.hhi, RISK_LIMITS.hhi) },
+    { short: 'Concentration', qualifier: hhiQualifier(exposure.hhi), gauge: gauge('Concentration (HHI)', exposure.hhi, RISK_LIMITS.hhi) },
     ...(largest === undefined ? [] : [{ short: `Position · ${largest.name}`, gauge: gauge(`Largest position · ${largest.name}`, pct(largest.share), RISK_LIMITS.positionPct, '%') }]),
     ...(sector === undefined ? [] : [{ short: `Sector · ${sector.name}`, gauge: gauge(`Largest stock sector · ${sector.name}`, pct(sector.share), RISK_LIMITS.sectorPct, '%', partsOf(sector)) }]),
     { short: 'Crypto', gauge: gauge('Crypto', pct(exposure.cryptoShare), RISK_LIMITS.cryptoPct, '%', partsOf(crypto)) },
@@ -84,7 +88,9 @@ export type RiskLimitSummary = Omit<LimitSummaryProps, 'link'>;
 
 /** The same readings as one limit-summary: the breach count is stated here, not derived by the node. */
 export function riskLimitSummary(exposure: PortfolioExposure): RiskLimitSummary {
-  const items = limitReadings(exposure).map(({ short, gauge: { value, max, unit, tone } }) => ({ label: short, value, max, tone, ...(unit === undefined ? {} : { unit }) }));
+  const items = limitReadings(exposure).map(({ short, qualifier, gauge: { value, max, unit, tone } }) => ({
+    label: short, value, max, tone, ...(unit === undefined ? {} : { unit }), ...(qualifier === undefined ? {} : { qualifier }),
+  }));
   const over = items.filter((item) => item.tone === 'alert').length;
   const tone = over > 0 ? 'alert' : items.some((item) => item.tone === 'warn') ? 'warn' : 'ok';
   return { headline: over > 0 ? `${over} of ${items.length} limits exceeded` : `All ${items.length} limits met`, tone, items };
@@ -109,7 +115,7 @@ function positionsTable(exposure: PortfolioExposure, linkAssets: boolean): Table
     kind: 'table',
     columns: [
       { key: 'asset', label: 'Asset', type: 'entity' },
-      { key: 'share', label: 'Share', type: 'share', scale: shareScale(shown.map((slice) => slice.share), [RISK_LIMITS.positionPct]) },
+      { key: 'share', label: 'Share (excl. cash)', type: 'share', scale: shareScale(shown.map((slice) => slice.share), [RISK_LIMITS.positionPct]) },
       { key: 'value', label: 'Market value', type: 'number' },
     ],
     rows: shown.map((slice) => {
@@ -143,7 +149,7 @@ function sectorsTable(exposure: PortfolioExposure): TableDataSet {
     kind: 'table',
     columns: [
       { key: 'sector', label: 'Sector', type: 'string' },
-      { key: 'share', label: 'Share', type: 'share', scale: shareScale(exposure.sectors.map((slice) => slice.share), [RISK_LIMITS.sectorPct, RISK_LIMITS.cryptoPct]) },
+      { key: 'share', label: 'Share (excl. cash)', type: 'share', scale: shareScale(exposure.sectors.map((slice) => slice.share), [RISK_LIMITS.sectorPct, RISK_LIMITS.cryptoPct]) },
       { key: 'day', label: '24h', type: 'change' },
       { key: 'count', label: 'Holdings', type: 'number' },
     ],

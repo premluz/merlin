@@ -28,11 +28,10 @@ const TOP_PAIR_SPANS = [2, 1];
 const TOP_TRIO_SPANS = [1, 1, 1];
 const RISK_TARGET = 'risk';
 const HALVES = { minWidth: 360, max: 2 };
-const HERO_COUNT = 1;
 const SINCE = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 type Tone = 'up' | 'down' | 'neutral';
-interface MetricSpec { label: string; value: string; detail?: string; hint?: string; tone?: Tone }
+interface MetricSpec { label: string; value: string; detail?: string; detailTone?: Tone; hint?: string; tone?: Tone; size?: 'hero' | 'default' | 'compact' }
 
 const toneOf = (value: number | null): Tone => (value === null || value === 0 ? 'neutral' : value > 0 ? 'up' : 'down');
 const signedOrDash = (value: number | null): string => (value === null ? NOT_AVAILABLE : formatSignedMoney(value));
@@ -43,27 +42,35 @@ export function withPercent(amount: number | null, percent: number | null): stri
   return amount === null || percent === null ? shown : `${shown} (${formatSignedPercent(percent)})`;
 }
 
-// The value leads at full size; the figures that explain it follow, compact
-// (amount-and-percent pairs wrap at full size in a narrow pane). The priced
-// count is said only when it is incomplete.
-function headlineMetrics(figures: PortfolioFigures): MetricSpec[] {
+// Tier 1 (Hero): total value at display size with today's move underneath.
+function heroMetric(figures: PortfolioFigures): MetricSpec {
+  const detail = figures.dayChange === null ? undefined : `${withPercent(figures.dayChange, figures.dayChangePct)} today`;
+  return {
+    label: 'Portfolio value',
+    value: formatAssetPrice(figures.totalValue),
+    size: 'hero',
+    ...(detail === undefined ? {} : { detail, detailTone: toneOf(figures.dayChange) }),
+  };
+}
+
+// Tier 2 (Returns): unrealised and realised performance paired together.
+function returnMetrics(figures: PortfolioFigures, ledger: LedgerFigures | null): MetricSpec[] {
   const total = figures.pricedCount + figures.unpricedCount;
   const gainPct = figures.unrealizedGain === null || figures.costValue === null || figures.costValue === 0
     ? null
     : (figures.unrealizedGain / figures.costValue) * PERCENT;
   return [
-    { label: 'Portfolio value', value: formatAssetPrice(figures.totalValue) },
-    { label: 'Day change', value: withPercent(figures.dayChange, figures.dayChangePct), tone: toneOf(figures.dayChange) },
-    { label: 'Unrealised gain', value: withPercent(figures.unrealizedGain, gainPct), tone: toneOf(figures.unrealizedGain), hint: 'Percent is on cost' },
+    { label: 'Unrealised gain', value: withPercent(figures.unrealizedGain, gainPct), tone: toneOf(figures.unrealizedGain) },
+    ...(ledger === null ? [] : [{ label: 'Realised gain', value: formatSignedMoney(ledger.realizedGain), tone: toneOf(ledger.realizedGain) }]),
     ...(figures.unpricedCount === 0 ? [] : [{ label: 'Positions priced', value: `${figures.pricedCount} of ${total}`, hint: 'Unpriced positions are left out of every figure' }]),
   ];
 }
 
-function ledgerMetrics(ledger: LedgerFigures): MetricSpec[] {
+// Tier 3 (Cashflows): 3-column accounting footer strip.
+function cashflowMetrics(ledger: LedgerFigures): MetricSpec[] {
   return [
-    { label: 'Net deposits', value: formatAssetPrice(ledger.netDeposits), hint: 'Paid in, less withdrawn' },
-    { label: 'Realised gain', value: formatSignedMoney(ledger.realizedGain), tone: toneOf(ledger.realizedGain), hint: 'As reported by the broker' },
-    { label: 'Dividends & interest', value: formatAssetPrice(ledger.income), hint: 'Before tax' },
+    { label: 'Net deposits', value: formatAssetPrice(ledger.netDeposits) },
+    { label: 'Dividends', value: formatAssetPrice(ledger.income) },
     { label: 'Fees & taxes', value: formatAssetPrice(ledger.costs), hint: 'Trade commissions not included' },
   ];
 }
@@ -110,7 +117,7 @@ function riskPanel(input: PortfolioDataInput, riskLink: boolean): SceneNode | nu
   return {
     id: 'risk-panel',
     type: 'panel',
-    props: { title: 'Risk', source: 'Merlin’s default limits · share of positions, cash left out' },
+    props: { title: 'Risk (excl. cash)', source: 'Merlin’s default limits · share of invested positions, cash left out' },
     children: [{ id: 'risk', type: 'limit-summary', props }],
   };
 }
@@ -126,11 +133,15 @@ export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boo
   const lead = opening === undefined ? [] : [node('summary', 'scene-summary', { props: { ...opening.summary } })];
   const partial = ledger !== null && !ledger.coversAll;
   const overview = node('overview', 'panel', { props: { title: 'Overview', ...(partial ? { source: `Deposits, realised gain, income and fees: ${ledgerScope(ledger)}` } : {}) } });
-  overview.children = [metricGrid('headline', headlineMetrics(input.figures), HERO_COUNT), ...(ledger === null ? [] : [metricGrid('ledger', ledgerMetrics(ledger))])];
+  overview.children = [
+    node('hero', 'metric', { props: { ...heroMetric(input.figures) } }),
+    metricGrid('returns', returnMetrics(input.figures, ledger)),
+    ...(ledger === null ? [] : [metricGrid('cashflows', cashflowMetrics(ledger))]),
+  ];
 
   const allocation = () =>
     panel('allocation-panel', 'Allocation', node('allocation', 'allocation-sunburst', {
-      props: { levelColumns: ['class', 'holding'], valueColumn: 'value', valuePrefix: CURRENCY_PREFIX, centerLabel: 'Portfolio' },
+      props: { levelColumns: ['class', 'holding'], valueColumn: 'value', valuePrefix: CURRENCY_PREFIX, centerLabel: 'Portfolio', neutralSegments: ['Cash'] },
       bind: { data: 'allocation' },
     }), 'Class, then holding · cash included');
   const topHoldings = () =>
@@ -156,7 +167,7 @@ export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boo
     root.children = [...lead, top, row('row-holdings', [allocation(), topHoldings()]), ...calendar];
   } else {
     const source = ledgerSource(ledger);
-    const bridge = panel('bridge-panel', partial ? 'Where this value came from' : 'Where today’s value came from', node('bridge', 'value-bridge', { props: { valuePrefix: CURRENCY_PREFIX }, bind: { data: 'bridge' } }), source);
+    const bridge = panel('bridge-panel', partial ? 'Where this value came from' : 'Where today’s value came from', node('bridge', 'value-bridge', { props: { valuePrefix: CURRENCY_PREFIX, neutralSteps: ['Other accounts'] }, bind: { data: 'bridge' } }), source);
     const book = panel('book-panel', 'Book value over time', node('book', 'time-series', { props: { variant: 'line', glow: true, yAutoScale: true }, bind: { data: 'book' } }), `${partial ? `${ledgerScope(ledger)} · ` : ''}Cash plus positions at cost, $ thousands`);
     root.children = [...lead, top, row('row-value', [allocation(), bridge], [NARROW, WIDE]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
   }

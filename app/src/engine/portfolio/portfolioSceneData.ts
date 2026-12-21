@@ -114,7 +114,7 @@ export function topHoldingsDataSet({ holdings, market, linkAssets }: PortfolioDa
     kind: 'table',
     columns: [
       { key: 'asset', label: 'Asset', type: 'entity' },
-      { key: 'weight', label: 'Weight', type: 'share', scale: shareScale(shares, [RISK_LIMITS.positionPct]) },
+      { key: 'weight', label: 'Weight (excl. cash)', type: 'share', scale: shareScale(shares, [RISK_LIMITS.positionPct]) },
       { key: 'value', label: 'Market value', type: 'number' },
       { key: 'gain', label: 'Gain', type: 'change' },
       { key: 'day', label: '24h', type: 'change' },

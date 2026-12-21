@@ -44,7 +44,7 @@ function ActiveTooltip({ segment, anchor, money }: { segment: SunburstArc; ancho
 // "How does the whole break down, and what sits inside each part?" Nested
 // rings: every ring is the same whole, split one level finer than the ring
 // inside it (node-vocabulary.md, Phase 31). Hover or focus a segment to read it.
-export function AllocationSunburst({ title, levelColumns, valueColumn, valuePrefix, centerLabel, data }: AllocationSunburstProps) {
+export function AllocationSunburst({ title, levelColumns, valueColumn, valuePrefix, centerLabel, neutralSegments, data }: AllocationSunburstProps) {
   const [active, setActive] = useState<SunburstArc | null>(null);
   // Null while the segment was reached by keyboard: the tooltip then hangs from its centroid.
   const [pointer, setPointer] = useState<SunburstTooltipAnchor | null>(null);
@@ -59,39 +59,49 @@ export function AllocationSunburst({ title, levelColumns, valueColumn, valuePref
   const describe = (segment: SunburstArc): string => `${segment.path.join(PATH_SEPARATOR)}: ${money(segment.value)} (${formatShare(segment.share)})`;
   const levelNames = levelColumns.map((key) => data.columns.find((column) => column.key === key)?.label ?? key);
 
+  const activeCenterValue = active === null ? money(layout.total) : formatShare(active.share);
+  const activeCenterLabel = active === null ? centerLabel : active.label;
+
   return (
     <div className={styles.root}>
       {title !== undefined && <Text type="label">{title}</Text>}
-      <div className={styles.chart}>
-        <SunburstRings
-          layout={layout}
-          active={active}
-          onActive={focus}
-          onPointer={setPointer}
-          describe={describe}
-          centerValue={money(layout.total)}
-          {...(centerLabel !== undefined ? { centerLabel } : {})}
-          ariaLabel={title ?? 'Allocation breakdown'}
-        />
-        {active !== null && <ActiveTooltip segment={active} anchor={pointer ?? centroidAnchor(active, layout.ringCount)} money={money} />}
-      </div>
-      <div className={styles.legend}>
-        {layout.arcs.filter((segment) => segment.depth === 1).map((segment) => (
-          <div key={segment.key} className={styles.legendItem}>
-            <span className={styles.legendLabel}>
-              <svg className={styles.swatch} aria-hidden="true"><rect width="100%" height="100%" fill={colorOf(segment)} /></svg>
-              <Text type="supporting" color="secondary">{segment.label}</Text>
-            </span>
-            <Text type="body" hasTabularNumbers>{money(segment.value)}</Text>
-            <Text type="supporting" color="secondary" hasTabularNumbers>{formatShare(segment.share)}</Text>
-          </div>
-        ))}
-      </div>
-      {levelNames.length > 1 && (
-        <div className={styles.ringKey}>
-          {ringKey(levelNames).map((entry) => <Text key={entry} type="supporting" color="secondary">{entry}</Text>)}
+      <div className={styles.body}>
+        <div className={styles.chart}>
+          <SunburstRings
+            layout={layout}
+            active={active}
+            onActive={focus}
+            onPointer={setPointer}
+            describe={describe}
+            centerValue={activeCenterValue}
+            {...(activeCenterLabel !== undefined ? { centerLabel: activeCenterLabel } : {})}
+            {...(neutralSegments !== undefined ? { neutralSegments } : {})}
+            ariaLabel={title ?? 'Allocation breakdown'}
+          />
+          {active !== null && <ActiveTooltip segment={active} anchor={pointer ?? centroidAnchor(active, layout.ringCount)} money={money} />}
         </div>
-      )}
+        <div className={styles.side}>
+          <div className={styles.legend}>
+            {layout.arcs.filter((segment) => segment.depth === 1).map((segment) => (
+              <div key={segment.key} className={styles.legendItem}>
+                <span className={styles.legendLabel}>
+                  <svg className={styles.swatch} aria-hidden="true"><rect width="100%" height="100%" fill={colorOf(segment, neutralSegments)} /></svg>
+                  <Text type="supporting" color="secondary">{segment.label}</Text>
+                </span>
+                <span className={styles.legendValues}>
+                  <Text type="body" hasTabularNumbers>{money(segment.value)}</Text>
+                  <Text type="supporting" color="secondary" hasTabularNumbers>{formatShare(segment.share)}</Text>
+                </span>
+              </div>
+            ))}
+          </div>
+          {levelNames.length > 1 && (
+            <div className={styles.ringKey}>
+              {ringKey(levelNames).map((entry) => <Text key={entry} type="supporting" color="secondary">{entry}</Text>)}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

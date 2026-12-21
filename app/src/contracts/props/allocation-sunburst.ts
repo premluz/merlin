@@ -21,6 +21,8 @@ export const AllocationSunburstPropsSchema = z
     valuePrefix: z.string().min(1).optional(),
     /** Caption under the total in the centre. */
     centerLabel: z.string().min(1).optional(),
+    /** Inner-ring segment labels rendered in neutral ink (e.g. liquid cash). */
+    neutralSegments: z.array(z.string().min(1)).optional(),
     data: TableDataSetSchema,
   })
   .refine((props) => innerSegments(props.data, props.levelColumns[0]) <= MAX_INNER_SEGMENTS, {

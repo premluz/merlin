@@ -13,6 +13,7 @@ export const LimitSummaryItemSchema = z.object({
   value: z.number().min(0),
   max: z.number().positive(),
   unit: z.string().min(1).optional(),
+  qualifier: z.string().min(1).optional(),
   tone: ToneSchema,
 });
 export type LimitSummaryItem = z.infer<typeof LimitSummaryItemSchema>;
