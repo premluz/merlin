@@ -6,6 +6,7 @@ import { TriangleUpIcon } from '../nodes/TriangleUpIcon';
 import type { ReactNode } from 'react';
 import { WatchToggleButton } from './WatchToggleButton';
 import { CompareToggleButton } from './CompareToggleButton';
+import type { AssetWindow } from '../../engine/assetRange';
 import type { SortableHeader } from './EntityAssetTableCells';
 import { formatCompact, formatEarningsDate } from './screenerFormat';
 import styles from './ScreenerTable.module.css';
@@ -19,6 +20,11 @@ export interface ScreenerRow {
   id: string;
   name: string;
   ticker: string;
+  assetClass: string;
+  quotesPrice: boolean;
+  primaryQuote: number | undefined;
+  rangeWindow: AssetWindow;
+  rangeDelta: number | undefined;
   currency: string;
   sector: string;
   yield: number | undefined;
@@ -90,7 +96,7 @@ export function buildScreenerColumns(onOpenDetail: (id: string) => void, header:
   return [
     {
       key: 'ticker',
-      header: header('ticker', 'Company'),
+      header: header('ticker', 'Asset'),
       width: pixel(220),
       renderCell: (row) => (
         <button type="button" className={styles.companyButton} onClick={() => onOpenDetail(row.id)}>

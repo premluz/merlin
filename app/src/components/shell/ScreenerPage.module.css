@@ -1,7 +1,21 @@
-/* Category tabs above the results card, outside it (2026-11-29). */
+/* Category tabs above the results, with timeframe and view toggle on the right. */
 .criteria {
   display: grid;
   gap: var(--section-gap);
+  min-width: 0;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.filterBarPlain {
+  display: grid;
+  gap: var(--space-12);
   min-width: 0;
 }
 

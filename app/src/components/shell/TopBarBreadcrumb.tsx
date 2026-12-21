@@ -29,7 +29,7 @@ export function TopBarBreadcrumb({ page, homeTitle }: { page: Page; homeTitle: s
     const name = selectedEntityId ? resolveEntityDetail(selectedEntityId)?.name : undefined;
     return (
       <Breadcrumbs label="Location" separator={SEPARATOR} className={styles.root}>
-        <BreadcrumbItem onClick={() => setPage('entities')}>{PAGE_LABEL.entities ?? 'Discover'}</BreadcrumbItem>
+        <BreadcrumbItem onClick={() => setPage('screener')}>{PAGE_LABEL.screener ?? 'Screener'}</BreadcrumbItem>
         <BreadcrumbItem isCurrent>{name ?? 'Asset'}</BreadcrumbItem>
       </Breadcrumbs>
     );

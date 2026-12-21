@@ -1,6 +1,5 @@
 import type { ReactNode, SVGProps } from 'react';
 import {
-  AdjustmentsHorizontalIcon,
   BookmarkIcon,
   BriefcaseIcon,
   Cog6ToothIcon,
@@ -25,12 +24,11 @@ export type NavItem = { page: Page; label: string; icon: ReactNode };
 export const SCREENER_ITEM: NavItem = {
   page: 'screener',
   label: 'Screener',
-  icon: <AdjustmentsHorizontalIcon width={16} height={16} />,
+  icon: <GlobeAltIcon width={16} height={16} />,
 };
 
 export const NAV_ITEMS: NavItem[] = [
   { page: 'market-pulse', label: 'Market Pulse', icon: <SignalIcon width={16} height={16} /> },
-  { page: 'entities', label: 'Discover', icon: <GlobeAltIcon width={16} height={16} /> },
   SCREENER_ITEM,
   { page: 'compare', label: 'Compare', icon: <PresentationChartLineIcon width={16} height={16} /> },
   { page: 'watchlist', label: 'Watchlist', icon: <BookmarkIcon width={16} height={16} /> },
