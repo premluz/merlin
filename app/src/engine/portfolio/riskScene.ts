@@ -25,6 +25,7 @@ export interface RiskSceneInput {
   holdings: readonly ValuedHolding[];
   sectors: ReadonlyMap<string, string>;
   linkAssets: boolean;
+  heroMode?: boolean;
 }
 
 export function toneFor(value: number, limit: number): RingGaugeProps['tone'] {
@@ -174,17 +175,17 @@ const panel = (id: string, title: string, children: SceneNode[], source?: string
 
 // Same standing as the overview: a Scene built as data and mounted through
 // SceneRenderer, so the gauges are the registry's ring-gauge, not a page widget.
-export function buildRiskScene({ holdings, sectors, linkAssets }: RiskSceneInput): HydratedScene {
+export function buildRiskScene({ holdings, sectors, linkAssets, heroMode = false }: RiskSceneInput): HydratedScene {
   const exposure = computeExposure(holdings, sectors);
   const gauges = riskGauges(exposure);
   const metrics = node('metrics', 'metric-grid', { children: exposureMetrics(exposure, gauges).map((props, index) => node(`metric-${index}`, 'metric', { props })) });
   const root = node('root', 'scene-grid');
-  root.children = [panel('exposure-panel', 'Exposure', [metrics], 'Share of priced positions; cash left out')];
+  root.children = heroMode ? [] : [panel('exposure-panel', 'Exposure', [metrics], 'Share of priced positions; cash left out')];
   if (exposure.total > 0) {
     const ring = node('gauges', 'scene-grid', { props: { columns: GAUGE_COLUMNS }, children: gauges.map((props, index) => node(`gauge-${index}`, 'ring-gauge', { props: { ...props } })) });
     const positions = panel('positions-panel', 'What drives it', [node('positions', 'data-table', { props: { hasCount: false }, bind: { data: 'positions' } })], `Largest positions, accounts combined · mark at the ${RISK_LIMITS.positionPct}% limit`);
     const bySector = panel('sectors-panel', 'Sector exposure', [node('sectors', 'data-table', { props: { hasCount: false }, bind: { data: 'sectors' } })], 'Crypto counted as one sector · mark at each limit');
-    root.children.push(panel('limits-panel', 'Against limits', [ring], LIMITS_NOTE));
+    if (!heroMode) root.children.push(panel('limits-panel', 'Against limits', [ring], LIMITS_NOTE));
     root.children.push(node('row-detail', 'scene-grid', { props: { columns: ROW_COLUMNS, spans: [WIDE, NARROW] }, children: [positions, bySector] }));
   }
   numberReveals(root);

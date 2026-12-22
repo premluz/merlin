@@ -21,13 +21,15 @@
    1 col." */
 .layoutContainer {
   container-type: inline-size;
+  min-width: 0;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--section-gap);
   align-items: start;
+  min-width: 0;
 }
 
 /* 860px: below this, the 1fr narrow column (Analyst consensus, Earnings,
@@ -39,13 +41,15 @@
    exception, same posture as glow.module.css's own 2px rail width. */
 @container (max-width: 860px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .column {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--section-gap);
+  min-width: 0;
 }
 
 /* Local paired row (2026-08-19, direct feedback: "Peers should move to
@@ -68,8 +72,9 @@
    governs everything else on this page. */
 .pairRow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--section-gap);
+  min-width: 0;
 }
 
 /* .pairRow's own direct children are AnimatedListItem's plain block divs
@@ -85,12 +90,14 @@
    mechanic, applied twice. */
 .pairRow > * {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   height: 100%;
+  min-width: 0;
 }
 
 @container (max-width: 860px) {
   .pairRow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

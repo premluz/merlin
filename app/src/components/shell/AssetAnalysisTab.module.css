@@ -4,21 +4,25 @@
    queries can't take var()). Cards in a row stretch to the taller one. */
 .container {
   container-type: inline-size;
+  min-width: 0;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--section-gap);
+  min-width: 0;
 }
 
 .grid > * {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   height: 100%;
+  min-width: 0;
 }
 
 @container (max-width: 860px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

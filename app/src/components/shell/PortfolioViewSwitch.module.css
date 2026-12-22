@@ -14,3 +14,9 @@
   align-items: center;
   gap: var(--space-8);
 }
+
+/* Keep keyboard :focus-visible rings without leaving a stark focus outline on pointer clicks. */
+.toolbar :global(.astryx-toggle-button-group .astryx-button:focus:not(:focus-visible)) {
+  outline: none;
+  box-shadow: none;
+}

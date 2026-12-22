@@ -48,7 +48,9 @@
    motion zeroes --motion-drift globally, leaving a plain fade. */
 .viewPush,
 .viewPop {
-  animation: merlin-view-in var(--motion-enter-duration) var(--motion-reflow-ease) both;
+  /* backwards only: retaining `forwards` on a transform/opacity animation keeps
+     a forced composited backdrop root that disables child backdrop-filter blur. */
+  animation: merlin-view-in var(--motion-enter-duration) var(--motion-reflow-ease) backwards;
 }
 
 .viewPush {

@@ -24,10 +24,8 @@ function renumber(node: SceneNode, next: { value: number }): SceneNode {
 
 // A scene mounted as a page arrives the way the other pages do: one step per
 // section (a panel, or a leaf outside any panel) in reading order, a panel's
-// contents rising with it. The scene's own reveal numbering — one step per
-// node, for an answer assembling in chat — would make a page of ~30 nodes
-// take nearly two seconds and hold the top-right card behind every metric
-// to its left.
-export function withPageReveals(scene: HydratedScene): HydratedScene {
-  return { ...scene, layout: renumber(scene.layout, { value: 0 }) };
+// contents rising with it. `startStep` offsets the first panel when a hero
+// section precedes the scene on the same page.
+export function withPageReveals(scene: HydratedScene, startStep = 0): HydratedScene {
+  return { ...scene, layout: renumber(scene.layout, { value: startStep }) };
 }

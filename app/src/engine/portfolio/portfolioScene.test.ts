@@ -86,6 +86,22 @@ describe('buildPortfolioScene', () => {
     expect(flatten(scene.layout).map((node) => node.id)).not.toContain('risk-panel');
   });
 
+  it('omits overview and book-value panels in heroMode so PortfolioHero owns them', () => {
+    const views: PortfolioAccountView[] = buildSampleAccounts().map((account) => ({
+      label: account.label,
+      positions: account.positions,
+      holdings: valueHoldings(account.positions, prices.assets),
+      ...(account.transactions !== undefined ? { transactions: account.transactions } : {}),
+    }));
+    const holdings = views.flatMap((view) => view.holdings);
+    const scene = buildPortfolioScene({ holdings, figures: computePortfolioFigures(views, '2026-11'), market: prices.market, linkAssets: false, asOf: prices.asOf, heroMode: true });
+    expect(invalidNodes(scene)).toEqual([]);
+    const ids = flatten(scene.layout).map((node) => node.id);
+    expect(ids).not.toContain('overview');
+    expect(ids).not.toContain('book-panel');
+    expect(scene.layout.children?.[0]?.children?.map((node) => node.id)).toEqual(['brief-panel', 'risk-panel']);
+  });
+
   it('numbers reveals uniquely, in reading order', () => {
     const reveals = flatten(sceneFor(true).layout).map((node) => node.reveal);
     expect(reveals).toEqual(reveals.map((_, index) => index));

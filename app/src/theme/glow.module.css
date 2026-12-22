@@ -92,6 +92,14 @@
   bottom: calc(var(--blur-z4) * -3);
 }
 
+/* Symmetric top-center mirror of .bottom for top-lit status cards. */
+.top::before {
+  left: -20%;
+  width: 140%;
+  height: calc(var(--blur-z4) * 6);
+  top: calc(var(--blur-z4) * -3);
+}
+
 /* .topLeft/.topRight: 80% width (2026-08-16, widened from 60%) — currently
    KeyIssuesCard's only consumer, safe to size directly for its own panes
    rather than needing a second variant class. */

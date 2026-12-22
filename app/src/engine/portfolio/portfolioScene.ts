@@ -113,19 +113,24 @@ export interface SceneOpening {
 function riskPanel(input: PortfolioDataInput, riskLink: boolean): SceneNode | null {
   const exposure = computeExposure(input.holdings, input.market.sectors);
   if (exposure.total <= 0) return null;
-  const props = { ...riskLimitSummary(exposure), ...(riskLink ? { link: { label: 'See risk detail', target: RISK_TARGET } } : {}) };
+  const summary = riskLimitSummary(exposure);
+  const props = { ...summary, ...(riskLink ? { link: { label: 'See risk detail', target: RISK_TARGET } } : {}) };
   return {
     id: 'risk-panel',
     type: 'panel',
-    props: { title: 'Risk (excl. cash)', source: 'Merlin’s default limits · share of invested positions, cash left out' },
+    props: {
+      title: 'Risk',
+      source: 'Merlin’s default limits · share of invested positions, cash left out',
+      ...(summary.tone === 'alert' ? { glowTone: 'alert' } : {}),
+    },
     children: [{ id: 'risk', type: 'limit-summary', props }],
   };
 }
 
 const BRIEF_SOURCE = `Limits crossed · moves of ${BRIEF_LIMITS.movePct}% or more today · earnings within ${BRIEF_LIMITS.earningsDays} days`;
 
-/** `asOf` is the ISO time the prices are from; with it the scene opens on what changed. */
-export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boolean; asOf?: string }, opening?: SceneOpening): HydratedScene {
+/** `asOf` is the ISO time the prices are from; `heroMode` omits Overview and Book value when PortfolioHero renders them above. */
+export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boolean; asOf?: string; heroMode?: boolean }, opening?: SceneOpening): HydratedScene {
   const { ledger } = input.figures;
   const { node, metricGrid, panel } = sceneBuilder();
   const root = node('root', 'scene-grid');
@@ -151,8 +156,14 @@ export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boo
   const briefData = input.asOf === undefined ? null : briefDataSet(input, input.asOf);
   const brief = briefData === null ? null : panel('brief-panel', 'What changed', node('brief', 'signal-feed', { bind: { data: 'brief' } }), BRIEF_SOURCE);
   const risk = riskPanel(input, input.riskLink === true);
-  const topNodes = [overview, ...(brief === null ? [] : [brief]), ...(risk === null ? [] : [risk])];
-  const top = topNodes.length === 1 ? overview : row('row-overview', topNodes, topNodes.length === 2 ? TOP_PAIR_SPANS : TOP_TRIO_SPANS, TOP_COLUMNS);
+  const heroMode = input.heroMode === true;
+  const topNodes = [...(heroMode ? [] : [overview]), ...(brief === null ? [] : [brief]), ...(risk === null ? [] : [risk])];
+  const top =
+    topNodes.length === 0
+      ? []
+      : topNodes.length === 1
+        ? topNodes
+        : [heroMode ? row('row-overview', topNodes) : row('row-overview', topNodes, topNodes.length === 2 ? TOP_PAIR_SPANS : TOP_TRIO_SPANS, TOP_COLUMNS)];
 
   // Income needs a ledger; the earnings table needs at least one scheduled report.
   const forward = forwardDividends(input);
@@ -164,12 +175,13 @@ export function buildPortfolioScene(input: PortfolioDataInput & { riskLink?: boo
   const calendar = income.length + earnings.length === 0 ? [] : [row('row-income', [...income, ...earnings], both ? [NARROW, WIDE] : undefined)];
 
   if (ledger === null) {
-    root.children = [...lead, top, row('row-holdings', [allocation(), topHoldings()]), ...calendar];
+    root.children = [...lead, ...top, row('row-holdings', [allocation(), topHoldings()]), ...calendar];
   } else {
     const source = ledgerSource(ledger);
     const bridge = panel('bridge-panel', partial ? 'Where this value came from' : 'Where today’s value came from', node('bridge', 'value-bridge', { props: { valuePrefix: CURRENCY_PREFIX, neutralSteps: ['Other accounts'] }, bind: { data: 'bridge' } }), source);
     const book = panel('book-panel', 'Book value over time', node('book', 'time-series', { props: { variant: 'line', glow: true, yAutoScale: true }, bind: { data: 'book' } }), `${partial ? `${ledgerScope(ledger)} · ` : ''}Cash plus positions at cost, $ thousands`);
-    root.children = [...lead, top, row('row-value', [allocation(), bridge], [NARROW, WIDE]), row('row-history', [book, topHoldings()], [NARROW, WIDE]), ...calendar];
+    const historyRow = heroMode ? topHoldings() : row('row-history', [book, topHoldings()], [NARROW, WIDE]);
+    root.children = [...lead, ...top, row('row-value', [allocation(), bridge], [NARROW, WIDE]), historyRow, ...calendar];
   }
   numberReveals(root);
   return { id: opening?.id ?? SCENE_ID, title: opening?.title ?? 'Portfolio', intents: [], thinking: opening?.thinking ?? [], data: { ...portfolioDataSets(input), ...(briefData === null ? {} : { brief: briefData }) }, layout: root };

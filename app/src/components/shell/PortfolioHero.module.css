@@ -1,0 +1,84 @@
+.root {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-24);
+  min-width: 0;
+}
+
+.primary {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.balanceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.cents {
+  color: var(--ink-muted);
+}
+
+.deltaRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.deltaUp {
+  color: var(--delta-up);
+}
+
+.deltaDown {
+  color: var(--delta-down);
+}
+
+.deltaNeutral {
+  color: var(--ink-secondary);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-24);
+  min-width: 0;
+}
+
+.stat {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chartWrap {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+/* Breaks out of PageShell's paneBody padding and max-width cap to span
+   the full inline width of .pane (which establishes container-type: inline-size). */
+.curve {
+  width: 100cqi;
+  margin-inline: calc(50% - 50cqi);
+  min-width: 0;
+}
+
+.ranges {
+  display: flex;
+  justify-content: center;
+}
+
+.ranges :global(.astryx-toggle-button-group .astryx-button:focus:not(:focus-visible)) {
+  outline: none;
+  box-shadow: none;
+}

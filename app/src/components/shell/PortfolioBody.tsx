@@ -5,6 +5,7 @@ import { accountCash, type PortfolioAccountView } from '../../engine/portfolio/p
 import { shareScale } from '../../engine/portfolio/riskLimits';
 import type { PortfolioMarket } from '../../engine/portfolio/portfolioMarket';
 import type { ImportedAccount } from '../../engine/stores/importedHoldingsStore';
+import { AnimatedListItem } from './AnimatedListItem';
 import { LiveHoldingsAccountSection } from './LiveHoldingsAccountSection';
 import { PortfolioOverview } from './PortfolioOverview';
 import { PortfolioRisk } from './PortfolioRisk';
@@ -69,7 +70,11 @@ export function PortfolioBody({ view, accountId = ALL_ACCOUNTS, accounts: allAcc
       {view === 'list' &&
         accounts.map((account, index) => {
           const view = views[index];
-          return <LiveHoldingsAccountSection key={account.id} account={account} holdings={slices[index] ?? []} {...table} cash={view === undefined ? null : accountCash(view)} {...optional} />;
+          return (
+            <AnimatedListItem key={account.id} index={index}>
+              <LiveHoldingsAccountSection account={account} holdings={slices[index] ?? []} {...table} cash={view === undefined ? null : accountCash(view)} {...optional} />
+            </AnimatedListItem>
+          );
         })}
     </div>
   );

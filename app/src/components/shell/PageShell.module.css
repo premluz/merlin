@@ -31,6 +31,7 @@
       var(--content-has-sibling-pane, 0)
   );
   --page-scrollbar-gap: calc(var(--space-8) * var(--content-has-sibling-pane, 0));
+  margin-inline-start: calc(-1 * var(--space-24) * var(--page-aligned, 0));
   margin-inline-end: calc(-1 * (var(--page-half-gap) - var(--page-scrollbar-gap)) * var(--page-aligned, 0));
   padding-inline-end: calc((var(--space-24) - var(--page-half-gap)) * (1 - var(--page-aligned, 0)));
 }
@@ -79,7 +80,7 @@
      of the app-wide one. Both cascade down to PaneTitleBar.tsx's root
      fine despite it now sitting one level deeper, inside .paneScroll —
      custom properties inherit through every descendant level. */
-  --pane-title-padding-inline: calc(var(--space-16) * (1 - var(--page-aligned, 0)));
+  --pane-title-padding-inline: calc(var(--space-24) * var(--page-aligned, 0) + var(--space-16) * (1 - var(--page-aligned, 0)));
   /* --surface-1-solid, not --surface-1 (direct feedback, 2026-08-09:
      scrolled content visibly bleeding through the sticky title bar —
      reproduced live on ArtifactStack.module.css's own instance of the
@@ -148,8 +149,8 @@
 .paneScroll {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
-  padding-inline-end: calc((var(--space-24) - var(--page-scrollbar-gap)) * var(--page-aligned, 0));
   /* Keeps content above .pane::before's specular layer — that pseudo-element
      is inset:0 across the whole pane, so without its own stacking position
      the highlight would wash over the text instead of sitting behind it. */
@@ -181,13 +182,15 @@
      gap on both sides of it, so the header sits evenly between the top bar
      and the first block (2026-12-05, direct order). .paneBodyNoTitleRow sets
      its own top. */
-  padding: 0 calc(var(--space-16) * (1 - var(--page-aligned, 0))) var(--space-16);
+  padding-block: 0 var(--space-16);
+  padding-inline-start: calc(var(--space-24) * var(--page-aligned, 0) + var(--space-16) * (1 - var(--page-aligned, 0)));
+  padding-inline-end: calc((var(--space-24) - var(--page-scrollbar-gap)) * var(--page-aligned, 0) + var(--space-16) * (1 - var(--page-aligned, 0)));
   /* Publishes this pane's own inset for bleed.module.css's sake (see that
      file's contract) — a child applying bleed's .inline/.blockEnd cancels
      exactly this padding without hardcoding the token itself, so the two
      can never drift apart. Kept adjacent to the padding it mirrors, on
      purpose: changing one without the other is the bug this prevents. */
-  --pane-inset: calc(var(--space-16) * (1 - var(--page-aligned, 0)));
+  --pane-inset: calc(var(--space-24) * var(--page-aligned, 0) + var(--space-16) * (1 - var(--page-aligned, 0)));
   display: grid;
   /* grid-template-columns: minmax(0, 1fr) (2026-08-18 fix — same-day
      report: "cant see reflow of 3 panes on discover"). With no
@@ -266,6 +269,7 @@
      three independently-applying insets summing into visibly excessive
      left padding, confirmed live. */
   .margin {
+    margin-inline-start: 0;
     margin-inline-end: 0;
     padding: 0;
   }

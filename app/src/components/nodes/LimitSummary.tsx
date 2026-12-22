@@ -16,9 +16,14 @@ const TRACK_HEIGHT = 4;
 const TRACK_MID = TRACK_HEIGHT / 2;
 
 const HEADLINE_CLASS: Record<Tone, string> = {
-  ok: styles.headOk ?? '',
-  warn: styles.headWarn ?? '',
-  alert: styles.headAlert ?? '',
+  ok: styles.badgeOk ?? '',
+  warn: styles.badgeWarn ?? '',
+  alert: styles.badgeAlert ?? '',
+};
+const DOT_CLASS: Record<Tone, string> = {
+  ok: styles.dotOk ?? '',
+  warn: styles.dotWarn ?? '',
+  alert: styles.dotAlert ?? '',
 };
 const FILL_CLASS: Record<Tone, string> = {
   ok: styles.fillOk ?? '',
@@ -71,9 +76,17 @@ export function LimitSummary({ headline, tone, items, link }: LimitSummaryProps)
   const active = items.find((item) => item.label === selectedLabel) ?? worstItem(items);
   return (
     <div className={styles.root}>
-      <Text type="body" weight="semibold" className={HEADLINE_CLASS[tone]}>
-        {headline}
-      </Text>
+      <div className={styles.topRow}>
+        <div className={`${styles.badge} ${HEADLINE_CLASS[tone]}`}>
+          <span className={`${styles.dot} ${DOT_CLASS[tone]}`} aria-hidden="true" />
+          <Text type="supporting" weight="medium" color="inherit">
+            {headline}
+          </Text>
+        </div>
+        {link && (
+          <Button label={link.label} variant="ghost" size="sm" className={styles.link} data-view-target={link.target} />
+        )}
+      </div>
       <div className={styles.body}>
         <div className={styles.dial}>
           <TickArc size="sm" ratio={scaled(active)} limitAt={LIMIT_AT} tone={active.tone} ariaLabel={`${active.label}: ${withUnit(active.value, active.unit)} of ${withUnit(active.max, active.unit)} limit`}>
@@ -94,9 +107,6 @@ export function LimitSummary({ headline, tone, items, link }: LimitSummaryProps)
           ))}
         </div>
       </div>
-      {link && (
-        <Button label={link.label} variant="ghost" size="sm" className={styles.link} data-view-target={link.target} />
-      )}
     </div>
   );
 }

@@ -30,6 +30,7 @@ import styles from './Panel.module.css';
 export function Panel({
   title,
   source,
+  glowTone,
   children,
   glow,
   glowColor,
@@ -37,14 +38,21 @@ export function Panel({
   isAiWritten = false,
 }: PanelProps & { children?: ReactNode; glow?: boolean; glowColor?: string; bordered?: boolean; isAiWritten?: boolean }) {
   const baseClass = bordered ? 'panelFlat' : 'panelFlatNoBorder';
+  const hasAlertGlow = glowTone === 'alert';
+  const hasGlow = Boolean(glow) || hasAlertGlow;
+  const glowClasses = hasAlertGlow
+    ? ` ${glowStyles.root} ${glowStyles.top} ${glowStyles.clipped} ${styles.alertGlow}`
+    : glow
+      ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}`
+      : '';
   return (
     <Card
       variant="default"
       padding={4}
-      className={`${baseClass} cardPad ${styles.card}${glow ? ` ${glowStyles.root} ${glowStyles.bottom} ${glowStyles.clipped}` : ''}`}
-      {...(glow ? { style: { '--glow-strength': 'var(--tint-subtle)', ...(glowColor ? { '--glow-color': glowColor } : {}) } as React.CSSProperties } : {})}
+      className={`${baseClass} cardPad ${styles.card}${glowClasses}`}
+      {...(glow && !hasAlertGlow ? { style: { '--glow-strength': 'var(--tint-subtle)', ...(glowColor ? { '--glow-color': glowColor } : {}) } as React.CSSProperties } : {})}
     >
-      <div className={glow ? `${glowStyles.content} ${styles.inner}` : styles.inner}>
+      <div className={hasGlow ? `${glowStyles.content} ${styles.inner}` : styles.inner}>
         {(title ?? source) && (
           <div className={styles.headerRow}>
             {title && (

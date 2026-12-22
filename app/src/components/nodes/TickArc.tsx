@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { MARKER_STROKE_WIDTH, TICK_ARC_VIEW_SIZE, TICK_STROKE_WIDTH, filledTickCount, tickArcMarker, tickArcTicks, ticksBefore } from './tickArcGeometry';
+import { TICK_ARC_VIEW_SIZE, TICK_STROKE_WIDTH, filledTickCount, tickArcTicks, ticksBefore } from './tickArcGeometry';
 import styles from './TickArc.module.css';
 
 export type TickArcTone = 'ok' | 'warn' | 'alert' | 'signal';
@@ -29,7 +29,6 @@ const SIZE_CLASS: Record<TickArcSize, string | undefined> = { sm: styles.sm, md:
 export function TickArc({ ratio, tone, limitAt, size = 'md', ariaLabel, children }: TickArcProps) {
   const filled = filledTickCount(ratio);
   const withinLimit = limitAt === undefined ? filled : ticksBefore(limitAt);
-  const marker = limitAt === undefined ? null : tickArcMarker(limitAt);
 
   return (
     <div className={`${styles.root} ${SIZE_CLASS[size]}`} role="img" aria-label={ariaLabel}>
@@ -38,7 +37,6 @@ export function TickArc({ ratio, tone, limitAt, size = 'md', ariaLabel, children
           const state = index >= filled ? styles.idle : index >= withinLimit ? styles.over : TONE_CLASS[tone];
           return <line key={index} className={`${styles.tick} ${state}`} strokeWidth={TICK_STROKE_WIDTH} x1={tick.x1} y1={tick.y1} x2={tick.x2} y2={tick.y2} />;
         })}
-        {marker && <line className={styles.marker} strokeWidth={MARKER_STROKE_WIDTH} x1={marker.x1} y1={marker.y1} x2={marker.x2} y2={marker.y2} />}
       </svg>
       <div className={styles.center}>{children}</div>
     </div>

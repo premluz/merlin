@@ -3,6 +3,8 @@ import { Text } from '@astryxdesign/core/Text';
 import { computePortfolioFigures, type PortfolioAccountView } from '../../engine/portfolio/portfolioFigures';
 import type { PortfolioMarket } from '../../engine/portfolio/portfolioMarket';
 import { buildPortfolioScene } from '../../engine/portfolio/portfolioScene';
+import { AnimatedListItem } from './AnimatedListItem';
+import { PortfolioHero } from './PortfolioHero';
 import { PortfolioSceneMount } from './PortfolioSceneMount';
 
 const MONTH_LENGTH = 'YYYY-MM'.length;
@@ -24,10 +26,14 @@ export interface PortfolioOverviewProps {
 export function PortfolioOverview({ accounts, market, asOf, onOpenDetail, onOpenRisk }: PortfolioOverviewProps) {
   const linkAssets = onOpenDetail !== undefined;
   const riskLink = onOpenRisk !== undefined;
-  const { scene, hasLedger } = useMemo(() => {
-    const figures = computePortfolioFigures(accounts, asOf.slice(0, MONTH_LENGTH));
+  const { figures, scene, hasLedger } = useMemo(() => {
+    const computed = computePortfolioFigures(accounts, asOf.slice(0, MONTH_LENGTH));
     const holdings = accounts.flatMap((account) => account.holdings);
-    return { scene: buildPortfolioScene({ holdings, figures, market, linkAssets, riskLink, asOf }), hasLedger: figures.ledger !== null };
+    return {
+      figures: computed,
+      scene: buildPortfolioScene({ holdings, figures: computed, market, linkAssets, riskLink, asOf, heroMode: true }),
+      hasLedger: computed.ledger !== null,
+    };
   }, [accounts, market, asOf, linkAssets, riskLink]);
 
   const handleViewTarget = (target: string) => {
@@ -35,7 +41,10 @@ export function PortfolioOverview({ accounts, market, asOf, onOpenDetail, onOpen
   };
   return (
     <>
-      <PortfolioSceneMount scene={scene} {...(onOpenDetail === undefined ? {} : { onOpenDetail })} onViewTarget={handleViewTarget} />
+      <AnimatedListItem index={0}>
+        <PortfolioHero figures={figures} asOf={asOf} />
+      </AnimatedListItem>
+      <PortfolioSceneMount scene={scene} revealOffset={1} {...(onOpenDetail === undefined ? {} : { onOpenDetail })} onViewTarget={handleViewTarget} />
       {!hasLedger && <Text type="supporting" color="secondary">{LEDGER_HINT}</Text>}
     </>
   );

@@ -29,6 +29,12 @@
   margin-bottom: var(--space-16);
 }
 
+/* Keep keyboard :focus-visible rings without leaving a bright focus ring on pointer clicks. */
+:global(.astryx-side-nav-item:focus:not(:focus-visible)) {
+  outline: none;
+  box-shadow: none;
+}
+
 /* Right-aligned to the sidebar's own edge, per direct feedback — matches
    the collapse arrow's own conventional position (top-right of a
    sidebar/panel in most IDE-style layouts) rather than sitting centered

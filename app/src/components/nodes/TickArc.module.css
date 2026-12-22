@@ -66,8 +66,3 @@
 .signal {
   stroke: var(--accent-signal);
 }
-
-.marker {
-  stroke: var(--ink-primary);
-  stroke-linecap: round;
-}

@@ -74,6 +74,16 @@ describe('buildRiskScene', () => {
     expect(flattenScene(scene.layout).map((node) => node.type)).not.toContain('ring-gauge');
   });
 
+  it('omits exposure and limits panels in heroMode so PortfolioRiskHero owns them', () => {
+    const scene = buildRiskScene({ holdings: sampleHoldings, sectors: prices.market.sectors, linkAssets: false, heroMode: true });
+    expect(invalidSceneNodes(scene)).toEqual([]);
+    const ids = flattenScene(scene.layout).map((node) => node.id);
+    expect(ids).not.toContain('exposure-panel');
+    expect(ids).not.toContain('limits-panel');
+    expect(ids).toContain('positions-panel');
+    expect(ids).toContain('sectors-panel');
+  });
+
   it('numbers reveals uniquely, in reading order', () => {
     const reveals = flattenScene(buildRiskScene({ holdings: sampleHoldings, sectors: prices.market.sectors, linkAssets: false }).layout).map((node) => node.reveal);
     expect(reveals).toEqual(reveals.map((_, index) => index));

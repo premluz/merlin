@@ -119,7 +119,7 @@ export function buildHoldingsTable(holdings: readonly ValuedHolding[], context: 
       { key: 'cost', label: 'Avg cost', type: 'number' },
       { key: 'price', label: 'Price', type: 'number' },
       { key: 'value', label: 'Market value', type: 'number' },
-      { key: 'weight', label: 'Weight', type: 'share', scale: weightScale },
+      { key: 'weight', label: 'Weight (excl. cash)', type: 'share', scale: weightScale },
       { key: 'day', label: '24h', type: 'change' },
       { key: 'gain', label: 'Gain', type: 'change' },
     ],

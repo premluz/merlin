@@ -26,6 +26,12 @@ describe('withPageReveals', () => {
     expect(panels.map((node) => result[node.id])).toEqual([0, 1, 2, 3, 4, 5, 5, 5]);
   });
 
+  it('offsets panel steps when a hero precedes the scene, still capped at step 5', () => {
+    const panels = Array.from({ length: 6 }, (_, index) => panel(`p${index}`, leaf(`l${index}`)));
+    const result = revealsById(withPageReveals(scene(grid('root', ...panels)), 1).layout);
+    expect(panels.map((node) => result[node.id])).toEqual([1, 2, 3, 4, 5, 5]);
+  });
+
   it('leaves the input scene untouched', () => {
     const layout = grid('root', panel('a', leaf('a1')));
     withPageReveals(scene(layout));

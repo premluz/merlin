@@ -9,6 +9,8 @@ import { useDataModeStore } from '../../engine/stores/dataModeStore';
 import { LANDING_SUGGESTIONS } from './landingSuggestions';
 import { COMPOSER_PLACEHOLDER } from './composerCopy';
 import { LiveModeBadge } from './LiveModeBadge';
+import { LandingPulseStrip } from './LandingPulseStrip';
+import { useLandingPulse } from './useLandingPulse';
 import { ComposerDisclaimer } from './ComposerDisclaimer';
 import { useComposerBeam } from './useComposerBeam';
 import styles from './LandingState.module.css';
@@ -64,6 +66,8 @@ export function LandingState({ onSubmittingChange }: LandingStateProps) {
   const resolver = useMemo(() => createActiveResolver(), []);
   const upperRef = useRef<HTMLDivElement>(null);
   const dataMode = useDataModeStore((state) => state.dataMode);
+  const pulse = useLandingPulse();
+  const breach = pulse.triggers.find((item) => item.isAlert) ?? null;
   const suggestions = LANDING_SUGGESTIONS[dataMode];
 
   const commit = (submittedValue: string) => {
@@ -117,7 +121,7 @@ export function LandingState({ onSubmittingChange }: LandingStateProps) {
         <div />
         <div className={styles.group}>
           <div className={styles.collapseWrap}>
-            <div className={styles.fade}>
+            <div className={`${styles.fade} ${styles.headingBlock}`}>
               {/* Home has no title bar until a chat starts, so the live-mode
                   badge sits above the greeting (2026-11-29, direct order);
                   renders nothing in demo mode. */}
@@ -125,6 +129,18 @@ export function LandingState({ onSubmittingChange }: LandingStateProps) {
                 <LiveModeBadge />
               </div>
               <Heading level={1}>Where should we start?</Heading>
+              {breach && (
+                <div className={styles.liveSubtitle}>
+                  <Text type="supporting" color="secondary">
+                    {breach.headline} today.
+                  </Text>
+                  <button type="button" className={styles.reviewLink} disabled={isSubmitting} onClick={() => beginTransition(breach.intent)}>
+                    <Text type="supporting" color="inherit" weight="medium">
+                      Want to review?
+                    </Text>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -142,41 +158,29 @@ export function LandingState({ onSubmittingChange }: LandingStateProps) {
           </div>
 
           <div className={styles.collapseWrap}>
-            {/* gap={4} (16px): ratified page-section/card-grid gap
-                (node-vocabulary.md Shell section, 2026-08-10) — this grid
-                is the landing echo of Market Pulse's own card grid (Phase
-                8I), which uses the same ratified gap; found+fixed via
-                merlin-layout-law's sweep (2026-08-13), was gap={3}/12px.
-                minWidth re-derived for the new gap, not left at its old
-                value: at gap={4} (16px) and the shared 680px cap, 3
-                columns need 3*minWidth + 2*16 <= 680 → minWidth <= 216.
-                210 leaves the same kind of real margin below the
-                threshold (662 total) that the original 200-vs-220 case
-                did, confirmed live via computed grid-template-columns
-                before picking it, not guessed. */}
-            <Grid columns={{ minWidth: 210, max: 3 }} gap={4} width="100%" maxWidth={680} className={styles.suggestions ?? ''}>
-              {suggestions.map((suggestion, index) => (
-                <div key={suggestion.headline} className={styles.fade} style={{ transitionDelay: `calc(var(--motion-assembly-stagger) * ${index})` }}>
-                  {/* panelFlat (Panel.tsx's own class, theme files) —
-                      transparent background + edge-only border, no
-                      elevation at rest, consistent with RelatedEntitiesStrip.tsx
-                      and MarketPulsePage.tsx's same reuse (direct
-                      feedback, 2026-08-02). */}
-                  <ClickableCard
-                    label={suggestion.headline}
-                    variant="default"
-                    className="panelFlat"
-                    padding={3}
-                    isDisabled={isSubmitting}
-                    onClick={() => beginTransition(suggestion.intent)}
-                  >
-                    <Text type="label" weight="semibold">
-                      {suggestion.headline}
-                    </Text>
-                  </ClickableCard>
-                </div>
-              ))}
-            </Grid>
+            <div className={styles.belowComposer}>
+              <div className={styles.fade}>
+                <LandingPulseStrip pulse={pulse} isDisabled={isSubmitting} />
+              </div>
+              <Grid columns={{ minWidth: 210, max: 3 }} gap={3} width="100%" maxWidth={680} className={styles.suggestions ?? ''}>
+                {suggestions.map((suggestion, index) => (
+                  <div key={suggestion.headline} className={styles.fade} style={{ transitionDelay: `calc(var(--motion-assembly-stagger) * ${index})` }}>
+                    <ClickableCard
+                      label={suggestion.headline}
+                      variant="default"
+                      className="panelFlat"
+                      padding={3}
+                      isDisabled={isSubmitting}
+                      onClick={() => beginTransition(suggestion.intent)}
+                    >
+                      <Text type="label" weight="semibold">
+                        {suggestion.headline}
+                      </Text>
+                    </ClickableCard>
+                  </div>
+                ))}
+              </Grid>
+            </div>
           </div>
         </div>
         <div />
