@@ -19,9 +19,9 @@
     background-color var(--duration-200) var(--ease-standard);
 }
 
-/* The outline gives way to a fill on hover (2026-12-08, direct order). */
+/* Keep a subtle highlighted edge alongside the hover fill. */
 .root:hover {
-  border-color: transparent;
+  border-color: var(--edge-highlight);
   background: var(--surface-1);
 }
 

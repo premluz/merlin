@@ -121,15 +121,25 @@ describe('compareData — metric classification, bps stats, outlier detection, a
     expect(detectPriceOutlier([calm, { ...calm, ref: { ...calm.ref, key: 'b:primary' } }])).toBeNull();
   });
 
-  it('groups suggestions by metric kind and prioritizes the active metric type', () => {
+  it('scopes suggestions to the active category and metric kind without mixing yield into equity', () => {
     const candidates = getDemoCompareCandidates();
+    const nvda = resolveDemoCompareSeries(
+      { key: buildSeriesKey('us-nvda', 'primary'), entityId: 'us-nvda', metric: 'primary', colorSlot: 0 },
+      'MAX',
+    )!;
+    const equityGroups = getGroupedSuggestions(candidates, [nvda], 4);
+    expect(equityGroups).toHaveLength(1);
+    expect(equityGroups[0]?.kind).toBe('price');
+    expect(equityGroups[0]?.items.every((item) => item.metricKind === 'price')).toBe(true);
+    expect(equityGroups[0]?.items.some((item) => item.entityId === 'us-nvda')).toBe(false);
+
     const bond = resolveDemoCompareSeries(
       { key: buildSeriesKey('nordbond-2029', 'primary'), entityId: 'nordbond-2029', metric: 'primary', colorSlot: 0 },
       'MAX',
     )!;
-    const groups = getGroupedSuggestions(candidates, [bond], 4);
-    expect(groups[0]?.kind).toBe('yield');
-    expect(groups[0]?.items.every((item) => item.metricKind === 'yield')).toBe(true);
-    expect(groups[0]?.items.some((item) => item.entityId === 'nordbond-2029')).toBe(false);
+    const bondGroups = getGroupedSuggestions(candidates, [bond], 4);
+    expect(bondGroups[0]?.kind).toBe('yield');
+    expect(bondGroups[0]?.items.every((item) => item.metricKind === 'yield')).toBe(true);
+    expect(bondGroups[0]?.items.some((item) => item.entityId === 'nordbond-2029')).toBe(false);
   });
 });

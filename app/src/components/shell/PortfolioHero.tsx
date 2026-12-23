@@ -3,7 +3,7 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'rec
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Text } from '@astryxdesign/core/Text';
-import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import type { PortfolioFigures } from '../../engine/portfolio/portfolioFigures';
 import { formatAssetPrice } from '../../engine/formatAssetPrice';
 import { formatSignedMoney, formatSignedPercent } from '../../engine/portfolio/liveHoldingsTable';
@@ -134,13 +134,11 @@ export function PortfolioHero({ figures, asOf }: PortfolioHeroProps) {
             </ResponsiveContainer>
           </div>
           <div className={styles.ranges}>
-            <ToggleButtonGroup label="Portfolio timeframe" type="single" value={range} onChange={(value) => isHeroRange(value) && setRange(value)}>
+            <SegmentedControl label="Portfolio timeframe" size="sm" value={range} onChange={(value) => isHeroRange(value) && setRange(value)}>
               {HERO_RANGES.map((option) => (
-                <ToggleButton key={option} value={option} label={option}>
-                  {option}
-                </ToggleButton>
+                <SegmentedControlItem key={option} value={option} label={option} />
               ))}
-            </ToggleButtonGroup>
+            </SegmentedControl>
           </div>
         </div>
       )}

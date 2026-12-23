@@ -15,6 +15,18 @@
   gap: var(--space-8);
 }
 
+.end :global(.astryx-selector) {
+  --color-border: var(--edge);
+  --color-border-emphasized: var(--edge);
+  --color-border-gray: var(--edge);
+}
+
+.end :global(.astryx-selector:hover) {
+  --color-border: var(--edge-highlight);
+  --color-border-emphasized: var(--edge-highlight);
+  --color-border-gray: var(--edge-highlight);
+}
+
 /* Keep keyboard :focus-visible rings without leaving a stark focus outline on pointer clicks. */
 .toolbar :global(.astryx-toggle-button-group .astryx-button:focus:not(:focus-visible)) {
   outline: none;

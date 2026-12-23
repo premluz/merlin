@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import type { MarketAsset } from '../../engine/assetDiscovery';
 import { ASSET_RANGES, availableRanges, isAssetRange, resolveRange, type AssetRange } from '../../engine/assetRange';
 import { usePageStore } from '../../engine/stores/pageStore';
@@ -26,22 +26,22 @@ export function useAssetRange(assets: MarketAsset[]): AssetRangeState {
   };
 }
 
-// The period the charts and changes below are drawn over. A range the loaded
-// data cannot cover is disabled, not hidden (honest-controls principle).
+// The period the charts and changes below are drawn over, using the same
+// connected SegmentedControl as Asset Detail and Compare.
 export function AssetRangeToggle({ range, available, setRange }: AssetRangeState) {
   return (
-    <ToggleButtonGroup
+    <SegmentedControl
       label="Chart and change period"
-      type="single"
+      size="sm"
       value={range}
       onChange={(value) => {
         if (isAssetRange(value)) setRange(value);
       }}
     >
       {ASSET_RANGES.map((option) => (
-        <ToggleButton key={option} value={option} label={option} isDisabled={!available.includes(option)} />
+        <SegmentedControlItem key={option} value={option} label={option} isDisabled={!available.includes(option)} />
       ))}
-    </ToggleButtonGroup>
+    </SegmentedControl>
   );
 }
 

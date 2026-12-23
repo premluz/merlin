@@ -67,24 +67,24 @@ export function getGroupedSuggestions(
   limitPerGroup = 4,
 ): CompareSuggestionGroup[] {
   const activeKeys = new Set(activeSeries.map((item) => item.ref.key));
+  const candidateById = new Map(candidates.map((c) => [c.entityId, c]));
+  const activeCategories = new Set(
+    activeSeries.map((item) => candidateById.get(item.entityId)?.category).filter((cat): cat is string => cat !== undefined),
+  );
   const activeKinds = new Set(activeSeries.map((item) => item.metricKind));
-  const available = candidates.filter((c) => !activeKeys.has(buildSeriesKey(c.entityId, 'primary')));
-  const order: { kind: MetricKind; label: string }[] = [
-    { kind: 'price', label: 'Price & Share Price' },
-    { kind: 'yield', label: 'Yield' },
-  ];
-  const sortedOrder = activeKinds.size === 1
-    ? [...order].sort((a, b) => (activeKinds.has(a.kind) ? -1 : activeKinds.has(b.kind) ? 1 : 0))
-    : order;
-  const groups: CompareSuggestionGroup[] = [];
-  for (const { kind, label } of sortedOrder) {
-    const items = available
-      .filter((c) => c.metricKind === kind)
-      .slice(0, limitPerGroup)
-      .map((c) => ({ entityId: c.entityId, symbol: c.symbol, name: c.name, metric: 'primary' as CompareMetric, metricKind: c.metricKind, metricLabel: c.metricLabel }));
-    if (items.length > 0) groups.push({ kind, label, items });
-  }
-  return groups;
+  const sameKind = candidates.filter((c) => {
+    if (activeKeys.has(buildSeriesKey(c.entityId, 'primary'))) return false;
+    if (activeKinds.size > 0 && !activeKinds.has(c.metricKind)) return false;
+    return true;
+  });
+  const sameCategory = activeCategories.size > 0 ? sameKind.filter((c) => activeCategories.has(c.category)) : sameKind;
+  const available = sameCategory.length > 0 ? sameCategory : sameKind;
+  const items = available
+    .slice(0, limitPerGroup)
+    .map((c) => ({ entityId: c.entityId, symbol: c.symbol, name: c.name, metric: 'primary' as CompareMetric, metricKind: c.metricKind, metricLabel: c.metricLabel }));
+  if (items.length === 0) return [];
+  const kind: MetricKind = items[0]?.metricKind ?? 'price';
+  return [{ kind, label: '', items }];
 }
 
 /** Finds a single runaway price series whose % span dwarfs the rest (>=3x median). */

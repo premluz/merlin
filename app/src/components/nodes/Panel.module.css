@@ -67,9 +67,10 @@
   min-width: 0;
 }
 
-/* Single-child panels let their node wrapper stretch to the remaining height so
-   dynamic charts fill the pane without leaving empty space underneath. */
-.content > :only-child {
+/* Single-child scene panels let their SceneRenderer node wrapper stretch to
+   the remaining height so dynamic charts fill the pane without overriding
+   display on custom shell children (e.g. ComparePage's .heroGrid). */
+.content > :global([style*='--reveal-index']):only-child {
   display: flex;
   flex-direction: column;
   flex: 1;

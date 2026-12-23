@@ -154,11 +154,12 @@ export function CompareSelectionRail({
       </div>
 
       {suggestionGroups.length > 0 && (
-        <div className={styles.pillList}>
-          <Text type="supporting" weight="semibold" color="secondary">Comparison suggestions</Text>
+        <div className={styles.suggestionsSection}>
+          <Text type="supporting" weight="semibold" color="secondary" className={styles.suggestionsHeading}>
+            Comparison suggestions
+          </Text>
           {suggestionGroups.map((group) => (
             <div key={group.kind} className={styles.suggestionGroup}>
-              <Text type="supporting" color="secondary" className={styles.groupLabel}>{group.label}</Text>
               {group.items.map((suggestion) => (
                 <button
                   key={buildSeriesKey(suggestion.entityId, suggestion.metric)}
